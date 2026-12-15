@@ -1,0 +1,138 @@
+{
+  "oreums": [
+    {
+      "id": "seongsan-ilchulbong",
+      "name": { "ko": "성산일출봉", "en": "Seongsan Ilchulbong" },
+      "location": {
+        "ko": "서귀포시 성산읍",
+        "en": "Seongsan-eup, Seogwipo",
+        "area": "east"
+      },
+      "elevationM": 182,
+      "relativeHeightM": null,
+      "walkMinutes": { "min": 25, "max": 25 },
+      "bestSeason": "spring",
+      "bestMonths": [3, 4],
+      "highlight": { "ko": "유채꽃", "en": "canola flowers" },
+      "story": {
+        "ko": "분화구 둘레의 봉우리들이 성벽처럼 둘러서 있어 '성산'이라 불려요.",
+        "en": "Its rim of peaks looks like a fortress, so it is called \"Fortress Mountain.\""
+      },
+      "notes": [
+        {
+          "ko": "입장료가 있고 쉬는 날이 있어요. 가기 전에 확인해 주세요.",
+          "en": "Charges admission; check opening days before you go."
+        }
+      ]
+    },
+    {
+      "id": "saebyeol-oreum",
+      "name": { "ko": "새별오름", "en": "Saebyeol Oreum" },
+      "location": {
+        "ko": "제주시 애월읍",
+        "en": "Aewol-eup, Jeju City",
+        "area": "west"
+      },
+      "elevationM": 519,
+      "relativeHeightM": 119,
+      "walkMinutes": { "min": 20, "max": 30 },
+      "bestSeason": "autumn",
+      "bestMonths": [10, 11],
+      "highlight": { "ko": "억새", "en": "silver grass" },
+      "story": {
+        "ko": "초저녁 하늘에 홀로 뜬 샛별처럼 외롭게 서 있다고 해서 '새별오름'이라 불려요.",
+        "en": "It stands alone like the evening star (\"saebyeol\")."
+      },
+      "notes": []
+    },
+    {
+      "id": "darangswi-oreum",
+      "name": { "ko": "다랑쉬오름", "en": "Darangswi Oreum" },
+      "location": {
+        "ko": "제주시 구좌읍",
+        "en": "Gujwa-eup, Jeju City",
+        "area": "east"
+      },
+      "elevationM": 382,
+      "relativeHeightM": 227,
+      "walkMinutes": { "min": 30, "max": 30 },
+      "bestSeason": "autumn",
+      "bestMonths": [],
+      "highlight": { "ko": "억새와 맑은 전망", "en": "silver grass and clear views" },
+      "story": {
+        "ko": "분화구가 보름달처럼 둥글다고 해서 '달'을 뜻하는 다랑쉬라 불려요.",
+        "en": "Its crater is round like a full moon, hence \"Moon Peak.\""
+      },
+      "notes": []
+    },
+    {
+      "id": "yongnuni-oreum",
+      "name": { "ko": "용눈이오름", "en": "Yongnuni Oreum" },
+      "location": {
+        "ko": "제주시 구좌읍",
+        "en": "Gujwa-eup, Jeju City",
+        "area": "east"
+      },
+      "elevationM": 248,
+      "relativeHeightM": 88,
+      "walkMinutes": { "min": 20, "max": 20 },
+      "bestSeason": "autumn",
+      "bestMonths": [],
+      "highlight": { "ko": "부드러운 능선의 억새", "en": "silver grass on soft ridges" },
+      "story": {
+        "ko": "가운데가 움푹 파인 모습이 용이 누워 있던 자리 같다고 해서 '용눈이'라 불려요.",
+        "en": "Its hollow looks like where a dragon once lay."
+      },
+      "notes": [
+        {
+          "ko": "자연 회복을 위해 한동안 출입을 막았던 곳이에요. 탐방할 수 있는지 먼저 확인하고 정해진 탐방로로만 걸어 주세요.",
+          "en": "Closed for years to recover; check access first and stay on the trail."
+        }
+      ]
+    },
+    {
+      "id": "ttarabi-oreum",
+      "name": { "ko": "따라비오름", "en": "Ttarabi Oreum" },
+      "location": {
+        "ko": "서귀포시 표선면",
+        "en": "Pyoseon-myeon, Seogwipo",
+        "area": "southeast"
+      },
+      "elevationM": 342,
+      "relativeHeightM": 107,
+      "walkMinutes": { "min": 20, "max": 30 },
+      "bestSeason": "autumn",
+      "bestMonths": [10, 11],
+      "highlight": { "ko": "가을 억새의 여왕", "en": "the queen of autumn silver grass" },
+      "story": {
+        "ko": "주변 오름들 가운데 어른인 '땅할아버지' 같다고 해서 '따라비'라는 이름이 붙었다고 해요.",
+        "en": "The name is said to mean \"grandfather\" of the nearby oreums."
+      },
+      "notes": []
+    },
+    {
+      "id": "abu-oreum",
+      "name": { "ko": "아부오름", "en": "Abu Oreum" },
+      "location": {
+        "ko": "제주시 구좌읍",
+        "en": "Gujwa-eup, Jeju City",
+        "area": "east"
+      },
+      "elevationM": 301,
+      "relativeHeightM": null,
+      "walkMinutes": { "min": 10, "max": 10 },
+      "bestSeason": "autumn",
+      "bestMonths": [],
+      "highlight": { "ko": "넓은 그릇 모양 분화구의 황금빛 풀", "en": "golden grass in a wide, bowl-shaped crater" },
+      "story": {
+        "ko": "아버지처럼 낮고 듬직하게 앉아 있다고 해서 '아부(아버지)'라 불려요.",
+        "en": "It sits low and calm like a father, so it is called \"Abu\" (father)."
+      },
+      "notes": []
+    }
+  ],
+  "footnote": {
+    "ko": "걷는 시간은 정상까지 보통 걸음 기준이에요. 날씨와 체력에 따라 달라질 수 있어요.",
+    "en": "Walking times are to the top at an average pace."
+  }
+}
