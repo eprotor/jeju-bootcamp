@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#cfe6e2" />
+<title>제주 한 달 살기 설문 | 살암시민</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap" />
+<style>
+  :root {
+    color-scheme: light;
+    --sky: #cfe6e2;
+    --halla-far: #9cc3bf;
+    --halla: #5f9a97;
+    --oreum: #7d9c5a;
+    --sea: #0f8b8d;
+    --sea-deep: #0a6163;
+    --canola: #f6c90e;
+    --tangerine: #f28c28;
+    --basalt: #2f3437;
+    --basalt-soft: #5c6367;
+    --sand: #faf6ef;
+    --line: #d9d2c5;
+    --warn: #a63c06;
+    --display: "Gowun Batang", "Nanum Myeongjo", "AppleMyungjo", "Malgun Gothic", serif;
+    --body: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { background: #e3ebe4; color: var(--basalt); font: 400 1rem/1.6 var(--body); word-break: keep-all; overflow-wrap: anywhere; }
+  button, input, textarea { font: inherit; color: inherit; }
+  .app { position: relative; max-width: 480px; height: 100vh; height: 100dvh; margin: 0 auto; background: var(--sand); display: flex; flex-direction: column; overflow: hidden; }
+
+  /* 풍경 + 돌담 진행 바 */
+  .top { position: relative; flex: none; height: calc(112px + env(safe-area-inset-top)); background: var(--sky); overflow: hidden; transition: height .45s ease; }
+  .top > svg { position: absolute; inset: auto 0 0; width: 100%; height: 100%; display: block; }
+  .count { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 20px; font-weight: 700; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+  .back { position: absolute; top: calc(4px + env(safe-area-inset-top)); left: 8px; min-height: 44px; padding: 0 12px; border: 0; background: none; font-size: .9375rem; font-weight: 600; cursor: pointer; }
+  .wall { position: absolute; left: 14px; right: 14px; bottom: 0; display: flex; align-items: flex-end; gap: 3px; height: 34px; }
+  .stone { position: relative; flex: 1; height: 22px; background: rgba(255,255,255,.55); border: 1.5px dashed rgba(47,52,55,.45); border-bottom: 0; transition: background .3s, transform .35s cubic-bezier(.3,1.5,.5,1); }
+  .stone:nth-child(3n+1) { height: 25px; flex: 1.15; border-radius: 9px 7px 2px 3px; }
+  .stone:nth-child(3n+2) { height: 20px; border-radius: 6px 10px 3px 2px; }
+  .stone:nth-child(3n) { height: 23px; flex: .9; border-radius: 8px 8px 3px 3px; }
+  .stone.on { border: 0; background: radial-gradient(circle at 30% 35%, #1f2325 1.5px, transparent 2px), radial-gradient(circle at 68% 60%, #1f2325 1.5px, transparent 2px), radial-gradient(circle at 52% 25%, #596064 1px, transparent 1.5px), #42494d; }
+  .stone.now::after { content: ""; position: absolute; left: 50%; bottom: calc(100% - 2px); width: 18px; height: 16px; margin-left: -9px; border-radius: 50%; background: radial-gradient(circle at 50% 8%, #4c7a34 2.5px, transparent 3px), var(--tangerine); }
+
+  main { flex: 1; overflow-y: auto; padding: 28px 20px 24px; -webkit-overflow-scrolling: touch; }
+  h1, h2 { font-family: var(--display); font-weight: 700; text-wrap: balance; outline: none; }
+  h1 { font-size: clamp(2rem, 9.5vw, 2.5rem); line-height: 1.35; }
+  h2 { font-size: 1.5rem; line-height: 1.5; }
+  .hint { margin-top: 6px; color: var(--basalt-soft); font-size: .9375rem; }
+  .step { animation: in .28s ease-out; }
+  @keyframes in { from { opacity: 0; transform: translateX(18px); } }
+
+  fieldset { border: 0; padding: 0; min-width: 0; }
+  .options { display: grid; gap: 10px; margin-top: 22px; }
+  .option { position: relative; display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 12px 16px; background: #fff; border: 1.5px solid var(--line); border-radius: 14px; line-height: 1.45; cursor: pointer; }
+  .option input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .mark { flex: none; width: 22px; height: 22px; border: 2px solid #8b9295; border-radius: 50%; display: grid; place-items: center; }
+  .many .mark { border-radius: 6px; }
+  .mark::after { content: ""; width: 11px; height: 6px; margin-top: -3px; border: solid #fff; border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); opacity: 0; }
+  .option:has(input:checked) { border-color: var(--sea); background: #e4f2f0; font-weight: 600; }
+  .option:has(input:checked) .mark { background: var(--sea-deep); border-color: var(--sea-deep); }
+  .option:has(input:checked) .mark::after { opacity: 1; }
+  .option:has(input:disabled) { color: #74797c; background: #f3efe7; cursor: default; }
+  .option:has(input:focus-visible), button:focus-visible, .scale label:has(input:focus-visible) { outline: 3px solid var(--tangerine); outline-offset: 2px; }
+  .other, textarea { width: 100%; padding: 13px 16px; background: #fff; border: 1.5px solid #8b9295; border-radius: 14px; }
+  .other:focus, textarea:focus { outline: 3px solid var(--tangerine); outline-offset: 1px; }
+  textarea { margin-top: 22px; min-height: 190px; resize: vertical; display: block; }
+
+  .rate { padding: 0 0 18px; border-bottom: 1px solid var(--line); }
+  .rate:last-child { border: 0; }
+  .rate legend { font-weight: 600; line-height: 1.5; padding: 20px 0 0; }
+  .scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+  .scale label { position: relative; display: grid; place-items: center; height: 48px; background: #fff; border: 1.5px solid var(--line); border-radius: 12px; font-weight: 600; cursor: pointer; }
+  .scale input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .scale label:has(input:checked) { background: var(--sea-deep); border-color: var(--sea-deep); color: #fff; }
+  .ends { display: flex; justify-content: space-between; margin-top: 6px; font-size: .8125rem; color: var(--basalt-soft); }
+
+  footer { flex: none; padding: 10px 20px calc(16px + env(safe-area-inset-bottom)); background: var(--sand); border-top: 1px solid var(--line); }
+  .error { color: var(--warn); font-size: .9375rem; font-weight: 600; min-height: 0; }
+  .error:not(:empty) { padding-bottom: 8px; }
+  .go { width: 100%; min-height: 56px; border: 0; border-radius: 16px; background: var(--sea-deep); color: #fff; font-size: 1.0625rem; font-weight: 700; cursor: pointer; }
+  .go:active { transform: translateY(1px); }
+  .go.submit { background: var(--tangerine); color: #24282a; }
+  .go:disabled { opacity: .65; cursor: default; }
+  .go.quiet { background: none; border: 1.5px solid #8b9295; color: var(--basalt); }
+
+  /* 시작, 감사 화면은 풍경을 크게 */
+  .app.wide .top { height: 46%; }
+  .app.wide .back, .app.wide .count { display: none; }
+  .app.wide footer { border-top: 0; }
+  .lead { margin-top: 14px; }
+  .facts { margin-top: 16px; padding: 0; list-style: none; color: var(--basalt-soft); font-size: .9375rem; }
+  .facts li + li { margin-top: 2px; }
+  .mean { margin-top: 10px; color: var(--basalt-soft); }
+  .flowers { opacity: 0; transition: opacity .6s .2s; }
+  .app.done .flowers { opacity: 1; }
+  [hidden] { display: none !important; }
+  @media (max-height: 620px) { .app.wide .top { height: 34%; } .top { height: calc(92px + env(safe-area-inset-top)); } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app wide" id="app">
+  <header class="top">
+    <svg viewBox="0 0 480 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle cx="372" cy="96" r="30" fill="#f28c28"/>
+      <path d="M-20 262C70 246 128 212 178 176c20-14 31-30 45-34 9-3 14 6 25 6s17-9 27-5c17 7 30 25 52 39 52 34 108 64 173 80v80H-20z" fill="#9cc3bf"/>
+      <path d="M-20 286c60-8 92-40 132-40 34 0 50 30 88 36 70 10 84-30 130-30 44 0 62 32 170 36v60H-20z" fill="#5f9a97"/>
+      <path d="M-20 290q40-9 80 0t80 0 80 0 80 0 80 0 80 0 80 0v60H-20z" fill="#0f8b8d"/>
+      <path d="M-20 310q30-7 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0" fill="none" stroke="#bfe0dc" stroke-width="2" opacity=".7"/>
+      <g class="flowers" id="flowers"></g>
+    </svg>
+    <button class="back" type="button" id="back">← 이전</button>
+    <div class="count" id="count" aria-hidden="true"></div>
+    <div class="wall" id="wall" role="progressbar" aria-label="설문 진행" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"></div>
+  </header>
+  <main id="main"></main>
+  <footer>
+    <p class="error" id="error" role="alert"></p>
+    <button class="go" type="button" id="go">시작하기</button>
+  </footer>
+</div>
+
+<script>
+// 문항 내용은 docs/설문지.md 와 같습니다. 문항을 바꾸면 두 곳을 함께 고쳐 주세요.
+// 응답을 모으는 구글 시트 웹 앱 주소 (survey-sheet.gs 를 배포하면 나오는 https://script.google.com/macros/s/.../exec)
+// 비어 있으면 이 기기의 브라우저에만 저장합니다.
+const ENDPOINT = "";
+const OTHER = "기타";
+const QUESTIONS = [
+  { type: "one", title: "제주 한 달 살기를 해 보셨나요?", options: ["해 봤어요", "계획 중이에요", "관심만 있어요", "관심 없어요"], endOn: "관심 없어요" },
+  { type: "one", title: "누구와 함께 (했거나 할 계획)인가요?", options: ["혼자", "연인·친구", "아이와 가족", OTHER] },
+  { type: "many", max: 3, title: "한 달 살기에서 가장 어려웠거나 걱정되는 것은 무엇인가요?", options: ["어느 동네에서 지낼지 고르기", "예산에 맞는 숙소 구하기", "버스·교통", "쓰레기 버리는 방법 같은 생활 규칙", "마트, 병원·약국, 세탁소 같은 생활 시설 찾기", "날씨와 바람", "아는 사람이 없어 외로움", OTHER] },
+  { type: "many", max: 3, title: "동네나 숙소를 고를 때 가장 중요하게 보는 것은 무엇인가요?", options: ["바다와 가까움", "버스로 다니기 편함", "마트·병원과 가까움", "조용한 분위기", "일하기 좋은 카페·코워킹 공간", "숙소 가격", "집 유형 (원룸, 아파트, 제주 돌집·독채, 셰어하우스 등)", "일출이나 노을이 보이는 위치", OTHER] },
+  { type: "many", title: "한 달 살기 정보는 주로 어디서 찾나요?", options: ["블로그·카페 후기", "숙소 예약 플랫폼", "지도 앱", "유튜브·인스타그램", "지인", OTHER] },
+  { type: "one", title: "제주에서는 요일마다 버릴 수 있는 쓰레기 종류가 정해져 있다는 것을 알고 계셨나요?", options: ["알고 있었고, 잘 지켰어요", "알고 있었지만 헷갈렸어요", "몰랐어요"] },
+  { type: "one", title: "한 달 숙소 예산은 어느 정도인가요?", options: ["50만 원 미만", "50만 ~ 100만 원", "100만 ~ 150만 원", "150만 ~ 200만 원", "200만 원 이상", "아직 모르겠어요"] },
+  { type: "rate", title: "아래 기능이 있다면 얼마나 쓰고 싶으세요?", low: "전혀 안 쓸 것 같아요", high: "꼭 쓰고 싶어요", rows: ["질문에 답하면 나에게 맞는 동네를 추천해 주는 테스트", "동네 2~3곳을 나란히 놓고 비교하기", "동네별 집 유형과 한 달 가격대", "오늘 버릴 쓰레기, 오일장, 날씨를 한 화면에서 보기", "숙소 주변 마트·약국·정류장·카페 지도", "동네 이웃 모임 (산책, 러닝, 밥 친구)"] },
+  { type: "many", max: 2, title: "동네 추천 결과를 믿으려면 무엇이 있어야 할까요?", options: ["왜 추천했는지 이유", "실제로 지내 본 사람들의 후기", "정보의 출처와 기준 날짜", "점수를 어떻게 매겼는지 설명", OTHER] },
+  { type: "text", title: "한 달 살기에서 가장 필요했던 (또는 필요할 것 같은) 도움을 자유롭게 적어 주세요." },
+];
+const LAST = QUESTIONS.length;
+const DONE = LAST + 1;
+const DRAFT_KEY = "salamsimin-survey-draft";
+const SAVED_KEY = "salamsimin-survey-responses";
+
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } },
+};
+
+let answers = store.get(DRAFT_KEY, {});   // { 문항번호: { picks: [], other: "" } | { rates: [] } | { text: "" } }
+let step = 0;
+let pointerAt = 0;
+let timer = 0;
+
+// ---------- 답변 ----------
+function answerOf(n) { return (answers[n] ??= { picks: [], other: "", rates: [], text: "" }); }
+function saveDraft() { store.set(DRAFT_KEY, answers); }
+function endsEarly(n) { const q = QUESTIONS[n - 1]; return Boolean(q?.endOn && answerOf(n).picks.includes(q.endOn)); }
+function problemOf(n) {
+  const q = QUESTIONS[n - 1], a = answerOf(n);
+  if (q.type === "text") return "";
+  if (q.type === "rate") {
+    const left = q.rows.filter((_, i) => !a.rates[i]).length;
+    return left ? `아직 고르지 않은 기능이 ${left}개 있어요.` : "";
+  }
+  return a.picks.length ? "" : "하나 이상 골라 주세요.";
+}
+function collect() {
+  const result = {};
+  const upTo = endsEarly(1) ? 1 : LAST;
+  for (let n = 1; n <= upTo; n++) {
+    const q = QUESTIONS[n - 1], a = answerOf(n);
+    if (q.type === "text") result[n] = a.text.trim();
+    else if (q.type === "rate") result[n] = q.rows.map((_, i) => a.rates[i]);
+    else {
+      const labels = a.picks.map((p) => (p === OTHER && a.other.trim() ? `${OTHER}: ${a.other.trim()}` : p));
+      result[n] = q.type === "one" ? labels[0] : labels;
+    }
+  }
+  return result;
+}
+// 성공하면 true. 실패하면 답변을 지우지 않아 다시 제출할 수 있습니다.
+async function submit() {
+  answers.id ??= Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);  // 다시 보내도 한 번만 저장되도록
+  saveDraft();
+  const payload = { id: answers.id, answers: collect() };
+  if (ENDPOINT) {
+    const abort = new AbortController();
+    const limit = setTimeout(() => abort.abort(), 20000);
+    try {
+      // text/plain 으로 보내야 구글 웹 앱이 받을 수 있음 (사전 요청 없이 전송)
+      const res = await fetch(ENDPOINT, { method: "POST", body: JSON.stringify(payload), headers: { "Content-Type": "text/plain;charset=utf-8" }, signal: abort.signal });
+      if (!(await res.json()).ok) return false;
+    } catch { return false; } finally { clearTimeout(limit); }
+  } else if (!store.set(SAVED_KEY, [...store.get(SAVED_KEY, []), { ...payload, submittedAt: new Date().toISOString() }])) return false;
+  answers = {};
+  saveDraft();
+  return true;
+}
+
+// ---------- 화면 ----------
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+function heading(tag, text) { const h = el(tag, { textContent: text, id: "title" }); h.tabIndex = -1; return h; }
+
+function choiceView(q, n) {
+  const a = answerOf(n), many = q.type === "many";
+  const box = el("div", { className: "options" + (many ? " many" : "") });
+  box.setAttribute("role", many ? "group" : "radiogroup");
+  box.setAttribute("aria-labelledby", "title");
+  const other = el("input", { className: "other", type: "text", maxLength: 100, placeholder: "어떤 것인지 적어 주세요", value: a.other });
+  other.setAttribute("aria-label", "기타 내용");
+  other.addEventListener("input", () => { a.other = other.value; saveDraft(); });
+
+  const sync = () => {
+    const full = many && q.max && a.picks.length >= q.max;
+    box.querySelectorAll(".option input").forEach((i) => { i.disabled = full && !i.checked; });
+    other.hidden = !a.picks.includes(OTHER);
+  };
+  q.options.forEach((label) => {
+    const input = el("input", { type: many ? "checkbox" : "radio", name: `q${n}`, checked: a.picks.includes(label) });
+    const row = el("label", { className: "option" }, input, el("span", { className: "mark" }), el("span", { textContent: label }));
+    row.addEventListener("pointerup", () => { pointerAt = Date.now(); });
+    input.addEventListener("change", () => {
+      if (!many) a.picks = [label];
+      else a.picks = q.options.filter((o) => (o === label ? input.checked : a.picks.includes(o)));
+      saveDraft(); sync(); $("error").textContent = ""; updateButton();
+      clearTimeout(timer);
+      if (label === OTHER && input.checked) other.focus();
+      // 하나만 고르는 문항은 손가락으로 고르면 바로 다음으로 (키보드로 고를 때는 넘기지 않음)
+      else if (!many && !endsEarly(n) && Date.now() - pointerAt < 600) timer = setTimeout(() => go(n + 1), 320);
+    });
+    box.append(row);
+  });
+  if (q.options.includes(OTHER)) box.append(other);
+  sync();
+  return box;
+}
+
+function rateView(q, n) {
+  const a = answerOf(n), wrap = el("div");
+  q.rows.forEach((name, r) => {
+    const scale = el("div", { className: "scale" });
+    for (let v = 1; v <= 5; v++) {
+      const input = el("input", { type: "radio", name: `q${n}-${r}`, checked: a.rates[r] === v });
+      input.setAttribute("aria-label", v === 1 ? `1, ${q.low}` : v === 5 ? `5, ${q.high}` : String(v));
+      input.addEventListener("change", () => { a.rates[r] = v; saveDraft(); $("error").textContent = ""; });
+      scale.append(el("label", {}, input, String(v)));
+    }
+    const ends = el("div", { className: "ends" }, el("span", { textContent: q.low }), el("span", { textContent: q.high }));
+    wrap.append(el("fieldset", { className: "rate" }, el("legend", { textContent: name }), scale, ends));
+  });
+  return wrap;
+}
+
+function textView(n) {
+  const a = answerOf(n);
+  const area = el("textarea", { maxLength: 1000, value: a.text, placeholder: "떠오르는 대로 편하게 적어 주세요" });
+  area.setAttribute("aria-labelledby", "title");
+  area.addEventListener("input", () => { a.text = area.value; saveDraft(); });
+  return area;
+}
+
+function hintOf(q) {
+  if (q.type === "many") return q.max ? `최대 ${q.max}개까지 고를 수 있어요` : "해당하는 것을 모두 골라 주세요";
+  if (q.type === "text") return "적지 않고 제출해도 괜찮아요";
+  return "";
+}
+
+function updateButton() {
+  const btn = $("go");
+  const isSubmit = step === LAST || (step > 0 && step < LAST && endsEarly(step));
+  btn.className = "go" + (isSubmit ? " submit" : step === DONE ? " quiet" : "");
+  btn.textContent = step === 0 ? "시작하기" : step === DONE ? "새로 응답하기" : isSubmit ? "제출하기" : "다음";
+}
+
+function render() {
+  clearTimeout(timer);
+  const view = el("div", { className: "step" });
+  if (step === 0) {
+    view.append(
+      heading("h1", "제주 한 달 살기, 어떤 도움이 필요하세요?"),
+      el("p", { className: "lead", textContent: "한 달 살기를 해 보셨거나 계획 중인 분들의 이야기를 듣고, 생활 가이드 \"살암시민\"을 만들고 있어요." }),
+      el("ul", { className: "facts" },
+        el("li", { textContent: "10문항, 약 3분 걸려요." }),
+        el("li", { textContent: "이름, 연락처 같은 개인정보는 묻지 않아요." }),
+        el("li", { textContent: "답변은 서비스 기획에만 쓰고, 통계로만 정리해요." })));
+  } else if (step === DONE) {
+    view.append(
+      heading("h1", "고맙습니다. 살암시민 살아진다!"),
+      el("p", { className: "mean", textContent: "\"살다 보면 다 살아진다\"는 뜻의 제주말이에요." }),
+      el("p", { className: "lead", textContent: "들려주신 이야기로 더 좋은 한 달 살기 가이드를 만들게요." }));
+  } else {
+    const q = QUESTIONS[step - 1], hint = hintOf(q);
+    view.append(heading("h2", q.title));
+    if (hint) view.append(el("p", { className: "hint", textContent: hint }));
+    view.append(q.type === "rate" ? rateView(q, step) : q.type === "text" ? textView(step) : choiceView(q, step));
+  }
+  $("main").replaceChildren(view);
+  $("main").scrollTop = 0;
+  $("error").textContent = "";
+  $("app").classList.toggle("wide", step === 0 || step === DONE);
+  $("app").classList.toggle("done", step === DONE);
+
+  const filled = Math.min(step, LAST);
+  $("count").textContent = `${filled} / ${LAST}`;
+  $("wall").setAttribute("aria-valuenow", filled);
+  $("wall").setAttribute("aria-valuetext", `${LAST}문항 중 ${filled}번째`);
+  [...$("wall").children].forEach((s, i) => {
+    s.classList.toggle("on", i < filled);
+    s.classList.toggle("now", i === filled - 1 && step !== DONE);
+  });
+  updateButton();
+}
+
+// 주소의 #번호로 화면을 나눠서 휴대폰의 뒤로 가기가 '이전 문항'으로 동작합니다.
+function hashOf(n) { return n === DONE ? "#thanks" : n ? `#${n}` : "#"; }
+function go(n) { location.hash = hashOf(n); }
+function readHash() {
+  const h = location.hash.slice(1);
+  let want = h === "thanks" ? DONE : Math.min(Number(h) || 0, LAST);
+  if (want === DONE && step !== DONE && !justSubmitted) want = 0;
+  // 답하지 않은 문항은 건너뛸 수 없음
+  for (let n = 1; n < want && want <= LAST; n++) if (problemOf(n) || endsEarly(n)) { want = n; break; }
+  justSubmitted = false;
+  step = want;
+  if ((location.hash || "#") !== hashOf(want)) history.replaceState(null, "", hashOf(want));  // 주소와 화면을 맞춤
+  render();
+  if (ready) $("title").focus({ preventScroll: true });
+}
+let justSubmitted = false, ready = false;
+
+$("go").addEventListener("click", async () => {
+  clearTimeout(timer);
+  if (step === 0) return go(1);
+  if (step === DONE) return go(0);
+  const problem = problemOf(step);
+  if (problem) {
+    $("error").textContent = problem;
+    [...document.querySelectorAll(".rate")].find((f) => !f.querySelector("input:checked"))?.scrollIntoView({ block: "center" });
+    return;
+  }
+  if (step === LAST || endsEarly(step)) {
+    const btn = $("go");
+    $("error").textContent = "";
+    btn.disabled = $("back").disabled = true;
+    btn.textContent = "보내는 중…";
+    $("main").inert = true;
+    const sent = await submit();
+    btn.disabled = $("back").disabled = false;
+    $("main").inert = false;
+    updateButton();
+    if (!sent) { $("error").textContent = "답변을 보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. 답변은 그대로 있어요."; return; }
+    justSubmitted = true;
+    return go(DONE);
+  }
+  go(step + 1);
+});
+$("back").addEventListener("click", () => go(step - 1));
+window.addEventListener("hashchange", readHash);
+
+// ---------- 돌담과 유채꽃 그리기 ----------
+for (let i = 0; i < LAST; i++) $("wall").append(el("div", { className: "stone" }));
+$("flowers").innerHTML = Array.from({ length: 26 }, (_, i) => {
+  const x = 6 + i * 18.8, y = 290 - ((i * 37) % 23);
+  return `<path d="M${x} 340V${y}" stroke="#5d7f35" stroke-width="2.5"/>` +
+    [[0, -5], [-5, 1], [5, 1], [0, 6]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${y + dy}" r="4.2" fill="#f6c90e"/>`).join("");
+}).join("");
+
+readHash();
+ready = true;
+</script>
+</body>
+</html>
