@@ -65,7 +65,12 @@ thead th { border-top: 0; background: var(--sea-light); color: var(--sea); }
 tbody th { font-weight: 400; color: var(--soft); text-align: left; padding-left: 12px; }
 td .time { font: 700 21px var(--display); }
 
-/* 막차: 감귤색은 여기에만 써요 */
+.note { padding: 12px 16px; border: 1.5px solid var(--tangerine); border-radius: 14px; background: #fff; color: var(--ink); }
+.note b { display: block; }
+.first { background: #fff; border: 2px solid var(--tangerine); border-radius: 20px; padding: 20px; display: grid; gap: 8px; }
+.first h2 { font-size: 25px; }
+
+/* 막차: 감귤색은 막차와 꼭 볼 안내에만 써요 */
 .bus { background: var(--night); color: #fff; border-radius: 20px; padding: 20px; }
 .bus .time { font: 700 84px/1.15 var(--display); color: var(--tangerine); }
 .bus .left { font-size: 20px; font-weight: 700; }
@@ -74,7 +79,7 @@ td .time { font: 700 21px var(--display); }
 .legs li:first-child { border-top: 0; }
 .legs b { display: block; }
 
-nav { display: grid; grid-template-columns: repeat(3, 1fr); flex: none; background: #fff; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+nav { display: grid; grid-template-columns: repeat(4, 1fr); flex: none; background: #fff; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
 nav a { padding: 8px 0 10px; display: grid; justify-items: center; gap: 2px; font-size: 13px; color: var(--soft); text-decoration: none; }
 nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 nav a[aria-current] { color: var(--sea); font-weight: 700; }
@@ -84,6 +89,7 @@ nav a[aria-current] { color: var(--sea); font-weight: 700; }
 .night .bus { background: #0f5357; }
 .night .soft, .night .row a { color: #cfe0dd; }
 .night .say b { color: var(--soft); }
+.night .btn { border-color: #cfe0dd; color: #eef5f3; }
 .night .btn.main { background: var(--sand); border-color: var(--sand); color: var(--night); }
 </style>
 </head>
@@ -93,6 +99,7 @@ nav a[aria-current] { color: var(--sea); font-weight: 700; }
   <nav aria-label="메뉴">
     <a href="#/" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-6v-6h-4v6H4z"/></svg>홈</a>
     <a href="#/compare" data-tab="compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V10l4-3 4 3v10zM13 20V7l4-3 4 3v13z"/></svg>동네</a>
+    <a href="#/trip" data-tab="bus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17V6q0-2 2-2h10q2 0 2 2v11zM5 12h14M7 17v3M17 17v3M8.5 14.5h.01M15.5 14.5h.01"/></svg>버스</a>
     <a href="#/places" data-tab="places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19q4-1 7-9 1-2 3-1t3-1q2 0 3 4 1 5 4 7z"/></svg>갈 곳</a>
   </nav>
 </div>
@@ -278,7 +285,7 @@ function dayKey(plus = 0) { const d = seoul(); d.setDate(d.getDate() + plus); re
 function busState() {
   const bus = myTown()?.bus;
   if (!bus) return { mode: "day" };
-  if (demo) return { mode: demo, left: 42 };
+  if (demo) return { mode: demo, left: demo === "evening" ? 42 : undefined };
   const now = seoul().getHours() * 60 + seoul().getMinutes();
   const left = mins(bus.last) - now;
   if (now < mins(ROUTES[bus.route].first)) return { mode: "early" };
@@ -325,6 +332,9 @@ function art(o) {
 // ---------- 조각 ----------
 const say = (text) => `<div class="say"><svg viewBox="0 0 40 34" aria-hidden="true"><path fill="#5c6367" d="M4 20C3 9 11 3 21 3s17 7 16 17-8 12-17 12S5 30 4 20z"/><g fill="#faf6ef"><circle cx="15" cy="17" r="2.2"/><circle cx="26" cy="17" r="2.2"/></g><path fill="none" stroke="#faf6ef" stroke-width="2" stroke-linecap="round" d="M17 23q3.5 3 7 0"/></svg><p><b>살암이</b>${text}</p></div>`;
 const busNote = (routes) => `<p class="small soft">${routes.map((r) => `${r}번은 ${ROUTES[r].checked} 시간표`).join(", ")}로 적었어요. 더 늦은 다른 버스가 있을 수 있으니 타기 전에 <a href="${BUS_SITE}" target="_blank" rel="noopener">제주버스정보시스템</a>에서 확인해요.</p>`;
+const planToday = () => { const p = load("plan"); return p?.day === dayKey() ? findOreum(p.id) : null; };
+const farNote = `<p class="note"><b>${STOP} 근처가 아닌가요?</b> 이 막차를 타려면 터미널까지 가는 버스부터 확인해야 해요.</p>`;
+const site = `<a class="btn" href="${BUS_SITE}" target="_blank" rel="noopener">버스 시간 찾아볼래요</a>`;
 const back = `<button class="back" data-act="back">← 뒤로</button>`;
 
 // ---------- 1. 홈 ----------
@@ -345,27 +355,32 @@ function home() {
       <section class="bus"><p class="time">${evening ? bus.last : first}</p>
         ${evening ? `<p class="left">${leftText(state.left)}</p>` : ""}
         <p>${bus.route}번, ${STOP}에서 타요.</p></section>
+      ${evening ? farNote : ""}
       <a class="btn main" href="#/trip">타는 곳 볼래요</a>
+      ${evening && planToday() ? `<a class="btn" href="#/trip/${planToday().id}">${planToday().name.ko} 버스 다시 볼래요</a>` : ""}
       <p>${day}은 <a href="#/place/${next.id}"><b>${next.name.ko}</b></a>에 가 볼까요?</p>
       ${busNote([bus.route])}${demoBar}` };
   }
 
-  const o = oreumOf(), planned = load("plan")?.day === dayKey();
+  const o = oreumOf(), planned = !!planToday();
   return { tab: "home", title: "홈", html: `${bar}
     <h1>${planned ? "오늘은 여기 가는 날이에요" : "오늘은 여기 어때요?"}</h1>
-    ${say(planned ? "느긋하게 다녀와요. 막차는 제가 챙길게요." : "혼저옵서예. 천천히 걸어 볼 오름을 하나 골라 봤어요.")}
+    ${say(planned ? "느긋하게 다녀와요. 나서기 전에 오름에서 나오는 버스부터 확인해요." : "혼저옵서예. 천천히 걸어 볼 오름을 하나 골라 봤어요.")}
     <article class="card">${art(o)}<div class="body">
       <h2>${o.name.ko}</h2><p>${o.story.ko}</p>
-      <p class="line small">${!town ? "어느 동네에 살고 있어요? 알려 주면 막차를 챙겨 둘게요."
+      ${planned ? `<a class="go" href="#/place/${o.id}">어떤 곳인지 볼래요</a>` : ""}
+      <p class="line small">${!town ? "어느 동네에 살고 있어요? 알려 주면 집에 오는 막차를 보여 줄게요."
         : bus ? `${STOP}에서 집에 오는 막차는 <b>${bus.last}</b>이에요.` : `${town.name} 막차는 아직 확인하고 있어요.`}</p>
     </div></article>
-    <div class="pair"><a class="btn main" href="#/place/${o.id}">어떤 곳인지 볼래요</a><a class="btn" href="#/places">다른 곳도 볼래요</a></div>
+    <div class="pair">${planned ? `<a class="btn main" href="#/trip/${o.id}">버스 다시 볼래요</a>` : `<a class="btn main" href="#/place/${o.id}">어떤 곳인지 볼래요</a>`}<a class="btn" href="#/places">다른 곳도 볼래요</a></div>
     ${town ? "" : `<a class="btn" href="#/compare">내 동네 정할래요</a>`}
     ${bus ? busNote([bus.route]) : ""}${demoBar}` };
 }
 
 // ---------- 2. 동네 비교 ----------
-function compare() {
+// 주소에 오름이 있으면(#/compare/오름) 동네를 정한 뒤 그 오름의 왕복 버스로 돌아가요.
+function compare(oreumId) {
+  const going = findOreum(oreumId);
   const picked = load("compare") || [];
   const towns = picked.map((id) => TOWNS.find((t) => t.id === id)).filter(Boolean);
   const routes = [...new Set(towns.filter((t) => t.bus).map((t) => t.bus.route))];
@@ -374,12 +389,13 @@ function compare() {
   return { tab: "compare", title: "동네 비교", html: `
     <h1>차 없이 살기에는 어디가 편할까요?</h1>
     ${say(towns.length < 2 ? "마음에 둔 동네를 두세 곳 골라 주세요." : "막차 시간을 나란히 놓아 봤어요. 천천히 골라도 괜찮아요.")}
+    ${going ? `<p>동네를 정하면 <b>${going.name.ko}</b> 버스 화면으로 돌아가요.</p>` : ""}
     <div class="chips" role="group" aria-label="비교할 동네">${TOWNS.map((t) => `<button class="chip" data-act="pick" data-id="${t.id}" aria-pressed="${picked.includes(t.id)}">${t.name}</button>`).join("")}</div>
     <p class="small soft" id="pick-note" role="status">세 곳까지 고를 수 있어요. 지금 ${towns.length}곳 골랐어요.</p>
-    ${towns.length ? `<table><thead><tr><th scope="col">동네</th>${towns.map((t) => `<th scope="col">${t.name}</th>`).join("")}</tr></thead><tbody>
+    ${towns.length ? `<div class="stack">${towns.map((t) => `<button class="btn ${t.id === mine ? "" : "main"}" data-act="live" data-id="${t.id}" data-plus="${going ? going.id : ""}">${t.id === mine ? `지금 ${t.name}에 살고 있어요` : `${t.name}에서 살래요`}</button>`).join("")}</div>
+      <table><thead><tr><th scope="col">동네</th>${towns.map((t) => `<th scope="col">${t.name}</th>`).join("")}</tr></thead><tbody>
       ${row("집에 오는 막차", (b) => `<span class="time">${b.last}</span>`)}${row("타는 버스", (b) => `${b.route}번`)}${row("동네 도착", (b) => `${b.arrive}쯤`)}</tbody></table>
-      <p class="small soft">막차는 ${STOP}에서 떠나는 시간이에요.</p>${routes.length ? busNote(routes) : ""}
-      <div class="stack">${towns.map((t) => `<button class="btn ${t.id === mine ? "" : "main"}" data-act="live" data-id="${t.id}">${t.id === mine ? `지금 ${t.name}에 살고 있어요` : `${t.name}에서 살래요`}</button>`).join("")}</div>` : ""}` };
+      <p class="small soft">막차는 ${STOP}에서 떠나는 시간이에요.</p>${routes.length ? busNote(routes) : ""}` : ""}` };
 }
 
 // ---------- 3. 갈 곳 목록 ----------
@@ -416,35 +432,44 @@ function place(id) {
     <a class="btn" href="#/places/${o.location.area}">다른 곳도 볼래요</a>` };
 }
 
-// ---------- 5. 왕복 버스 ----------
+// ---------- 5. 버스 ----------
+// 오름에서 나오는 막차를 모르는 동안에는 터미널 막차를 크게 쓰지 않아요. 그 시간에 맞추면 오름에서 나오는 버스를 놓칠 수 있어요.
 function trip(id) {
-  const o = id ? findOreum(id) : null;
-  if (id && !o) return missing();
-  const town = myTown(), bus = town?.bus, state = busState();
-  const gone = state.mode === "gone", early = state.mode === "early";
-  const askTown = `${say("어느 동네에 살고 있어요? 알려 주면 막차를 챙겨 둘게요.")}<a class="btn main" href="#/compare">내 동네 정할래요</a>`;
-  const card = !bus ? "" : `<section class="bus"><h2>${!o && gone ? "내일 첫차" : !o && early ? "오늘 첫차" : `${town.name} 가는 막차`}</h2>
-    <p class="time">${!o && (gone || early) ? ROUTES[bus.route].first : bus.last}</p>
-    <p>${bus.route}번, ${STOP}에서 타요.</p>${o || !(gone || early) ? `<p>동네에는 ${bus.arrive}쯤 도착해요.</p>` : ""}</section>`;
-  const site = `<a class="btn" href="${BUS_SITE}" target="_blank" rel="noopener">버스 시간 찾아볼래요</a>`;
-
-  if (!o) return { tab: "home", title: "타는 곳", html: `${back}<h1>${STOP}에서 타요</h1>
-    ${!town ? askTown : bus ? `${card}${busNote([bus.route])}` : say(`${town.name} 막차는 아직 확인하고 있어요. 제주버스정보시스템에서 볼 수 있어요.`)}${site}<a class="btn" href="#/">홈으로 갈래요</a>` };
-
-  return { tab: "places", title: `${o.name.ko} 왕복 버스`, html: `${back}
-    <h1>${gone ? `${o.name.ko}, 내일 가 볼까요?` : `${o.name.ko}, 잘 다녀와요`}</h1>
-    ${!town ? askTown : `
-      ${say(gone ? "지금 나서면 돌아올 버스가 없어요. 내일 일찍 가 볼까요?"
-        : bus ? `${STOP}에서 타는 막차만 챙겨 뒀어요. 오름을 오가는 버스는 떠나기 전에 함께 확인해요.` : `${town.name} 막차는 아직 확인하고 있어요. 떠나기 전에 함께 확인해요.`)}
-      ${card}
+  if (!id) return lastBus();
+  const o = findOreum(id);
+  if (!o) return missing();
+  const town = myTown(), bus = town?.bus, gone = busState().mode === "gone";
+  const planned = !gone && planToday()?.id === o.id;
+  return { tab: "bus", title: `${o.name.ko} 왕복 버스`, html: `${back}
+    <h1>${gone ? `${o.name.ko}, 내일 가 볼까요?` : `${o.name.ko} 다녀오는 버스`}</h1>
+    ${!town ? `${say("어느 동네에 살고 있어요? 알려 주면 집에 오는 막차를 보여 줄게요.")}<a class="btn main" href="#/compare/${o.id}">내 동네 정할래요</a>` : `
+      ${gone ? say("지금 나서면 돌아올 버스가 없어요. 내일 일찍 가 볼까요?") : ""}
+      <section class="first"><h2>오름에서 나오는 막차부터 확인해요</h2>
+        <p>${o.name.ko}에서 떠나는 버스 시간은 아직 확인하지 못했어요. 나서기 전에 꼭 찾아봐요.</p>
+        <a class="btn main" href="${BUS_SITE}" target="_blank" rel="noopener">버스 시간 찾아볼래요</a></section>
       <ul class="legs">
-        <li><b>가는 버스: ${town.name} → ${o.name.ko}</b><span class="soft">시간과 정류장을 아직 확인하지 못했어요.</span></li>
-        <li><b>돌아오는 버스: ${o.name.ko} → ${bus ? STOP : town.name}</b><span class="soft">시간과 정류장을 아직 확인하지 못했어요.</span></li>
+        <li><b>가는 버스: ${town.name} → ${o.name.ko}</b><span class="soft">시간과 정류장 확인 중</span></li>
+        <li><b>돌아오는 버스: ${o.name.ko} → ${bus ? STOP : town.name}</b><span class="soft">시간과 정류장 확인 중</span></li>
+        ${bus ? `<li><b>터미널에서 집으로: ${STOP} → ${town.name}</b>${bus.route}번 막차 ${bus.last}<br><span class="soft">오름이 아니라 터미널에서 떠나는 시간이에요.</span></li>` : ""}
       </ul>
-      ${site}
-      <button class="btn main" data-act="plan" data-id="${o.id}" data-plus="${gone ? 1 : 0}">${gone ? "내일 갈 곳으로 둘래요" : "오늘 여기 다녀올래요"}</button>
+      ${planned ? `<p>오늘 가기로 한 곳이에요.</p><a class="btn" href="#/">홈으로 갈래요</a>`
+        : `<button class="btn" data-act="plan" data-id="${o.id}" data-plus="${gone ? 1 : 0}">${gone ? "내일 갈 곳으로 둘래요" : "오늘 여기 다녀올래요"}</button>`}
       ${bus ? busNote([bus.route]) : ""}`}
     <a class="btn" href="#/places">다른 곳도 볼래요</a>` };
+}
+// 아래쪽 메뉴의 "버스": 제주버스터미널에서 집에 오는 막차
+function lastBus() {
+  const town = myTown(), bus = town?.bus, { mode, left } = busState();
+  const first = mode === "gone" || mode === "early", go = planToday();
+  const again = go ? `<a class="btn main" href="#/trip/${go.id}">${go.name.ko} 버스 다시 볼래요</a>` : "";
+  return { tab: "bus", title: "버스", html: `
+    <h1>${first ? `${mode === "gone" ? "내일" : "오늘"} 첫차` : "오늘의 막차"}</h1>
+    ${!town ? `${say("어느 동네에 살고 있어요? 알려 주면 집에 오는 막차를 보여 줄게요.")}<a class="btn main" href="#/compare">내 동네 정할래요</a>`
+      : !bus ? `${say(`${town.name} 막차는 아직 확인하고 있어요. 제주버스정보시스템에서 볼 수 있어요.`)}${again}${site}`
+      : `<section class="bus"><h2>${STOP} → ${town.name}</h2><p class="time">${first ? ROUTES[bus.route].first : bus.last}</p>
+          ${!first && left !== undefined ? `<p class="left">${leftText(left)}</p>` : ""}
+          <p>${bus.route}번, ${STOP}에서 타요.</p>${first ? "" : `<p>동네에는 ${bus.arrive}쯤 도착해요.</p>`}</section>
+        ${first ? "" : farNote}${again}${busNote([bus.route])}${site}`}` };
 }
 
 const missing = () => ({ tab: "", title: "없는 화면", html: `<h1>길을 잘못 들었어요</h1>${say("괜찮아요. 홈에서 다시 시작해요.")}<a class="btn main" href="#/">홈으로 갈래요</a>` });
@@ -475,7 +500,12 @@ const ACTS = {
     render();
     view.querySelector(`[data-act="pick"][data-id="${id}"]`).focus({ preventScroll: true });
   },
-  live(id) { save("town", id); demo = ""; location.hash = "#/"; },
+  live(id, oreumId) {
+    save("town", id); demo = "";
+    if (!oreumId) location.hash = "#/";
+    else if (moved) history.back(); // 보던 왕복 버스 화면으로
+    else location.replace("#/trip/" + oreumId);
+  },
   plan(id, plus) { save("plan", { id, day: dayKey(Number(plus)) }); location.hash = "#/"; },
 };
 view.addEventListener("click", (e) => {
