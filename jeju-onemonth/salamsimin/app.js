@@ -227,7 +227,8 @@ function townCard(town, { rank, reasons, total, housing } = {}) {
     </article>`;
 }
 
-// ---------- 홈: 낮에는 갈 곳, 저녁에는 막차 (docs/콘셉트.md) ----------
+// ---------- 홈: 낮에는 갈 곳, 저녁에는 막차 (docs/콘셉트.md, 문구는 docs/스토리.md) ----------
+// 안내는 살암이의 말, 버튼은 쓰는 사람의 말, 장소 추천은 주민의 말로 써요.
 const EVENING_MINUTES = 120; // 막차 2시간 전부터 저녁 화면
 let demoMode = "";           // 시연용: "" | "day" | "evening" | "gone"
 
@@ -253,41 +254,51 @@ function leftText(left) {
   const h = Math.floor(left / 60), m = left % 60;
   return `${[h && `${h}시간`, m && `${m}분`].filter(Boolean).join(" ")} 남았어요`;
 }
+function eveningText(left) {
+  return left <= 0 ? "막차가 지금 출발해요." : `슬슬 돌아갈 시간이에요. 막차까지 ${leftText(left)}.`;
+}
 function placeOfDay(date, plus = 0) {
   const n = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000) + plus;
   return PLACES[n % PLACES.length];
 }
 
-const PLACE_ART = `<svg class="place-art" viewBox="0 0 320 112" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#d9ebe7" d="M0 0h320v112H0z"/><path fill="#b5d6cf" d="M0 78q70-50 130-14 50-48 190-4v52H0z"/><path fill="#8fc0b8" d="M120 112q60-66 120-30 40 8 80 30z"/><path fill="#5c6367" d="M0 100h320v12H0z"/><path stroke="#faf6ef" stroke-width="2" d="M0 100h320M34 100v12M82 100v12M141 100v12M190 100v12M238 100v12M287 100v12"/></svg>`;
+const ART_PARTS = {
+  house: `<path fill="#fff" d="M112 54h96v46h-96z"/><path fill="#0b7476" d="m102 56 14-22h88l14 22z"/><path fill="#0a3f42" d="M124 68h18v32h-18z"/><path fill="#f7dfb9" d="M154 66h42v20h-42z"/>`,
+  sea: `<path fill="#0b7476" d="M0 80q20-6 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0v20H0z"/><path fill="none" stroke="#faf6ef" stroke-width="2" d="M30 90q10-4 20 0t20 0M150 89q10-4 20 0t20 0M250 92q10-4 20 0t20 0"/>`,
+};
+function placeArt(kind) {
+  return `<svg class="place-art" viewBox="0 0 320 112" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#d9ebe7" d="M0 0h320v112H0z"/><path fill="#b5d6cf" d="M0 78q70-50 130-14 50-48 190-4v52H0z"/>${ART_PARTS[kind] || ""}<path fill="#5c6367" d="M0 100h320v12H0z"/><path stroke="#faf6ef" stroke-width="2" d="M0 100h320M34 100v12M82 100v12M141 100v12M190 100v12M238 100v12M287 100v12"/></svg>`;
+}
 const SALAMI = `<p class="salami"><svg viewBox="0 0 40 34" aria-hidden="true"><path fill="#5c6367" d="M4 20C3 9 11 3 21 3s17 7 16 17-8 12-17 12S5 30 4 20z"/><g fill="#faf6ef"><circle cx="15" cy="17" r="2.2"/><circle cx="26" cy="17" r="2.2"/></g><path fill="none" stroke="#faf6ef" stroke-width="2" stroke-linecap="round" d="M17 23q3.5 3 7 0"/></svg>살암이</p>`;
 
 function homeTop(town, bus, state, now) {
-  const say = (text) => `<div class="say">${SALAMI}<p class="bubble">${text}</p></div>`;
+  const say = (text) => `<div class="say">${SALAMI}<p class="bubble" id="salami-text">${text}</p></div>`;
 
   if (state.mode === "day") {
     const place = placeOfDay(now);
-    const back = !town ? `<label for="my-town-select">내 동네를 정하면 막차를 알려 줄게요</label>`
-      : bus ? `${BUS_STOP}에서 돌아올 막차 <b>${bus.last}</b>`
-      : `${town.name}의 막차 시간은 아직 확인하고 있어요`;
+    const back = !town ? `어느 동네에 살고 있어요? 알려 주면 막차를 챙겨 둘게요. <button type="button" class="text-btn" data-pick-town>내 동네 정할래요</button>`
+      : bus ? `${BUS_STOP}에서 돌아올 막차는 <b>${bus.last}</b>이에요.`
+      : `${town.name} 막차는 아직 확인하고 있어요.`;
     return `
-      ${say("혼저옵서예. 오늘은 여기 어때요?")}
+      <h1 class="home-title">오늘은 여기 어때요?</h1>
+      ${say("혼저옵서예. 동네 주민이 추천해 준 곳이에요.")}
       <article class="home-card">
-        ${PLACE_ART}
+        ${placeArt(place.art)}
         <div class="home-card-body">
-          <h1>${place.name} <span class="example">예시</span></h1>
-          <p class="muted">"${place.why}"<br/>제주 주민의 추천</p>
+          <h2>${place.name} <span class="example">예시</span></h2>
+          <p class="muted">"${place.why}"</p>
           <p class="home-sub">${back}</p>
         </div>
       </article>
       <div class="btn-row home-btns">
-        <a class="btn btn-primary" href="#/soon/장소 자세히">자세히 보기</a>
-        <a class="btn btn-ghost" href="#/soon/갈 곳 목록">다른 곳 보기</a>
+        <a class="btn btn-primary" href="#/place/${place.id}">어떤 곳인지 볼래요</a>
+        <a class="btn btn-ghost" href="#/soon/갈 곳 목록">다른 곳도 볼래요</a>
       </div>`;
   }
 
   const route = BUS_ROUTES[bus.route];
   const evening = state.mode === "evening";
-  const text = { evening: "슬슬 돌아갈 시간이에요.", gone: "오늘 버스는 끝났어요. 내일 첫차 시간을 알려 줄게요.", early: "아직 버스가 없는 시간이에요. 첫차 시간을 알려 줄게요." }[state.mode];
+  const text = { evening: eveningText(state.left), gone: `오늘 버스는 끝났어요. 내일 첫차는 ${route.first}이에요.`, early: `아직 버스가 없는 시간이에요. 첫차는 ${route.first}이에요.` }[state.mode];
   const title = { evening: "막차", gone: "내일 첫차", early: "오늘 첫차" }[state.mode];
   return `
     ${say(text)}
@@ -296,11 +307,11 @@ function homeTop(town, bus, state, now) {
         <h1>${town.name} 가는 ${title}</h1>
         <p class="bus-time">${evening ? bus.last : route.first}</p>
         ${evening ? `<p class="bus-left" id="bus-left">${leftText(state.left)}</p>` : ""}
-        <p class="home-sub">${bus.route}번, ${BUS_STOP}에서 타요${evening ? `<br/>${bus.arrive}쯤 도착해요` : ""}</p>
+        <p class="home-sub">${bus.route}번, ${BUS_STOP}에서 타요.${evening ? `<br/>${bus.arrive}쯤 도착해요.` : ""}</p>
       </div>
     </article>
-    <div class="btn-row home-btns"><a class="btn btn-primary" href="#/soon/왕복 버스">타는 곳 보기</a></div>
-    <p class="tomorrow">${state.mode === "early" ? "오늘" : "내일"} 가 볼 곳: <b>${placeOfDay(now, state.mode === "early" ? 0 : 1).name}</b> <span class="example">예시</span></p>`;
+    <div class="btn-row home-btns"><a class="btn btn-primary" href="#/soon/왕복 버스">타는 곳 볼래요</a></div>
+    <p class="tomorrow">${state.mode === "early" ? "오늘은" : "내일은"} <b>${placeOfDay(now, state.mode === "early" ? 0 : 1).name}</b>에 가 볼까요? <span class="example">예시</span></p>`;
 }
 
 // 홈을 켜 둔 동안 남은 시간을 고치고, 낮과 저녁이 바뀌면 다시 그려요
@@ -312,7 +323,10 @@ setInterval(() => {
   const state = homeState(town && LAST_BUS[town.id], now.getHours() * 60 + now.getMinutes());
   if (state.mode !== homeMode) { renderHome(); return; }
   const el = document.getElementById("bus-left");
-  if (el) el.textContent = leftText(state.left);
+  if (el) {
+    el.textContent = leftText(state.left);
+    document.getElementById("salami-text").textContent = eveningText(state.left);
+  }
 }, 15000);
 
 // ---------- 화면 ----------
@@ -406,10 +420,41 @@ function renderHome() {
     renderHome();
     window.scrollTo(0, 0);
   }));
+  view.querySelector("[data-pick-town]")?.addEventListener("click", () => {
+    const select = view.querySelector("#my-town-select");
+    select.focus();
+    try { select.showPicker(); } catch { /* 목록을 바로 열 수 없는 브라우저 */ }
+  });
   view.querySelector("#my-town-select").addEventListener("change", (e) => {
     store.set("myTown", e.target.value);
     renderHome();
   });
+}
+
+function renderPlace(id) {
+  setActiveTab("home");
+  const i = PLACES.findIndex((p) => p.id === id);
+  if (i < 0) { renderNotFound(); return; }
+  const place = PLACES[i];
+  const next = PLACES[(i + 1) % PLACES.length];
+  view.innerHTML = `
+    <div class="narrow">
+      <a class="back-link" href="#/">← 홈으로</a>
+      <article class="home-card place-detail">
+        ${placeArt(place.art)}
+        <div class="home-card-body">
+          <h1>${place.name} <span class="example">예시</span></h1>
+          <blockquote>"${place.why} ${place.more}"</blockquote>
+          <p class="muted">추천한 사람: ${place.who}</p>
+          <dl>
+            <div><dt>가기 좋은 때</dt><dd>${place.when}</dd></div>
+          </dl>
+          <p class="home-sub">가까운 정류장에서 걸어서 ${place.walk}분이면 닿아요.</p>
+        </div>
+      </article>
+      <a class="btn btn-ghost btn-block" href="#/place/${next.id}">다른 곳도 볼래요</a>
+      <p class="pending-note">※ 화면을 보여 주려고 지어낸 장소와 추천이에요. 제주 주민에게 추천받은 곳으로 바꿀 거예요.</p>
+    </div>`;
 }
 
 function renderTest(step = 0) {
@@ -734,7 +779,6 @@ function renderSoon(name) {
   const notes = {
     "지도": ["map", "🗺️", "생활 지도는 사이클 2에서 만들어요."],
     "갈 곳 목록": ["home", "🌿", "제주 주민에게 추천받은 곳을 모아서 보여 줄 거예요."],
-    "장소 자세히": ["home", "🌿", "추천한 이유와 가까운 정류장을 보여 줄 거예요."],
     "왕복 버스": ["home", "🚌", "타는 곳, 가는 버스, 돌아올 막차를 보여 줄 거예요."],
   };
   const [tab, icon, note] = notes[name] || ["guide", "📖", "가이드 콘텐츠는 사이클 3에서 채워요."];
@@ -764,6 +808,7 @@ function router() {
     case "": renderHome(); break;
     case "test": answers = []; renderTest(0); break;
     case "result": renderResult(); break;
+    case "place": renderPlace(param); break;
     case "towns": renderTowns(); break;
     case "town": renderTown(param); break;
     case "compare": renderCompare(); break;
