@@ -305,12 +305,19 @@ const LAST_BUS = {
 };
 
 // ---------- 오늘의 추천 장소 ----------
+// town: 장소가 있는 동네. 추천이 없는 동네는 갈 곳 목록에서 안내 문구가 나와요.
 // ⚠️ 모두 지어낸 예시예요. 제주 주민에게 추천받은 곳으로 바꿔야 해요.
 const PLACES = [
-  { id: "bookshop", art: "house", name: "동네 책방", why: "혼자 앉아 있기 좋아요.",
+  { id: "bookshop", town: "daejeong", kind: "책방", art: "house", name: "동네 책방", why: "혼자 앉아 있기 좋아요.",
     who: "10년째 사는 주민", more: "창가 자리에 앉으면 아무도 재촉하지 않아요. 비 오는 날에 자주 가요.", when: "비 오는 날 오후", walk: 5 },
-  { id: "seaside", art: "sea", name: "바닷가 산책길", why: "바람이 잔잔한 아침에 걷기 좋아요.",
+  { id: "seaside", town: "daejeong", kind: "산책길", art: "sea", name: "바닷가 산책길", why: "바람이 잔잔한 아침에 걷기 좋아요.",
     who: "아침마다 걷는 주민", more: "길이 평평해서 천천히 걷기 편해요. 중간에 쉬어 갈 의자도 있어요.", when: "바람이 잔잔한 아침", walk: 8 },
-  { id: "noodle", art: "house", name: "국수 파는 작은 식당", why: "혼자 가도 편하게 먹을 수 있어요.",
+  { id: "noodle", town: "daejeong", kind: "식당", art: "house", name: "국수 파는 작은 식당", why: "혼자 가도 편하게 먹을 수 있어요.",
     who: "근처에서 일하는 주민", more: "혼자 앉는 자리가 따로 있어요. 점심때가 지나면 한가해요.", when: "점심때가 지난 오후", walk: 3 },
+  { id: "teahouse", town: "hamdeok", kind: "찻집", art: "house", name: "창이 넓은 찻집", why: "말없이 바다만 봐도 괜찮은 곳이에요.",
+    who: "옆 골목에 사는 주민", more: "차 한 잔을 시켜 놓고 오래 앉아 있어도 눈치 주지 않아요.", when: "해가 기우는 오후", walk: 6 },
+  { id: "eastwalk", town: "hamdeok", kind: "산책길", art: "sea", name: "모래밭 옆 오솔길", why: "저녁 먹고 한 바퀴 돌기 좋아요.",
+    who: "강아지와 걷는 주민", more: "짧은 길이라 처음 온 날에도 부담이 없어요.", when: "저녁 먹기 전", walk: 4 },
+  { id: "bakery", town: "sehwa", kind: "빵집", art: "house", name: "아침에 여는 빵집", why: "갓 구운 빵 냄새에 하루가 시작돼요.",
+    who: "매주 들르는 주민", more: "작은 가게라 늦게 가면 남은 빵이 없을 때도 있어요.", when: "이른 아침", walk: 5 },
 ];

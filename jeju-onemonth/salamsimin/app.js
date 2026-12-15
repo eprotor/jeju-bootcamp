@@ -257,9 +257,12 @@ function leftText(left) {
 function eveningText(left) {
   return left <= 0 ? "막차가 지금 출발해요." : `슬슬 돌아갈 시간이에요. 막차까지 ${leftText(left)}.`;
 }
+// 내 동네에 추천이 있으면 그중에서, 없으면 전체에서 하루에 한 곳
 function placeOfDay(date, plus = 0) {
+  const mine = PLACES.filter((p) => p.town === getMyTown()?.id);
+  const list = mine.length ? mine : PLACES;
   const n = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000) + plus;
-  return PLACES[n % PLACES.length];
+  return list[n % list.length];
 }
 
 const ART_PARTS = {
@@ -292,7 +295,7 @@ function homeTop(town, bus, state, now) {
       </article>
       <div class="btn-row home-btns">
         <a class="btn btn-primary" href="#/place/${place.id}">어떤 곳인지 볼래요</a>
-        <a class="btn btn-ghost" href="#/soon/갈 곳 목록">다른 곳도 볼래요</a>
+        <a class="btn btn-ghost" href="#/places">다른 곳도 볼래요</a>
       </div>`;
   }
 
@@ -431,19 +434,56 @@ function renderHome() {
   });
 }
 
+// 갈 곳 목록: 주소에 동네가 없으면 내 동네, 내 동네도 없으면 전체
+function renderPlaces(townId) {
+  setActiveTab("home");
+  const id = townId || getMyTown()?.id || "all";
+  const town = findTown(id);
+  if (id !== "all" && !town) { renderNotFound(); return; }
+  const list = town ? PLACES.filter((p) => p.town === id) : PLACES;
+  view.innerHTML = `
+    <button class="back-link" style="margin-top:0" onclick="history.back()">← 뒤로</button>
+    <h1 class="home-title">${town ? "이 동네 사람들은 여기 가요" : "동네 사람들은 여기 가요"}</h1>
+    <div class="my-town places-town">
+      <label for="places-town-select">동네</label>
+      <select id="places-town-select">
+        <option value="all">모든 동네</option>
+        ${NEIGHBORHOODS.map((t) => `<option value="${t.id}" ${t.id === id ? "selected" : ""}>${t.name}</option>`).join("")}
+      </select>
+    </div>
+    ${list.length ? `
+      <div class="say">${SALAMI}<p class="bubble">주민이 평소에 가는 곳만 모았어요.</p></div>
+      <div class="card-grid places">
+        ${list.map((p) => `
+          <a class="home-card place-link" href="#/place/${p.id}">
+            ${placeArt(p.art)}
+            <div class="home-card-body">
+              <h2>${p.name} <span class="example">예시</span></h2>
+              <p class="muted">${town ? "" : `${findTown(p.town).name} · `}${p.kind}</p>
+              <p>"${p.why}"</p>
+              <p class="muted">가까운 정류장에서 걸어서 ${p.walk}분</p>
+              <span class="place-go">어떤 곳인지 볼래요</span>
+            </div>
+          </a>`).join("")}
+      </div>
+      <p class="pending-note">※ 화면을 보여 주려고 지어낸 장소와 추천이에요. 제주 주민에게 추천받은 곳으로 바꿀 거예요.</p>`
+    : `<div class="say">${SALAMI}<p class="bubble">이 동네는 아직 추천을 모으고 있어요. 옆 동네부터 가 볼까요?</p></div>`}
+    ${town ? `<a class="btn ${list.length ? "btn-ghost" : "btn-primary"} places-all" href="#/places/all">다른 동네도 볼래요</a>` : ""}`;
+  view.querySelector("#places-town-select").addEventListener("change", (e) => { location.hash = `#/places/${e.target.value}`; });
+}
+
 function renderPlace(id) {
   setActiveTab("home");
-  const i = PLACES.findIndex((p) => p.id === id);
-  if (i < 0) { renderNotFound(); return; }
-  const place = PLACES[i];
-  const next = PLACES[(i + 1) % PLACES.length];
+  const place = PLACES.find((p) => p.id === id);
+  if (!place) { renderNotFound(); return; }
   view.innerHTML = `
     <div class="narrow">
-      <a class="back-link" href="#/">← 홈으로</a>
+      <button class="back-link" style="margin-top:0" onclick="history.back()">← 뒤로</button>
       <article class="home-card place-detail">
         ${placeArt(place.art)}
         <div class="home-card-body">
           <h1>${place.name} <span class="example">예시</span></h1>
+          <p class="muted">${findTown(place.town).name} · ${place.kind}</p>
           <blockquote>"${place.why} ${place.more}"</blockquote>
           <p class="muted">추천한 사람: ${place.who}</p>
           <dl>
@@ -452,7 +492,7 @@ function renderPlace(id) {
           <p class="home-sub">가까운 정류장에서 걸어서 ${place.walk}분이면 닿아요.</p>
         </div>
       </article>
-      <a class="btn btn-ghost btn-block" href="#/place/${next.id}">다른 곳도 볼래요</a>
+      <a class="btn btn-ghost btn-block" href="#/places/${place.town}">다른 곳도 볼래요</a>
       <p class="pending-note">※ 화면을 보여 주려고 지어낸 장소와 추천이에요. 제주 주민에게 추천받은 곳으로 바꿀 거예요.</p>
     </div>`;
 }
@@ -778,7 +818,6 @@ function renderGuide(id) {
 function renderSoon(name) {
   const notes = {
     "지도": ["map", "🗺️", "생활 지도는 사이클 2에서 만들어요."],
-    "갈 곳 목록": ["home", "🌿", "제주 주민에게 추천받은 곳을 모아서 보여 줄 거예요."],
     "왕복 버스": ["home", "🚌", "타는 곳, 가는 버스, 돌아올 막차를 보여 줄 거예요."],
   };
   const [tab, icon, note] = notes[name] || ["guide", "📖", "가이드 콘텐츠는 사이클 3에서 채워요."];
@@ -808,6 +847,7 @@ function router() {
     case "": renderHome(); break;
     case "test": answers = []; renderTest(0); break;
     case "result": renderResult(); break;
+    case "places": renderPlaces(param); break;
     case "place": renderPlace(param); break;
     case "towns": renderTowns(); break;
     case "town": renderTown(param); break;
