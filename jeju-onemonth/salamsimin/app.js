@@ -186,7 +186,7 @@ function updateBadge() {
   badge.hidden = n === 0;
   badge.textContent = n;
 }
-function toast(message) {
+function toast(message, ms = 1600) {
   let el = document.querySelector(".toast");
   if (!el) {
     el = document.createElement("div");
@@ -197,7 +197,7 @@ function toast(message) {
   el.textContent = message;
   el.classList.add("show");
   clearTimeout(el._timer);
-  el._timer = setTimeout(() => el.classList.remove("show"), 1600);
+  el._timer = setTimeout(() => el.classList.remove("show"), ms);
 }
 function findTown(id) { return NEIGHBORHOODS.find((t) => t.id === id); }
 function setActiveTab(tab) {
@@ -658,66 +658,100 @@ function renderTown(id) {
   `;
 }
 
+// 동네 비교: 막차와 집값을 먼저 보여 주고, 나머지는 접어 둬요 (문구는 docs/스토리.md)
+let compareOpen = false;
+function pickTown(id) {
+  const town = findTown(id);
+  store.set("myTown", id);
+  location.hash = "#/";
+  toast(LAST_BUS[id]
+    ? `${town.name}에 온 걸 환영해요. 이제 막차는 제가 챙길게요.`
+    : `${town.name}에 온 걸 환영해요. 막차는 아직 확인하고 있어요.`, 4000);
+}
 function renderCompare() {
   setActiveTab("compare");
   const towns = getCompare().map(findTown).filter(Boolean);
+  const title = `<h1 class="home-title">차 없이 살기에는 어디가 편할까요?</h1>`;
 
   if (towns.length === 0) {
     view.innerHTML = `
-      <h1>동네 비교</h1>
-      <div class="empty">
-        <div class="icon">⚖️</div>
-        <p>아직 담은 동네가 없어요.<br/>동네 카드에서 <b>+ 비교</b>를 눌러 최대 ${MAX_COMPARE}곳까지 담아 보세요.</p>
-        <a class="btn btn-primary" href="#/towns">동네 둘러보기</a>
-      </div>`;
+      ${title}
+      <div class="say compare-say">${SALAMI}<p class="bubble">마음에 둔 동네를 두세 곳 골라 주세요. 동네 카드에서 <b>+ 비교</b>를 누르면 여기에 담겨요.</p></div>
+      <a class="btn btn-primary" href="#/towns">동네 둘러볼래요</a>`;
     return;
   }
 
-  const rows = Object.entries(TRAITS).map(([key, t]) => {
-    const values = towns.map((town) => town.scores[key]);
-    const max = Math.max(...values);
-    const showBest = towns.length > 1 && values.some((v) => v !== max);
-    return `<tr><td>${t.label}</td>${values.map((v) => `<td class="${showBest && v === max ? "best" : ""}">${v}</td>`).join("")}</tr>`;
-  }).join("");
+  // 값이 서로 다를 때만 가장 좋은 칸에 ★. values의 null은 아직 모르는 값
+  const row = (label, values, show, better = Math.max) => {
+    const known = values.filter((v) => v !== null);
+    const best = better(...known);
+    const showBest = known.some((v) => v !== best);
+    return `<tr><td>${label}</td>${values.map((v, i) => `<td class="${showBest && v === best ? "best" : ""}">${show(v, i)}</td>`).join("")}</tr>`;
+  };
+  const plain = (label, show) => `<tr><td>${label}</td>${towns.map((t) => `<td>${show(t)}</td>`).join("")}</tr>`;
+  const head = `<thead><tr><th>동네</th>${towns.map((t) => `<th><a href="#/town/${t.id}">${t.name}</a></th>`).join("")}</tr></thead>`;
+
+  const buses = towns.map((t) => LAST_BUS[t.id] || null);
+  const routes = [...new Set(buses.filter(Boolean).map((b) => b.route))];
+  const myId = getMyTown()?.id;
 
   view.innerHTML = `
-    <h1>동네 비교</h1>
-    <p class="muted">${towns.length}곳을 나란히 비교해요. ★는 그 항목에서 가장 좋은 동네예요.</p>
+    ${title}
+    <div class="say compare-say">${SALAMI}<p class="bubble">${towns.length > 1
+      ? "막차 시간과 집값을 나란히 놓아 봤어요. 천천히 골라도 괜찮아요."
+      : "한 곳을 더 담으면 나란히 볼 수 있어요. 천천히 골라도 괜찮아요."}</p></div>
     <table class="compare-table">
-      <thead><tr><th>항목</th>${towns.map((t) => `<th><a href="#/town/${t.id}">${t.name}</a></th>`).join("")}</tr></thead>
+      ${head}
       <tbody>
-        <tr><td>권역</td>${towns.map((t) => `<td>${t.region}</td>`).join("")}</tr>
-        <tr><td>일출/노을</td>${towns.map((t) => `<td>${t.view}</td>`).join("")}</tr>
-        <tr><td>일반 월세 (실거래가 중간값)</td>${towns.map((t) => `<td>${rentLoading ? "…" : (rentText(rentOf(t.id)) || "—")}</td>`).join("")}</tr>
-        <tr><td>매물 많은 집</td>${towns.map((t) => `<td>${housingOf(t).filter((h) => h.supply === 3).map((h) => HOUSING_TYPES[h.type].label).join(", ") || "—"}</td>`).join("")}</tr>
-        ${(() => {
-          const mins = towns.map(minPrice);
-          const low = Math.min(...mins);
-          const showBest = towns.length > 1 && mins.some((v) => v !== low);
-          return `<tr><td>한 달 집값 (최저)</td>${mins.map((v) => `<td class="${showBest && v === low ? "best" : ""}">월 ${v}만 원~</td>`).join("")}</tr>`;
-        })()}
-        ${Object.keys(HOUSING_TYPES).map((type) => {
-          const cells = towns.map((t) => housingOf(t).find((h) => h.type === type));
-          if (cells.every((c) => !c)) return "";
-          return `<tr><td>${HOUSING_TYPES[type].icon} ${HOUSING_TYPES[type].label}</td>${cells.map((c) => `<td>${c ? `${c.price[0]}~${c.price[1]}만` : "—"}</td>`).join("")}</tr>`;
-        }).join("")}
-        ${rows}
+        ${row("집에 오는 막차", buses.map((b) => b && toMinutes(b.last)), (v, i) => buses[i] ? `<b class="last-time">${buses[i].last}</b>` : "확인 중")}
+        ${plain("타는 버스", (t) => LAST_BUS[t.id] ? `${LAST_BUS[t.id].route}번` : "확인 중")}
+        ${plain("동네 도착", (t) => LAST_BUS[t.id] ? `${LAST_BUS[t.id].arrive}쯤` : "확인 중")}
+        ${row("한 달 집값", towns.map(minPrice), (v) => `월 ${v}만 원부터`, Math.min)}
+        ${plain("일반 월세", (t) => rentLoading ? "…" : (rentText(rentOf(t.id)) || "—"))}
       </tbody>
     </table>
-    <p class="pending-note">※ 5점 만점 · 동네 점수와 한 달 살기 가격은 조사 전 임시 값</p>
+    <p class="pending-note">${towns.length > 1 ? "★는 그 줄에서 막차가 가장 늦거나 집값이 가장 낮은 동네예요.<br/>" : ""}${routes.length
+      ? `※ 막차는 ${BUS_STOP}에서 떠나는 시간이에요. ${routes.map((r) => `${r}번 시간표(${BUS_ROUTES[r].checked} 시행)`).join(", ")}만 본 값이라 더 늦은 다른 버스가 있을 수 있어요. <a href="https://bus.jeju.go.kr/" target="_blank" rel="noopener">제주버스정보시스템</a>에서 확인하세요.<br/>` : ""}※ 한 달 집값은 조사 전 임시 값이에요.</p>
     ${rentSourceNote(towns)}
+
+    <h2>마음이 가는 동네가 있나요?</h2>
+    <div class="pick-list">
+      ${towns.map((t) => t.id === myId
+        ? `<p class="pick-mine">지금은 <b>${t.name}</b>에 살고 있어요.</p>`
+        : `<button class="btn btn-primary btn-block" data-pick="${t.id}">${t.name}에서 살래요</button>`).join("")}
+    </div>
+
+    <details class="compare-more" ${compareOpen ? "open" : ""}>
+      <summary>집 종류와 동네 분위기도 볼래요</summary>
+      <table class="compare-table">
+        ${head}
+        <tbody>
+          ${plain("권역", (t) => t.region)}
+          ${plain("일출/노을", (t) => t.view)}
+          ${plain("매물 많은 집", (t) => housingOf(t).filter((h) => h.supply === 3).map((h) => HOUSING_TYPES[h.type].label).join(", ") || "—")}
+          ${Object.keys(HOUSING_TYPES).map((type) => {
+            const cells = towns.map((t) => housingOf(t).find((h) => h.type === type));
+            return cells.every((h) => !h) ? "" : `<tr><td>${HOUSING_TYPES[type].label}</td>${cells.map((h) => `<td>${h ? `${h.price[0]}~${h.price[1]}만` : "—"}</td>`).join("")}</tr>`;
+          }).join("")}
+          ${Object.entries(TRAITS).map(([key, trait]) => row(trait.label, towns.map((t) => t.scores[key]), (v) => v)).join("")}
+        </tbody>
+      </table>
+      <p class="pending-note">★는 그 줄에서 점수가 가장 높은 동네예요.<br/>※ 5점 만점 · 동네 점수와 한 달 살기 가격은 조사 전 임시 값이에요.</p>
+    </details>
+
     <div class="btn-row">
-      ${towns.length < MAX_COMPARE ? `<a class="btn btn-primary" href="#/towns">+ 동네 더 담기</a>` : ""}
-      <button class="btn btn-ghost" data-clear>비교 목록 비우기</button>
+      ${towns.length < MAX_COMPARE ? `<a class="btn btn-ghost" href="#/towns">다른 동네도 담을래요</a>` : ""}
+      <button class="btn btn-ghost" data-clear>목록 비울래요</button>
     </div>
   `;
+  view.querySelectorAll("[data-pick]").forEach((b) => b.addEventListener("click", () => pickTown(b.dataset.pick)));
+  view.querySelector(".compare-more").addEventListener("toggle", (e) => { compareOpen = e.target.open; });
   view.querySelector("[data-clear]").addEventListener("click", () => {
     setCompare([]);
     renderCompare();
   });
 }
 
-// ---------- 가이드 (기획서 4-3) ----------
 function checklistHtml(key) {
   const list = CHECKLISTS[key];
   const done = store.get(`check-${key}`, []);
