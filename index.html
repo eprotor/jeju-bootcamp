@@ -30,23 +30,28 @@ main > * { min-width: 0; }
 h1 { font: 700 27px/1.35 var(--display); }
 h2 { font: 700 21px/1.4 var(--display); }
 .soft { color: var(--soft); }
-.small { font-size: 14px; }
+.small { font-size: 15px; }
+.lead { font-size: 21px; }
+.name { font-size: 30px; line-height: 1.3; }
+.brand b { display: block; font: 700 22px/1.3 var(--display); color: var(--sea); }
+.tap { display: flex; align-items: center; min-height: 44px; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .row a, .back { color: var(--sea); font-weight: 700; }
-.back { justify-self: start; padding: 4px 0; border: 0; background: none; }
+.back { justify-self: start; min-width: 64px; min-height: 44px; padding: 0; text-align: left; border: 0; background: none; }
 
 .say { display: grid; grid-template-columns: 38px 1fr; gap: 10px; align-items: start; }
 .say svg { width: 38px; }
 .say p { padding: 10px 14px; border-radius: 4px 16px 16px 16px; background: #fff; color: var(--ink); }
-.say b { display: block; font-size: 13px; color: var(--soft); }
+.say b { display: block; font-size: 14px; color: var(--soft); }
 
 .card { display: block; background: #fff; border-radius: 20px; overflow: hidden; text-decoration: none; }
 .card .body { display: grid; gap: 8px; padding: 18px 20px 20px; }
 .card .art { display: block; width: 100%; height: 150px; }
-.card.big .art { height: 210px; }
+.card.big .art { height: 130px; }
 .card .go { color: var(--sea); font-weight: 700; text-decoration: underline; }
 .line { padding-top: 12px; border-top: 1px solid var(--line); }
 dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
+dl > div:first-child { border-top: 0; }
 dt { color: var(--soft); flex: none; }
 dd { font-weight: 700; text-align: right; }
 
@@ -56,7 +61,7 @@ dd { font-weight: 700; text-align: right; }
 .pair .btn { padding-inline: 4px; font-size: 15px; }
 .stack { display: grid; gap: 10px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { padding: 8px 14px; border: 1px solid #c9c2b4; border-radius: 99px; background: #fff; color: var(--ink); font-size: 15px; }
+.chip { min-width: 48px; min-height: 44px; padding: 9px 14px; border: 1px solid #c9c2b4; border-radius: 99px; background: #fff; color: var(--ink); font-size: 15px; }
 .chip[aria-pressed="true"] { background: var(--sea); border-color: var(--sea); color: #fff; }
 
 table { width: 100%; border-collapse: collapse; table-layout: fixed; background: #fff; border-radius: 16px; overflow: hidden; font-size: 14px; }
@@ -80,7 +85,7 @@ td .time { font: 700 21px var(--display); }
 .legs b { display: block; }
 
 nav { display: grid; grid-template-columns: repeat(4, 1fr); flex: none; background: #fff; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
-nav a { padding: 8px 0 10px; display: grid; justify-items: center; gap: 2px; font-size: 13px; color: var(--soft); text-decoration: none; }
+nav a { padding: 8px 0 10px; display: grid; justify-items: center; gap: 2px; font-size: 14px; color: var(--soft); text-decoration: none; }
 nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 nav a[aria-current] { color: var(--sea); font-weight: 700; }
 .demo { margin-top: 12px; padding-top: 14px; border-top: 1px dashed #a9a394; display: grid; gap: 8px; font-size: 14px; }
@@ -88,6 +93,7 @@ nav a[aria-current] { color: var(--sea); font-weight: 700; }
 .night { background: var(--night); color: #eef5f3; }
 .night .bus { background: #0f5357; }
 .night .soft, .night .row a { color: #cfe0dd; }
+.night .brand b { color: #eef5f3; }
 .night .say b { color: var(--soft); }
 .night .btn { border-color: #cfe0dd; color: #eef5f3; }
 .night .btn.main { background: var(--sand); border-color: var(--sand); color: var(--night); }
@@ -274,6 +280,8 @@ const memory = {};
 function load(key) { try { return JSON.parse(localStorage.getItem("story." + key)) ?? null; } catch { return memory[key] ?? null; } }
 function save(key, value) { memory[key] = value; try { localStorage.setItem("story." + key, JSON.stringify(value)); } catch { /* 저장이 막힌 브라우저 */ } }
 
+// 저장된 값이 깨져 있으면 버리고 빈 목록으로 시작해요.
+const comparing = () => { const v = load("compare"); return Array.isArray(v) ? v.filter((id) => TOWNS.some((t) => t.id === id)).slice(0, 3) : []; };
 const myTown = () => TOWNS.find((t) => t.id === load("town"));
 const findOreum = (id) => OREUMS.find((o) => o.id === id);
 
@@ -299,12 +307,14 @@ function leftText(left) {
 
 // ---------- 오름 ----------
 // 하루에 한 곳. 가기로 정한 곳이 있으면 그곳을 먼저 보여 줘요.
+// 콘셉트의 "유명한 곳을 싣지 않아요"에 맞춰 성산일출봉은 홈에서 추천하지 않아요. 갈 곳 목록에는 있어요.
+const HOME_OREUMS = OREUMS.filter((o) => o.id !== "seongsan-ilchulbong");
 function oreumOf(plus = 0) {
   const plan = load("plan");
   if (plan?.day === dayKey(plus) && findOreum(plan.id)) return findOreum(plan.id);
   const d = seoul();
   const n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000) + plus;
-  return OREUMS[n % OREUMS.length];
+  return HOME_OREUMS[n % HOME_OREUMS.length];
 }
 const walk = ({ walkMinutes: w }) => w.min === w.max ? `${w.min}분쯤` : `${w.min}~${w.max}분`;
 const season = (o) => SEASONS[o.bestSeason] + (o.bestMonths.length ? ` (${o.bestMonths[0]}~${o.bestMonths.at(-1)}월)` : "");
@@ -340,7 +350,7 @@ const back = `<button class="back" data-act="back">← 뒤로</button>`;
 // ---------- 1. 홈 ----------
 function home() {
   const town = myTown(), bus = town?.bus, state = busState();
-  const bar = `<div class="row"><span>${town ? `내 동네 <b>${town.name}</b>` : "차 없는 동네살이"}</span><a href="#/compare">동네 비교할래요</a></div>`;
+  const bar = `<div class="row"><p class="brand"><b>살암시민</b><span class="small soft">${town ? `내 동네 ${town.name}` : "차 없는 동네살이"}</span></p><a class="tap" href="#/compare">동네 비교할래요</a></div>`;
   const demoBar = bus ? `<div class="demo" role="group" aria-label="시연용 시간 바꾸기"><span class="soft">시연용: 다른 시간의 홈 보기</span><div class="chips">${
     [["", "지금"], ["day", "낮"], ["evening", "저녁"], ["gone", "막차 뒤"]].map(([id, label]) => `<button class="chip" data-act="demo" data-id="${id}" aria-pressed="${demo === id}">${label}</button>`).join("")}</div></div>` : "";
 
@@ -358,17 +368,18 @@ function home() {
       ${evening ? farNote : ""}
       <a class="btn main" href="#/trip">타는 곳 볼래요</a>
       ${evening && planToday() ? `<a class="btn" href="#/trip/${planToday().id}">${planToday().name.ko} 버스 다시 볼래요</a>` : ""}
-      <p>${day}은 <a href="#/place/${next.id}"><b>${next.name.ko}</b></a>에 가 볼까요?</p>
+      <a class="tap" href="#/place/${next.id}">${day}은 ${next.name.ko}에 가 볼까요?</a>
       ${busNote([bus.route])}${demoBar}` };
   }
 
   const o = oreumOf(), planned = !!planToday();
   return { tab: "home", title: "홈", html: `${bar}
-    <h1>${planned ? "오늘은 여기 가는 날이에요" : "오늘은 여기 어때요?"}</h1>
+    <h1 class="lead">${planned ? "오늘은 여기 가는 날이에요" : "오늘은 여기 어때요?"}</h1>
     ${say(planned ? "느긋하게 다녀와요. 나서기 전에 오름에서 나오는 버스부터 확인해요." : "혼저옵서예. 천천히 걸어 볼 오름을 하나 골라 봤어요.")}
     <article class="card">${art(o)}<div class="body">
-      <h2>${o.name.ko}</h2><p>${o.story.ko}</p>
-      ${planned ? `<a class="go" href="#/place/${o.id}">어떤 곳인지 볼래요</a>` : ""}
+      <h2 class="name">${o.name.ko}</h2><p>${o.story.ko}</p>
+      <p class="small soft">가기 좋은 때: ${season(o)}</p>
+      ${planned ? `<a class="go tap" href="#/place/${o.id}">어떤 곳인지 볼래요</a>` : ""}
       <p class="line small">${!town ? "어느 동네에 살고 있어요? 알려 주면 집에 오는 막차를 보여 줄게요."
         : bus ? `${STOP}에서 집에 오는 막차는 <b>${bus.last}</b>이에요.` : `${town.name} 막차는 아직 확인하고 있어요.`}</p>
     </div></article>
@@ -381,7 +392,7 @@ function home() {
 // 주소에 오름이 있으면(#/compare/오름) 동네를 정한 뒤 그 오름의 왕복 버스로 돌아가요.
 function compare(oreumId) {
   const going = findOreum(oreumId);
-  const picked = load("compare") || [];
+  const picked = comparing();
   const towns = picked.map((id) => TOWNS.find((t) => t.id === id)).filter(Boolean);
   const routes = [...new Set(towns.filter((t) => t.bus).map((t) => t.bus.route))];
   const row = (label, show) => `<tr><th scope="row">${label}</th>${towns.map((t) => `<td>${t.bus ? show(t.bus) : "확인 중"}</td>`).join("")}</tr>`;
@@ -392,7 +403,7 @@ function compare(oreumId) {
     ${going ? `<p>동네를 정하면 <b>${going.name.ko}</b> 버스 화면으로 돌아가요.</p>` : ""}
     <div class="chips" role="group" aria-label="비교할 동네">${TOWNS.map((t) => `<button class="chip" data-act="pick" data-id="${t.id}" aria-pressed="${picked.includes(t.id)}">${t.name}</button>`).join("")}</div>
     <p class="small soft" id="pick-note" role="status">세 곳까지 고를 수 있어요. 지금 ${towns.length}곳 골랐어요.</p>
-    ${towns.length ? `<div class="stack">${towns.map((t) => `<button class="btn ${t.id === mine ? "" : "main"}" data-act="live" data-id="${t.id}" data-plus="${going ? going.id : ""}">${t.id === mine ? `지금 ${t.name}에 살고 있어요` : `${t.name}에서 살래요`}</button>`).join("")}</div>
+    ${towns.length ? `<div class="stack">${towns.map((t) => `<button class="btn" data-act="live" data-id="${t.id}" data-plus="${going ? going.id : ""}">${t.id === mine ? `지금 ${t.name}에 살고 있어요` : `${t.name}에서 살래요`}</button>`).join("")}</div>
       <table><thead><tr><th scope="col">동네</th>${towns.map((t) => `<th scope="col">${t.name}</th>`).join("")}</tr></thead><tbody>
       ${row("집에 오는 막차", (b) => `<span class="time">${b.last}</span>`)}${row("타는 버스", (b) => `${b.route}번`)}${row("동네 도착", (b) => `${b.arrive}쯤`)}</tbody></table>
       <p class="small soft">막차는 ${STOP}에서 떠나는 시간이에요.</p>${routes.length ? busNote(routes) : ""}` : ""}` };
@@ -416,19 +427,18 @@ function place(id) {
   const o = findOreum(id);
   if (!o) return missing();
   return { tab: "places", title: o.name.ko, html: `${back}
-    <article class="card big">${art(o)}<div class="body">
-      <h1>${o.name.ko}</h1><p>${o.story.ko}</p>
-      <dl>
-        <div><dt>있는 곳</dt><dd>${o.location.ko}</dd></div>
-        <div><dt>정상까지</dt><dd>걸어서 ${walk(o)}</dd></div>
-        <div><dt>높이</dt><dd>해발 ${o.elevationM}m</dd></div>
-        <div><dt>가기 좋은 때</dt><dd>${season(o)}</dd></div>
-        <div><dt>그때 보이는 것</dt><dd>${o.highlight.ko}</dd></div>
-        <div><dt>가까운 정류장</dt><dd>확인 중</dd></div>
-      </dl></div></article>
+    <article class="card big">${art(o)}<div class="body"><h1 class="name">${o.name.ko}</h1><p>${o.story.ko}</p></div></article>
     ${o.notes.map((n) => say(n.ko)).join("")}
-    <p class="small soft">${DATA.footnote.ko} 이곳을 추천하는 주민의 말은 아직 모으고 있어요.</p>
     <a class="btn main" href="#/trip/${o.id}">여기 가 볼래요</a>
+    <section class="card"><div class="body"><dl>
+      <div><dt>있는 곳</dt><dd>${o.location.ko}</dd></div>
+      <div><dt>정상까지</dt><dd>걸어서 ${walk(o)}</dd></div>
+      <div><dt>높이</dt><dd>해발 ${o.elevationM}m</dd></div>
+      <div><dt>가기 좋은 때</dt><dd>${season(o)}</dd></div>
+      <div><dt>그때 보이는 것</dt><dd>${o.highlight.ko}</dd></div>
+      <div><dt>가까운 정류장</dt><dd>확인 중</dd></div>
+    </dl></div></section>
+    <p class="small soft">${DATA.footnote.ko} 이곳을 추천하는 주민의 말은 아직 모으고 있어요.</p>
     <a class="btn" href="#/places/${o.location.area}">다른 곳도 볼래요</a>` };
 }
 
@@ -494,7 +504,7 @@ const ACTS = {
   demo(id) { demo = id; render(); view.scrollTop = 0; },
   area(id) { location.replace("#/places/" + id); },
   pick(id) {
-    const list = load("compare") || [];
+    const list = comparing();
     if (!list.includes(id) && list.length >= 3) { document.getElementById("pick-note").textContent = "세 곳을 모두 골랐어요. 하나를 빼면 더 고를 수 있어요."; shown = ""; return; }
     save("compare", list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
     render();
