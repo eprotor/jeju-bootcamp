@@ -46,14 +46,15 @@ function rentLine(townId, type) {
   const deposit = stat.medianDeposit != null ? ` · 보증금 ${stat.medianDeposit.toLocaleString()}만 원` : "";
   return `<div class="rent-line"><span class="rent-label">일반 월세</span> ${rentText(stat)}${deposit} · ${stat.count}건</div>`;
 }
-function rentSourceNote() {
+function rentSourceNote(towns = []) {
   if (rentLoading) return "";
   if (!rentData || rentData.source === "error") {
     return `<p class="pending-note warn-note">※ 일반 월세 수준을 불러오지 못했어요. ${rentData?.message || ""}</p>`;
   }
   const period = rentData.months ? ` · ${rentData.months[0].slice(0, 4)}.${rentData.months[0].slice(4)}~${rentData.months[1].slice(0, 4)}.${rentData.months[1].slice(4)} 월세 계약` : "";
+  const townNotes = towns.map((t) => rentData.towns?.[t.id]?.note).filter(Boolean).map((n) => ` · ${n}`).join("");
   const sampleWarn = rentData.source === "sample" ? " · <b>실제 값이 아닌 샘플이에요. API 키를 넣으면 실제 자료로 바뀌어요.</b>" : "";
-  return `<p class="pending-note">※ 일반 월세: ${rentData.provider}${period} · 보통 1년 이상 계약이라 한 달 살기 가격과 달라요. 중간값 기준${sampleWarn}</p>`;
+  return `<p class="pending-note">※ 일반 월세: ${rentData.provider}${period} · 보통 1년 이상 계약이라 한 달 살기 가격과 달라요. 중간값 기준${townNotes}${sampleWarn}</p>`;
 }
 
 // ---------- 추천 로직 (기획서 4-1 점수 계산) ----------
@@ -454,7 +455,7 @@ function renderTown(id) {
       }).join("")}
     </div>
     <p class="pending-note">※ 한 달 살기: 단기 임대 기준 · 팀 조사 전 임시 예시 값 · 공과금·청소비는 따로일 수 있어요. 실제 계약 전 꼭 확인하세요.</p>
-    ${rentSourceNote()}
+    ${rentSourceNote([town])}
 
     <h2>주변 생활 지도</h2>
     <div class="card empty map-placeholder">
@@ -513,7 +514,7 @@ function renderCompare() {
       </tbody>
     </table>
     <p class="pending-note">※ 5점 만점 · 동네 점수와 한 달 살기 가격은 조사 전 임시 값</p>
-    ${rentSourceNote()}
+    ${rentSourceNote(towns)}
     <div class="btn-row">
       ${towns.length < MAX_COMPARE ? `<a class="btn btn-primary" href="#/towns">+ 동네 더 담기</a>` : ""}
       <button class="btn btn-ghost" data-clear>비교 목록 비우기</button>
