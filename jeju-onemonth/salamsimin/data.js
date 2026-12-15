@@ -217,3 +217,69 @@ QUESTIONS.push({
     { label: "상관없어요" },
   ],
 });
+
+// ---------- 오늘의 생활 정보 (기획서 4-1 ③, 6-2) ----------
+// ⚠️ 2026-09 언론 보도 기준. 제도 개편(상시 배출 시범)이 진행 중이라 공식 자료로 다시 확인해야 해요.
+// day: 0 일 ~ 6 토
+const TRASH_RULES = {
+  checkedAt: "2026-09 보도 기준",
+  time: "클린하우스 배출 시간: 오후 3시 ~ 다음 날 오전 4시",
+  everyday: ["종량제봉투(가연성)", "음식물", "캔·고철", "병류", "스티로폼"],
+  byDay: [
+    { name: "플라스틱·투명 페트병", days: [1, 3, 5, 0] },
+    { name: "종이류", days: [2, 4, 6] },
+    { name: "비닐류", days: [4, 0] },
+    { name: "불연성(깨진 그릇 등)", days: [2, 6] },
+  ],
+};
+
+// 오일장: 날짜 끝자리로 열림 (예: 2·7일장 → 2, 7, 12, 17, 22, 27일)
+// ⚠️ 자료마다 차이가 있어 공식 안내로 다시 확인해야 해요.
+const MARKETS = {
+  jeju:     { name: "제주시민속오일시장", digits: [2, 7] },
+  seogwipo: { name: "서귀포향토오일시장", digits: [4, 9] },
+  hallim:   { name: "한림민속오일시장", digits: [4, 9] },
+  sehwa:    { name: "세화민속오일시장", digits: [5, 0] },
+  jungmun:  { name: "중문향토오일시장", digits: [3, 8] },
+  daejeong: { name: "대정오일시장", digits: [1, 6] },
+  seongsan: { name: "성산오일시장", digits: [1, 6] },
+  hamdeok:  { name: "함덕오일시장", digits: [1, 6] },
+  pyoseon:  { name: "표선오일시장", digits: [2, 7] },
+};
+// 동네별로 가까운 오일장 (가까운 순)
+const TOWN_MARKETS = {
+  "old-jeju": ["jeju"], nohyeong: ["jeju"], aewol: ["hallim", "jeju"], hallim: ["hallim"],
+  hamdeok: ["hamdeok", "jeju"], sehwa: ["sehwa"], seongsan: ["seongsan", "pyoseon"],
+  seogwipo: ["seogwipo"], jungmun: ["jungmun", "seogwipo"], daejeong: ["daejeong"],
+};
+
+// ---------- 제주어 한마디 (기획서 4-2 확장 2) ----------
+const JEJU_WORDS = [
+  { word: "혼저옵서예", mean: "어서 오세요" },
+  { word: "살암시민 살아진다", mean: "살다 보면 다 살아진다" },
+  { word: "고맙수다", mean: "고맙습니다" },
+  { word: "맨도롱 또똣", mean: "알맞게 따뜻한" },
+  { word: "하영 먹읍서", mean: "많이 드세요" },
+  { word: "놀멍 쉬멍 걸으멍", mean: "놀면서 쉬면서 걸으면서" },
+  { word: "수눌음", mean: "이웃끼리 서로 일을 거들어 주는 것" },
+];
+
+// ---------- 한 달 체크리스트 (기획서 4-2 확장 1) ----------
+const CHECKLISTS = {
+  before: { title: "도착 전", items: ["동네 고르기 (추천 테스트)", "렌터카와 버스 중 정하기", "숙소 공과금·청소비 포함인지 확인", "바람막이·우산 챙기기", "상비약 챙기기"] },
+  arrive: { title: "도착 첫 주", items: ["가까운 클린하우스 위치 찾기", "종량제봉투 사기 (동네 마트·편의점)", "가까운 약국·병원 알아두기", "교통카드 준비하기", "가까운 오일장 날짜 확인하기"] },
+  leave: { title: "떠나기 전", items: ["쓰레기를 배출 요일에 맞춰 정리하기", "냉장고 비우기", "보낼 짐 택배 예약하기", "숙소 보증금·정산 확인하기"] },
+};
+
+// ---------- 가이드 목차 (기획서 4-3) ----------
+// star: MVP 핵심 목차 (내용을 먼저 채움). 나머지는 제목과 짧은 소개만.
+const GUIDE = [
+  { id: "prepare", icon: "🧳", title: "오기 전에: 준비하기", intro: "비용, 계절, 교통수단을 정하고 짐을 싸요.", checklist: "before" },
+  { id: "choose", icon: "🏘️", title: "어디서 살까: 동네 고르기", star: true, intro: "동네마다 날씨, 바람, 교통, 분위기가 달라요." },
+  { id: "arrive", icon: "📍", title: "도착 첫 주: 자리 잡기", intro: "장보기, 쓰레기봉투, 버스까지 첫 주에 할 일이에요.", checklist: "arrive" },
+  { id: "rules", icon: "🗑️", title: "제주 생활 규칙", star: true, intro: "요일별 쓰레기 배출, 바람과 습기, 생활 제주어." },
+  { id: "daily", icon: "🧺", title: "주민처럼 살기: 일상", star: true, intro: "오일장, 일하기 좋은 곳, 병원과 안전 정보." },
+  { id: "enjoy", icon: "🌼", title: "제주를 누리기", intro: "계절별로 해볼 것, 날씨별 추천 코스." },
+  { id: "together", icon: "🤝", title: "함께 살기: 이웃과 연결", intro: "동네 모임 게시판과 선배들의 후기 (확장 기능)." },
+  { id: "leave", icon: "📦", title: "떠나기 전에: 마무리", intro: "쓰레기 정리, 짐 보내기, 한 달 기록 남기기.", checklist: "leave" },
+];

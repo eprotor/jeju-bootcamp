@@ -1,4 +1,4 @@
-// 살암시민 프로토타입 (사이클 1: 동네 추천)
+// 살암시민 프로토타입 (사이클 1: 동네 추천 · 사이클 2: 오늘의 생활 정보 · 가이드)
 // 로그인 없이 브라우저(localStorage)에만 저장합니다. (기획서 6-4)
 
 const view = document.getElementById("view");
@@ -119,6 +119,48 @@ function housingLine(pick, { missing, wantedType } = {}) {
   return `<div class="housing-line">${HOUSING_TYPES[pick.type].icon} ${HOUSING_TYPES[pick.type].label} · <b>${formatPrice(pick.price)}</b></div>`;
 }
 
+// ---------- 오늘의 생활 정보 (기획서 4-1 ③) ----------
+const DAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
+function trashOn(day) {
+  return TRASH_RULES.byDay.filter((r) => r.days.includes(day)).map((r) => r.name);
+}
+function marketsOn(date) {
+  const digit = date.getDate() % 10;
+  return Object.entries(MARKETS).filter(([, m]) => m.digits.includes(digit)).map(([id, m]) => ({ id, ...m }));
+}
+function nextMarketDate(marketId, from = new Date()) {
+  const d = new Date(from);
+  for (let i = 0; i < 12; i++) {
+    if (MARKETS[marketId].digits.includes(d.getDate() % 10)) return new Date(d);
+    d.setDate(d.getDate() + 1);
+  }
+  return null;
+}
+function dateLabel(d, today = new Date()) {
+  const diff = Math.round((new Date(d.toDateString()) - new Date(today.toDateString())) / 86400000);
+  const base = `${d.getMonth() + 1}/${d.getDate()}(${DAY_NAMES[d.getDay()]})`;
+  return diff === 0 ? `오늘 ${base}` : diff === 1 ? `내일 ${base}` : base;
+}
+function marketDigitsText(m) {
+  return `${m.digits.map((x) => (x === 0 ? 10 : x)).sort((a, b) => a - b).join("·")}일장`;
+}
+function getMyTown() { return findTown(store.get("myTown", "")); }
+function jejuWordOfDay(date = new Date()) {
+  const n = Math.floor(new Date(date.toDateString()).getTime() / 86400000);
+  return JEJU_WORDS[n % JEJU_WORDS.length];
+}
+function trashTable() {
+  return `
+    <table class="compare-table trash-table">
+      <thead><tr><th>종류</th><th>버리는 요일</th></tr></thead>
+      <tbody>
+        ${TRASH_RULES.byDay.map((r) => `<tr><td>${r.name}</td><td>${[1, 2, 3, 4, 5, 6, 0].filter((d) => r.days.includes(d)).map((d) => DAY_NAMES[d]).join("·")}</td></tr>`).join("")}
+        <tr><td>${TRASH_RULES.everyday.join(", ")}</td><td>매일</td></tr>
+      </tbody>
+    </table>
+    <p class="pending-note">※ ${TRASH_RULES.time} · ${TRASH_RULES.checkedAt} · 일부 동 지역은 상시 배출 시범 중일 수 있어요. 시청·제주도 공지로 꼭 확인하세요.</p>`;
+}
+
 // ---------- 공통 ----------
 function getCompare() { return store.get("compare", []); }
 function setCompare(list) {
@@ -187,10 +229,26 @@ function townCard(town, { rank, reasons, total, housing } = {}) {
 // ---------- 화면 ----------
 function renderHome() {
   setActiveTab("home");
-  const days = ["일", "월", "화", "수", "목", "금", "토"];
   const now = new Date();
-  const today = `${now.getMonth() + 1}월 ${now.getDate()}일 ${days[now.getDay()]}요일`;
+  const today = `${now.getMonth() + 1}월 ${now.getDate()}일 ${DAY_NAMES[now.getDay()]}요일`;
   const last = store.get("lastResult", null);
+  const myTown = getMyTown();
+  const word = jejuWordOfDay(now);
+
+  // 오늘 버리는 쓰레기
+  const trashToday = trashOn(now.getDay());
+  const trashValue = trashToday.length ? trashToday.join(", ") : "요일 품목 없음";
+
+  // 오일장: 내 동네가 있으면 가까운 장 기준, 없으면 오늘 열리는 장 전체
+  let marketValue;
+  if (myTown) {
+    const near = (TOWN_MARKETS[myTown.id] || []).map((id) => ({ id, ...MARKETS[id], next: nextMarketDate(id, now) }))
+      .sort((a, b) => a.next - b.next)[0];
+    marketValue = near ? `${near.name.replace(/(민속|향토)?오일시장$/, "")} ${dateLabel(near.next, now)}` : "—";
+  } else {
+    const open = marketsOn(now);
+    marketValue = open.length ? open.map((m) => m.name.replace(/(민속|향토)?오일시장$/, "")).join(", ") : "오늘은 없어요";
+  }
 
   view.innerHTML = `
     <section class="hero">
@@ -207,12 +265,29 @@ function renderHome() {
       </a>` : ""}
 
     <h2>오늘의 생활 정보 <span class="muted">${today}</span></h2>
-    <div class="today-grid">
-      <div class="today-item"><div class="icon">🗑️</div><div class="label">오늘 버리는 쓰레기</div><div class="value">준비 중</div></div>
-      <div class="today-item"><div class="icon">🧺</div><div class="label">오늘 열리는 오일장</div><div class="value">준비 중</div></div>
-      <div class="today-item"><div class="icon">🌬️</div><div class="label">날씨와 바람</div><div class="value">준비 중</div></div>
+    <div class="my-town">
+      <label for="my-town-select">내 동네</label>
+      <select id="my-town-select">
+        <option value="">선택 안 함</option>
+        ${NEIGHBORHOODS.map((t) => `<option value="${t.id}" ${myTown?.id === t.id ? "selected" : ""}>${t.name}</option>`).join("")}
+      </select>
     </div>
-    <p class="pending-note">※ 사이클 2에서 공식 자료와 기상청 API를 연결할 예정이에요.</p>
+    <div class="today-grid">
+      <a class="today-item" href="#/guide/rules"><div class="icon">🗑️</div><div class="label">오늘 버리는 쓰레기</div><div class="value">${trashValue}</div><div class="sub">+ 매일: 종량제·음식물·캔·병</div></a>
+      <a class="today-item" href="#/guide/daily"><div class="icon">🧺</div><div class="label">${myTown ? "가까운 오일장" : "오늘 열리는 오일장"}</div><div class="value">${marketValue}</div></a>
+      <div class="today-item"><div class="icon">🌬️</div><div class="label">날씨와 바람</div><div class="value">준비 중</div><div class="sub">기상청 API 연결 예정</div></div>
+    </div>
+    <p class="pending-note">※ 쓰레기 요일과 오일장 날짜는 공식 자료 확인 전 값이에요. 내 동네는 이 기기에만 저장돼요.</p>
+
+    <div class="card jeju-word-card">
+      <div class="muted">오늘의 제주어 한마디</div>
+      <strong>"${word.word}"</strong> <span class="muted">= ${word.mean}</span>
+    </div>
+
+    <h2>한 달 살기 가이드</h2>
+    <div class="guide-grid">
+      ${GUIDE.map((g) => `<a class="guide-chip" href="#/guide/${g.id}"><span aria-hidden="true">${g.icon}</span>${g.title.split(":")[0]}${g.star ? " ★" : ""}</a>`).join("")}
+    </div>
 
     <h2>동네 둘러보기</h2>
     <div class="card-grid preview-grid">
@@ -224,6 +299,10 @@ function renderHome() {
     </div>
     <a class="btn btn-ghost btn-block more-btn" href="#/towns">동네 ${NEIGHBORHOODS.length}곳 모두 보기</a>
   `;
+  view.querySelector("#my-town-select").addEventListener("change", (e) => {
+    store.set("myTown", e.target.value);
+    renderHome();
+  });
 }
 
 function renderTest(step = 0) {
@@ -313,6 +392,7 @@ function renderTown(id) {
   const town = findTown(id);
   if (!town) { renderNotFound(); return; }
   const inCompare = getCompare().includes(town.id);
+  const isMine = store.get("myTown", "") === town.id;
 
   view.innerHTML = `
     <button class="back-link" style="margin-top:0" onclick="history.back()">← 뒤로</button>
@@ -339,6 +419,18 @@ function renderTown(id) {
         ${inCompare ? "✓ 비교 목록에 있어요" : "+ 비교 목록에 담기"}
       </button>
       <a class="btn btn-ghost" href="#/compare">비교 보기</a>
+    </div>
+    <button class="btn btn-ghost btn-block ${isMine ? "on" : ""}" data-my-town="${town.id}" style="margin-top:8px">
+      ${isMine ? "✓ 내 동네예요" : "📍 내 동네로 설정"}
+    </button>
+
+    <h2>가까운 오일장</h2>
+    <div class="card">
+      ${(TOWN_MARKETS[town.id] || []).map((id) => {
+        const m = MARKETS[id];
+        return `<div class="market-row"><strong>${m.name}</strong> <span class="muted">${marketDigitsText(m)}</span><div class="muted">다음 장날: ${dateLabel(nextMarketDate(id))}</div></div>`;
+      }).join("")}
+      <div class="pending-note">※ 날짜 끝자리로 열려요 · 공식 안내 확인 전 값</div>
     </div>
     </div>
 
@@ -433,6 +525,104 @@ function renderCompare() {
   });
 }
 
+// ---------- 가이드 (기획서 4-3) ----------
+function checklistHtml(key) {
+  const list = CHECKLISTS[key];
+  const done = store.get(`check-${key}`, []);
+  return `
+    <div class="card checklist">
+      <strong>✅ ${list.title} 체크리스트</strong> <span class="muted">${done.length}/${list.items.length}</span>
+      ${list.items.map((item, i) => `
+        <label class="check-row"><input type="checkbox" data-check="${key}" data-index="${i}" ${done.includes(i) ? "checked" : ""}/> ${item}</label>`).join("")}
+      <div class="pending-note">※ 체크한 내용은 이 기기에만 저장돼요</div>
+    </div>`;
+}
+
+function guideBody(id) {
+  switch (id) {
+    case "choose": return `
+      <p>제주는 한라산을 사이에 두고 동네마다 날씨와 바람이 달라요. 사진만 보고 고르기 전에 아래 순서로 살펴보세요.</p>
+      <ol class="guide-list">
+        <li><b>추천 테스트</b>로 나에게 맞는 동네 3곳을 받아요.</li>
+        <li><b>동네 상세</b>에서 특성 점수와 집 유형별 한 달 가격을 확인해요.</li>
+        <li>마음에 드는 동네를 <b>비교 목록</b>에 담아 나란히 비교해요.</li>
+      </ol>
+      <h3>권역별 특징</h3>
+      <ul class="guide-list">
+        <li><b>제주시</b> 병원·마트가 가깝고 공항과 가까워요.</li>
+        <li><b>서쪽</b> 노을, 카페, 바다.</li>
+        <li><b>동쪽</b> 일출, 에메랄드 바다, 조용함.</li>
+        <li><b>남쪽</b> 겨울이 비교적 따뜻하고 올레길이 가까워요.</li>
+        <li><b>서남쪽</b> 한적하고 집값이 비교적 낮아요.</li>
+      </ul>
+      <h3>숙소 고르는 팁</h3>
+      <ul class="guide-list">
+        <li>차가 없다면 가까운 버스 정류장과 배차 간격부터 확인해요.</li>
+        <li>공과금·청소비가 한 달 가격에 포함되는지 물어봐요.</li>
+        <li>겨울에는 난방 방식과 바람 막는 창을 확인해요.</li>
+      </ul>
+      <div class="btn-row"><a class="btn btn-primary" href="#/test">추천 테스트 하기</a><a class="btn btn-ghost" href="#/towns">동네 둘러보기</a></div>`;
+    case "rules": return `
+      <h3>요일별 쓰레기 배출</h3>
+      <p>제주는 재활용품을 <b>요일마다 정해진 종류만</b> 클린하우스에 버려요. 요일을 놓쳤다면 동네 <b>재활용도움센터</b>에서 요일과 관계없이 버릴 수 있어요 (운영 시간 확인).</p>
+      ${trashTable()}
+      <h3>바람과 습기 대처법</h3>
+      <ul class="guide-list">
+        <li>빨래는 바람에 날아가지 않게 집게를 넉넉히 써요.</li>
+        <li>습한 계절에는 제습기나 환기로 곰팡이를 막아요.</li>
+        <li>바람이 센 날은 운전과 해안 산책을 조심해요.</li>
+      </ul>
+      <h3>생활 제주어</h3>
+      <ul class="guide-list">${JEJU_WORDS.map((w) => `<li><b>${w.word}</b> = ${w.mean}</li>`).join("")}</ul>`;
+    case "daily": return `
+      <h3>오일장</h3>
+      <p>날짜 끝자리에 맞춰 닷새마다 열려요. 예: 2·7일장은 2, 7, 12, 17, 22, 27일.</p>
+      <table class="compare-table">
+        <thead><tr><th>오일장</th><th>장날</th><th>다음 장날</th></tr></thead>
+        <tbody>${Object.entries(MARKETS).map(([mid, m]) => `<tr><td>${m.name}</td><td>${marketDigitsText(m)}</td><td>${dateLabel(nextMarketDate(mid))}</td></tr>`).join("")}</tbody>
+      </table>
+      <p class="pending-note">※ 자료마다 날짜가 조금씩 달라요. 가기 전에 시청 공지로 확인하세요.</p>
+      <h3>일하기 좋은 곳</h3>
+      <p>동네 상세의 <b>"일하기 좋은 카페"</b> 점수를 참고하세요. 카페·코워킹 공간 목록은 생활 지도와 함께 준비 중이에요.</p>
+      <h3>병원과 안전</h3>
+      <ul class="guide-list">
+        <li>응급 상황은 <b>119</b>, 범죄 신고는 <b>112</b>.</li>
+        <li>도착하면 숙소 근처 약국과 병원(아이가 있다면 소아과)을 먼저 알아둬요.</li>
+      </ul>
+      <div class="btn-row"><a class="btn btn-primary" href="#/">오늘의 생활 정보 보기</a></div>`;
+    default: return `<p class="muted">이 목차는 확장 단계에서 내용을 채울 예정이에요.</p>`;
+  }
+}
+
+function renderGuide(id) {
+  setActiveTab("guide");
+  const g = GUIDE.find((x) => x.id === id);
+  if (!id || !g) {
+    view.innerHTML = `
+      <h1>한 달 살기 가이드</h1>
+      <p class="muted">오기 전 → 도착 → 생활 → 떠나기 순서예요. ★는 지금 내용이 채워진 핵심 목차예요.</p>
+      <div class="guide-index">
+        ${GUIDE.map((x, i) => `
+          <a class="card town-link guide-item" href="#/guide/${x.id}">
+            <span class="guide-icon" aria-hidden="true">${x.icon}</span>
+            <div><strong>${i + 1}. ${x.title}${x.star ? " ★" : ""}</strong><div class="muted">${x.intro}</div></div>
+          </a>`).join("")}
+      </div>`;
+    return;
+  }
+  const idx = GUIDE.indexOf(g);
+  view.innerHTML = `
+    <a class="back-link" style="margin-top:0" href="#/guide">← 가이드 목차</a>
+    <h1>${g.icon} ${g.title}</h1>
+    <p class="muted">${g.intro}</p>
+    ${g.checklist ? checklistHtml(g.checklist) : ""}
+    <div class="guide-body">${guideBody(g.id)}</div>
+    <div class="btn-row">
+      ${idx > 0 ? `<a class="btn btn-ghost" href="#/guide/${GUIDE[idx - 1].id}">← ${GUIDE[idx - 1].title.split(":")[0]}</a>` : ""}
+      ${idx < GUIDE.length - 1 ? `<a class="btn btn-ghost" href="#/guide/${GUIDE[idx + 1].id}">${GUIDE[idx + 1].title.split(":")[0]} →</a>` : ""}
+    </div>`;
+}
+
 function renderSoon(name) {
   setActiveTab(name === "지도" ? "map" : "guide");
   view.innerHTML = `
@@ -462,13 +652,36 @@ function router() {
     case "towns": renderTowns(); break;
     case "town": renderTown(param); break;
     case "compare": renderCompare(); break;
+    case "guide": renderGuide(param); break;
     case "soon": renderSoon(param); break;
     default: renderNotFound();
   }
 }
 
 // 비교 버튼은 화면이 바뀌어도 동작하도록 위임 처리
+// 체크리스트 저장
+view.addEventListener("change", (e) => {
+  const box = e.target.closest("[data-check]");
+  if (!box) return;
+  const key = box.dataset.check;
+  const i = Number(box.dataset.index);
+  const done = new Set(store.get(`check-${key}`, []));
+  if (box.checked) done.add(i); else done.delete(i);
+  store.set(`check-${key}`, [...done]);
+  const count = box.closest(".checklist").querySelector(".muted");
+  if (count) count.textContent = `${done.size}/${CHECKLISTS[key].items.length}`;
+});
+
 view.addEventListener("click", (e) => {
+  const mine = e.target.closest("[data-my-town]");
+  if (mine) {
+    const id = mine.dataset.myTown;
+    const isMine = store.get("myTown", "") === id;
+    store.set("myTown", isMine ? "" : id);
+    toast(isMine ? "내 동네 설정을 지웠어요" : "내 동네로 설정했어요. 홈에서 오일장을 확인해 보세요");
+    renderTown(id);
+    return;
+  }
   const btn = e.target.closest("[data-compare]");
   if (!btn) return;
   toggleCompare(btn.dataset.compare);

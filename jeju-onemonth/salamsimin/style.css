@@ -472,3 +472,33 @@ p { margin: 0 0 12px; }
 
 .housing-price .rent-label, .rent-line .rent-label { min-width: 62px; text-align: center; margin-right: 4px; }
 .housing-item .muted { margin-top: 6px; }
+
+/* ---------- 사이클 2: 오늘의 생활 정보 · 가이드 ---------- */
+.today-item { text-decoration: none; display: block; }
+.today-item .value { word-break: keep-all; }
+.today-item .sub { font-size: 11px; color: var(--basalt-soft); margin-top: 2px; }
+.my-town { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 14px; }
+.my-town select {
+  flex: 1; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 10px;
+  background: var(--white); font: inherit; color: var(--basalt);
+}
+.jeju-word-card { margin-top: 14px; border-left: 4px solid var(--canola); }
+.jeju-word-card strong { font-size: 17px; }
+.guide-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.guide-chip {
+  display: flex; align-items: center; gap: 6px; padding: 10px 12px; text-decoration: none;
+  background: var(--white); border: 1.5px solid var(--line); border-radius: 12px; font-size: 14px;
+}
+.guide-chip:hover { border-color: var(--sea); }
+.guide-index { display: grid; gap: 10px; }
+.guide-item { display: flex; gap: 12px; align-items: center; margin-bottom: 0; }
+.guide-icon { font-size: 28px; }
+.guide-body h3 { font-size: 16px; margin: 20px 0 8px; color: var(--sea-dark); }
+.guide-list { padding-left: 20px; margin: 0 0 12px; }
+.guide-list li { margin-bottom: 4px; }
+.trash-table td:last-child { white-space: nowrap; }
+.checklist .check-row { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.checklist .check-row:last-of-type { border-bottom: 0; }
+.checklist input { width: 18px; height: 18px; accent-color: var(--sea); }
+.market-row { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.market-row:last-of-type { border-bottom: 0; }
