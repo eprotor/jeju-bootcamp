@@ -64,6 +64,15 @@ TOWN_AREAS = {
     "daejeong": ("50130", ["대정"]),
 }
 
+# 집계에서 뺄 마을. 바꾼 뒤에는 cache/rent.json 을 지워야 바로 반영됨
+# 보성리·구억리: 영어교육도시 계약이 대부분이라 모슬포 쪽 월세보다 훨씬 비싸게 나옴
+TOWN_EXCLUDES = {
+    "daejeong": ["보성리", "구억리"],
+}
+TOWN_NOTES = {
+    "daejeong": "대정·모슬포는 영어교육도시가 있는 보성리·구억리를 빼고 계산했어요",
+}
+
 FIELD_CANDIDATES = {
     "umd": ["umdNm", "법정동"],
     "rent": ["monthlyRent", "월세금액", "월세"],
@@ -185,8 +194,10 @@ def build_live(key):
 
     towns = {}
     for town_id, (lawd_cd, patterns) in TOWN_AREAS.items():
+        excludes = TOWN_EXCLUDES.get(town_id, [])
+
         def in_town(r):
-            return any(p in r["umd"] for p in patterns)
+            return any(p in r["umd"] for p in patterns) and not any(p in r["umd"] for p in excludes)
 
         types = {}
         all_rows = []
@@ -194,7 +205,7 @@ def build_live(key):
             rows = [r for k in kinds for r in raw.get((k, lawd_cd), []) if in_town(r)]
             all_rows.extend(rows)
             types[htype] = summarize(rows)
-        towns[town_id] = {"types": types, "all": summarize(all_rows)}
+        towns[town_id] = {"types": types, "all": summarize(all_rows), "note": TOWN_NOTES.get(town_id)}
 
     return {
         "source": "live",

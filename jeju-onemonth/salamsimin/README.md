@@ -3,7 +3,7 @@
 ## 실행하기
 
 ```powershell
-cd "C:\Users\user\Desktop\1일차 기획\salamsimin"
+cd "C:\Users\user\Desktop\jeju-bootcamp\jeju-onemonth\salamsimin"
 python server.py
 ```
 
@@ -49,7 +49,8 @@ python server.py
 | 애월 / 한림 | 애월읍 / 한림읍 | |
 | 함덕 | 조천읍 전체 | 함덕리만 따로 나누지 않음 |
 | 세화·구좌 | 구좌읍 전체 | 세화리만 따로 나누지 않음 |
-| 성산 / 대정 | 성산읍 / 대정읍 | |
+| 성산 | 성산읍 전체 | |
+| 대정·모슬포 | 대정읍 (보성리·구억리 제외) | 영어교육도시 계약이 많아 월세가 실제보다 비싸게 나와서 뺌 |
 | 서귀포 시내 | 서귀·서홍·동홍·토평·호근·법환·강정·서호·신효·하효·보목동 | |
 | 중문 | 중문·색달·대포·하원·회수동 | |
 
