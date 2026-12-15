@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>살암시민 메뉴 구조도</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap" />
+<style>
+:root { color-scheme: light; --sea: #0f8b8d; --deep: #0a6163; --pale: #e3f4f3; --ink: #2f3437; --soft: #5c6367; --sand: #faf6ef; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--sand); color: var(--ink); font: 400 1rem/1.7 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; word-break: keep-all; }
+main { max-width: 1280px; margin: 0 auto; padding: 40px 24px 56px; }
+h1 { font-family: "Gowun Batang", "Nanum Myeongjo", serif; font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.4; }
+.lead { color: var(--soft); max-width: 62ch; }
+.key { display: flex; flex-wrap: wrap; gap: 8px 28px; list-style: none; padding: 0; margin: 20px 0 28px; }
+.key li { display: flex; align-items: center; gap: 10px; }
+.key i { width: 36px; height: 22px; border-radius: 6px; border: 2px solid var(--sea); background: var(--pale); }
+.key .d { border: 2px dashed #7b8583; background: none; }
+.tree { overflow-x: auto; }
+svg { display: block; width: 100%; min-width: 1060px; height: auto; }
+svg text { text-anchor: middle; fill: var(--ink); }
+.t { font-size: 15.5px; font-weight: 700; } .s { font-size: 13px; }
+svg .s { fill: var(--soft); }
+.links path { fill: none; stroke: var(--sea); stroke-width: 2; }
+.links .dash { stroke: #7b8583; stroke-dasharray: 6 5; }
+.home rect, .menu rect { fill: var(--deep); } .menu rect { fill: #0b7476; }
+.home text, .menu text { fill: #fff !important; } .home .t { font-size: 18px; } .menu .t { font-size: 17px; }
+.feat rect { fill: var(--pale); stroke: var(--sea); stroke-width: 2; }
+.scr rect { fill: #fff; stroke: #a9cfcd; stroke-width: 1.5; } .scr .t { font-size: 14.5px; } .scr .s { font-size: 12.5px; }
+.dash rect { fill: var(--sand); stroke: #7b8583; stroke-width: 2; stroke-dasharray: 6 5; }
+@media print { @page { size: A4 landscape; margin: 12mm; } main { padding: 0; } svg { min-width: 0; } * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+<main>
+<h1>살암시민 메뉴 구조도</h1>
+<p class="lead">홈에서 메뉴, 기능, 화면 순서로 내려가요.</p>
+<ul class="key"><li><i></i>꼭 필요한 기능</li><li><i class="d"></i>있으면 좋은 기능</li></ul>
+<div class="tree" tabindex="0" role="region" aria-label="메뉴 구조도 그림">
+<svg viewBox="0 0 1192 506" role="img" aria-labelledby="t d"><title id="t">메뉴 구조도</title><desc id="d">홈 아래에 동네, 버스, 갈 곳 메뉴가 있어요. 동네에는 차 없이 살기 좋은 동네 표시, 버스에는 막차 알림과 버스로 하루 동선 짜기, 갈 곳에는 현지인 추천 장소가 있어요. 있으면 좋은 기능인 비·강풍 날 갈 곳 추천, 조건으로 장소 찾기, 동행별 첫 화면은 점선이에요.</desc><g class="links"><path class="dash" d="M1100 189V246"/><path class="dash" d="M596 76V104H1100V123"/><path class="dash" d="M932 310V350"/><path class="dash" d="M764 310V350"/><path class="dash" d="M764 180V212H932V244"/><path class="dash" d="M764 180V244"/><path d="M596 76V104H92V132"/><path d="M596 76V104H344V132"/><path d="M596 76V104H764V132"/><path d="M92 180V244"/><path d="M344 180V212H260V244"/><path d="M344 180V212H428V244"/><path d="M764 180V212H596V244"/><path d="M92 310V350"/><path d="M92 330H8.0V465H17.0"/><path d="M260 310V350"/><path d="M428 310V350"/><path d="M428 412V434"/><path d="M596 310V350"/><path d="M596 412V434"/></g>
+<g class="home"><rect x="466" y="10" width="260" height="66" rx="14"/><text class="t" x="596" y="39.5">홈</text><text class="s" x="596" y="57.5">맨 위에 오늘의 막차를 보여 줘요</text></g>
+<g class="menu"><rect x="32" y="132" width="120" height="48" rx="14"/><text class="t" x="92" y="161.5">동네</text></g>
+<g class="menu"><rect x="284" y="132" width="120" height="48" rx="14"/><text class="t" x="344" y="161.5">버스</text></g>
+<g class="menu"><rect x="704" y="132" width="120" height="48" rx="14"/><text class="t" x="764" y="161.5">갈 곳</text></g>
+<g class="feat"><rect x="17" y="244" width="150" height="66" rx="14"/><text class="t" x="92" y="272">차 없이 살기</text><text class="t" x="92" y="293">좋은 동네 표시</text></g>
+<g class="feat"><rect x="185" y="244" width="150" height="66" rx="14"/><text class="t" x="260" y="282.5">막차 알림</text></g>
+<g class="feat"><rect x="353" y="244" width="150" height="66" rx="14"/><text class="t" x="428" y="272">버스로 하루</text><text class="t" x="428" y="293">동선 짜기</text></g>
+<g class="feat"><rect x="521" y="244" width="150" height="66" rx="14"/><text class="t" x="596" y="272">현지인</text><text class="t" x="596" y="293">추천 장소</text></g>
+<g class="feat dash"><rect x="689" y="244" width="150" height="66" rx="14"/><text class="t" x="764" y="272">비·강풍 날</text><text class="t" x="764" y="293">갈 곳 추천</text></g>
+<g class="feat dash"><rect x="857" y="244" width="150" height="66" rx="14"/><text class="t" x="932" y="272">조건으로</text><text class="t" x="932" y="293">장소 찾기</text></g>
+<g class="scr"><rect x="17" y="350" width="150" height="62" rx="8"/><text class="t" x="92" y="377.5">동네 카드</text><text class="s" x="92" y="395.5">막차와 배차 간격</text></g>
+<g class="scr"><rect x="17" y="434" width="150" height="62" rx="8"/><text class="t" x="92" y="461.5">동네 비교</text><text class="s" x="92" y="479.5">막차와 배차 간격</text></g>
+<g class="scr"><rect x="185" y="350" width="150" height="62" rx="8"/><text class="t" x="260" y="377.5">오늘의 막차</text><text class="s" x="260" y="395.5">남은 시간 보기</text></g>
+<g class="scr"><rect x="353" y="350" width="150" height="62" rx="8"/><text class="t" x="428" y="377.5">갈 곳 고르기</text><text class="s" x="428" y="395.5">한 곳부터 시작</text></g>
+<g class="scr"><rect x="353" y="434" width="150" height="62" rx="8"/><text class="t" x="428" y="461.5">왕복 버스</text><text class="s" x="428" y="479.5">가는 버스와 돌아올 막차</text></g>
+<g class="scr"><rect x="521" y="350" width="150" height="62" rx="8"/><text class="t" x="596" y="377.5">추천 장소 목록</text><text class="s" x="596" y="395.5">동네마다 3~5곳</text></g>
+<g class="scr"><rect x="521" y="434" width="150" height="62" rx="8"/><text class="t" x="596" y="461.5">장소 자세히</text><text class="s" x="596" y="479.5">추천 이유와 정류장</text></g>
+<g class="scr dash"><rect x="689" y="350" width="150" height="62" rx="8"/><text class="t" x="764" y="377.5">실내 장소 목록</text><text class="s" x="764" y="395.5">내 동네에서 가까운 곳</text></g>
+<g class="scr dash"><rect x="857" y="350" width="150" height="62" rx="8"/><text class="t" x="932" y="377.5">조건 고르기</text><text class="s" x="932" y="395.5">실내, 화장실, 아기 의자</text></g>
+<g class="feat dash"><rect x="1025" y="123" width="150" height="66" rx="14"/><text class="t" x="1100" y="151">동행별</text><text class="t" x="1100" y="172">첫 화면</text></g>
+<g class="scr dash"><rect x="1025" y="246" width="150" height="62" rx="8"/><text class="t" x="1100" y="273.5">첫 화면 바꾸기</text><text class="s" x="1100" y="291.5">혼자, 연인, 가족</text></g>
+</svg>
+</div>
+</main>
+</body>
+</html>
