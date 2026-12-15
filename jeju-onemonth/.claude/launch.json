@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "salamsimin",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["salamsimin/server.py"],
+      "port": 5173
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>살암시민 — 제주 한 달 살기 가이드</title>
+  <link rel="stylesheet" href="style.css?v=5" />
+</head>
+<body>
+  <div class="app">
+    <div class="proto-banner">프로토타입 · 사이클 1 · 동네 점수와 집값은 조사 전 임시 값이에요</div>
+
+    <header class="topbar">
+      <a href="#/" class="logo">살암시민</a>
+      <span class="logo-sub">제주 한 달 살기 가이드</span>
+    </header>
+
+    <main id="view" class="view"></main>
+
+    <nav class="tabbar" aria-label="주요 메뉴">
+      <a href="#/" data-tab="home"><span aria-hidden="true">🏠</span>홈</a>
+      <a href="#/towns" data-tab="towns"><span aria-hidden="true">🏘️</span>동네</a>
+      <a href="#/soon/지도" data-tab="map"><span aria-hidden="true">🗺️</span>지도</a>
+      <a href="#/soon/가이드" data-tab="guide"><span aria-hidden="true">📖</span>가이드</a>
+      <a href="#/compare" data-tab="compare"><span aria-hidden="true">⚖️</span>비교<b id="compare-count" class="badge" hidden></b></a>
+    </nav>
+  </div>
+
+  <script src="data.js?v=5"></script>
+  <script src="app.js?v=5"></script>
+</body>
+</html>
