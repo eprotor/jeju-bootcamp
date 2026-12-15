@@ -339,6 +339,7 @@ p { margin: 0 0 12px; }
       "banner banner"
       "logo   nav"
       "main   main";
+    align-content: start;
     align-items: center;
     background: transparent;
   }
@@ -523,6 +524,16 @@ p { margin: 0 0 12px; }
 .home-btns .btn { padding-inline: 10px; }
 .text-btn { display: block; padding: 8px 0 0; border: 0; background: none; color: var(--sea); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .place-detail { margin: 14px 0; }
+.places-town { margin: 14px 0; }
+.places { margin-top: 18px; }
+.place-link { color: inherit; text-decoration: none; display: flex; flex-direction: column; }
+.place-link .place-art { height: 96px; }
+.place-link .home-card-body { display: flex; flex-direction: column; flex: 1; }
+.place-link h2 { font-size: 22px; }
+.place-link p { margin: 0 0 8px; }
+.place-go { margin-top: auto; padding-top: 6px; color: var(--sea); font-weight: 700; text-decoration: underline; }
+.place-link:hover .place-go { color: var(--sea-dark); }
+.places-all { margin-top: 18px; }
 .place-detail .place-art { height: 190px; }
 .place-detail blockquote { margin: 10px 0 8px; font-size: 18px; line-height: 1.65; }
 .place-detail dl { margin: 18px 0 0; }
@@ -555,6 +566,8 @@ body.night .more-btn { color: var(--sand); border-color: var(--sand); }
   .home-btns .btn { flex: 0 1 auto; padding-inline: 28px; }
   .home-btns { align-items: start; }
   .place-art { height: 190px; }
+  .place-link .place-art { height: 120px; }
+  .place-link .home-card-body { padding: 20px 24px 22px; }
   .bubble { font-size: 18px; }
   .home-card-body { padding: 26px 32px 30px; }
   .my-town { margin-top: 20px; }
