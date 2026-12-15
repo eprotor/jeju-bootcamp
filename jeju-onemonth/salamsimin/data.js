@@ -283,3 +283,31 @@ const GUIDE = [
   { id: "together", icon: "🤝", title: "함께 살기: 이웃과 연결", intro: "동네 모임 게시판과 선배들의 후기 (확장 기능)." },
   { id: "leave", icon: "📦", title: "떠나기 전에: 마무리", intro: "쓰레기 정리, 짐 보내기, 한 달 기록 남기기.", checklist: "leave" },
 ];
+
+// ---------- 집에 가는 막차 (제주버스터미널 출발) ----------
+// ⚠️ 201번, 202번 시간표만 본 값이에요. 더 늦은 다른 노선이 있을 수 있어요.
+// last: 이 동네까지 가는 마지막 버스의 출발 시간 (202번은 늦은 버스가 고산에서 끝나서 동네마다 달라요)
+const BUS_STOP = "제주버스터미널";
+const BUS_ROUTES = {
+  201: { first: "05:40", checked: "2024년 8월 1일" },
+  202: { first: "05:35", checked: "2026년 7월 15일" },
+};
+const LAST_BUS = {
+  hamdeok: { route: 201, last: "21:35", arrive: "22:15" },
+  sehwa: { route: 201, last: "21:35", arrive: "22:46" },
+  seongsan: { route: 201, last: "21:35", arrive: "23:02" },
+  aewol: { route: 202, last: "21:30", arrive: "22:12" },
+  hallim: { route: 202, last: "21:30", arrive: "22:30" },
+  daejeong: { route: 202, last: "19:50", arrive: "21:50" },
+  jungmun: { route: 202, last: "19:50", arrive: "22:23" },
+  seogwipo: { route: 202, last: "19:50", arrive: "22:36" },
+  // 제주시 구도심, 노형·연동은 시내버스 시간표를 아직 확인하지 않았어요.
+};
+
+// ---------- 오늘의 추천 장소 ----------
+// ⚠️ 모두 지어낸 예시예요. 제주 주민에게 추천받은 곳으로 바꿔야 해요.
+const PLACES = [
+  { name: "동네 책방", why: "혼자 앉아 있기 좋아요." },
+  { name: "바닷가 산책길", why: "바람이 잔잔한 아침에 걷기 좋아요." },
+  { name: "국수 파는 작은 식당", why: "혼자 가도 편하게 먹을 수 있어요." },
+];

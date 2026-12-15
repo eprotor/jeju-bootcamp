@@ -227,14 +227,106 @@ function townCard(town, { rank, reasons, total, housing } = {}) {
     </article>`;
 }
 
+// ---------- 홈: 낮에는 갈 곳, 저녁에는 막차 (docs/콘셉트.md) ----------
+const EVENING_MINUTES = 120; // 막차 2시간 전부터 저녁 화면
+let demoMode = "";           // 시연용: "" | "day" | "evening" | "gone"
+
+const toMinutes = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
+// 기기 시간대와 상관없이 제주 시간으로 계산
+function jejuNow() { return new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Seoul" })); }
+
+// 지금 어떤 홈을 보여 줄지: day(낮) / evening(저녁) / gone(막차 떠남) / early(첫차 전)
+function homeState(bus, minutes) {
+  if (!bus) return { mode: "day" };
+  const last = toMinutes(bus.last);
+  const first = toMinutes(BUS_ROUTES[bus.route].first);
+  if (demoMode === "day") return { mode: "day" };
+  if (demoMode === "evening") return { mode: "evening", left: 42 };
+  if (demoMode === "gone") return { mode: "gone" };
+  if (minutes < first) return { mode: "early" };
+  if (minutes > last) return { mode: "gone" };
+  const left = last - minutes;
+  return left <= EVENING_MINUTES ? { mode: "evening", left } : { mode: "day" };
+}
+function leftText(left) {
+  if (left <= 0) return "지금 출발해요";
+  const h = Math.floor(left / 60), m = left % 60;
+  return `${[h && `${h}시간`, m && `${m}분`].filter(Boolean).join(" ")} 남았어요`;
+}
+function placeOfDay(date, plus = 0) {
+  const n = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000) + plus;
+  return PLACES[n % PLACES.length];
+}
+
+const PLACE_ART = `<svg class="place-art" viewBox="0 0 320 112" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#d9ebe7" d="M0 0h320v112H0z"/><path fill="#b5d6cf" d="M0 78q70-50 130-14 50-48 190-4v52H0z"/><path fill="#8fc0b8" d="M120 112q60-66 120-30 40 8 80 30z"/><path fill="#5c6367" d="M0 100h320v12H0z"/><path stroke="#faf6ef" stroke-width="2" d="M0 100h320M34 100v12M82 100v12M141 100v12M190 100v12M238 100v12M287 100v12"/></svg>`;
+const SALAMI = `<p class="salami"><svg viewBox="0 0 40 34" aria-hidden="true"><path fill="#5c6367" d="M4 20C3 9 11 3 21 3s17 7 16 17-8 12-17 12S5 30 4 20z"/><g fill="#faf6ef"><circle cx="15" cy="17" r="2.2"/><circle cx="26" cy="17" r="2.2"/></g><path fill="none" stroke="#faf6ef" stroke-width="2" stroke-linecap="round" d="M17 23q3.5 3 7 0"/></svg>살암이</p>`;
+
+function homeTop(town, bus, state, now) {
+  const say = (text) => `<div class="say">${SALAMI}<p class="bubble">${text}</p></div>`;
+
+  if (state.mode === "day") {
+    const place = placeOfDay(now);
+    const back = !town ? `<label for="my-town-select">내 동네를 정하면 막차를 알려 줄게요</label>`
+      : bus ? `${BUS_STOP}에서 돌아올 막차 <b>${bus.last}</b>`
+      : `${town.name}의 막차 시간은 아직 확인하고 있어요`;
+    return `
+      ${say("혼저옵서예. 오늘은 여기 어때요?")}
+      <article class="home-card">
+        ${PLACE_ART}
+        <div class="home-card-body">
+          <h1>${place.name} <span class="example">예시</span></h1>
+          <p class="muted">"${place.why}"<br/>제주 주민의 추천</p>
+          <p class="home-sub">${back}</p>
+        </div>
+      </article>
+      <div class="btn-row home-btns">
+        <a class="btn btn-primary" href="#/soon/장소 자세히">자세히 보기</a>
+        <a class="btn btn-ghost" href="#/soon/갈 곳 목록">다른 곳 보기</a>
+      </div>`;
+  }
+
+  const route = BUS_ROUTES[bus.route];
+  const evening = state.mode === "evening";
+  const text = { evening: "슬슬 돌아갈 시간이에요.", gone: "오늘 버스는 끝났어요. 내일 첫차 시간을 알려 줄게요.", early: "아직 버스가 없는 시간이에요. 첫차 시간을 알려 줄게요." }[state.mode];
+  const title = { evening: "막차", gone: "내일 첫차", early: "오늘 첫차" }[state.mode];
+  return `
+    ${say(text)}
+    <article class="home-card bus-card">
+      <div class="home-card-body">
+        <h1>${town.name} 가는 ${title}</h1>
+        <p class="bus-time">${evening ? bus.last : route.first}</p>
+        ${evening ? `<p class="bus-left" id="bus-left">${leftText(state.left)}</p>` : ""}
+        <p class="home-sub">${bus.route}번, ${BUS_STOP}에서 타요${evening ? `<br/>${bus.arrive}쯤 도착해요` : ""}</p>
+      </div>
+    </article>
+    <div class="btn-row home-btns"><a class="btn btn-primary" href="#/soon/왕복 버스">타는 곳 보기</a></div>
+    <p class="tomorrow">${state.mode === "early" ? "오늘" : "내일"} 가 볼 곳: <b>${placeOfDay(now, state.mode === "early" ? 0 : 1).name}</b> <span class="example">예시</span></p>`;
+}
+
+// 홈을 켜 둔 동안 남은 시간을 고치고, 낮과 저녁이 바뀌면 다시 그려요
+let homeMode = "";
+setInterval(() => {
+  if (location.hash.replace(/^#\/?/, "") !== "" || document.activeElement?.id === "my-town-select") return;
+  const town = getMyTown();
+  const now = jejuNow();
+  const state = homeState(town && LAST_BUS[town.id], now.getHours() * 60 + now.getMinutes());
+  if (state.mode !== homeMode) { renderHome(); return; }
+  const el = document.getElementById("bus-left");
+  if (el) el.textContent = leftText(state.left);
+}, 15000);
+
 // ---------- 화면 ----------
 function renderHome() {
   setActiveTab("home");
-  const now = new Date();
+  const now = jejuNow();
   const today = `${now.getMonth() + 1}월 ${now.getDate()}일 ${DAY_NAMES[now.getDay()]}요일`;
   const last = store.get("lastResult", null);
   const myTown = getMyTown();
   const word = jejuWordOfDay(now);
+  const bus = myTown ? LAST_BUS[myTown.id] : null;
+  const state = homeState(bus, now.getHours() * 60 + now.getMinutes());
+  homeMode = state.mode;
+  document.body.classList.toggle("night", state.mode !== "day");
 
   // 오늘 버리는 쓰레기
   const trashToday = trashOn(now.getDay());
@@ -252,12 +344,22 @@ function renderHome() {
   }
 
   view.innerHTML = `
-    <section class="hero">
-      <div class="jeju-word">혼저옵서예! (어서 오세요)</div>
-      <h1>제주에서 한 달,<br/>어디서 살아볼까요?</h1>
-      <p>질문 ${QUESTIONS.length}개에 답하면 나에게 맞는 동네 3곳과 집값을 알려 드려요.</p>
-      <a class="btn btn-light btn-block" href="#/test">동네 추천 테스트 시작하기 →</a>
-    </section>
+    <div class="my-town">
+      <label for="my-town-select">내 동네</label>
+      <select id="my-town-select">
+        <option value="">선택 안 함</option>
+        ${NEIGHBORHOODS.map((t) => `<option value="${t.id}" ${myTown?.id === t.id ? "selected" : ""}>${t.name}</option>`).join("")}
+      </select>
+      <a href="#/compare">동네 비교하기</a>
+    </div>
+    <section class="home-top">${homeTop(myTown, bus, state, now)}</section>
+    ${bus ? `<p class="pending-note">※ 막차는 ${bus.route}번 시간표(${BUS_ROUTES[bus.route].checked} 시행)만 본 값이에요. 더 늦은 다른 버스가 있거나 시간이 바뀌었을 수 있어요. 타기 전에 <a href="https://bus.jeju.go.kr/" target="_blank" rel="noopener">제주버스정보시스템</a>에서 확인하세요.</p>` : ""}
+
+    ${!myTown ? `
+      <a class="card town-link" href="#/test">
+        <strong>아직 동네를 못 정했나요?</strong>
+        <div class="muted">질문 ${QUESTIONS.length}개에 답하면 나에게 맞는 동네 3곳과 집값을 알려 줘요 →</div>
+      </a>` : ""}
 
     ${last ? `
       <a class="card town-link" href="#/result">
@@ -266,13 +368,6 @@ function renderHome() {
       </a>` : ""}
 
     <h2>오늘의 생활 정보 <span class="muted">${today}</span></h2>
-    <div class="my-town">
-      <label for="my-town-select">내 동네</label>
-      <select id="my-town-select">
-        <option value="">선택 안 함</option>
-        ${NEIGHBORHOODS.map((t) => `<option value="${t.id}" ${myTown?.id === t.id ? "selected" : ""}>${t.name}</option>`).join("")}
-      </select>
-    </div>
     <div class="today-grid">
       <a class="today-item" href="#/guide/rules"><div class="icon">🗑️</div><div class="label">오늘 버리는 쓰레기</div><div class="value">${trashValue}</div><div class="sub">+ 매일: 종량제·음식물·캔·병</div></a>
       <a class="today-item" href="#/guide/daily"><div class="icon">🧺</div><div class="label">${myTown ? "가까운 오일장" : "오늘 열리는 오일장"}</div><div class="value">${marketValue}</div></a>
@@ -299,7 +394,18 @@ function renderHome() {
       </a>`).join("")}
     </div>
     <a class="btn btn-ghost btn-block more-btn" href="#/towns">동네 ${NEIGHBORHOODS.length}곳 모두 보기</a>
+
+    ${bus ? `
+    <div class="demo" role="group" aria-label="시연용 시간 바꾸기">
+      <span>시연용: 다른 시간의 홈 보기</span>
+      ${[["", "지금"], ["day", "낮"], ["evening", "저녁"], ["gone", "막차 뒤"]].map(([id, label]) => `<button class="chip ${demoMode === id ? "active" : ""}" data-demo="${id}" aria-pressed="${demoMode === id}">${label}</button>`).join("")}
+    </div>` : ""}
   `;
+  view.querySelectorAll("[data-demo]").forEach((b) => b.addEventListener("click", () => {
+    demoMode = b.dataset.demo;
+    renderHome();
+    window.scrollTo(0, 0);
+  }));
   view.querySelector("#my-town-select").addEventListener("change", (e) => {
     store.set("myTown", e.target.value);
     renderHome();
@@ -625,12 +731,19 @@ function renderGuide(id) {
 }
 
 function renderSoon(name) {
-  setActiveTab(name === "지도" ? "map" : "guide");
+  const notes = {
+    "지도": ["map", "🗺️", "생활 지도는 사이클 2에서 만들어요."],
+    "갈 곳 목록": ["home", "🌿", "제주 주민에게 추천받은 곳을 모아서 보여 줄 거예요."],
+    "장소 자세히": ["home", "🌿", "추천한 이유와 가까운 정류장을 보여 줄 거예요."],
+    "왕복 버스": ["home", "🚌", "타는 곳, 가는 버스, 돌아올 막차를 보여 줄 거예요."],
+  };
+  const [tab, icon, note] = notes[name] || ["guide", "📖", "가이드 콘텐츠는 사이클 3에서 채워요."];
+  setActiveTab(tab);
   view.innerHTML = `
     <div class="empty">
-      <div class="icon">${name === "지도" ? "🗺️" : "📖"}</div>
-      <h1>${name}는 준비 중이에요</h1>
-      <p class="muted">${name === "지도" ? "생활 지도는 사이클 2에서 만들어요." : "가이드 콘텐츠는 사이클 3에서 채워요."}</p>
+      <div class="icon">${icon}</div>
+      <h1>${notes[name] ? name : "가이드"} 화면은 준비 중이에요</h1>
+      <p class="muted">${note}</p>
       <p>살암시민 살아진다 🍊</p>
       <a class="btn btn-primary" href="#/">홈으로</a>
     </div>`;
@@ -645,6 +758,7 @@ function router() {
   const parts = decodeURIComponent(location.hash.replace(/^#\/?/, "")).split("/");
   const [page, param] = parts;
   window.scrollTo(0, 0);
+  document.body.classList.remove("night"); // 저녁 바탕은 홈에서만
 
   switch (page) {
     case "": renderHome(); break;
@@ -679,7 +793,7 @@ view.addEventListener("click", (e) => {
     const id = mine.dataset.myTown;
     const isMine = store.get("myTown", "") === id;
     store.set("myTown", isMine ? "" : id);
-    toast(isMine ? "내 동네 설정을 지웠어요" : "내 동네로 설정했어요. 홈에서 오일장을 확인해 보세요");
+    toast(isMine ? "내 동네 설정을 지웠어요" : "내 동네로 설정했어요. 홈에서 막차와 오일장을 확인해 보세요");
     renderTown(id);
     return;
   }
