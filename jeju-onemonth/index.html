@@ -26,6 +26,7 @@
   --sand: #faf6ef; --paper: #fffdf9; --sea: #0b7476; --sea-light: #e3f1ef; --sea-deep: #095f61;
   --night: #0a3f42; --night-deep: #072c30; --tangerine: #f28c28; --mist: #cfe0dd;
   --ink: #2f3437; --soft: #5a6265; --line: #e6e0d4;
+  --focus: var(--sea-deep);
   --display: "Gowun Batang", "Batang", serif;
   --side: max(20px, (100% - 600px) / 2); /* 양옆 여백 */
   --scene: 400px; /* 휴대폰에서 풍경의 높이 */
@@ -39,7 +40,8 @@ ul { padding: 0; list-style: none; }
 b, dd { font-weight: 600; }
 a { color: inherit; }
 button, .btn { font: inherit; cursor: pointer; }
-:focus-visible { outline: 3px solid var(--tangerine); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.night, .dusk .head { --focus: var(--sand); } /* 어두운 바탕에서는 밝은 테두리 */
 
 /* 모바일 앱: 화면을 꽉 채우고 메뉴는 아래에 둬요. 웹사이트(900px부터) 배치는 아래쪽에 있어요. */
 .app { width: 100%; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
@@ -52,7 +54,7 @@ main.night { background: var(--night-deep); color: var(--mist); }
 .more { padding-top: 4px; }
 .more:empty { display: none; }
 .cols, .col { display: grid; gap: 18px; align-content: start; min-width: 0; }
-.web, .more-word { display: none; }
+.web { display: none; }
 
 h1 { font: 700 27px/1.38 var(--display); letter-spacing: -.01em; text-wrap: balance; }
 h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
@@ -126,7 +128,7 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; padding: 10px 16px; border: 0; border-radius: 16px; background: var(--sea-light); color: var(--sea-deep); font-weight: 600; text-align: center; text-decoration: none; transition: background .18s, scale .18s; }
 .btn:active { scale: .98; }
 .btn.main { background: var(--sea); color: var(--paper); }
-.pair { display: grid; grid-template-columns: 1.45fr 1fr; gap: 10px; }
+.pair { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
 .pair .btn { padding-inline: 8px; }
 .ask .pair { grid-template-columns: 1fr 1fr; }
 .panel .btn, .night .btn { background: rgb(207 224 221 / .16); color: var(--sand); }
@@ -134,6 +136,7 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { min-width: 48px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--paper); color: var(--ink); font-size: 14.5px; transition: background .18s, color .18s; }
 .chip[aria-pressed="true"] { background: var(--sea); border-color: var(--sea); color: var(--paper); font-weight: 600; }
+.stack { display: grid; gap: 8px; }
 .ask { display: grid; gap: 14px; padding: 20px; border-radius: 24px; background: var(--paper); }
 .warn { display: grid; gap: 4px; }
 .first { display: grid; gap: 10px; padding: 22px 20px 20px; border: 2px solid var(--tangerine); border-radius: 24px; background: var(--paper); }
@@ -181,6 +184,9 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .short .scene .peak { left: auto; right: 4%; width: 72%; translate: none; }
 .short .sun { display: none; }
 .today.short { background: var(--sand); }
+/* 낮의 버스 화면: 밝은 하늘에서는 주황 글자가 흐려서 짙은 청록으로 써요 */
+.last:not(.dusk) .time { color: var(--sea-deep); }
+.last:not(.dusk) .left { color: var(--ink); }
 /* 짧은 화면은 아래에 풍경을 깔아 비어 보이지 않게 해요 */
 main > .foot { flex: 1 0 220px; max-height: 420px; margin-top: auto; background: linear-gradient(var(--sand), #d3e6e0 45%, #f7efdc 90%); }
 .foot .sun { display: none; }
@@ -189,6 +195,10 @@ main > .foot { flex: 1 0 220px; max-height: 420px; margin-top: auto; background:
 @media (min-width: 500px) and (max-width: 899px) {
   .today > .scene .peak { left: auto; right: 5%; width: calc(var(--scene) * 1.3); translate: none; }
   .scene .sun { right: 10%; top: 16%; }
+}
+
+@media (max-width: 899px) {
+  .last:not(.dusk) .sun { top: 26px; right: 7%; }
 }
 
 nav { order: 1; flex: none; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 12px env(safe-area-inset-bottom); background: var(--paper); box-shadow: 0 -1px 0 var(--line); }
@@ -225,13 +235,13 @@ nav a[aria-current] svg { background: var(--sea-light); }
   nav a[aria-current] { background: var(--paper); }
   nav .logo { margin-right: auto; padding: 0; font: 700 26px/1 var(--display); color: var(--sea-deep); }
   nav.over { background: transparent; }
+  nav.over.dark { --focus: var(--sand); }
   nav.over.dark a { color: var(--sand); }
   nav.over.dark a[aria-current] { background: var(--sand); color: var(--night); }
   nav.over.moved { background: var(--sand); box-shadow: 0 1px 0 var(--line); }
   nav.over.dark.moved { background: var(--night-deep); box-shadow: none; }
   main { overflow: visible; }
   .web { display: flex; }
-  .more-word { display: inline; white-space: pre; }
   .page { padding: 48px var(--side) 72px; gap: 28px; }
   .more { padding: 8px var(--side) 56px; }
   .more > * { max-width: 720px; }
@@ -261,6 +271,7 @@ nav a[aria-current] svg { background: var(--sea-light); }
   .sheet > .pair { grid-area: 3 / 2 / 4 / 5; position: relative; align-self: start; justify-self: start; display: flex; padding-top: 26px; }
   .sheet > .pair .btn { width: auto; padding: 0 28px; }
   .sheet > .pair .btn:not(.main) { background: var(--sand); color: var(--night); }
+  @media (hover: hover) { .sheet > .pair .btn:not(.main):hover { background: #d2e8e4; } }
   .sheet > .say { grid-area: 4 / 2; padding: 26px 40px 26px 0; }
   .sheet > .facts { grid-area: 4 / 3; align-self: center; justify-content: start; gap: 16px 44px; }
   .sheet > .go { grid-area: 4 / 4; align-self: center; padding-left: 24px; }
@@ -310,6 +321,8 @@ nav a[aria-current] svg { background: var(--sea-light); }
   .sheet { gap: 12px; padding-top: 18px; }
   .sheet > .say { display: none; }
   .short { --scene: 210px; }
+  .last { --scene: 330px; }
+  .last .scene .peak { bottom: -8%; }
   .page { padding-top: 16px; gap: 12px; }
   .head .time { font-size: 88px; }
 }
@@ -329,6 +342,9 @@ nav a[aria-current] svg { background: var(--sea-light); }
   nav svg { width: 40px; }
   .head { padding-top: 6px; }
   .eve .bar { display: none; }
+  /* 동네 이름을 가리지 않게 집과 돌담은 오른쪽에 작게 */
+  .scene .houses { left: auto; right: 24%; width: 120px; translate: none; }
+  .scene.village .grass { left: 52%; }
   .head .time { font-size: 80px; }
   .panel .say { display: none; }
 }
@@ -593,7 +609,6 @@ const say = (text) => `<div class="say"><svg viewBox="0 0 40 34" role="img" aria
 const busNote = (routes) => `<p class="small soft">${routes.map((r) => `${r}번은 ${ROUTES[r].checked} 시간표`).join(", ")}로 적었어요. 더 늦은 다른 버스가 있을 수 있으니 타기 전에 <a href="${BUS_SITE}" target="_blank" rel="noopener">제주버스정보시스템</a>에서 확인해요.</p>`;
 const planToday = () => { const p = load("plan"); return p?.day === dayKey() ? findOreum(p.id) : null; };
 const farNote = `<div class="warn"><h2>${STOP} 근처가 아닌가요?</h2><p>이 막차를 타려면 터미널까지 가는 버스부터 확인해야 해요.</p></div>`;
-const OTHER = `다른 곳도<span class="more-word"> 볼래요</span>`; // 휴대폰에서는 자리가 좁아 줄여요
 const go = (href, text) => `<a class="go" href="${href}">${text}<span aria-hidden="true">→</span></a>`;
 const facts = (list) => `<dl class="facts">${list.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
 // 풍경 위에 제목, 아래 시트. 웹사이트에서는 시트의 글과 버튼이 풍경 위로 올라가요.
@@ -629,7 +644,7 @@ function home() {
     const day = state.mode === "early" ? "오늘" : "내일";
     return { tab: "home", night: true, over: true, dark: true, title: "홈", html: `${today(scene(next.id), `${bar}
       <h1>${evening ? `${town.name} 가는 막차` : `${day} 첫차`}</h1><p class="time">${evening ? bus.last : first}</p>
-      ${evening ? `<p class="left">${leftText(state.left)}</p>` : ""}<p>${bus.route}번, ${STOP}에서 타요.</p>`,
+      ${evening ? `<p class="left">${leftText(state.left)}</p>` : ""}<p>${bus.route}번, ${STOP}에서 타요.<br>${ROUTES[bus.route].checked.replace(/ \d+일$/, "")} 시간표 기준이에요.</p>`,
       `<div class="panel">${say(evening ? "슬슬 돌아갈 시간이에요. 터미널까지 가는 버스부터 확인해요."
         : state.mode === "gone" ? `오늘 버스는 끝났어요. 내일 첫차는 ${first}이에요.` : `아직 버스가 없는 시간이에요. 첫차는 ${first}이에요.`)}
       ${busSite("main")}
@@ -646,7 +661,7 @@ function home() {
     `<div class="sheet">${ask}${say(planned ? "느긋하게 다녀와요. 나서기 전에 오름에서 나오는 버스부터 확인해요." : "혼저옵서예. 천천히 걸어 볼 오름을 하나 골라 봤어요.")}
       <p class="story">${o.story.ko}</p>
       ${facts([["정상까지", walk(o)], ["가기 좋은 때", months(o)], ["있는 곳", o.location.ko.split(" ").at(-1)]])}
-      <div class="pair">${planned ? `<a class="btn main" href="#/trip/${o.id}">버스 다시 볼래요</a><a class="btn" href="#/place/${o.id}">어떤 곳이에요?</a>` : `<a class="btn main" href="#/place/${o.id}">어떤 곳인지 볼래요</a><a class="btn" href="#/places">${OTHER}</a>`}</div>
+      <div class="pair">${planned ? `<a class="btn main" href="#/trip/${o.id}">버스 다시 볼래요</a><a class="btn" href="#/place/${o.id}">어떤 곳이에요?</a>` : `<a class="btn main" href="#/place/${o.id}">어떤 곳인지 볼래요</a><a class="btn" href="#/places">다른 곳 볼래요</a>`}</div>
       ${!town ? go("#/compare", "내 동네 정하고 막차 볼래요") : go("#/trip", bus ? `집에 오는 막차 ${bus.last}` : `${town.name} 막차는 확인 중`)}</div>`)}
     <div class="more">${bus ? busNote([bus.route]) : ""}${installBar()}${demoBar}</div>` };
 }
@@ -704,7 +719,7 @@ function place(id) {
   if (!o) return missing();
   return { tab: "places", title: o.name.ko, over: true, html: `${today(sceneOf(o), `${back}<h1 class="name">${o.name.ko}</h1>`,
     `<div class="sheet"><p class="story">${o.story.ko}</p>
-      <div class="pair"><a class="btn main" href="#/trip/${o.id}">여기 가 볼래요</a><a class="btn" href="#/places/${o.location.area}">${OTHER}</a></div>
+      <div class="pair"><a class="btn main" href="#/trip/${o.id}">여기 가 볼래요</a><a class="btn" href="#/places/${o.location.area}">다른 곳 볼래요</a></div>
       ${facts([["정상까지", walk(o)], ["높이", `${o.elevationM}m`], ["가기 좋은 때", months(o)]])}</div>`, "place")}
     <div class="more"><div class="cols"><div class="col"><dl class="table">
       <div><dt>있는 곳</dt><dd>${o.location.ko}</dd></div>
@@ -724,7 +739,7 @@ function trip(id) {
   return { tab: "bus", title: `${o.name.ko} 왕복 버스`, over: true, html: `${today(sceneOf(o), `${back}
     <h1>${gone ? `${o.name.ko}, 내일 가 볼까요?` : `${o.name.ko} 다녀오는 버스`}</h1>`, "", "short")}
     <div class="more">${!town ? `${say("어느 동네에 살고 있어요? 알려 주면 집에 오는 막차를 보여 줄게요.")}
-      <div class="pair"><a class="btn main" href="#/compare/${o.id}">내 동네 정할래요</a><a class="btn" href="#/places">${OTHER}</a></div>` : `
+      <div class="pair"><a class="btn main" href="#/compare/${o.id}">내 동네 정할래요</a><a class="btn" href="#/places">다른 곳 볼래요</a></div>` : `
       ${gone ? say("지금 나서면 돌아올 버스가 없어요. 내일 일찍 가 볼까요?") : ""}
       <div class="cols"><div class="col"><section class="first"><h2>오름에서 나오는 막차부터 확인해요</h2>
         <p>${o.name.ko}에서 떠나는 버스 시간은 아직 확인하지 못했어요. 나서기 전에 꼭 찾아봐요.</p>
@@ -736,7 +751,7 @@ function trip(id) {
       </ul>
       ${living() === false ? say("제주에 온 뒤에 갈 날을 정해요. 그때 돌아올 버스부터 같이 확인해요.") : planned ? `<p>오늘 가기로 한 곳이에요.</p><a class="btn" href="#/">홈으로 갈래요</a>`
         : `<button class="btn" data-act="plan" data-id="${o.id}" data-plus="${gone ? 1 : 0}">${gone ? "내일 갈 곳으로 둘래요" : "오늘 여기 다녀올래요"}</button>`}
-      ${go("#/places", "다른 곳도 볼래요")}${bus ? busNote([bus.route]) : ""}</div></div>`}</div>` };
+      ${go("#/places", "다른 곳 볼래요")}${bus ? busNote([bus.route]) : ""}</div></div>`}</div>` };
 }
 // 메뉴의 "버스": 제주버스터미널에서 집에 오는 막차
 function lastBus() {
@@ -747,10 +762,11 @@ function lastBus() {
   if (!bus) return { tab: "bus", title: "버스", html: `<div class="page"><h1>${title}</h1>
     ${!town ? `${say("어느 동네에 살고 있어요? 알려 주면 집에 오는 막차를 보여 줄게요.")}<a class="btn main" href="#/compare">내 동네 정할래요</a>`
       : `${say(`${town.name} 막차는 아직 확인하고 있어요. 제주버스정보시스템에서 볼 수 있어요.`)}${again}${busSite(again ? "" : "main")}`}</div>${FOOT}` };
-  return { tab: "bus", title: "버스", over: true, dark: true, html: `${today(scene("abu-oreum"), `
+  const dusk = mode !== "day"; // 홈처럼 막차 2시간 전부터 저녁 풍경
+  return { tab: "bus", title: "버스", over: true, dark: dusk, html: `${today(scene("abu-oreum"), `
     <h1>${title}</h1><p>${STOP} → ${town.name}</p><p class="time">${first ? ROUTES[bus.route].first : bus.last}</p>
     ${!first && left !== undefined ? `<p class="left">${leftText(left)}</p>` : ""}<p>${bus.route}번${first ? "" : `, 동네에는 ${bus.arrive}쯤 도착해요`}</p>`,
-    `<div class="sheet">${first || living() === false ? "" : farNote}${again}${busSite(again ? "" : "main")}</div>`, "dusk last")}
+    `<div class="sheet">${first || living() === false ? "" : farNote}${again}${busSite(again ? "" : "main")}</div>`, `${dusk ? "dusk " : ""}last`)}
     <div class="more">${busNote([bus.route])}</div>` };
 }
 
