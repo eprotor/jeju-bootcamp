@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>살암시민 · 차 없는 동네살이</title>
 <meta name="description" content="차 없이도 동네 사람처럼 제주에서 한 달을 사는 앱">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="살암시민">
+<meta property="og:title" content="살암시민 · 차 없는 동네살이">
+<meta property="og:description" content="차 없이도 동네 사람처럼 제주에서 한 달을 살아요. 동네마다 다른 막차를 비교하고, 오늘 갈 곳을 골라 봐요.">
+<meta property="og:url" content="https://eprotor.github.io/jeju-bootcamp/">
+<meta property="og:image" content="https://eprotor.github.io/jeju-bootcamp/jeju-onemonth/icons/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#faf6ef">
 <meta name="apple-mobile-web-app-title" content="살암시민">
 <link rel="icon" href="icons/icon-192.png">
@@ -104,6 +113,11 @@ nav a[aria-current] { color: var(--sea); font-weight: 700; }
 .night .say b { color: var(--soft); }
 .night .btn { border-color: #cfe0dd; color: #eef5f3; }
 .night .btn.main { background: var(--sand); border-color: var(--sand); color: var(--night); }
+td .btn { min-height: 44px; padding: 9px 2px; font-size: 14px; border-radius: 12px; }
+td .btn[aria-pressed="true"] { background: var(--sea-light); }
+.ask { padding: 18px 20px; border-radius: 20px; background: #fff; display: grid; gap: 12px; }
+.toast { position: fixed; z-index: 2; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 40px); margin: 0; padding: 13px 18px; border-radius: 14px; background: var(--ink); color: #fff; }
+.toast:empty { display: none; }
 .install { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
 .night .install { border-color: #3d6c6f; }
 
@@ -130,7 +144,7 @@ nav a[aria-current] { color: var(--sea); font-weight: 700; }
   .row .brand b { display: none; }
   h1 { font-size: 34px; }
   .lead { font-size: 26px; }
-  main > .btn, main > .pair, main > .install, main > .stack { width: 100%; max-width: 460px; }
+  main > .btn, main > .pair, main > .install, main > .ask { width: 100%; max-width: 460px; }
   main > .small, main > .say { max-width: 720px; }
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
   .col { display: grid; gap: 16px; min-width: 0; }
@@ -139,7 +153,7 @@ nav a[aria-current] { color: var(--sea); font-weight: 700; }
   .cards .body { flex: 1; align-content: start; }
   .card.big .art { height: 300px; }
   .card.hero { display: grid; grid-template-columns: 1.15fr 1fr; }
-  .card.hero .art { height: 100%; min-height: 360px; }
+  .card.hero .art { height: 100%; min-height: clamp(220px, 100dvh - 410px, 360px); }
   .card.hero .body { align-content: center; gap: 12px; padding: 32px 36px; }
   .card.hero .name, .card.big .name { font-size: 44px; }
   .bus { padding: 32px 36px; }
@@ -148,7 +162,30 @@ nav a[aria-current] { color: var(--sea); font-weight: 700; }
   .first h2 { font-size: 30px; }
   table { font-size: 16px; }
   td .time { font-size: 28px; }
+  td .btn { font-size: 16px; }
+  .toast { bottom: 32px; }
   .empty { min-height: 220px; align-items: center; justify-content: center; padding: 20px; border: 1.5px dashed #a9a394; border-radius: 20px; color: var(--soft); }
+}
+
+/* 낮은 화면: 먼저 할 일이 첫 화면에 보이게 줄여요 */
+@media (max-height: 700px) {
+  main { padding-top: 14px; gap: 10px; }
+  .card .art { height: 110px; }
+  .card.hero .season, .say b { display: none; }
+}
+@media (max-height: 700px) and (min-width: 900px) {
+  main { padding-top: 24px; gap: 16px; }
+  .card.hero .body { padding: 20px 32px; }
+  .card.hero .name { font-size: 36px; }
+}
+/* 가로로 돌린 휴대폰 */
+@media (max-height: 480px) and (max-width: 899px) { .card .art { display: none; } }
+@media (max-height: 480px) {
+  nav a { min-height: 44px; padding: 0 12px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .night .say { display: none; }
+  .night h1 { font-size: 21px; }
+  .bus { padding: 10px 20px; }
+  .bus .time { font-size: 72px; }
 }
 </style>
 </head>
@@ -162,6 +199,7 @@ nav a[aria-current] { color: var(--sea); font-weight: 700; }
     <a href="#/places" data-tab="places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19q4-1 7-9 1-2 3-1t3-1q2 0 3 4 1 5 4 7z"/></svg>갈 곳</a>
   </nav>
   <main id="view" tabindex="-1"></main>
+  <p class="toast" id="toast" role="status"></p>
 </div>
 
 <!-- oreums.json의 내용을 그대로 옮겨 담았어요. 파일을 바로 열면 브라우저가 다른 파일을 읽지 못해서예요. -->
@@ -337,9 +375,12 @@ function save(key, value) { memory[key] = value; try { localStorage.setItem("sto
 // 저장된 값이 깨져 있으면 버리고 빈 목록으로 시작해요.
 const comparing = () => { const v = load("compare"); return Array.isArray(v) ? v.filter((id) => TOWNS.some((t) => t.id === id)).slice(0, 3) : []; };
 const myTown = () => TOWNS.find((t) => t.id === load("town"));
+// true: 제주에 살고 있어요, false: 갈 준비 중이에요, null: 아직 안 물어봤어요. 저녁 막차 홈은 제주에 사는 사람에게만 보여요.
+const living = () => { const v = load("living"); return typeof v === "boolean" ? v : null; };
 const findOreum = (id) => OREUMS.find((o) => o.id === id);
 
 // ---------- 시간 ----------
+const DEMO = new URLSearchParams(location.search).has("demo"); // 발표할 때만: 주소 뒤에 ?demo
 let demo = "";
 const mins = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
 const seoul = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Seoul" }));
@@ -347,6 +388,7 @@ function dayKey(plus = 0) { const d = seoul(); d.setDate(d.getDate() + plus); re
 function busState() {
   const bus = myTown()?.bus;
   if (!bus) return { mode: "day" };
+  if (living() === false) return { mode: "day" }; // 아직 제주에 없으니 남은 시간을 세지 않아요
   if (demo) return { mode: demo, left: demo === "evening" ? 42 : undefined };
   const now = seoul().getHours() * 60 + seoul().getMinutes();
   const left = mins(bus.last) - now;
@@ -398,7 +440,9 @@ const say = (text) => `<div class="say"><svg viewBox="0 0 40 34" aria-hidden="tr
 const busNote = (routes) => `<p class="small soft">${routes.map((r) => `${r}번은 ${ROUTES[r].checked} 시간표`).join(", ")}로 적었어요. 더 늦은 다른 버스가 있을 수 있으니 타기 전에 <a href="${BUS_SITE}" target="_blank" rel="noopener">제주버스정보시스템</a>에서 확인해요.</p>`;
 const planToday = () => { const p = load("plan"); return p?.day === dayKey() ? findOreum(p.id) : null; };
 const farNote = `<p class="note"><b>${STOP} 근처가 아닌가요?</b> 이 막차를 타려면 터미널까지 가는 버스부터 확인해야 해요.</p>`;
-const site = `<a class="btn" href="${BUS_SITE}" target="_blank" rel="noopener">버스 시간 찾아볼래요</a>`;
+const busSite = (main) => `<a class="btn ${main}" href="${BUS_SITE}" target="_blank" rel="noopener">버스 시간 찾아볼래요</a>`;
+const livingChips = () => `<div class="stack" role="group" aria-label="지금 있는 곳"><p class="small">지금은 어느 쪽이에요?</p><div class="chips">${
+  [["no", false, "갈 준비 중이에요"], ["yes", true, "제주에 살고 있어요"]].map(([id, value, label]) => `<button class="chip" data-act="living" data-id="${id}" aria-pressed="${living() === value}">${label}</button>`).join("")}</div></div>`;
 const back = `<button class="back" data-act="back">← 뒤로</button>`;
 
 // ---------- 앱 설치 ----------
@@ -416,10 +460,12 @@ function installBar() {
 function home() {
   const town = myTown(), bus = town?.bus, state = busState();
   const bar = `<div class="row"><p class="brand"><b>살암시민</b><span class="small soft">${town ? `내 동네 ${town.name}` : "차 없는 동네살이"}</span></p><a class="tap" href="#/compare">동네 비교할래요</a></div>`;
-  const demoBar = bus ? `<div class="demo" role="group" aria-label="시연용 시간 바꾸기"><span class="soft">시연용: 다른 시간의 홈 보기</span><div class="chips">${
+  const demoBar = DEMO && bus && living() !== false ? `<div class="demo" role="group" aria-label="시연용 시간 바꾸기"><span class="soft">시연용: 다른 시간의 홈 보기</span><div class="chips">${
     [["", "지금"], ["day", "낮"], ["evening", "저녁"], ["gone", "막차 뒤"]].map(([id, label]) => `<button class="chip" data-act="demo" data-id="${id}" aria-pressed="${demo === id}">${label}</button>`).join("")}</div></div>` : "";
 
-  if (state.mode !== "day") {
+  if (town && living() === false) return { tab: "home", title: "홈", html: `${bar}${homeBefore(town)}${installBar()}` };
+
+  if (state.mode !== "day" && (living() || demo)) {
     const evening = state.mode === "evening", first = ROUTES[bus.route].first;
     const next = oreumOf(state.mode === "early" ? 0 : 1);
     const day = state.mode === "early" ? "오늘" : "내일";
@@ -431,27 +477,42 @@ function home() {
         ${evening ? `<p class="left">${leftText(state.left)}</p>` : ""}
         <p>${bus.route}번, ${STOP}에서 타요.</p></section>
       </div><div class="col">${evening ? farNote : ""}
-      <a class="btn main" href="#/trip">타는 곳 볼래요</a>
+      ${busSite("main")}
       ${evening && planToday() ? `<a class="btn" href="#/trip/${planToday().id}">${planToday().name.ko} 버스 다시 볼래요</a>` : ""}
       <a class="tap" href="#/place/${next.id}">${day}은 ${next.name.ko}에 가 볼까요?</a></div></div>
       ${busNote([bus.route])}${installBar()}${demoBar}` };
   }
 
   const o = oreumOf(), planned = !!planToday();
-  return { tab: "home", title: "홈", html: `${bar}
+  const ask = town && living() === null ? `<section class="ask"><h2>지금 제주에 살고 있어요?</h2>
+    <div class="pair"><button class="btn" data-act="living" data-id="yes">네, 살고 있어요</button><button class="btn" data-act="living" data-id="no">갈 준비 중이에요</button></div></section>` : "";
+  return { tab: "home", title: "홈", html: `${bar}${ask}
     <h1 class="lead">${planned ? "오늘은 여기 가는 날이에요" : "오늘은 여기 어때요?"}</h1>
     ${say(planned ? "느긋하게 다녀와요. 나서기 전에 오름에서 나오는 버스부터 확인해요." : "혼저옵서예. 천천히 걸어 볼 오름을 하나 골라 봤어요.")}
     <article class="card hero">${art(o)}<div class="body">
       <h2 class="name">${o.name.ko}</h2><p>${o.story.ko}</p>
-      <p class="small soft">가기 좋은 때: ${season(o)}</p>
+      <p class="small soft season">가기 좋은 때: ${season(o)}</p>
       ${planned ? `<a class="go tap" href="#/place/${o.id}">어떤 곳인지 볼래요</a>` : ""}
-      <p class="line small">${!town ? "어느 동네에 살고 있어요? 알려 주면 집에 오는 막차를 보여 줄게요."
-        : bus ? `${STOP}에서 집에 오는 막차는 <b>${bus.last}</b>이에요.` : `${town.name} 막차는 아직 확인하고 있어요.`}</p>
+      ${!town ? `<a class="line go tap" href="#/compare">내 동네 정하고 막차 볼래요</a>` : `<p class="line small">${bus ? `${STOP}에서 집에 오는 막차는 <b>${bus.last}</b>이에요.` : `${town.name} 막차는 아직 확인하고 있어요.`}</p>`}
     </div></article>
     <div class="pair">${planned ? `<a class="btn main" href="#/trip/${o.id}">버스 다시 볼래요</a>` : `<a class="btn main" href="#/place/${o.id}">어떤 곳인지 볼래요</a>`}<a class="btn" href="#/places">다른 곳도 볼래요</a></div>
-    ${town ? "" : `<a class="btn" href="#/compare">내 동네 정할래요</a>`}
     ${bus ? busNote([bus.route]) : ""}${installBar()}${demoBar}` };
 }
+
+// 제주에 오기 전의 홈: 오늘 갈 곳 대신 살아 볼 동네를 크게 보여 줘요.
+const TOWN_ART = `<svg class="art" viewBox="0 0 320 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#d9ebe7" d="M0 0h320v150H0z"/><path fill="#b5d6cf" d="M0 104q90-58 170-20t150-12v78H0z"/>
+  <g fill="#faf6ef"><path d="M70 84h66v48H70zM184 92h56v40h-56z"/></g><g fill="#0b7476"><path d="M60 86l43-30 43 30zM174 94l38-26 38 26zM96 106h16v26H96zM204 108h14v24h-14z"/></g>
+  <g fill="#5c6367">${Array.from({ length: 17 }, (_, i) => `<ellipse cx="${i * 20}" cy="143" rx="11" ry="8"/><ellipse cx="${i * 20 + 10}" cy="130" rx="10" ry="7"/>`).join("")}</g></svg>`;
+const homeBefore = (town) => `
+    <h1 class="lead">여기서 살아 볼 준비를 하고 있어요</h1>
+    ${say("천천히 골라도 괜찮아요. 다른 동네의 막차도 나란히 놓고 봐요.")}
+    <article class="card hero">${TOWN_ART}<div class="body">
+      <h2 class="name">${town.name}</h2>
+      <p>${town.bus ? `${STOP}에서 오는 막차는 <b>${town.bus.last}</b>이에요. 동네에는 ${town.bus.arrive}쯤 도착해요.` : "이 동네 막차는 아직 확인하고 있어요."}</p>
+      <button class="back line" data-act="living" data-id="yes">이제 제주에 살고 있어요</button>
+    </div></article>
+    <div class="pair"><a class="btn main" href="#/compare">동네 더 비교할래요</a><a class="btn" href="#/places/all">갈 곳 둘러볼래요</a></div>
+    ${town.bus ? busNote([town.bus.route]) : ""}`;
 
 // ---------- 2. 동네 비교 ----------
 // 주소에 오름이 있으면(#/compare/오름) 동네를 정한 뒤 그 오름의 왕복 버스로 돌아가요.
@@ -468,10 +529,10 @@ function compare(oreumId) {
     ${going ? `<p>동네를 정하면 <b>${going.name.ko}</b> 버스 화면으로 돌아가요.</p>` : ""}
     <div class="cols"><div class="col"><div class="chips" role="group" aria-label="비교할 동네">${TOWNS.map((t) => `<button class="chip" data-act="pick" data-id="${t.id}" aria-pressed="${picked.includes(t.id)}">${t.name}</button>`).join("")}</div>
     <p class="small soft" id="pick-note" role="status">세 곳까지 고를 수 있어요. 지금 ${towns.length}곳 골랐어요.</p></div><div class="col">
-    ${towns.length ? `<div class="stack">${towns.map((t) => `<button class="btn" data-act="live" data-id="${t.id}" data-plus="${going ? going.id : ""}">${t.id === mine ? `지금 ${t.name}에 살고 있어요` : `${t.name}에서 살래요`}</button>`).join("")}</div>
-      <table><thead><tr><th scope="col">동네</th>${towns.map((t) => `<th scope="col">${t.name}</th>`).join("")}</tr></thead><tbody>
-      ${row("집에 오는 막차", (b) => `<span class="time">${b.last}</span>`)}${row("타는 버스", (b) => `${b.route}번`)}${row("동네 도착", (b) => `${b.arrive}쯤`)}</tbody></table>
-      <p class="small soft">막차는 ${STOP}에서 떠나는 시간이에요.</p>${routes.length ? busNote(routes) : ""}` : `<p class="web empty">고른 동네가 여기에 나란히 나와요.</p>`}</div></div>` };
+    ${towns.length ? `<table><thead><tr><th scope="col">동네</th>${towns.map((t) => `<th scope="col">${t.name}</th>`).join("")}</tr></thead><tbody>
+      ${row("집에 오는 막차", (b) => `<span class="time">${b.last}</span>`)}${row("타는 버스", (b) => `${b.route}번`)}${row("동네 도착", (b) => `${b.arrive}쯤`)}
+      <tr><th scope="row">내 동네로</th>${towns.map((t) => `<td><button class="btn" data-act="live" data-id="${t.id}" data-plus="${going ? going.id : ""}" aria-label="${t.name}에서 살래요" aria-pressed="${t.id === mine}">${t.id === mine ? "내 동네" : "살래요"}</button></td>`).join("")}</tr></tbody></table>
+      <p class="small soft">막차는 ${STOP}에서 떠나는 시간이에요.</p>${routes.length ? busNote(routes) : ""}` : `<p class="web empty">고른 동네가 여기에 나란히 나와요.</p>`}${mine ? livingChips() : ""}</div></div>` };
 }
 
 // ---------- 3. 갈 곳 목록 ----------
@@ -522,13 +583,13 @@ function trip(id) {
       ${gone ? say("지금 나서면 돌아올 버스가 없어요. 내일 일찍 가 볼까요?") : ""}
       <div class="cols"><div class="col"><section class="first"><h2>오름에서 나오는 막차부터 확인해요</h2>
         <p>${o.name.ko}에서 떠나는 버스 시간은 아직 확인하지 못했어요. 나서기 전에 꼭 찾아봐요.</p>
-        <a class="btn main" href="${BUS_SITE}" target="_blank" rel="noopener">버스 시간 찾아볼래요</a></section></div><div class="col">
+        ${busSite("main")}</section></div><div class="col">
       <ul class="legs">
         <li><b>가는 버스: ${town.name} → ${o.name.ko}</b><span class="soft">시간과 정류장 확인 중</span></li>
         <li><b>돌아오는 버스: ${o.name.ko} → ${bus ? STOP : town.name}</b><span class="soft">시간과 정류장 확인 중</span></li>
         ${bus ? `<li><b>터미널에서 집으로: ${STOP} → ${town.name}</b>${bus.route}번 막차 ${bus.last}<br><span class="soft">오름이 아니라 터미널에서 떠나는 시간이에요.</span></li>` : ""}
       </ul>
-      ${planned ? `<p>오늘 가기로 한 곳이에요.</p><a class="btn" href="#/">홈으로 갈래요</a>`
+      ${living() === false ? say("제주에 온 뒤에 갈 날을 정해요. 그때 돌아올 버스부터 같이 확인해요.") : planned ? `<p>오늘 가기로 한 곳이에요.</p><a class="btn" href="#/">홈으로 갈래요</a>`
         : `<button class="btn" data-act="plan" data-id="${o.id}" data-plus="${gone ? 1 : 0}">${gone ? "내일 갈 곳으로 둘래요" : "오늘 여기 다녀올래요"}</button>`}
       ${bus ? busNote([bus.route]) : ""}${other}</div></div>`}
     ${town ? "" : other}` };
@@ -539,13 +600,13 @@ function lastBus() {
   const first = mode === "gone" || mode === "early", go = planToday();
   const again = go ? `<a class="btn main" href="#/trip/${go.id}">${go.name.ko} 버스 다시 볼래요</a>` : "";
   return { tab: "bus", title: "버스", html: `
-    <h1>${first ? `${mode === "gone" ? "내일" : "오늘"} 첫차` : "오늘의 막차"}</h1>
+    <h1>${first ? `${mode === "gone" ? "내일" : "오늘"} 첫차` : living() === false ? "동네로 가는 막차" : "오늘의 막차"}</h1>
     ${!town ? `${say("어느 동네에 살고 있어요? 알려 주면 집에 오는 막차를 보여 줄게요.")}<a class="btn main" href="#/compare">내 동네 정할래요</a>`
-      : !bus ? `${say(`${town.name} 막차는 아직 확인하고 있어요. 제주버스정보시스템에서 볼 수 있어요.`)}${again}${site}`
+      : !bus ? `${say(`${town.name} 막차는 아직 확인하고 있어요. 제주버스정보시스템에서 볼 수 있어요.`)}${again}${busSite("")}`
       : `<div class="cols"><div class="col"><section class="bus"><h2>${STOP} → ${town.name}</h2><p class="time">${first ? ROUTES[bus.route].first : bus.last}</p>
           ${!first && left !== undefined ? `<p class="left">${leftText(left)}</p>` : ""}
           <p>${bus.route}번, ${STOP}에서 타요.</p>${first ? "" : `<p>동네에는 ${bus.arrive}쯤 도착해요.</p>`}</section></div><div class="col">
-        ${first ? "" : farNote}${again}${busNote([bus.route])}${site}</div></div>`}` };
+        ${first || living() === false ? "" : farNote}${again}${busNote([bus.route])}${busSite("")}</div></div>`}` };
 }
 
 const missing = () => ({ tab: "", title: "없는 화면", html: `<h1>길을 잘못 들었어요</h1>${say("괜찮아요. 홈에서 다시 시작해요.")}<a class="btn main" href="#/">홈으로 갈래요</a>` });
@@ -555,16 +616,26 @@ const view = document.getElementById("view");
 const SCREENS = { "": home, compare, places, place, trip };
 let shown = "", moved = false;
 const toTop = () => { view.scrollTop = 0; scrollTo(0, 0); }; // 모바일 앱은 안쪽이, 웹사이트는 페이지가 움직여요
+// 새로 그려도 키보드로 고른 곳을 잃지 않게 기억해요.
+const keyOf = (e) => e.dataset.act ? `${e.dataset.act} ${e.dataset.id}` : e.getAttribute("href");
 function render() {
   const [page, param] = location.hash.replace(/^#\/?/, "").split("/");
   const s = (Object.hasOwn(SCREENS, page) ? SCREENS[page] : missing)(param);
   const same = s.html === shown;
-  if (!same) view.innerHTML = shown = s.html;
+  if (!same) {
+    const on = document.activeElement, key = on !== view && view.contains(on) ? keyOf(on) : null;
+    view.innerHTML = shown = s.html;
+    if (key) [...view.querySelectorAll("a, button")].find((e) => keyOf(e) === key)?.focus({ preventScroll: true });
+  }
   view.classList.toggle("night", !!s.night);
   document.title = `${s.title} · 살암시민`;
   document.querySelectorAll("[data-tab]").forEach((a) => a.dataset.tab === s.tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
 }
-window.addEventListener("hashchange", () => { moved = true; render(); toTop(); view.focus({ preventScroll: true }); });
+window.addEventListener("hashchange", (e) => {
+  moved = true; render(); toTop();
+  const sameList = [e.oldURL, e.newURL].every((u) => /#\/places/.test(u)); // 지역만 바꿨을 때는 고른 버튼에 머물러요
+  if (!sameList || !view.contains(document.activeElement)) view.focus({ preventScroll: true });
+});
 
 const ACTS = {
   async install() {
@@ -581,7 +652,6 @@ const ACTS = {
     if (!list.includes(id) && list.length >= 3) { document.getElementById("pick-note").textContent = "세 곳을 모두 골랐어요. 하나를 빼면 더 고를 수 있어요."; shown = ""; return; }
     save("compare", list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
     render();
-    view.querySelector(`[data-act="pick"][data-id="${id}"]`).focus({ preventScroll: true });
   },
   live(id, oreumId) {
     save("town", id); demo = "";
@@ -589,11 +659,22 @@ const ACTS = {
     else if (moved) history.back(); // 보던 왕복 버스 화면으로
     else location.replace("#/trip/" + oreumId);
   },
-  plan(id, plus) { save("plan", { id, day: dayKey(Number(plus)) }); location.hash = "#/"; },
+  living(id) { save("living", id === "yes"); demo = ""; render(); if (!/^#\/compare/.test(location.hash)) toTop(); },
+  plan(id, plus) { save("living", true); save("plan", { id, day: dayKey(Number(plus)) }); location.hash = "#/"; },
 };
 view.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]");
   if (b) ACTS[b.dataset.act](b.dataset.id, b.dataset.plus);
+});
+// 인터넷이 끊겼을 때 버스 사이트를 누르면 오류 페이지 대신 알려 줘요.
+const toast = document.getElementById("toast");
+let toastTimer;
+view.addEventListener("click", (e) => {
+  if (navigator.onLine || !e.target.closest('a[target="_blank"]')) return;
+  e.preventDefault();
+  toast.textContent = "지금은 인터넷이 안 돼요. 연결된 뒤에 다시 눌러 주세요.";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.textContent = ""; }, 6000);
 });
 setInterval(() => { if (!/^#\/compare/.test(location.hash)) render(); }, 15000);
 render();
