@@ -19,174 +19,329 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <style>
+/* 디자인 원본: Figma "살암시민 UI 디자인". 하루의 빛: 낮과 저녁의 하늘 아래 오름 하나를 크게 보여 줘요. */
 :root {
-  --sand: #faf6ef; --sea: #0b7476; --sea-light: #e3f1ef; --night: #0a3f42; --tangerine: #f28c28;
+  --sand: #faf6ef; --paper: #fffdf9; --sea: #0b7476; --sea-light: #e3f1ef; --sea-deep: #095f61;
+  --night: #0a3f42; --night-deep: #072c30; --tangerine: #f28c28; --mist: #cfe0dd;
   --ink: #2f3437; --soft: #5a6265; --line: #e6e0d4;
   --display: "Gowun Batang", "Batang", serif;
+  --side: max(20px, (100% - 600px) / 2); /* 양옆 여백 */
+  --scene: 400px; /* 휴대폰에서 풍경의 높이 */
+  --ease: cubic-bezier(.2, .7, .2, 1);
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100dvh; background: var(--sand); color: var(--ink);
-  font: 16px/1.6 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; word-break: keep-all; }
-h1, h2, p, dl, dd, ul { margin: 0; }
+  font: 16px/1.65 "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; word-break: keep-all; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, dl, dd, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+b, dd { font-weight: 600; }
 a { color: inherit; }
 button, .btn { font: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--tangerine); outline-offset: 2px; }
 
-/* 모바일 앱: 화면을 꽉 채우고 메뉴는 아래에 둬요. 웹사이트(900px부터) 배치는 맨 아래에 있어요. */
-.app { width: 100%; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--sand); }
-main { flex: 1; overflow-y: auto; scrollbar-width: thin; padding: calc(22px + env(safe-area-inset-top)) max(20px, (100% - 600px) / 2) 28px; display: grid; gap: 16px; align-content: start; grid-auto-rows: max-content; }
+/* 모바일 앱: 화면을 꽉 채우고 메뉴는 아래에 둬요. 웹사이트(900px부터) 배치는 아래쪽에 있어요. */
+.app { width: 100%; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+main { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; display: flex; flex-direction: column; }
 main:focus { outline: 0; }
-.cols, .col { display: contents; } /* 웹사이트에서만 두 칸으로 나눠요 */
-.cards { display: grid; gap: 16px; }
-.web { display: none; }
-main > * { min-width: 0; }
+main > * { flex: none; }
+main.night { background: var(--night-deep); color: var(--mist); }
+.page, .more { padding: calc(26px + env(safe-area-inset-top)) var(--side) 32px; display: grid; gap: 18px; align-content: start; }
+.page > *, .more > *, .sheet > *, .head > *, .col > * { min-width: 0; }
+.more { padding-top: 4px; }
+.more:empty { display: none; }
+.cols, .col { display: grid; gap: 18px; align-content: start; min-width: 0; }
+.web, .more-word { display: none; }
 
-h1 { font: 700 27px/1.35 var(--display); }
-h2 { font: 700 21px/1.4 var(--display); }
+h1 { font: 700 27px/1.38 var(--display); letter-spacing: -.01em; text-wrap: balance; }
+h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .soft { color: var(--soft); }
-.small { font-size: 15px; }
-.lead { font-size: 21px; }
-.name { font-size: 30px; line-height: 1.3; }
-.brand b { display: block; font: 700 22px/1.3 var(--display); color: var(--sea); }
-.tap { display: flex; align-items: center; min-height: 44px; }
-.row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.row a, .back { color: var(--sea); font-weight: 700; }
-.back { justify-self: start; min-width: 64px; min-height: 44px; padding: 0; text-align: left; border: 0; background: none; }
+.night .soft { color: var(--mist); }
+.small { font-size: 14.5px; }
+.name { font: 700 40px/1.25 var(--display); letter-spacing: -.02em; }
+.kick { font-family: inherit; font-size: 16px; font-weight: 600; line-height: 1.6; letter-spacing: 0; color: var(--sea-deep); }
+.back, .go { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--sea-deep); font-weight: 600; text-align: left; text-decoration: none; }
+.back { justify-self: start; min-width: 64px; }
+.go { justify-content: space-between; color: var(--sea); }
 
-.say { display: grid; grid-template-columns: 38px 1fr; gap: 10px; align-items: start; }
-.say svg { width: 38px; }
-.say p { padding: 10px 14px; border-radius: 4px 16px 16px 16px; background: #fff; color: var(--ink); }
-.say b { display: block; font-size: 14px; color: var(--soft); }
+/* ---------- 풍경 ---------- */
+.scene { --p1: #4d9c92; --p2: #23736e; --f1: #b9d8d2; --f2: #97c5bd; --ground: #1a625f;
+  position: relative; overflow: hidden; background: linear-gradient(#c4e0de, #f7efdc 85%); }
+.dusk .scene { --p1: #0e4a4d; --p2: #083236; --f1: #17585a; --f2: #114c4f; --ground: #062528; background: linear-gradient(#072c30, #1b6666 85%); }
+.scene > * { position: absolute; display: block; }
+.scene .sun { right: 15%; top: 30%; width: 62px; aspect-ratio: 1; border-radius: 50%; background: #fffaf0; }
+.dusk .scene .sun { right: 9%; top: 90px; width: 32px; background: none; box-shadow: inset -9px -5px 0 0 #e8dcc0; }
+.dusk .scene::before { content: ""; position: absolute; inset: 0 0 45%; opacity: .7;
+  background: radial-gradient(circle, #cfe0dd 1px, transparent 1.6px) 14px 20px / 173px 131px, radial-gradient(circle, #cfe0dd .8px, transparent 1.4px) 90px 70px / 127px 187px; }
+.scene .far { left: 0; bottom: 0; width: 100%; height: 44%; overflow: visible; }
+.scene .peak { left: 50%; bottom: 7%; width: 112%; translate: -50% 0; }
+.scene .field { left: 0; bottom: 0; width: 100%; height: 17%; fill: var(--ground); }
+.scene .grass { left: 0; right: 0; bottom: 0; height: 44px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='94' height='44' fill='none' stroke='%23ecdcb4' stroke-linecap='round' stroke-width='1.8'%3E%3Cpath d='M3 44q1-12 5-20M12 44q2-18 9-33M23 44q0-10 5-17M31 44q2-20 8-36M42 44q1-12 6-22M52 44q1-18 9-30M62 44q0-9 4-16M70 44q2-19 8-35M82 44q1-12 6-23'/%3E%3C/svg%3E") repeat-x bottom; }
+.dusk .scene .grass { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='94' height='44' fill='none' stroke='%232b5a5b' stroke-linecap='round' stroke-width='1.8'%3E%3Cpath d='M3 44q1-12 5-20M12 44q2-18 9-33M23 44q0-10 5-17M31 44q2-20 8-36M42 44q1-12 6-22M52 44q1-18 9-30M62 44q0-9 4-16M70 44q2-19 8-35M82 44q1-12 6-23'/%3E%3C/svg%3E"); }
+.scene.flower .grass { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='44' fill='%23e9c46a'%3E%3Ccircle cx='6' cy='34' r='3'/%3E%3Ccircle cx='17' cy='24' r='2.6'/%3E%3Ccircle cx='28' cy='36' r='3.2'/%3E%3Ccircle cx='39' cy='27' r='2.8'/%3E%3Ccircle cx='51' cy='35' r='3'/%3E%3C/svg%3E"); }
+/* 동네 풍경: 억새 대신 돌담과 집 */
+.scene.village .grass { height: 34px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='34' fill='%235c6367' stroke='%23474e52'%3E%3Cellipse cx='0' cy='11' rx='14' ry='9'/%3E%3Cellipse cx='26' cy='11' rx='13' ry='9.5'/%3E%3Cellipse cx='52' cy='11' rx='14' ry='9'/%3E%3Cellipse cx='13' cy='25' rx='14' ry='10'/%3E%3Cellipse cx='39' cy='25' rx='13.5' ry='9.5'/%3E%3C/svg%3E"); }
+.scene .houses { left: 50%; bottom: 56px; width: 200px; translate: -50% 0; }
+.scene.village .field { height: 30%; }
+.scene.village .peak { bottom: 13%; }
+.today > .scene.village .grass { bottom: 30px; } /* 시트에 가려지지 않게 */
 
-.card { display: block; background: #fff; border-radius: 20px; overflow: hidden; text-decoration: none; }
-.card .body { display: grid; gap: 8px; padding: 18px 20px 20px; }
-.card .art { display: block; width: 100%; height: 150px; }
-.card.big .art { height: 130px; }
-.card .go { color: var(--sea); font-weight: 700; text-decoration: underline; }
-.line { padding-top: 12px; border-top: 1px solid var(--line); }
-dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
-dl > div:first-child { border-top: 0; }
-dt { color: var(--soft); flex: none; }
-dd { font-weight: 700; text-align: right; }
+/* ---------- 큰 화면 하나: 풍경 위에 제목, 그 아래 시트 ---------- */
+.today { position: relative; display: flex; flex-direction: column; background: #d3e6e0; }
+.today.dusk { background: var(--night); }
+.today > .scene { position: absolute; inset: 0 0 auto; height: var(--scene); }
+.head { position: relative; min-height: calc(var(--scene) - 34px); padding: calc(22px + env(safe-area-inset-top)) var(--side) 0; display: grid; align-content: start; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; margin-bottom: 20px; }
+.bar b { font: 700 20px/1.4 var(--display); color: var(--sea-deep); }
+.bar a { display: flex; align-items: center; min-height: 44px; font-size: 14.5px; font-weight: 600; color: var(--sea-deep); text-decoration: none; }
+.sheet { position: relative; display: grid; gap: 16px; align-content: start; padding: 22px var(--side) 18px; border-radius: 28px 28px 0 0; background: var(--sand); }
+.dusk .head { color: var(--mist); }
+.dusk .head h1, .dusk .bar b { color: var(--sand); }
+.dusk .bar a { color: var(--mist); }
+.time { font-family: var(--display); font-weight: 700; }
+.head .time { margin-left: -3px; font-size: 100px; line-height: 1.06; letter-spacing: -.03em; color: var(--tangerine); } /* 감귤색은 막차와 꼭 볼 안내에만 써요 */
+.head .left { font: 700 20px/1.6 var(--display); color: var(--sand); }
+/* 저녁 홈은 풍경이 화면을 꽉 채워요 */
+.eve { flex: 1 0 100%; }
+.eve > .scene { height: auto; inset: 0; }
+.eve > .scene .peak { bottom: 15%; width: 150%; }
+.eve > .scene .far { bottom: 14%; height: 34%; }
+.eve > .scene .field { height: 28%; }
+.eve .head { min-height: 0; padding-bottom: 24px; }
+.panel { position: relative; display: grid; gap: 14px; margin: auto var(--side) 20px; padding: 20px; border-radius: 24px; background: rgb(7 44 48 / .9); color: var(--sand); }
+.panel .go { color: var(--mist); }
 
-.btn { display: block; width: 100%; padding: 13px 12px; border: 1.5px solid var(--sea); border-radius: 14px; background: transparent; color: var(--sea); font-weight: 700; text-align: center; text-decoration: none; }
-.btn.main { background: var(--sea); color: #fff; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.pair .btn { padding-inline: 4px; font-size: 15px; }
-.stack { display: grid; gap: 10px; }
+.say { display: flex; align-items: center; gap: 12px; }
+.say svg { flex: none; width: 42px; }
+.say p { font-size: 15px; line-height: 1.55; }
+.facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; }
+.facts dt, .table dt { color: var(--soft); font-size: 14px; }
+.facts dd { white-space: nowrap; }
+.table > div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+.table dt { flex: none; font-size: 16px; }
+.table dd { text-align: right; }
+
+.btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; padding: 10px 16px; border: 0; border-radius: 16px; background: var(--sea-light); color: var(--sea-deep); font-weight: 600; text-align: center; text-decoration: none; transition: background .18s, scale .18s; }
+.btn:active { scale: .98; }
+.btn.main { background: var(--sea); color: var(--paper); }
+.pair { display: grid; grid-template-columns: 1.45fr 1fr; gap: 10px; }
+.pair .btn { padding-inline: 8px; }
+.ask .pair { grid-template-columns: 1fr 1fr; }
+.panel .btn, .night .btn { background: rgb(207 224 221 / .16); color: var(--sand); }
+.panel .btn.main { background: var(--sand); color: var(--night); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { min-width: 48px; min-height: 44px; padding: 9px 14px; border: 1px solid #c9c2b4; border-radius: 99px; background: #fff; color: var(--ink); font-size: 15px; }
-.chip[aria-pressed="true"] { background: var(--sea); border-color: var(--sea); color: #fff; }
+.chip { min-width: 48px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--paper); color: var(--ink); font-size: 14.5px; transition: background .18s, color .18s; }
+.chip[aria-pressed="true"] { background: var(--sea); border-color: var(--sea); color: var(--paper); font-weight: 600; }
+.ask { display: grid; gap: 14px; padding: 20px; border-radius: 24px; background: var(--paper); }
+.warn { display: grid; gap: 4px; }
+.first { display: grid; gap: 10px; padding: 22px 20px 20px; border: 2px solid var(--tangerine); border-radius: 24px; background: var(--paper); }
+.first .btn { margin-top: 6px; }
 
-table { width: 100%; border-collapse: collapse; table-layout: fixed; background: #fff; border-radius: 16px; overflow: hidden; font-size: 14px; }
-th, td { padding: 11px 5px; text-align: center; border-top: 1px solid var(--line); }
-thead th { border-top: 0; background: var(--sea-light); color: var(--sea); }
-tbody th { font-weight: 400; color: var(--soft); text-align: left; padding-left: 12px; }
-td .time { font: 700 21px var(--display); }
+/* ---------- 동네 비교: 저녁 띠 ---------- */
+.evening { display: grid; gap: 14px; padding: 20px 18px 8px; border-radius: 24px; background: var(--paper); }
+.hours { position: relative; height: 22px; font-size: 14px; color: var(--soft); }
+.hours span { position: absolute; left: calc(var(--at) * 1%); }
+.evening ul { display: grid; gap: 10px; }
+.town { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; }
+.town h3 { font-size: 17px; font-weight: 600; line-height: 1.5; }
+.town .time, .town .wait { justify-self: end; }
+.town .time { font-size: 30px; line-height: 1.25; }
+.town .wait { color: var(--soft); line-height: 37px; }
+.track { grid-column: 1 / -1; position: relative; height: 12px; margin: 8px 0 4px; border-radius: 6px; background: var(--sea-light); }
+.track::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--last) * 1%); border-radius: 6px 0 0 6px; background: var(--sea); }
+.track::after { content: ""; position: absolute; top: 50%; left: calc(var(--last) * 1%); width: calc((var(--home) - var(--last)) * 1%); border-top: 4px dotted #6fa9a5; translate: 0 -50%; }
+.track i { position: absolute; z-index: 1; top: 50%; left: calc(var(--last) * 1%); width: 20px; aspect-ratio: 1; border: 3px solid var(--paper); border-radius: 50%; background: var(--tangerine); translate: -50% -50%; }
+.track.none { background: none; border: 1.5px dashed #b8b1a3; }
+.track.none::before, .track.none::after { content: none; }
+.town .live { justify-self: end; min-height: 44px; padding: 0; border: 0; background: none; color: var(--sea); font-weight: 600; text-align: right; }
+.town .live[aria-pressed="true"] { color: var(--soft); }
+.empty { min-height: 280px; align-items: center; justify-content: center; padding: 20px; border: 1.5px dashed #b8b1a3; border-radius: 28px; color: var(--soft); }
 
-.note { padding: 12px 16px; border: 1.5px solid var(--tangerine); border-radius: 14px; background: #fff; color: var(--ink); }
-.note b { display: block; }
-.first { background: #fff; border: 2px solid var(--tangerine); border-radius: 20px; padding: 20px; display: grid; gap: 8px; }
-.first h2 { font-size: 25px; }
+/* ---------- 갈 곳 ---------- */
+.cards { display: grid; gap: 28px; }
+.card { display: grid; gap: 4px; align-content: start; border-radius: 24px; text-decoration: none; }
+.card .pic { position: relative; height: 190px; margin-bottom: 8px; border-radius: 24px; overflow: hidden; isolation: isolate; background: #d3e6e0; }
+.card .scene { height: 100%; }
+.card .scene .sun { width: 36px; right: 14%; }
+.card .scene .peak { width: 96%; transition: translate .5s var(--ease); }
+.card h2 { position: absolute; left: 18px; top: 14px; font-size: 26px; }
+.card .meta { font-size: 14.5px; font-weight: 600; color: var(--sea); }
 
-/* 막차: 감귤색은 막차와 꼭 볼 안내에만 써요 */
-.bus { background: var(--night); color: #fff; border-radius: 20px; padding: 20px; }
-.bus .time { font: 700 84px/1.15 var(--display); color: var(--tangerine); }
-.bus .left { font-size: 20px; font-weight: 700; }
-.legs { list-style: none; padding: 0; background: #fff; border-radius: 16px; }
-.legs li { padding: 13px 18px; border-top: 1px solid var(--line); }
-.legs li:first-child { border-top: 0; }
-.legs b { display: block; }
+/* ---------- 버스 ---------- */
+.legs { padding: 4px 0; }
+.legs li { position: relative; padding: 0 0 20px 32px; }
+.legs li:last-child { padding-bottom: 0; }
+.legs li::before { content: ""; position: absolute; left: 3px; top: 6px; width: 14px; height: 14px; border: 3px solid var(--sea); border-radius: 50%; }
+.legs li:not(:last-child)::after { content: ""; position: absolute; left: 9px; top: 24px; bottom: -2px; border-left: 2px dashed #9dbfbb; }
+.legs b, .legs span { display: block; }
+.short { --scene: 250px; }
+.short .head { min-height: calc(var(--scene) + 22px); }
+.short .scene .peak { left: auto; right: 4%; width: 72%; translate: none; }
+.short .sun { display: none; }
+.today.short { background: var(--sand); }
+/* 짧은 화면은 아래에 풍경을 깔아 비어 보이지 않게 해요 */
+main > .foot { flex: 1 0 220px; max-height: 420px; margin-top: auto; background: linear-gradient(var(--sand), #d3e6e0 45%, #f7efdc 90%); }
+.foot .sun { display: none; }
 
-nav { order: 1; display: grid; grid-template-columns: repeat(4, 1fr); flex: none; background: #fff; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
-nav a { padding: 8px 0 10px; display: grid; justify-items: center; gap: 2px; font-size: 14px; color: var(--soft); text-decoration: none; }
-nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-nav a[aria-current] { color: var(--sea); font-weight: 700; }
-.demo { margin-top: 12px; padding-top: 14px; border-top: 1px dashed #a9a394; display: grid; gap: 8px; font-size: 14px; }
-
-.night { background: var(--night); color: #eef5f3; }
-.night .bus { background: #0f5357; }
-.night .soft, .night .row a { color: #cfe0dd; }
-.night .brand b { color: #eef5f3; }
-.night .say b { color: var(--soft); }
-.night .btn { border-color: #cfe0dd; color: #eef5f3; }
-.night .btn.main { background: var(--sand); border-color: var(--sand); color: var(--night); }
-td .btn { min-height: 44px; padding: 9px 2px; font-size: 14px; border-radius: 12px; }
-td .btn[aria-pressed="true"] { background: var(--sea-light); }
-.ask { padding: 18px 20px; border-radius: 20px; background: #fff; display: grid; gap: 12px; }
-.toast { position: fixed; z-index: 2; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 40px); margin: 0; padding: 13px 18px; border-radius: 14px; background: var(--ink); color: #fff; }
-.toast:empty { display: none; }
-.install { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
-.night .install { border-color: #3d6c6f; }
-
-@media (hover: hover) {
-  .btn:hover { background: var(--sea-light); }
-  .btn.main:hover { background: #095f61; }
-  .night .btn:hover { background: #135a5e; }
-  .night .btn.main:hover { background: #fff; }
-  .chip:hover, nav a:hover { border-color: var(--sea); color: var(--sea); }
-  .chip[aria-pressed="true"]:hover { color: #fff; }
-  a.card:hover { box-shadow: 0 0 0 2px var(--sea); }
+/* 태블릿과 가로 휴대폰: 오름이 제목을 가리지 않게 오른쪽에 둬요 */
+@media (min-width: 500px) and (max-width: 899px) {
+  .today > .scene .peak { left: auto; right: 5%; width: calc(var(--scene) * 1.3); translate: none; }
+  .scene .sun { right: 10%; top: 16%; }
 }
 
-/* 웹사이트: 메뉴는 위로, 내용은 두 칸으로 */
+nav { order: 1; flex: none; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 12px env(safe-area-inset-bottom); background: var(--paper); box-shadow: 0 -1px 0 var(--line); }
+nav a { min-height: 60px; display: grid; justify-items: center; align-content: start; gap: 1px; font-size: 14px; line-height: 1.5; color: var(--soft); text-decoration: none; }
+nav svg { width: 56px; height: 30px; padding: 3px 0; border-radius: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: background .18s; }
+nav a[aria-current] { color: var(--sea); font-weight: 600; }
+nav a[aria-current] svg { background: var(--sea-light); }
+.demo { display: grid; gap: 8px; padding-top: 14px; border-top: 1px dashed #a9a394; font-size: 14px; }
+.toast { position: fixed; z-index: 3; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 40px); margin: 0; padding: 13px 18px; border-radius: 16px; background: var(--ink); color: #fff; }
+.toast:empty { display: none; }
+.install { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+.install .btn { max-width: 400px; }
+.night .install { border-color: #2b5a5b; }
+
+@media (hover: hover) {
+  .btn:hover { background: #d2e8e4; }
+  .btn.main:hover { background: var(--sea-deep); }
+  .panel .btn:hover, .night .btn:hover { background: rgb(207 224 221 / .26); }
+  .panel .btn.main:hover { background: #fff; }
+  .chip:hover { border-color: var(--sea); }
+  .go:hover, .back:hover, .live:hover, .bar a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .card:hover .peak { translate: -50% -8px; }
+  .card:hover h2 { color: var(--sea-deep); }
+}
+
+/* ---------- 웹사이트: 메뉴는 위로, 풍경은 화면 끝까지 ---------- */
 @media (min-width: 900px) {
+  :root { --side: max(40px, (100% - 1200px) / 2); }
+  body { font-size: 17px; }
   .app { height: auto; min-height: 100dvh; overflow: visible; }
-  nav { order: 0; position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 0 max(40px, (100% - 1040px) / 2); border-top: 0; border-bottom: 1px solid var(--line); }
-  nav a { min-height: 64px; padding: 0 16px; display: flex; align-items: center; gap: 8px; font-size: 17px; border-bottom: 3px solid transparent; }
-  nav a[aria-current] { border-color: var(--sea); }
-  nav .logo { margin-right: auto; padding-left: 0; font: 700 24px/1 var(--display); color: var(--sea); }
-  nav .logo:hover { border-color: transparent; }
-  main { overflow: visible; padding: 40px max(40px, (100% - 1040px) / 2) 64px; gap: 22px; }
+  nav { order: 0; position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 6px; height: 76px; padding: 0 var(--side); background: var(--sand); box-shadow: none; transition: background .25s; }
+  nav a { min-height: 46px; padding: 0 18px; display: flex; align-items: center; font-size: 16px; color: var(--ink); border-radius: 23px; transition: background .18s; }
+  nav a svg { display: none; }
+  nav a[aria-current] { background: var(--paper); }
+  nav .logo { margin-right: auto; padding: 0; font: 700 26px/1 var(--display); color: var(--sea-deep); }
+  nav.over { background: transparent; }
+  nav.over.dark a { color: var(--sand); }
+  nav.over.dark a[aria-current] { background: var(--sand); color: var(--night); }
+  nav.over.moved { background: var(--sand); box-shadow: 0 1px 0 var(--line); }
+  nav.over.dark.moved { background: var(--night-deep); box-shadow: none; }
+  main { overflow: visible; }
   .web { display: flex; }
-  .row .brand b { display: none; }
-  h1 { font-size: 34px; }
-  .lead { font-size: 26px; }
-  main > .btn, main > .pair, main > .install, main > .ask { width: 100%; max-width: 460px; }
-  main > .small, main > .say { max-width: 720px; }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
-  .col { display: grid; gap: 16px; min-width: 0; }
-  .cards { grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  .cards .card { display: flex; flex-direction: column; }
-  .cards .body { flex: 1; align-content: start; }
-  .card.big .art { height: 300px; }
-  .card.hero { display: grid; grid-template-columns: 1.15fr 1fr; }
-  .card.hero .art { height: 100%; min-height: clamp(220px, 100dvh - 410px, 360px); }
-  .card.hero .body { align-content: center; gap: 12px; padding: 32px 36px; }
-  .card.hero .name, .card.big .name { font-size: 44px; }
-  .bus { padding: 32px 36px; }
-  .bus .time { font-size: 128px; }
-  .first { padding: 28px; }
-  .first h2 { font-size: 30px; }
-  table { font-size: 16px; }
-  td .time { font-size: 28px; }
-  td .btn { font-size: 16px; }
+  .more-word { display: inline; white-space: pre; }
+  .page { padding: 48px var(--side) 72px; gap: 28px; }
+  .more { padding: 8px var(--side) 56px; }
+  .more > * { max-width: 720px; }
+  .more > .cols { max-width: none; }
+  h1 { font-size: 42px; line-height: 1.32; }
+  h2 { font-size: 22px; }
+  .small, .say p { font-size: 15.5px; }
+  .name { font-size: clamp(56px, 5.4vw, 76px); line-height: 1.2; }
+  .kick { font-size: 17px; line-height: 1.6; }
+  .go { justify-content: start; }
+
+  .today { margin-top: -76px; display: grid; grid-template-columns: var(--side) minmax(0, 1.2fr) minmax(0, 1.5fr) auto var(--side); grid-template-rows: auto auto minmax(170px, 1fr) auto; min-height: min(100dvh, 880px); background: var(--sand); }
+  .today > .scene { grid-area: 1 / 1 / 4 / -1; position: relative; inset: auto; height: auto; }
+  .scene .sun { width: 110px; right: 26%; top: 20%; }
+  .dusk .scene .sun { width: 52px; right: 17%; top: 140px; box-shadow: inset -15px -8px 0 0 #e8dcc0; }
+  .today > .scene .peak, .foot .peak { left: auto; right: max(-24px, (100% - 1500px) / 2); width: min(64%, 1000px); translate: none; }
+  .scene .houses { left: auto; right: 20%; width: 300px; bottom: 60px; translate: none; }
+  .scene.village .field { height: 22%; }
+  .scene.village .peak { bottom: 7%; }
+  .today > .scene.village .grass { bottom: 0; }
+  .today > .scene.village .houses { bottom: 32px; }
+  .head { grid-area: 1 / 2 / 2 / 5; min-height: 0; padding: clamp(110px, 20dvh, 180px) 0 0; }
+  .bar { min-height: 0; margin: 0 0 6px; }
+  .bar b, .bar a { display: none; }
+  .sheet { display: contents; }
+  .sheet > .story { grid-area: 2 / 2 / 3 / 5; position: relative; max-width: 440px; padding-top: 10px; font-size: 18px; line-height: 1.7; }
+  .sheet > .pair { grid-area: 3 / 2 / 4 / 5; position: relative; align-self: start; justify-self: start; display: flex; padding-top: 26px; }
+  .sheet > .pair .btn { width: auto; padding: 0 28px; }
+  .sheet > .pair .btn:not(.main) { background: var(--sand); color: var(--night); }
+  .sheet > .say { grid-area: 4 / 2; padding: 26px 40px 26px 0; }
+  .sheet > .facts { grid-area: 4 / 3; align-self: center; justify-content: start; gap: 16px 44px; }
+  .sheet > .go { grid-area: 4 / 4; align-self: center; padding-left: 24px; }
+  .sheet > .ask { grid-area: 1 / 3 / 4 / 5; position: relative; align-self: end; justify-self: end; width: 348px; margin-bottom: 72px; }
+  .place .facts { grid-area: 4 / 2 / 5 / 5; padding: 26px 0; }
+  .head .time { font-size: clamp(130px, 13.2vw, 190px); line-height: 1.03; }
+  .head .left { font-size: 27px; }
+  .eve .head { padding-bottom: 60px; grid-area: 1 / 2 / 4 / 5; }
+  .eve > .scene .peak { bottom: 5%; width: min(76%, 1150px); }
+  .eve > .scene .far { bottom: 0; height: 40%; }
+  .eve > .scene .field { height: 15%; }
+  .panel { grid-area: 1 / 3 / 4 / 5; align-self: end; justify-self: end; width: 400px; margin: 0 0 72px; padding: 28px; border-radius: 28px; }
+  /* 버스: 시트를 떠 있는 판으로 */
+  .last { min-height: min(100dvh - 120px, 720px); }
+  .last .head { grid-area: 1 / 2 / 4 / 5; padding-bottom: 60px; }
+  .last .sheet { grid-area: 1 / 3 / 4 / 5; align-self: end; justify-self: end; display: grid; width: 380px; margin-bottom: 64px; padding: 28px; border-radius: 28px; }
+  .last + .more { padding-top: 28px; }
+  .short { --scene: auto; min-height: 400px; }
+  .short .head { min-height: 0; }
+  .today.short > .scene .peak { right: max(5%, (100% - 1300px) / 2); width: min(46%, 640px); }
+  .short + .more { padding-top: 40px; gap: 28px; }
+  .more > .pair { max-width: 440px; }
+
+  .cols { grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .cols.wide { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); }
+  .cols.wide > .col:first-child { gap: 24px; }
+  .evening { gap: 26px; padding: 34px 40px 20px; border-radius: 28px; }
+  .evening ul { gap: 18px; }
+  .town h3 { font: 700 27px/1.35 var(--display); }
+  .town .time { font-size: 44px; line-height: 1.2; }
+  .track { height: 16px; margin: 12px 0 4px; border-radius: 8px; }
+  .track::before { border-radius: 8px 0 0 8px; }
+  .track i { width: 26px; border-width: 4px; }
+  .cards { grid-template-columns: repeat(3, 1fr); gap: 44px 30px; }
+  .card .pic { height: 250px; }
+  .card .scene .sun { width: 46px; right: 18%; }
+  .page > .btn { max-width: 380px; }
+  .first { padding: 30px; }
+  .first h2 { font-size: 26px; }
   .toast { bottom: 32px; }
-  .empty { min-height: 220px; align-items: center; justify-content: center; padding: 20px; border: 1.5px dashed #a9a394; border-radius: 20px; color: var(--soft); }
 }
 
 /* 낮은 화면: 먼저 할 일이 첫 화면에 보이게 줄여요 */
-@media (max-height: 700px) {
-  main { padding-top: 14px; gap: 10px; }
-  .card .art { height: 110px; }
-  .card.hero .season, .say b { display: none; }
+@media (max-height: 700px) and (max-width: 899px) {
+  :root { --scene: 296px; }
+  .bar { margin-bottom: 4px; }
+  .sheet { gap: 12px; padding-top: 18px; }
+  .sheet > .say { display: none; }
+  .short { --scene: 210px; }
+  .page { padding-top: 16px; gap: 12px; }
+  .head .time { font-size: 88px; }
 }
 @media (max-height: 700px) and (min-width: 900px) {
-  main { padding-top: 24px; gap: 16px; }
-  .card.hero .body { padding: 20px 32px; }
-  .card.hero .name { font-size: 36px; }
+  .head { padding-top: 92px; }
+  .today { grid-template-rows: auto auto minmax(130px, 1fr) auto; }
+  .name { font-size: 54px; }
+  .head .time { font-size: 140px; }
+  .sheet > .say { padding-block: 14px; }
 }
 /* 가로로 돌린 휴대폰 */
-@media (max-height: 480px) and (max-width: 899px) { .card .art { display: none; } }
-@media (max-height: 480px) {
-  nav a { min-height: 44px; padding: 0 12px; display: flex; align-items: center; justify-content: center; gap: 6px; }
-  .night .say { display: none; }
-  .night h1 { font-size: 21px; }
-  .bus { padding: 10px 20px; }
-  .bus .time { font-size: 72px; }
+@media (max-height: 480px) and (max-width: 899px) {
+  :root, .short { --scene: 176px; }
+  .last { --scene: 246px; }
+  nav { padding-top: 0; }
+  nav a { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 2px; }
+  nav svg { width: 40px; }
+  .head { padding-top: 6px; }
+  .eve .bar { display: none; }
+  .head .time { font-size: 80px; }
+  .panel .say { display: none; }
 }
+
+/* 화면을 옮길 때만 한 번: 해가 뜨고 오름이 올라와요 */
+@media (prefers-reduced-motion: no-preference) {
+  .enter .sun { animation: rise 1s var(--ease) both; }
+  .enter .today .peak { animation: rise .8s var(--ease) both; }
+  .enter .track::before { animation: grow .9s var(--ease) both; }
+  @keyframes rise { from { transform: translateY(36px); opacity: 0; } }
+  @keyframes grow { from { width: 0; } }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
@@ -413,7 +568,7 @@ function oreumOf(plus = 0) {
   return HOME_OREUMS[n % HOME_OREUMS.length];
 }
 const walk = ({ walkMinutes: w }) => w.min === w.max ? `${w.min}분쯤` : `${w.min}~${w.max}분`;
-const season = (o) => SEASONS[o.bestSeason] + (o.bestMonths.length ? ` (${o.bestMonths[0]}~${o.bestMonths.at(-1)}월)` : "");
+const months = (o) => o.bestMonths.length ? `${o.bestMonths[0]}~${o.bestMonths.at(-1)}월` : SEASONS[o.bestSeason];
 
 const RIDGES = {
   "seongsan-ilchulbong": "M70 150L104 74l14 8 12-14 16 10 18-12 16 12 18-10 14 14 14-6 30 74z",
@@ -423,23 +578,26 @@ const RIDGES = {
   "ttarabi-oreum": "M10 150Q60 66 104 70q20 18 44 0 24-22 50 4 22 16 42 2 44 14 70 74z",
   "abu-oreum": "M20 150Q60 86 104 84q56 34 112 0 44 2 84 66z",
 };
-function art(o) {
-  const flower = o.bestSeason === "spring";
-  const color = flower ? "#e9c46a" : "#e8dcc0";
-  const grass = Array.from({ length: 22 }, (_, i) => {
-    const x = 6 + i * 15, y = 122 + (i * 7) % 12;
-    return flower ? `<circle cx="${x}" cy="${y + 8}" r="4" fill="${color}"/>` : `<path d="M${x} 150q2-14 7-${150 - y}" stroke="${color}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-  }).join("");
-  return `<svg class="art" viewBox="0 0 320 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <path fill="#d9ebe7" d="M0 0h320v150H0z"/><path fill="#b5d6cf" d="M0 112q80-40 150-12t170-14v64H0z"/>
-    <path fill="#3f8f86" d="${RIDGES[o.id] || RIDGES["saebyeol-oreum"]}"/>${flower ? `<path fill="#0b7476" d="M0 132h320v18H0z"/>` : ""}${grass}</svg>`;
+// 풍경: 하늘, 먼 능선, 오름, 들판을 겹쳐요. 색과 크기는 위쪽 CSS에서 낮과 저녁에 맞춰 바뀌어요.
+const HOUSES = `<svg class="houses" viewBox="0 0 216 96"><g fill="#faf6ef"><path d="M22 40h84v56H22zM142 50h60v46h-60z"/></g><g fill="#0b7476"><path d="M8 44L64 4l56 40zM130 54l42-32 42 32zM54 66h20v30H54zM164 72h16v24h-16z"/></g></svg>`;
+function scene(id, kind = "") {
+  return `<div class="scene ${kind}" aria-hidden="true"><i class="sun"></i>
+    <svg class="far" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="var(--f1)" d="M0 40Q18 4 40 27T78 8T100 18V100H0z"/><path fill="var(--f2)" d="M0 62Q25 32 50 54T100 42V100H0z"/></svg>
+    <svg class="peak" viewBox="0 40 320 110"><defs><linearGradient id="slope-${id}" x1="0" y1="50" x2="0" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><path fill="url(#slope-${id})" d="${RIDGES[id] || RIDGES["saebyeol-oreum"]}"/></svg>
+    <svg class="field" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 40Q30 0 60 32T100 22V100H0z"/></svg>${kind === "village" ? HOUSES : ""}<i class="grass"></i></div>`;
 }
+const sceneOf = (o) => scene(o.id, o.bestSeason === "spring" ? "flower" : "");
 
 // ---------- 조각 ----------
-const say = (text) => `<div class="say"><svg viewBox="0 0 40 34" aria-hidden="true"><path fill="#5c6367" d="M4 20C3 9 11 3 21 3s17 7 16 17-8 12-17 12S5 30 4 20z"/><g fill="#faf6ef"><circle cx="15" cy="17" r="2.2"/><circle cx="26" cy="17" r="2.2"/></g><path fill="none" stroke="#faf6ef" stroke-width="2" stroke-linecap="round" d="M17 23q3.5 3 7 0"/></svg><p><b>살암이</b>${text}</p></div>`;
+const say = (text) => `<div class="say"><svg viewBox="0 0 40 34" role="img" aria-label="살암이"><path fill="#5c6367" d="M4 20C3 9 11 3 21 3s17 7 16 17-8 12-17 12S5 30 4 20z"/><g fill="#faf6ef"><circle cx="15" cy="17" r="2.2"/><circle cx="26" cy="17" r="2.2"/></g><path fill="none" stroke="#faf6ef" stroke-width="2" stroke-linecap="round" d="M17 23q3.5 3 7 0"/></svg><p>${text}</p></div>`;
 const busNote = (routes) => `<p class="small soft">${routes.map((r) => `${r}번은 ${ROUTES[r].checked} 시간표`).join(", ")}로 적었어요. 더 늦은 다른 버스가 있을 수 있으니 타기 전에 <a href="${BUS_SITE}" target="_blank" rel="noopener">제주버스정보시스템</a>에서 확인해요.</p>`;
 const planToday = () => { const p = load("plan"); return p?.day === dayKey() ? findOreum(p.id) : null; };
-const farNote = `<p class="note"><b>${STOP} 근처가 아닌가요?</b> 이 막차를 타려면 터미널까지 가는 버스부터 확인해야 해요.</p>`;
+const farNote = `<div class="warn"><h2>${STOP} 근처가 아닌가요?</h2><p>이 막차를 타려면 터미널까지 가는 버스부터 확인해야 해요.</p></div>`;
+const OTHER = `다른 곳도<span class="more-word"> 볼래요</span>`; // 휴대폰에서는 자리가 좁아 줄여요
+const go = (href, text) => `<a class="go" href="${href}">${text}<span aria-hidden="true">→</span></a>`;
+const facts = (list) => `<dl class="facts">${list.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+// 풍경 위에 제목, 아래 시트. 웹사이트에서는 시트의 글과 버튼이 풍경 위로 올라가요.
+const today = (art, head, sheet, kind = "") => `<section class="today ${kind}">${art}<div class="head">${head}</div>${sheet}</section>`;
 const busSite = (main) => `<a class="btn ${main}" href="${BUS_SITE}" target="_blank" rel="noopener">버스 시간 찾아볼래요</a>`;
 const livingChips = () => `<div class="stack" role="group" aria-label="지금 있는 곳"><p class="small">지금은 어느 쪽이에요?</p><div class="chips">${
   [["no", false, "갈 준비 중이에요"], ["yes", true, "제주에 살고 있어요"]].map(([id, value, label]) => `<button class="chip" data-act="living" data-id="${id}" aria-pressed="${living() === value}">${label}</button>`).join("")}</div></div>`;
@@ -459,60 +617,48 @@ function installBar() {
 // ---------- 1. 홈 ----------
 function home() {
   const town = myTown(), bus = town?.bus, state = busState();
-  const bar = `<div class="row"><p class="brand"><b>살암시민</b><span class="small soft">${town ? `내 동네 ${town.name}` : "차 없는 동네살이"}</span></p><a class="tap" href="#/compare">동네 비교할래요</a></div>`;
+  const bar = `<div class="bar"><b>살암시민</b><a href="#/compare">${town ? `내 동네 ${town.name}` : "동네 비교할래요"}</a></div>`;
   const demoBar = DEMO && bus && living() !== false ? `<div class="demo" role="group" aria-label="시연용 시간 바꾸기"><span class="soft">시연용: 다른 시간의 홈 보기</span><div class="chips">${
     [["", "지금"], ["day", "낮"], ["evening", "저녁"], ["gone", "막차 뒤"]].map(([id, label]) => `<button class="chip" data-act="demo" data-id="${id}" aria-pressed="${demo === id}">${label}</button>`).join("")}</div></div>` : "";
 
-  if (town && living() === false) return { tab: "home", title: "홈", html: `${bar}${homeBefore(town)}${installBar()}` };
+  if (town && living() === false) return { tab: "home", title: "홈", over: true, html: homeBefore(town, bar) };
 
   if (state.mode !== "day" && (living() || demo)) {
     const evening = state.mode === "evening", first = ROUTES[bus.route].first;
     const next = oreumOf(state.mode === "early" ? 0 : 1);
     const day = state.mode === "early" ? "오늘" : "내일";
-    return { tab: "home", night: true, title: "홈", html: `${bar}
-      <h1>${evening ? `${town.name} 가는 막차` : `${day} 첫차`}</h1>
-      ${say(evening ? `슬슬 돌아갈 시간이에요. 막차까지 ${leftText(state.left)}.`
+    return { tab: "home", night: true, over: true, dark: true, title: "홈", html: `${today(scene(next.id), `${bar}
+      <h1>${evening ? `${town.name} 가는 막차` : `${day} 첫차`}</h1><p class="time">${evening ? bus.last : first}</p>
+      ${evening ? `<p class="left">${leftText(state.left)}</p>` : ""}<p>${bus.route}번, ${STOP}에서 타요.</p>`,
+      `<div class="panel">${say(evening ? "슬슬 돌아갈 시간이에요. 터미널까지 가는 버스부터 확인해요."
         : state.mode === "gone" ? `오늘 버스는 끝났어요. 내일 첫차는 ${first}이에요.` : `아직 버스가 없는 시간이에요. 첫차는 ${first}이에요.`)}
-      <div class="cols"><div class="col"><section class="bus"><p class="time">${evening ? bus.last : first}</p>
-        ${evening ? `<p class="left">${leftText(state.left)}</p>` : ""}
-        <p>${bus.route}번, ${STOP}에서 타요.</p></section>
-      </div><div class="col">${evening ? farNote : ""}
       ${busSite("main")}
       ${evening && planToday() ? `<a class="btn" href="#/trip/${planToday().id}">${planToday().name.ko} 버스 다시 볼래요</a>` : ""}
-      <a class="tap" href="#/place/${next.id}">${day}은 ${next.name.ko}에 가 볼까요?</a></div></div>
-      ${busNote([bus.route])}${installBar()}${demoBar}` };
+      ${go(`#/place/${next.id}`, `${day}은 ${next.name.ko}에 가 볼까요?`)}</div>`, "dusk eve")}
+      <div class="more">${busNote([bus.route])}${installBar()}${demoBar}</div>` };
   }
 
   const o = oreumOf(), planned = !!planToday();
   const ask = town && living() === null ? `<section class="ask"><h2>지금 제주에 살고 있어요?</h2>
     <div class="pair"><button class="btn" data-act="living" data-id="yes">네, 살고 있어요</button><button class="btn" data-act="living" data-id="no">갈 준비 중이에요</button></div></section>` : "";
-  return { tab: "home", title: "홈", html: `${bar}${ask}
-    <h1 class="lead">${planned ? "오늘은 여기 가는 날이에요" : "오늘은 여기 어때요?"}</h1>
-    ${say(planned ? "느긋하게 다녀와요. 나서기 전에 오름에서 나오는 버스부터 확인해요." : "혼저옵서예. 천천히 걸어 볼 오름을 하나 골라 봤어요.")}
-    <article class="card hero">${art(o)}<div class="body">
-      <h2 class="name">${o.name.ko}</h2><p>${o.story.ko}</p>
-      <p class="small soft season">가기 좋은 때: ${season(o)}</p>
-      ${planned ? `<a class="go tap" href="#/place/${o.id}">어떤 곳인지 볼래요</a>` : ""}
-      ${!town ? `<a class="line go tap" href="#/compare">내 동네 정하고 막차 볼래요</a>` : `<p class="line small">${bus ? `${STOP}에서 집에 오는 막차는 <b>${bus.last}</b>이에요.` : `${town.name} 막차는 아직 확인하고 있어요.`}</p>`}
-    </div></article>
-    <div class="pair">${planned ? `<a class="btn main" href="#/trip/${o.id}">버스 다시 볼래요</a>` : `<a class="btn main" href="#/place/${o.id}">어떤 곳인지 볼래요</a>`}<a class="btn" href="#/places">다른 곳도 볼래요</a></div>
-    ${bus ? busNote([bus.route]) : ""}${installBar()}${demoBar}` };
+  return { tab: "home", title: "홈", over: true, html: `${today(sceneOf(o), `${bar}
+    <h1 class="kick">${planned ? "오늘은 여기 가는 날이에요" : "오늘은 여기 어때요?"}</h1><h2 class="name">${o.name.ko}</h2>`,
+    `<div class="sheet">${ask}${say(planned ? "느긋하게 다녀와요. 나서기 전에 오름에서 나오는 버스부터 확인해요." : "혼저옵서예. 천천히 걸어 볼 오름을 하나 골라 봤어요.")}
+      <p class="story">${o.story.ko}</p>
+      ${facts([["정상까지", walk(o)], ["가기 좋은 때", months(o)], ["있는 곳", o.location.ko.split(" ").at(-1)]])}
+      <div class="pair">${planned ? `<a class="btn main" href="#/trip/${o.id}">버스 다시 볼래요</a><a class="btn" href="#/place/${o.id}">어떤 곳이에요?</a>` : `<a class="btn main" href="#/place/${o.id}">어떤 곳인지 볼래요</a><a class="btn" href="#/places">${OTHER}</a>`}</div>
+      ${!town ? go("#/compare", "내 동네 정하고 막차 볼래요") : go("#/trip", bus ? `집에 오는 막차 ${bus.last}` : `${town.name} 막차는 확인 중`)}</div>`)}
+    <div class="more">${bus ? busNote([bus.route]) : ""}${installBar()}${demoBar}</div>` };
 }
 
 // 제주에 오기 전의 홈: 오늘 갈 곳 대신 살아 볼 동네를 크게 보여 줘요.
-const TOWN_ART = `<svg class="art" viewBox="0 0 320 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#d9ebe7" d="M0 0h320v150H0z"/><path fill="#b5d6cf" d="M0 104q90-58 170-20t150-12v78H0z"/>
-  <g fill="#faf6ef"><path d="M70 84h66v48H70zM184 92h56v40h-56z"/></g><g fill="#0b7476"><path d="M60 86l43-30 43 30zM174 94l38-26 38 26zM96 106h16v26H96zM204 108h14v24h-14z"/></g>
-  <g fill="#5c6367">${Array.from({ length: 17 }, (_, i) => `<ellipse cx="${i * 20}" cy="143" rx="11" ry="8"/><ellipse cx="${i * 20 + 10}" cy="130" rx="10" ry="7"/>`).join("")}</g></svg>`;
-const homeBefore = (town) => `
-    <h1 class="lead">여기서 살아 볼 준비를 하고 있어요</h1>
-    ${say("천천히 골라도 괜찮아요. 다른 동네의 막차도 나란히 놓고 봐요.")}
-    <article class="card hero">${TOWN_ART}<div class="body">
-      <h2 class="name">${town.name}</h2>
-      <p>${town.bus ? `${STOP}에서 오는 막차는 <b>${town.bus.last}</b>이에요. 동네에는 ${town.bus.arrive}쯤 도착해요.` : "이 동네 막차는 아직 확인하고 있어요."}</p>
-      <button class="back line" data-act="living" data-id="yes">이제 제주에 살고 있어요</button>
-    </div></article>
-    <div class="pair"><a class="btn main" href="#/compare">동네 더 비교할래요</a><a class="btn" href="#/places/all">갈 곳 둘러볼래요</a></div>
-    ${town.bus ? busNote([town.bus.route]) : ""}`;
+const homeBefore = (town, bar) => `${today(scene("abu-oreum", "village"), `${bar}
+    <h1 class="kick">여기서 살아 볼 준비를 하고 있어요</h1><h2 class="name">${town.name}</h2>`,
+    `<div class="sheet">${say("천천히 골라도 괜찮아요. 다른 동네의 막차도 나란히 놓고 봐요.")}
+      <p class="story">${town.bus ? `${STOP}에서 오는 막차는 <b>${town.bus.last}</b>이에요. 동네에는 ${town.bus.arrive}쯤 도착해요.` : "이 동네 막차는 아직 확인하고 있어요."}</p>
+      <div class="pair"><a class="btn main" href="#/compare">동네 더 비교할래요</a><a class="btn" href="#/places/all">갈 곳 볼래요</a></div>
+      <button class="go" data-act="living" data-id="yes">이제 제주에 살고 있어요<span aria-hidden="true">→</span></button></div>`)}
+    <div class="more">${town.bus ? busNote([town.bus.route]) : ""}${installBar()}</div>`;
 
 // ---------- 2. 동네 비교 ----------
 // 주소에 오름이 있으면(#/compare/오름) 동네를 정한 뒤 그 오름의 왕복 버스로 돌아가요.
@@ -521,51 +667,50 @@ function compare(oreumId) {
   const picked = comparing();
   const towns = picked.map((id) => TOWNS.find((t) => t.id === id)).filter(Boolean);
   const routes = [...new Set(towns.filter((t) => t.bus).map((t) => t.bus.route))];
-  const row = (label, show) => `<tr><th scope="row">${label}</th>${towns.map((t) => `<td>${t.bus ? show(t.bus) : "확인 중"}</td>`).join("")}</tr>`;
+  const at = (hhmm) => ((mins(hhmm) - 19 * 60) / 3).toFixed(1); // 저녁 7시부터 밤 12시까지를 0~100으로
+  const strip = (t) => `<li class="town"><h3>${t.name}</h3>${t.bus ? `<p class="time">${t.bus.last}</p>
+      <div class="track" style="--last:${at(t.bus.last)};--home:${at(t.bus.arrive)}" aria-hidden="true"><i></i></div><p class="small soft">${t.bus.route}번, ${t.bus.arrive}쯤 도착</p>`
+    : `<p class="wait">확인 중</p><div class="track none" aria-hidden="true"></div><p class="small soft">막차를 아직 몰라요</p>`}
+      <button class="live" data-act="live" data-id="${t.id}" data-plus="${going ? going.id : ""}" aria-pressed="${t.id === mine}">${t.id === mine ? "지금 내 동네예요" : `${t.name}에서 살래요`}</button></li>`;
   const mine = myTown()?.id;
-  return { tab: "compare", title: "동네 비교", html: `
+  return { tab: "compare", title: "동네 비교", html: `<div class="page"><div class="cols wide"><div class="col">
     <h1>차 없이 살기에는 어디가 편할까요?</h1>
     ${say(towns.length < 2 ? "마음에 둔 동네를 두세 곳 골라 주세요." : "막차 시간을 나란히 놓아 봤어요. 천천히 골라도 괜찮아요.")}
     ${going ? `<p>동네를 정하면 <b>${going.name.ko}</b> 버스 화면으로 돌아가요.</p>` : ""}
-    <div class="cols"><div class="col"><div class="chips" role="group" aria-label="비교할 동네">${TOWNS.map((t) => `<button class="chip" data-act="pick" data-id="${t.id}" aria-pressed="${picked.includes(t.id)}">${t.name}</button>`).join("")}</div>
+    <div class="chips" role="group" aria-label="비교할 동네">${TOWNS.map((t) => `<button class="chip" data-act="pick" data-id="${t.id}" aria-pressed="${picked.includes(t.id)}">${t.name}</button>`).join("")}</div>
     <p class="small soft" id="pick-note" role="status">세 곳까지 고를 수 있어요. 지금 ${towns.length}곳 골랐어요.</p></div><div class="col">
-    ${towns.length ? `<table><thead><tr><th scope="col">동네</th>${towns.map((t) => `<th scope="col">${t.name}</th>`).join("")}</tr></thead><tbody>
-      ${row("집에 오는 막차", (b) => `<span class="time">${b.last}</span>`)}${row("타는 버스", (b) => `${b.route}번`)}${row("동네 도착", (b) => `${b.arrive}쯤`)}
-      <tr><th scope="row">내 동네로</th>${towns.map((t) => `<td><button class="btn" data-act="live" data-id="${t.id}" data-plus="${going ? going.id : ""}" aria-label="${t.name}에서 살래요" aria-pressed="${t.id === mine}">${t.id === mine ? "내 동네" : "살래요"}</button></td>`).join("")}</tr></tbody></table>
-      <p class="small soft">막차는 ${STOP}에서 떠나는 시간이에요.</p>${routes.length ? busNote(routes) : ""}` : `<p class="web empty">고른 동네가 여기에 나란히 나와요.</p>`}${mine ? livingChips() : ""}</div></div>` };
+    ${towns.length ? `<section class="evening"><h2>터미널에서 집에 오는 막차</h2>
+      <div class="hours" aria-hidden="true">${[19, 20, 21, 22, 23].map((h, i) => `<span style="--at:${i * 20}">${h}시</span>`).join("")}</div>
+      <ul>${towns.map(strip).join("")}</ul></section>
+      ${routes.length ? `<p class="small soft">주황 점은 ${STOP}에서 막차가 떠나는 시간이고, 점선은 버스를 타고 집에 오는 동안이에요.</p>${busNote(routes)}` : ""}` : `<p class="web empty">고른 동네의 저녁이 여기에 나란히 나와요.</p>`}${mine ? livingChips() : ""}</div></div></div>` };
 }
 
 // ---------- 3. 갈 곳 목록 ----------
 function places(areaParam) {
   const area = AREAS[areaParam] ? areaParam : myTown()?.area || "all";
   const list = OREUMS.filter((o) => area === "all" || o.location.area === area);
-  return { tab: "places", title: "갈 곳 목록", html: `
+  return { tab: "places", title: "갈 곳 목록", html: `<div class="page">
     <h1>천천히 걸어 볼 오름이에요</h1>
     <div class="chips" role="group" aria-label="지역">${Object.entries(AREAS).map(([id, name]) => `<button class="chip" data-act="area" data-id="${id}" aria-pressed="${id === area}">${name}</button>`).join("")}</div>
     ${list.length ? say("순위는 없어요. 이름에 담긴 이야기를 읽고 마음 가는 곳을 골라요.") : say("이쪽은 아직 추천을 모으고 있어요. 옆 동네부터 가 볼까요?")}
-    ${list.length ? `<div class="cards">` : ""}${list.map((o) => `<a class="card" href="#/place/${o.id}">${art(o)}<div class="body"><h2>${o.name.ko}</h2>
-      <p class="small soft">오름 · ${o.location.ko} · 정상까지 ${walk(o)}</p><p>${o.story.ko}</p><span class="go">어떤 곳인지 볼래요</span></div></a>`).join("")}${list.length ? "</div>" : ""}
-    ${area === "all" ? "" : `<button class="btn ${list.length ? "" : "main"}" data-act="area" data-id="all">다른 동네도 볼래요</button>`}` };
+    ${list.length ? `<div class="cards">${list.map((o) => `<a class="card" href="#/place/${o.id}"><div class="pic">${sceneOf(o)}<h2>${o.name.ko}</h2></div>
+      <p class="meta">${o.location.ko.split(" ").at(-1)} · 정상까지 ${walk(o)}</p><p>${o.story.ko}</p></a>`).join("")}</div>` : ""}
+    ${area === "all" ? "" : `<button class="btn ${list.length ? "" : "main"}" data-act="area" data-id="all">다른 동네도 볼래요</button>`}</div>${list.length ? "" : FOOT}` };
 }
 
 // ---------- 4. 장소 자세히 ----------
 function place(id) {
   const o = findOreum(id);
   if (!o) return missing();
-  return { tab: "places", title: o.name.ko, html: `${back}
-    <div class="cols"><div class="col"><article class="card big">${art(o)}<div class="body"><h1 class="name">${o.name.ko}</h1><p>${o.story.ko}</p></div></article>
-    ${o.notes.map((n) => say(n.ko)).join("")}</div><div class="col">
-    <a class="btn main" href="#/trip/${o.id}">여기 가 볼래요</a>
-    <section class="card"><div class="body"><dl>
+  return { tab: "places", title: o.name.ko, over: true, html: `${today(sceneOf(o), `${back}<h1 class="name">${o.name.ko}</h1>`,
+    `<div class="sheet"><p class="story">${o.story.ko}</p>
+      <div class="pair"><a class="btn main" href="#/trip/${o.id}">여기 가 볼래요</a><a class="btn" href="#/places/${o.location.area}">${OTHER}</a></div>
+      ${facts([["정상까지", walk(o)], ["높이", `${o.elevationM}m`], ["가기 좋은 때", months(o)]])}</div>`, "place")}
+    <div class="more"><div class="cols"><div class="col"><dl class="table">
       <div><dt>있는 곳</dt><dd>${o.location.ko}</dd></div>
-      <div><dt>정상까지</dt><dd>걸어서 ${walk(o)}</dd></div>
-      <div><dt>높이</dt><dd>해발 ${o.elevationM}m</dd></div>
-      <div><dt>가기 좋은 때</dt><dd>${season(o)}</dd></div>
       <div><dt>그때 보이는 것</dt><dd>${o.highlight.ko}</dd></div>
-      <div><dt>가까운 정류장</dt><dd>확인 중</dd></div>
-    </dl></div></section>
-    <p class="small soft">${DATA.footnote.ko} 이곳을 추천하는 주민의 말은 아직 모으고 있어요.</p>
-    <a class="btn" href="#/places/${o.location.area}">다른 곳도 볼래요</a></div></div>` };
+      <div><dt>가까운 정류장</dt><dd>확인 중</dd></div></dl></div><div class="col">${o.notes.map((n) => say(n.ko)).join("")}
+    <p class="small soft">${DATA.footnote.ko} 이곳을 추천하는 주민의 말은 아직 모으고 있어요.</p></div></div></div>` };
 }
 
 // ---------- 5. 버스 ----------
@@ -576,10 +721,10 @@ function trip(id) {
   if (!o) return missing();
   const town = myTown(), bus = town?.bus, gone = busState().mode === "gone";
   const planned = !gone && planToday()?.id === o.id;
-  const other = `<a class="btn" href="#/places">다른 곳도 볼래요</a>`;
-  return { tab: "bus", title: `${o.name.ko} 왕복 버스`, html: `${back}
-    <h1>${gone ? `${o.name.ko}, 내일 가 볼까요?` : `${o.name.ko} 다녀오는 버스`}</h1>
-    ${!town ? `${say("어느 동네에 살고 있어요? 알려 주면 집에 오는 막차를 보여 줄게요.")}<a class="btn main" href="#/compare/${o.id}">내 동네 정할래요</a>` : `
+  return { tab: "bus", title: `${o.name.ko} 왕복 버스`, over: true, html: `${today(sceneOf(o), `${back}
+    <h1>${gone ? `${o.name.ko}, 내일 가 볼까요?` : `${o.name.ko} 다녀오는 버스`}</h1>`, "", "short")}
+    <div class="more">${!town ? `${say("어느 동네에 살고 있어요? 알려 주면 집에 오는 막차를 보여 줄게요.")}
+      <div class="pair"><a class="btn main" href="#/compare/${o.id}">내 동네 정할래요</a><a class="btn" href="#/places">${OTHER}</a></div>` : `
       ${gone ? say("지금 나서면 돌아올 버스가 없어요. 내일 일찍 가 볼까요?") : ""}
       <div class="cols"><div class="col"><section class="first"><h2>오름에서 나오는 막차부터 확인해요</h2>
         <p>${o.name.ko}에서 떠나는 버스 시간은 아직 확인하지 못했어요. 나서기 전에 꼭 찾아봐요.</p>
@@ -587,32 +732,38 @@ function trip(id) {
       <ul class="legs">
         <li><b>가는 버스: ${town.name} → ${o.name.ko}</b><span class="soft">시간과 정류장 확인 중</span></li>
         <li><b>돌아오는 버스: ${o.name.ko} → ${bus ? STOP : town.name}</b><span class="soft">시간과 정류장 확인 중</span></li>
-        ${bus ? `<li><b>터미널에서 집으로: ${STOP} → ${town.name}</b>${bus.route}번 막차 ${bus.last}<br><span class="soft">오름이 아니라 터미널에서 떠나는 시간이에요.</span></li>` : ""}
+        ${bus ? `<li><b>터미널에서 집으로: ${STOP} → ${town.name}</b>${bus.route}번 막차 ${bus.last}<span class="soft">오름이 아니라 터미널에서 떠나는 시간이에요.</span></li>` : ""}
       </ul>
       ${living() === false ? say("제주에 온 뒤에 갈 날을 정해요. 그때 돌아올 버스부터 같이 확인해요.") : planned ? `<p>오늘 가기로 한 곳이에요.</p><a class="btn" href="#/">홈으로 갈래요</a>`
         : `<button class="btn" data-act="plan" data-id="${o.id}" data-plus="${gone ? 1 : 0}">${gone ? "내일 갈 곳으로 둘래요" : "오늘 여기 다녀올래요"}</button>`}
-      ${bus ? busNote([bus.route]) : ""}${other}</div></div>`}
-    ${town ? "" : other}` };
+      ${go("#/places", "다른 곳도 볼래요")}${bus ? busNote([bus.route]) : ""}</div></div>`}</div>` };
 }
 // 메뉴의 "버스": 제주버스터미널에서 집에 오는 막차
 function lastBus() {
   const town = myTown(), bus = town?.bus, { mode, left } = busState();
-  const first = mode === "gone" || mode === "early", go = planToday();
-  const again = go ? `<a class="btn main" href="#/trip/${go.id}">${go.name.ko} 버스 다시 볼래요</a>` : "";
-  return { tab: "bus", title: "버스", html: `
-    <h1>${first ? `${mode === "gone" ? "내일" : "오늘"} 첫차` : living() === false ? "동네로 가는 막차" : "오늘의 막차"}</h1>
+  const first = mode === "gone" || mode === "early", plan = planToday();
+  const again = plan ? `<a class="btn main" href="#/trip/${plan.id}">${plan.name.ko} 버스 다시 볼래요</a>` : "";
+  const title = first ? `${mode === "gone" ? "내일" : "오늘"} 첫차` : living() === false ? "동네로 가는 막차" : "오늘의 막차";
+  if (!bus) return { tab: "bus", title: "버스", html: `<div class="page"><h1>${title}</h1>
     ${!town ? `${say("어느 동네에 살고 있어요? 알려 주면 집에 오는 막차를 보여 줄게요.")}<a class="btn main" href="#/compare">내 동네 정할래요</a>`
-      : !bus ? `${say(`${town.name} 막차는 아직 확인하고 있어요. 제주버스정보시스템에서 볼 수 있어요.`)}${again}${busSite("")}`
-      : `<div class="cols"><div class="col"><section class="bus"><h2>${STOP} → ${town.name}</h2><p class="time">${first ? ROUTES[bus.route].first : bus.last}</p>
-          ${!first && left !== undefined ? `<p class="left">${leftText(left)}</p>` : ""}
-          <p>${bus.route}번, ${STOP}에서 타요.</p>${first ? "" : `<p>동네에는 ${bus.arrive}쯤 도착해요.</p>`}</section></div><div class="col">
-        ${first || living() === false ? "" : farNote}${again}${busNote([bus.route])}${busSite("")}</div></div>`}` };
+      : `${say(`${town.name} 막차는 아직 확인하고 있어요. 제주버스정보시스템에서 볼 수 있어요.`)}${again}${busSite(again ? "" : "main")}`}</div>${FOOT}` };
+  return { tab: "bus", title: "버스", over: true, dark: true, html: `${today(scene("abu-oreum"), `
+    <h1>${title}</h1><p>${STOP} → ${town.name}</p><p class="time">${first ? ROUTES[bus.route].first : bus.last}</p>
+    ${!first && left !== undefined ? `<p class="left">${leftText(left)}</p>` : ""}<p>${bus.route}번${first ? "" : `, 동네에는 ${bus.arrive}쯤 도착해요`}</p>`,
+    `<div class="sheet">${first || living() === false ? "" : farNote}${again}${busSite(again ? "" : "main")}</div>`, "dusk last")}
+    <div class="more">${busNote([bus.route])}</div>` };
 }
 
-const missing = () => ({ tab: "", title: "없는 화면", html: `<h1>길을 잘못 들었어요</h1>${say("괜찮아요. 홈에서 다시 시작해요.")}<a class="btn main" href="#/">홈으로 갈래요</a>` });
+// 짧은 화면 아래에 까는 풍경
+const FOOT = scene("yongnuni-oreum", "foot");
+const missing = () => ({ tab: "", title: "없는 화면", html: `<div class="page"><h1>길을 잘못 들었어요</h1>${say("괜찮아요. 홈에서 다시 시작해요.")}<a class="btn main" href="#/">홈으로 갈래요</a></div>${FOOT}` });
 
 // ---------- 화면 바꾸기 ----------
-const view = document.getElementById("view");
+const view = document.getElementById("view"), menu = document.querySelector("nav");
+addEventListener("scroll", () => menu.classList.toggle("moved", scrollY > 20), { passive: true });
+// 화면을 옮길 때만 풍경이 한 번 움직여요. 1분마다 시간이 바뀔 때는 움직이지 않아요.
+let enterTimer;
+const enter = () => { view.classList.add("enter"); clearTimeout(enterTimer); enterTimer = setTimeout(() => view.classList.remove("enter"), 1100); };
 const SCREENS = { "": home, compare, places, place, trip };
 let shown = "", moved = false;
 const toTop = () => { view.scrollTop = 0; scrollTo(0, 0); }; // 모바일 앱은 안쪽이, 웹사이트는 페이지가 움직여요
@@ -628,11 +779,14 @@ function render() {
     if (key) [...view.querySelectorAll("a, button")].find((e) => keyOf(e) === key)?.focus({ preventScroll: true });
   }
   view.classList.toggle("night", !!s.night);
+  menu.classList.toggle("over", !!s.over); // 웹사이트에서 메뉴가 풍경 위에 떠요
+  menu.classList.toggle("dark", !!s.dark);
+  document.querySelector('[name="theme-color"]').content = s.dark ? "#072c30" : s.over ? "#c4e0de" : "#faf6ef"; // 휴대폰 맨 위 줄도 하늘색으로
   document.title = `${s.title} · 살암시민`;
   document.querySelectorAll("[data-tab]").forEach((a) => a.dataset.tab === s.tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
 }
 window.addEventListener("hashchange", (e) => {
-  moved = true; render(); toTop();
+  moved = true; enter(); render(); toTop();
   const sameList = [e.oldURL, e.newURL].every((u) => /#\/places/.test(u)); // 지역만 바꿨을 때는 고른 버튼에 머물러요
   if (!sameList || !view.contains(document.activeElement)) view.focus({ preventScroll: true });
 });
@@ -677,6 +831,7 @@ view.addEventListener("click", (e) => {
   toastTimer = setTimeout(() => { toast.textContent = ""; }, 6000);
 });
 setInterval(() => { if (!/^#\/compare/.test(location.hash)) render(); }, 15000);
+enter();
 render();
 
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installer = e; render(); });
