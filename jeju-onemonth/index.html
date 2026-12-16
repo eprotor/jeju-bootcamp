@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>살암시민 · 차 없는 동네살이</title>
+<meta name="description" content="차 없이도 동네 사람처럼 제주에서 한 달을 사는 앱">
+<meta name="theme-color" content="#faf6ef">
+<meta name="apple-mobile-web-app-title" content="살암시민">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap">
 <style>
@@ -13,18 +18,20 @@
   --display: "Gowun Batang", "Batang", serif;
 }
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #dcd6c9; color: var(--ink);
+body { margin: 0; min-height: 100dvh; background: var(--sand); color: var(--ink);
   font: 16px/1.6 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; word-break: keep-all; }
 h1, h2, p, dl, dd, ul { margin: 0; }
 a { color: inherit; }
 button, .btn { font: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--tangerine); outline-offset: 2px; }
 
-/* 휴대폰 화면: 휴대폰에서는 꽉 차고, 컴퓨터에서는 390×844 크기로 보여요 */
-.phone { width: 100%; max-width: 390px; height: 100dvh; max-height: 844px; display: flex; flex-direction: column; overflow: hidden; background: var(--sand); }
-@media (min-width: 480px) { .phone { border-radius: 32px; box-shadow: 0 18px 50px rgba(47,52,55,.28); height: min(844px, calc(100dvh - 32px)); } }
-@media (max-width: 479px) { .phone { max-width: none; max-height: none; } }
-main { flex: 1; overflow-y: auto; scrollbar-width: thin; padding: 22px 20px 28px; display: grid; gap: 16px; align-content: start; grid-auto-rows: max-content; }
+/* 모바일 앱: 화면을 꽉 채우고 메뉴는 아래에 둬요. 웹사이트(900px부터) 배치는 맨 아래에 있어요. */
+.app { width: 100%; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--sand); }
+main { flex: 1; overflow-y: auto; scrollbar-width: thin; padding: calc(22px + env(safe-area-inset-top)) max(20px, (100% - 600px) / 2) 28px; display: grid; gap: 16px; align-content: start; grid-auto-rows: max-content; }
+main:focus { outline: 0; }
+.cols, .col { display: contents; } /* 웹사이트에서만 두 칸으로 나눠요 */
+.cards { display: grid; gap: 16px; }
+.web { display: none; }
 main > * { min-width: 0; }
 
 h1 { font: 700 27px/1.35 var(--display); }
@@ -84,7 +91,7 @@ td .time { font: 700 21px var(--display); }
 .legs li:first-child { border-top: 0; }
 .legs b { display: block; }
 
-nav { display: grid; grid-template-columns: repeat(4, 1fr); flex: none; background: #fff; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+nav { order: 1; display: grid; grid-template-columns: repeat(4, 1fr); flex: none; background: #fff; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
 nav a { padding: 8px 0 10px; display: grid; justify-items: center; gap: 2px; font-size: 14px; color: var(--soft); text-decoration: none; }
 nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 nav a[aria-current] { color: var(--sea); font-weight: 700; }
@@ -97,17 +104,64 @@ nav a[aria-current] { color: var(--sea); font-weight: 700; }
 .night .say b { color: var(--soft); }
 .night .btn { border-color: #cfe0dd; color: #eef5f3; }
 .night .btn.main { background: var(--sand); border-color: var(--sand); color: var(--night); }
+.install { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.night .install { border-color: #3d6c6f; }
+
+@media (hover: hover) {
+  .btn:hover { background: var(--sea-light); }
+  .btn.main:hover { background: #095f61; }
+  .night .btn:hover { background: #135a5e; }
+  .night .btn.main:hover { background: #fff; }
+  .chip:hover, nav a:hover { border-color: var(--sea); color: var(--sea); }
+  .chip[aria-pressed="true"]:hover { color: #fff; }
+  a.card:hover { box-shadow: 0 0 0 2px var(--sea); }
+}
+
+/* 웹사이트: 메뉴는 위로, 내용은 두 칸으로 */
+@media (min-width: 900px) {
+  .app { height: auto; min-height: 100dvh; overflow: visible; }
+  nav { order: 0; position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 0 max(40px, (100% - 1040px) / 2); border-top: 0; border-bottom: 1px solid var(--line); }
+  nav a { min-height: 64px; padding: 0 16px; display: flex; align-items: center; gap: 8px; font-size: 17px; border-bottom: 3px solid transparent; }
+  nav a[aria-current] { border-color: var(--sea); }
+  nav .logo { margin-right: auto; padding-left: 0; font: 700 24px/1 var(--display); color: var(--sea); }
+  nav .logo:hover { border-color: transparent; }
+  main { overflow: visible; padding: 40px max(40px, (100% - 1040px) / 2) 64px; gap: 22px; }
+  .web { display: flex; }
+  .row .brand b { display: none; }
+  h1 { font-size: 34px; }
+  .lead { font-size: 26px; }
+  main > .btn, main > .pair, main > .install, main > .stack { width: 100%; max-width: 460px; }
+  main > .small, main > .say { max-width: 720px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+  .col { display: grid; gap: 16px; min-width: 0; }
+  .cards { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .cards .card { display: flex; flex-direction: column; }
+  .cards .body { flex: 1; align-content: start; }
+  .card.big .art { height: 300px; }
+  .card.hero { display: grid; grid-template-columns: 1.15fr 1fr; }
+  .card.hero .art { height: 100%; min-height: 360px; }
+  .card.hero .body { align-content: center; gap: 12px; padding: 32px 36px; }
+  .card.hero .name, .card.big .name { font-size: 44px; }
+  .bus { padding: 32px 36px; }
+  .bus .time { font-size: 128px; }
+  .first { padding: 28px; }
+  .first h2 { font-size: 30px; }
+  table { font-size: 16px; }
+  td .time { font-size: 28px; }
+  .empty { min-height: 220px; align-items: center; justify-content: center; padding: 20px; border: 1.5px dashed #a9a394; border-radius: 20px; color: var(--soft); }
+}
 </style>
 </head>
 <body>
-<div class="phone">
-  <main id="view" tabindex="-1"></main>
+<div class="app">
   <nav aria-label="메뉴">
+    <a class="logo web" href="#/">살암시민</a>
     <a href="#/" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-6v-6h-4v6H4z"/></svg>홈</a>
     <a href="#/compare" data-tab="compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V10l4-3 4 3v10zM13 20V7l4-3 4 3v13z"/></svg>동네</a>
     <a href="#/trip" data-tab="bus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17V6q0-2 2-2h10q2 0 2 2v11zM5 12h14M7 17v3M17 17v3M8.5 14.5h.01M15.5 14.5h.01"/></svg>버스</a>
     <a href="#/places" data-tab="places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19q4-1 7-9 1-2 3-1t3-1q2 0 3 4 1 5 4 7z"/></svg>갈 곳</a>
   </nav>
+  <main id="view" tabindex="-1"></main>
 </div>
 
 <!-- oreums.json의 내용을 그대로 옮겨 담았어요. 파일을 바로 열면 브라우저가 다른 파일을 읽지 못해서예요. -->
@@ -347,6 +401,17 @@ const farNote = `<p class="note"><b>${STOP} 근처가 아닌가요?</b> 이 막�
 const site = `<a class="btn" href="${BUS_SITE}" target="_blank" rel="noopener">버스 시간 찾아볼래요</a>`;
 const back = `<button class="back" data-act="back">← 뒤로</button>`;
 
+// ---------- 앱 설치 ----------
+// 안드로이드와 컴퓨터(크롬, 엣지)는 브라우저가 설치할 수 있다고 알려 줄 때만 버튼이 나와요. 아이폰은 버튼을 만들 수 없어서 방법을 적어요.
+let installer = null;
+const installed = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const onIphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function installBar() {
+  if (installed() || !location.protocol.startsWith("http")) return "";
+  if (installer) return `<div class="install"><p class="small">홈 화면에 두면 막차를 더 빨리 볼 수 있어요.</p><button class="btn" data-act="install">앱으로 설치할래요</button></div>`;
+  return onIphone ? `<p class="install small">홈 화면에 두면 막차를 더 빨리 볼 수 있어요. 사파리의 공유 버튼을 누르고 "홈 화면에 추가"를 골라요.</p>` : "";
+}
+
 // ---------- 1. 홈 ----------
 function home() {
   const town = myTown(), bus = town?.bus, state = busState();
@@ -362,21 +427,21 @@ function home() {
       <h1>${evening ? `${town.name} 가는 막차` : `${day} 첫차`}</h1>
       ${say(evening ? `슬슬 돌아갈 시간이에요. 막차까지 ${leftText(state.left)}.`
         : state.mode === "gone" ? `오늘 버스는 끝났어요. 내일 첫차는 ${first}이에요.` : `아직 버스가 없는 시간이에요. 첫차는 ${first}이에요.`)}
-      <section class="bus"><p class="time">${evening ? bus.last : first}</p>
+      <div class="cols"><div class="col"><section class="bus"><p class="time">${evening ? bus.last : first}</p>
         ${evening ? `<p class="left">${leftText(state.left)}</p>` : ""}
         <p>${bus.route}번, ${STOP}에서 타요.</p></section>
-      ${evening ? farNote : ""}
+      </div><div class="col">${evening ? farNote : ""}
       <a class="btn main" href="#/trip">타는 곳 볼래요</a>
       ${evening && planToday() ? `<a class="btn" href="#/trip/${planToday().id}">${planToday().name.ko} 버스 다시 볼래요</a>` : ""}
-      <a class="tap" href="#/place/${next.id}">${day}은 ${next.name.ko}에 가 볼까요?</a>
-      ${busNote([bus.route])}${demoBar}` };
+      <a class="tap" href="#/place/${next.id}">${day}은 ${next.name.ko}에 가 볼까요?</a></div></div>
+      ${busNote([bus.route])}${installBar()}${demoBar}` };
   }
 
   const o = oreumOf(), planned = !!planToday();
   return { tab: "home", title: "홈", html: `${bar}
     <h1 class="lead">${planned ? "오늘은 여기 가는 날이에요" : "오늘은 여기 어때요?"}</h1>
     ${say(planned ? "느긋하게 다녀와요. 나서기 전에 오름에서 나오는 버스부터 확인해요." : "혼저옵서예. 천천히 걸어 볼 오름을 하나 골라 봤어요.")}
-    <article class="card">${art(o)}<div class="body">
+    <article class="card hero">${art(o)}<div class="body">
       <h2 class="name">${o.name.ko}</h2><p>${o.story.ko}</p>
       <p class="small soft">가기 좋은 때: ${season(o)}</p>
       ${planned ? `<a class="go tap" href="#/place/${o.id}">어떤 곳인지 볼래요</a>` : ""}
@@ -385,7 +450,7 @@ function home() {
     </div></article>
     <div class="pair">${planned ? `<a class="btn main" href="#/trip/${o.id}">버스 다시 볼래요</a>` : `<a class="btn main" href="#/place/${o.id}">어떤 곳인지 볼래요</a>`}<a class="btn" href="#/places">다른 곳도 볼래요</a></div>
     ${town ? "" : `<a class="btn" href="#/compare">내 동네 정할래요</a>`}
-    ${bus ? busNote([bus.route]) : ""}${demoBar}` };
+    ${bus ? busNote([bus.route]) : ""}${installBar()}${demoBar}` };
 }
 
 // ---------- 2. 동네 비교 ----------
@@ -401,12 +466,12 @@ function compare(oreumId) {
     <h1>차 없이 살기에는 어디가 편할까요?</h1>
     ${say(towns.length < 2 ? "마음에 둔 동네를 두세 곳 골라 주세요." : "막차 시간을 나란히 놓아 봤어요. 천천히 골라도 괜찮아요.")}
     ${going ? `<p>동네를 정하면 <b>${going.name.ko}</b> 버스 화면으로 돌아가요.</p>` : ""}
-    <div class="chips" role="group" aria-label="비교할 동네">${TOWNS.map((t) => `<button class="chip" data-act="pick" data-id="${t.id}" aria-pressed="${picked.includes(t.id)}">${t.name}</button>`).join("")}</div>
-    <p class="small soft" id="pick-note" role="status">세 곳까지 고를 수 있어요. 지금 ${towns.length}곳 골랐어요.</p>
+    <div class="cols"><div class="col"><div class="chips" role="group" aria-label="비교할 동네">${TOWNS.map((t) => `<button class="chip" data-act="pick" data-id="${t.id}" aria-pressed="${picked.includes(t.id)}">${t.name}</button>`).join("")}</div>
+    <p class="small soft" id="pick-note" role="status">세 곳까지 고를 수 있어요. 지금 ${towns.length}곳 골랐어요.</p></div><div class="col">
     ${towns.length ? `<div class="stack">${towns.map((t) => `<button class="btn" data-act="live" data-id="${t.id}" data-plus="${going ? going.id : ""}">${t.id === mine ? `지금 ${t.name}에 살고 있어요` : `${t.name}에서 살래요`}</button>`).join("")}</div>
       <table><thead><tr><th scope="col">동네</th>${towns.map((t) => `<th scope="col">${t.name}</th>`).join("")}</tr></thead><tbody>
       ${row("집에 오는 막차", (b) => `<span class="time">${b.last}</span>`)}${row("타는 버스", (b) => `${b.route}번`)}${row("동네 도착", (b) => `${b.arrive}쯤`)}</tbody></table>
-      <p class="small soft">막차는 ${STOP}에서 떠나는 시간이에요.</p>${routes.length ? busNote(routes) : ""}` : ""}` };
+      <p class="small soft">막차는 ${STOP}에서 떠나는 시간이에요.</p>${routes.length ? busNote(routes) : ""}` : `<p class="web empty">고른 동네가 여기에 나란히 나와요.</p>`}</div></div>` };
 }
 
 // ---------- 3. 갈 곳 목록 ----------
@@ -417,8 +482,8 @@ function places(areaParam) {
     <h1>천천히 걸어 볼 오름이에요</h1>
     <div class="chips" role="group" aria-label="지역">${Object.entries(AREAS).map(([id, name]) => `<button class="chip" data-act="area" data-id="${id}" aria-pressed="${id === area}">${name}</button>`).join("")}</div>
     ${list.length ? say("순위는 없어요. 이름에 담긴 이야기를 읽고 마음 가는 곳을 골라요.") : say("이쪽은 아직 추천을 모으고 있어요. 옆 동네부터 가 볼까요?")}
-    ${list.map((o) => `<a class="card" href="#/place/${o.id}">${art(o)}<div class="body"><h2>${o.name.ko}</h2>
-      <p class="small soft">오름 · ${o.location.ko} · 정상까지 ${walk(o)}</p><p>${o.story.ko}</p><span class="go">어떤 곳인지 볼래요</span></div></a>`).join("")}
+    ${list.length ? `<div class="cards">` : ""}${list.map((o) => `<a class="card" href="#/place/${o.id}">${art(o)}<div class="body"><h2>${o.name.ko}</h2>
+      <p class="small soft">오름 · ${o.location.ko} · 정상까지 ${walk(o)}</p><p>${o.story.ko}</p><span class="go">어떤 곳인지 볼래요</span></div></a>`).join("")}${list.length ? "</div>" : ""}
     ${area === "all" ? "" : `<button class="btn ${list.length ? "" : "main"}" data-act="area" data-id="all">다른 동네도 볼래요</button>`}` };
 }
 
@@ -427,8 +492,8 @@ function place(id) {
   const o = findOreum(id);
   if (!o) return missing();
   return { tab: "places", title: o.name.ko, html: `${back}
-    <article class="card big">${art(o)}<div class="body"><h1 class="name">${o.name.ko}</h1><p>${o.story.ko}</p></div></article>
-    ${o.notes.map((n) => say(n.ko)).join("")}
+    <div class="cols"><div class="col"><article class="card big">${art(o)}<div class="body"><h1 class="name">${o.name.ko}</h1><p>${o.story.ko}</p></div></article>
+    ${o.notes.map((n) => say(n.ko)).join("")}</div><div class="col">
     <a class="btn main" href="#/trip/${o.id}">여기 가 볼래요</a>
     <section class="card"><div class="body"><dl>
       <div><dt>있는 곳</dt><dd>${o.location.ko}</dd></div>
@@ -439,7 +504,7 @@ function place(id) {
       <div><dt>가까운 정류장</dt><dd>확인 중</dd></div>
     </dl></div></section>
     <p class="small soft">${DATA.footnote.ko} 이곳을 추천하는 주민의 말은 아직 모으고 있어요.</p>
-    <a class="btn" href="#/places/${o.location.area}">다른 곳도 볼래요</a>` };
+    <a class="btn" href="#/places/${o.location.area}">다른 곳도 볼래요</a></div></div>` };
 }
 
 // ---------- 5. 버스 ----------
@@ -450,13 +515,14 @@ function trip(id) {
   if (!o) return missing();
   const town = myTown(), bus = town?.bus, gone = busState().mode === "gone";
   const planned = !gone && planToday()?.id === o.id;
+  const other = `<a class="btn" href="#/places">다른 곳도 볼래요</a>`;
   return { tab: "bus", title: `${o.name.ko} 왕복 버스`, html: `${back}
     <h1>${gone ? `${o.name.ko}, 내일 가 볼까요?` : `${o.name.ko} 다녀오는 버스`}</h1>
     ${!town ? `${say("어느 동네에 살고 있어요? 알려 주면 집에 오는 막차를 보여 줄게요.")}<a class="btn main" href="#/compare/${o.id}">내 동네 정할래요</a>` : `
       ${gone ? say("지금 나서면 돌아올 버스가 없어요. 내일 일찍 가 볼까요?") : ""}
-      <section class="first"><h2>오름에서 나오는 막차부터 확인해요</h2>
+      <div class="cols"><div class="col"><section class="first"><h2>오름에서 나오는 막차부터 확인해요</h2>
         <p>${o.name.ko}에서 떠나는 버스 시간은 아직 확인하지 못했어요. 나서기 전에 꼭 찾아봐요.</p>
-        <a class="btn main" href="${BUS_SITE}" target="_blank" rel="noopener">버스 시간 찾아볼래요</a></section>
+        <a class="btn main" href="${BUS_SITE}" target="_blank" rel="noopener">버스 시간 찾아볼래요</a></section></div><div class="col">
       <ul class="legs">
         <li><b>가는 버스: ${town.name} → ${o.name.ko}</b><span class="soft">시간과 정류장 확인 중</span></li>
         <li><b>돌아오는 버스: ${o.name.ko} → ${bus ? STOP : town.name}</b><span class="soft">시간과 정류장 확인 중</span></li>
@@ -464,10 +530,10 @@ function trip(id) {
       </ul>
       ${planned ? `<p>오늘 가기로 한 곳이에요.</p><a class="btn" href="#/">홈으로 갈래요</a>`
         : `<button class="btn" data-act="plan" data-id="${o.id}" data-plus="${gone ? 1 : 0}">${gone ? "내일 갈 곳으로 둘래요" : "오늘 여기 다녀올래요"}</button>`}
-      ${bus ? busNote([bus.route]) : ""}`}
-    <a class="btn" href="#/places">다른 곳도 볼래요</a>` };
+      ${bus ? busNote([bus.route]) : ""}${other}</div></div>`}
+    ${town ? "" : other}` };
 }
-// 아래쪽 메뉴의 "버스": 제주버스터미널에서 집에 오는 막차
+// 메뉴의 "버스": 제주버스터미널에서 집에 오는 막차
 function lastBus() {
   const town = myTown(), bus = town?.bus, { mode, left } = busState();
   const first = mode === "gone" || mode === "early", go = planToday();
@@ -476,10 +542,10 @@ function lastBus() {
     <h1>${first ? `${mode === "gone" ? "내일" : "오늘"} 첫차` : "오늘의 막차"}</h1>
     ${!town ? `${say("어느 동네에 살고 있어요? 알려 주면 집에 오는 막차를 보여 줄게요.")}<a class="btn main" href="#/compare">내 동네 정할래요</a>`
       : !bus ? `${say(`${town.name} 막차는 아직 확인하고 있어요. 제주버스정보시스템에서 볼 수 있어요.`)}${again}${site}`
-      : `<section class="bus"><h2>${STOP} → ${town.name}</h2><p class="time">${first ? ROUTES[bus.route].first : bus.last}</p>
+      : `<div class="cols"><div class="col"><section class="bus"><h2>${STOP} → ${town.name}</h2><p class="time">${first ? ROUTES[bus.route].first : bus.last}</p>
           ${!first && left !== undefined ? `<p class="left">${leftText(left)}</p>` : ""}
-          <p>${bus.route}번, ${STOP}에서 타요.</p>${first ? "" : `<p>동네에는 ${bus.arrive}쯤 도착해요.</p>`}</section>
-        ${first ? "" : farNote}${again}${busNote([bus.route])}${site}`}` };
+          <p>${bus.route}번, ${STOP}에서 타요.</p>${first ? "" : `<p>동네에는 ${bus.arrive}쯤 도착해요.</p>`}</section></div><div class="col">
+        ${first ? "" : farNote}${again}${busNote([bus.route])}${site}</div></div>`}` };
 }
 
 const missing = () => ({ tab: "", title: "없는 화면", html: `<h1>길을 잘못 들었어요</h1>${say("괜찮아요. 홈에서 다시 시작해요.")}<a class="btn main" href="#/">홈으로 갈래요</a>` });
@@ -488,6 +554,7 @@ const missing = () => ({ tab: "", title: "없는 화면", html: `<h1>길을 잘�
 const view = document.getElementById("view");
 const SCREENS = { "": home, compare, places, place, trip };
 let shown = "", moved = false;
+const toTop = () => { view.scrollTop = 0; scrollTo(0, 0); }; // 모바일 앱은 안쪽이, 웹사이트는 페이지가 움직여요
 function render() {
   const [page, param] = location.hash.replace(/^#\/?/, "").split("/");
   const s = (Object.hasOwn(SCREENS, page) ? SCREENS[page] : missing)(param);
@@ -497,11 +564,17 @@ function render() {
   document.title = `${s.title} · 살암시민`;
   document.querySelectorAll("[data-tab]").forEach((a) => a.dataset.tab === s.tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
 }
-window.addEventListener("hashchange", () => { moved = true; render(); view.scrollTop = 0; view.focus({ preventScroll: true }); });
+window.addEventListener("hashchange", () => { moved = true; render(); toTop(); view.focus({ preventScroll: true }); });
 
 const ACTS = {
+  async install() {
+    const ask = installer;
+    installer = null; // 한 번 물어본 창은 다시 열 수 없어요
+    await ask?.prompt();
+    render();
+  },
   back() { if (moved && history.length > 1) history.back(); else location.hash = "#/"; },
-  demo(id) { demo = id; render(); view.scrollTop = 0; },
+  demo(id) { demo = id; render(); toTop(); },
   area(id) { location.replace("#/places/" + id); },
   pick(id) {
     const list = comparing();
@@ -524,6 +597,14 @@ view.addEventListener("click", (e) => {
 });
 setInterval(() => { if (!/^#\/compare/.test(location.hash)) render(); }, 15000);
 render();
+
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installer = e; render(); });
+window.addEventListener("appinstalled", () => { installer = null; render(); });
+// 파일을 바로 열었을 때는 설치할 수 없어서 건너뛰어요.
+if (location.protocol.startsWith("http")) {
+  document.head.insertAdjacentHTML("beforeend", `<link rel="manifest" href="manifest.webmanifest">`);
+  navigator.serviceWorker?.register("sw.js").catch(() => {});
+}
 </script>
 </body>
 </html>
