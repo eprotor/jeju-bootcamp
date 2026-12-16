@@ -220,6 +220,29 @@ summary { min-height: 44px; padding: 9px 0; color: var(--sea); font-weight: 600;
 .card h2 { position: absolute; left: 18px; top: 14px; font-size: 26px; }
 .card .meta { font-size: 14.5px; font-weight: 600; color: var(--sea); }
 
+/* ---------- 배우기, 맛과 술 ---------- */
+.tabs { display: flex; gap: 4px; padding: 4px; border-radius: 18px; background: #efe8db; }
+.tabs a { flex: 1; display: grid; place-items: center; min-height: 44px; border-radius: 14px; text-decoration: none; }
+.tabs a[aria-current] { background: var(--paper); color: var(--sea-deep); font-weight: 600; }
+.scene .motif { overflow: visible; right: 0; bottom: 4%; height: 74%; aspect-ratio: 320 / 150; }
+.card .scene.thing .sun { top: 16%; right: 10%; }
+.do .scene.thing .motif { bottom: 34px; height: 56%; right: 50%; translate: 38% 0; }
+.course li { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; }
+.course li > span { grid-column: 1 / -1; }
+.sum { display: flex; justify-content: space-between; align-items: baseline; padding-top: 14px; border-top: 1px solid var(--line); }
+.sum b { font: 700 25px/1.3 var(--display); color: var(--sea-deep); }
+.know { display: grid; gap: 8px; }
+.know li { padding-left: 16px; position: relative; }
+.know li::before { content: ""; position: absolute; left: 0; top: .7em; width: 6px; height: 6px; border-radius: 50%; background: var(--sea); }
+.spots { display: grid; gap: 12px; }
+.spots li { display: grid; gap: 4px; padding: 18px 20px 8px; border-radius: 24px; background: var(--paper); }
+.spots h3 { font-size: 17px; line-height: 1.5; }
+.spots .cost { font: 700 21px/1.4 var(--display); color: var(--sea-deep); }
+.spots .meta { font-size: 14.5px; font-weight: 600; color: var(--sea); }
+#spots { scroll-margin-top: 96px; }
+#spots:focus { outline: 0; }
+.extra { padding-top: 14px; }
+
 /* ---------- 버스 ---------- */
 .lasts { padding: 6px 18px; border-radius: 24px; background: var(--paper); }
 .lasts li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding: 9px 0; }
@@ -441,6 +464,9 @@ nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-ser
   .card .scene .sun { width: 46px; right: 18%; }
   .page > .btn, .page > .col > .btn { max-width: 380px; }
   .first { padding: 30px; }
+  .tabs { width: 420px; }
+  .do .scene.thing .motif { right: max(4%, (100% - 1300px) / 2); bottom: 6%; height: 62%; translate: none; }
+  .do .scene.thing .sun { right: 8%; top: 18%; }
   .first h2 { font-size: 26px; }
   .toast { bottom: 32px; }
 }
@@ -795,7 +821,7 @@ function intro() {
       <p>주황 점이 터미널에서 집에 오는 막차예요. 집 종류별 월세도 같이 비교할 수 있어요.</p>${go("#/compare", "동네 골라서 비교할래요")}</div>
       <div class="evening">${HOURS}<ul>${show.map((t) => `<li class="town">${night(t)}</li>`).join("")}</ul></div></section>
     <section class="moment flip"><div class="col"><p class="when">제주에서 맞은 아침에</p><h2>오늘 갈 곳을 하나만 권해요</h2>
-      <p>별점도 순위도 없어요. 이름에 담긴 이야기를 읽고 마음이 가면 나서요.</p>${go("#/places", "다른 오름도 볼래요")}</div>${link(o)}</section>
+      <p>별점도 순위도 없어요. 이름에 담긴 이야기를 읽고 마음이 가면 나서요.</p>${go("#/places", "다른 오름도 볼래요")}${go("#/learn", "제주에서 배울 수 있는 것도 볼래요")}</div>${link(o)}</section>
     <section class="closing dusk night">${scene("abu-oreum")}<p class="when">해가 진 뒤에</p><h2>집에 가는 막차를 크게 보여 줘요</h2>
       <div><p>${town.name} 가는 막차</p><p class="time">${town.bus.last}</p><p>${town.bus.route}번, ${STOP}에서 타요</p></div></section>
     <section class="about"><h2>믿고 볼 수 있게 이렇게 적어요</h2>
@@ -839,7 +865,7 @@ function home() {
       ${facts([["정상까지", walk(o)], ["가기 좋은 때", months(o)], ["있는 곳", o.location.ko.split(" ").at(-1)]])}
       <div class="pair">${planned ? `<a class="btn main" href="#/trip/${o.id}">버스 다시 볼래요</a><a class="btn" href="#/place/${o.id}">어떤 곳이에요?</a>` : `<a class="btn main" href="#/place/${o.id}">어떤 곳인지 볼래요</a><a class="btn" href="#/places">다른 곳 볼래요</a>`}</div>
       ${go("#/trip", bus ? `집에 오는 막차 ${bus.last}` : `${town.name} 막차는 확인 중`)}</div>`)}
-    <div class="more">${bus ? busNote([bus.route]) : ""}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}${demoBar}</div>` };
+    <div class="more"><section class="extra"><h2>제주에서만 해 볼 수 있는 것</h2>${go("#/learn", "서핑, 승마, 해녀 물질 배워 볼래요")}${go("#/taste", "감귤, 떡, 전통술 맛볼래요")}</section>${bus ? busNote([bus.route]) : ""}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}${demoBar}</div>` };
 }
 
 // 제주에 오기 전의 홈: 오늘 갈 곳 대신 살아 볼 동네를 크게 보여 줘요.
@@ -1037,13 +1063,129 @@ function myResult(m) {
 function places(areaParam) {
   const area = AREAS[areaParam] ? areaParam : myTown()?.area || "all";
   const list = OREUMS.filter((o) => area === "all" || o.location.area === area);
-  return { tab: "places", title: "갈 곳 목록", html: `<div class="page">
+  return { tab: "places", title: "갈 곳 목록", html: `<div class="page">${kinds("places")}
     <h1>천천히 걸어 볼 오름이에요</h1>
-    <div class="chips" role="group" aria-label="지역">${Object.entries(AREAS).map(([id, name]) => `<button class="chip" data-act="area" data-id="${id}" aria-pressed="${id === area}">${name}</button>`).join("")}</div>
+    ${areaChips(area, "places")}
     ${list.length ? say("순위는 없어요. 이름에 담긴 이야기를 읽고 마음 가는 곳을 골라요.") : say("이쪽은 아직 추천을 모으고 있어요. 옆 동네부터 가 볼까요?")}
     ${list.length ? `<div class="cards">${list.map((o) => `<a class="card" href="#/place/${o.id}"><div class="pic">${sceneOf(o)}<h2>${o.name.ko}</h2></div>
       <p class="meta">${o.location.ko.split(" ").at(-1)} · 정상까지 ${walk(o)}</p><p>${o.story.ko}</p></a>`).join("")}</div>` : ""}
-    ${area === "all" ? "" : `<button class="btn ${list.length ? "" : "main"}" data-act="area" data-id="all">다른 동네도 볼래요</button>`}</div>${list.length ? "" : FOOT}` };
+    ${area === "all" ? "" : `<button class="btn ${list.length ? "" : "main"}" data-act="area" data-id="all" data-plus="places">다른 동네도 볼래요</button>`}</div>${list.length ? "" : FOOT}` };
+}
+
+// ---------- 배우기, 맛과 술 ----------
+// 가격은 업체 안내와 예약 사이트에서 DO_CHECKED에 본 값이에요. 적혀 있지 않은 것은 지어내지 않고 "확인 중"으로 적어요.
+// won: 코스 비용을 더할 때 쓰는 값(원). spots의 who는 안내에 인원이 적혀 있을 때만 써요. months가 없으면 쉬는 때를 못 찾은 것이에요.
+const DO_CHECKED = "2026년 12월 17일";
+const SURF_SITE = "https://www.jeju.com/blog/activity-jeju-surfing-paddleboard", PICK_SITE = "https://www.jeju.com/blog/jeju-tangerine-picking", SAEMJU = "https://jejusaemju.co.kr/reservation";
+const DOS = [
+  { id: "surf", group: "learn", name: "서핑", price: "5만~6만 원", time: "2~3시간", when: "여름",
+    story: "제주 바다는 동네마다 파도가 달라요. 처음이라면 물이 얕고 파도가 고른 월정리부터 시작해요.",
+    now: (m) => m >= 7 && m <= 8 ? "안전요원이 있는 때예요. 처음 한 번은 강사와 함께 들어가요." : "바다에 안전요원이 없을 수 있는 때예요. 꼭 강사와 함께 들어가요.",
+    course: { title: "한 달 동안 이렇게 배워 봐요", steps: [
+      ["1주차 · 입문 강습", "바닷가에서 1시간 배우고 바다에서 2시간 타요.", 60000], ["2주차 · 강습 한 번 더", "일어서는 연습을 이어서 해요.", 60000],
+      ["3주차 · 보드만 빌려 타기", "안전요원이 있는 때에만 혼자 타요. 3시간 요금이에요.", 30000], ["웻슈트 빌리기 세 번", "한 번에 1만 원이에요.", 30000]] },
+    notes: ["1:1 강습은 중문서핑스쿨과 이호서프 모두 20만 원이에요.", "여러 번 배우는 묶음 가격은 확인 중이에요.", "2026년 안전요원은 6월 24일부터 9월 6일까지 있었어요."],
+    spots: [
+      { name: "월정바즐서핑앤패들보드", area: "east", where: "구좌읍 월정리", price: "3시간 6만 원", text: "따뜻한 물 샤워와 수건이 들어 있어요. 웻슈트는 1만 원이에요.", url: SURF_SITE },
+      { name: "캐럿서프 제주월정", area: "east", where: "구좌읍 월정리", price: "3시간 6만 원", text: "보드만 빌리면 3만 원이에요.", url: SURF_SITE },
+      { name: "이호서프", area: "city", where: "제주시 이호동", price: "2시간 5만 원", text: "적은 인원이 함께 배워요. 1시간 더 타려면 1만 원이에요.", url: SURF_SITE },
+      { name: "중문서핑스쿨", area: "south", where: "서귀포시 중문", price: "3시간 6만 원", text: "보드, 샤워, 음료가 들어 있어요. 파도가 큰 편이에요. 웻슈트는 1만 원이에요.", url: SURF_SITE }] },
+  { id: "horse", group: "learn", name: "승마", price: "1만 원부터", time: "10분~1시간", when: "날씨 좋은 날",
+    story: "말의 고장 제주에서는 바닷가와 숲길에서도 말을 타요. 짧은 트랙부터 시작해 조금씩 늘려 봐요.",
+    now: () => "비가 오거나 땅이 젖으면 쉴 수 있어요. 나서기 전에 전화로 물어봐요.",
+    course: { title: "한 달 동안 이렇게 늘려 봐요", by: "졸띠해변승마 요금으로 짰어요.", steps: [
+      ["1주차 · 트랙 4바퀴", "직원이 옆에서 이끌어 줘요.", 10000], ["2주차 · 바닷가 30분", "2주년 기념 할인 요금이에요. 지금도 같은지 물어봐요.", 25000], ["3주차 · 바닷가 45분", "조금 더 오래 타 봐요.", 40000]] },
+    notes: ["말을 다루는 법까지 배우는 정기 강습 가격은 확인 중이에요.", "승마장마다 나이와 몸무게 제한이 달라요."],
+    spots: [
+      { name: "졸띠해변승마", area: "east", where: "성산읍 고성리", price: "1만~4만 원", text: "예약하거나 바로 가도 돼요.", url: "https://mom-mom.net/travel/places/65dec6f69cba3b1ec3178ab2" },
+      { name: "삼다수목장", area: "east", where: "조천읍 교래리", price: "2만~7만 원", text: "36개월부터 탈 수 있어요.", url: "https://www.koreaing.com/2026/10/blog-post_681.html" },
+      { name: "마로 승마체험", area: "southeast", where: "남원읍 머체왓숲길 근처", price: "10분 2만 5천 원~1시간 9만 원", who: "2명부터", text: "헬멧과 안전조끼를 빌려줘요. 보험은 따로 들어야 해요.", url: "https://experiences.myrealtrip.com/products/3828477" }] },
+  { id: "haenyeo", group: "learn", name: "해녀 물질", price: "3만 원부터", time: "2시간", when: "6~9월", months: [6, 7, 8, 9],
+    story: "해녀 삼춘에게 물질하는 법과 테왁 쓰는 법을 배우고 함께 바다에 들어가요.",
+    course: { title: "더 배우고 싶다면", steps: [
+      ["하루 · 물질 체험", "물질 교육, 장비 빌리기, 샤워, 해산물 손질이 들어 있어요.", 30000, "부터"],
+      ["두 달 · 법환해녀학교", "2026년에는 5~7월 주말에 86시간을 배웠어요. 해녀가 직업이 되길 바라는 55세 미만 여성만 지원했어요.", null],
+      ["네 달 · 한수풀해녀학교", "2026년에는 5월부터 8월 말까지였어요.", null]] },
+    notes: ["해녀학교는 한 달 안에 마칠 수 없어요. 2026년 모집은 끝났어요.", "사람이 모자라면 체험이 취소될 수 있어요."],
+    spots: [{ name: "사계 어촌체험마을", area: "west", where: "안덕면 사계리", price: "3만 원부터", text: "만 10세부터, 오전 10시와 오후 1시에 해요. 물때에 따라 바뀌어요. 수영복과 수건은 챙겨 가요.", url: "https://experiences.myrealtrip.com/products/3827739" }] },
+  { id: "tangerine", group: "taste", name: "감귤 따기", price: "6천~2만 원", time: "1시간쯤", when: "10~1월", months: [10, 11, 12, 1],
+    story: "밭에서 바로 딴 귤을 맛보고, 바구니에 담은 만큼 집에 가져와요.",
+    notes: ["농장마다 끝나는 날이 달라요. 1월에는 전화로 먼저 물어봐요."],
+    spots: [
+      { name: "제주송정농원", area: "city", where: "제주시 영평동", price: "1만 1천 원", text: "2kg을 따고 마음껏 맛봐요. 1월 중순까지, 온라인으로 예약해요.", url: PICK_SITE },
+      { name: "제주농원901", area: "east", where: "성산읍", price: "7천 원", text: "1kg을 따요. 전화로 예약해요.", url: PICK_SITE },
+      { name: "은하감귤체험농장", area: "west", where: "안덕면 덕수리", price: "1만 원", who: "혼자도 예약 없이", text: "1.2kg쯤 따고 시간 제한이 없어요. 오후 4시까지 들어가요.", url: "https://mom-mom.net/travel/places/6944e433183fe4adf9365bca" },
+      { name: "하례감귤체험농장", area: "southeast", where: "남원읍 하례리", price: "2만 원", text: "타이벡 귤 3kg을 따고 마음껏 맛봐요. 1월 31일까지, 가서 바로 신청해요.", url: PICK_SITE },
+      { name: "감귤박물관", area: "south", where: "서귀포시 효돈", price: "6,500원", until: "2026-12-23", text: "입장료 1,500원과 1kg 따기 5천 원을 더한 값이에요. 2026년은 12월 23일까지예요.", url: PICK_SITE }] },
+  { id: "tteok", group: "taste", name: "오메기떡과 빙떡", price: "1만 2천~3만 원", time: "1시간쯤", when: "예약한 날",
+    story: "논이 적은 제주에서는 쌀 대신 차조와 메밀로 떡을 만들었어요. 손으로 빚어 바로 맛봐요.",
+    now: () => "떡 체험은 여럿이 모여야 하는 곳이 많아요. 혼자라면 오메기 귤빵부터 물어봐요.",
+    notes: ["혼자 갈 수 있는 오메기떡 체험은 아직 찾지 못했어요."],
+    spots: [
+      { name: "알제이 체험스튜디오", area: "west", where: "애월읍 평화로", price: "3만 원부터", text: "오메기떡과 귤을 넣은 빵을 6~8개 만들어요. 혼자 예약되는지는 확인 중이에요.", url: "https://experiences.myrealtrip.com/products/3884020" },
+      { name: "제주샘주", area: "west", where: "애월읍 상가리", price: "3만 원", who: "10명부터", text: "팥소를 넣어 오메기떡을 빚어요. 사흘 전까지 예약해요.", url: SAEMJU },
+      { name: "신풍리마을", area: "east", where: "성산읍 신풍리", price: "1만 2천 원", who: "15명부터", text: "메밀로 빙떡을 부쳐요. 전화로 예약해요.", url: "https://mom-mom.net/travel/places/6acede1d902981c5b17aa83c" }] },
+  { id: "sul", group: "taste", name: "오메기술과 고소리술", price: "3만~5만 원", time: "1시간~1시간 반", when: "예약한 날", adult: true,
+    story: "오메기술은 차조로 빚은 술이고, 고소리술은 그 술을 '고소리'라는 그릇으로 내린 술이에요.",
+    now: () => "성인만 할 수 있어요. 술을 맛본 날에는 운전하지 말고 버스로 돌아와요.",
+    notes: ["고소리술을 직접 내려 보는 체험의 가격은 확인 중이에요."],
+    spots: [
+      { name: "술다끄는집", area: "southeast", where: "표선면 성읍리", price: "5만 원", who: "2~8명", text: "토·일요일 오전 11시에 오메기술을 빚어요. 술 500ml를 한 병 가져와요. 지금도 열리는지, 어디서 모이는지 꼭 물어봐요.", url: "https://eataround.co.kr/trip-jeju/?idx=28" },
+      { name: "제주샘주", area: "west", where: "애월읍 상가리", price: "3만 원", who: "10명부터", text: "고소리술로 칵테일을 만들어요. 사흘 전까지 예약해요.", url: SAEMJU }] },
+];
+const GROUPS = { learn: "배우기", taste: "맛과 술" };
+const won = (n) => `${[Math.floor(n / 10000) && `${Math.floor(n / 10000)}만`, n % 10000 && `${n % 10000 / 1000}천`].filter(Boolean).join(" ")} 원`;
+const inSeason = (x) => !x.months || x.months.includes(seoul().getMonth() + 1);
+const doNow = (x) => !inSeason(x) ? `지금은 쉬는 때예요. ${x.months[0]}월부터 다시 할 수 있어요.` : x.now ? x.now(seoul().getMonth() + 1) : "지금 할 수 있는 때예요. 끝나는 날은 곳마다 달라요.";
+const ended = (s) => s.until && seoul() > new Date(`${s.until}T23:59:59`);
+
+// 감귤색은 막차에만 쓰기로 해서 귤도 유채색으로 그려요.
+const THINGS = {
+  surf: `<path fill="#fffaf0" d="M196 20c20 18 24 70 6 112-22-38-26-92-6-112z"/><path fill="none" stroke="#0b7476" stroke-width="4" d="M197 30q8 46 3 92"/><path fill="#4d9c92" d="M60 150c8-52 60-84 112-62-30 2-42 22-30 40 34 24 110-6 158 22z"/><path fill="none" stroke="#faf6ef" stroke-width="5" stroke-linecap="round" d="M84 128c14-32 46-48 76-42"/>`,
+  horse: `<path fill="#6b4f3c" d="M110 84c14-10 50-8 74-6 12-4 18-18 26-30l6-10 5 9c12 5 20 16 26 25l-7 8-18-5c-4 14-6 24-14 32l3 40h-9l-8-34c-18 4-36 3-50-1l-8 35h-9l2-36c-9-4-14-12-15-20-4 12-3 24-10 34-6-12-2-32 6-41z"/><path fill="#3f2e24" d="M210 46c-10 6-18 18-24 32 10 0 20-8 28-26z"/><circle cx="228" cy="58" r="2" fill="#faf6ef"/>`,
+  haenyeo: `<circle cx="180" cy="80" r="34" fill="#fffaf0"/><path fill="none" stroke="#0b7476" stroke-width="3" d="M150 64q30 16 60 0M147 84q33 18 66 0M180 46v68"/><path fill="#1a625f" d="M-432 98q27-12 54 0t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 v60H-432z"/><path fill="#4d9c92" d="M-432 120q27-12 54 0t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 t54 0 v40H-432z"/><path fill="#2f3437" d="M238 100c-2-16 0-34 10-46 8 12 8 30 4 46zM262 102c0-14 6-30 17-40 5 13 2 30-5 42z"/>`,
+  tangerine: `<path fill="#6b4f3c" d="M172 100h16v50h-16z"/><path fill="#23736e" d="M180 14c34 0 62 20 64 48s-26 48-64 48-66-20-64-48 30-48 64-48z"/><g fill="#e9c46a"><circle cx="146" cy="56" r="11"/><circle cx="184" cy="38" r="11"/><circle cx="216" cy="62" r="11"/><circle cx="178" cy="78" r="11"/><circle cx="208" cy="90" r="9"/><circle cx="148" cy="88" r="9"/></g><path fill="#8a6a4f" d="M226 122h54l-7 28h-40z"/><g fill="#e9c46a"><circle cx="240" cy="118" r="9"/><circle cx="256" cy="114" r="9"/><circle cx="268" cy="120" r="8"/></g>`,
+  tteok: `<ellipse cx="184" cy="128" rx="96" ry="17" fill="#fffaf0"/><ellipse cx="184" cy="124" rx="78" ry="11" fill="#cfe0dd"/><g fill="#5b3f3a"><circle cx="140" cy="104" r="20"/><circle cx="184" cy="108" r="20"/><circle cx="162" cy="76" r="20"/></g><g fill="#83605a"><circle cx="133" cy="97" r="3"/><circle cx="147" cy="106" r="3"/><circle cx="156" cy="69" r="3"/><circle cx="169" cy="79" r="3"/><circle cx="178" cy="102" r="3"/><circle cx="191" cy="112" r="3"/></g><rect x="206" y="98" width="62" height="22" rx="11" fill="#ecdcb4"/><path fill="none" stroke="#8fb0a0" stroke-width="4" stroke-linecap="round" d="M220 104q16 8 34 2"/>`,
+  sul: `<path fill="#5f4638" d="M160 34h32v14c24 10 38 30 38 52 0 24-16 44-38 50h-32c-22-6-38-26-38-50 0-22 14-42 38-52z"/><path fill="#8a6a4f" d="M154 28h44v12h-44zM124 92q52 14 104 0v8q-52 14-104 0z"/><path fill="#fffaf0" d="M242 112h48c0 20-9 32-24 32s-24-12-24-32z"/><path fill="#e9c46a" d="M246 112h40l-2 8h-36z"/>`,
+};
+const thing = (x) => scene(x.id, "thing").replace(/<svg class="peak"[\s\S]*?<\/svg>/, "").replace(`<i class="grass"></i>`, `<svg class="motif" viewBox="0 0 320 150">${THINGS[x.id]}</svg>`);
+
+const kinds = (now) => `<div class="tabs" role="group" aria-label="갈 곳 종류">${[["places", "오름"], ...Object.entries(GROUPS)].map(([id, name]) => `<a href="#/${id}" ${id === now ? 'aria-current="true"' : ""}>${name}</a>`).join("")}</div>`;
+const areaChips = (area, page) => `<div class="chips" role="group" aria-label="지역">${Object.entries(AREAS).map(([id, name]) => `<button class="chip" data-act="area" data-id="${id}" data-plus="${page}" aria-pressed="${id === area}">${name}</button>`).join("")}</div>`;
+
+const doList = (group) => (areaParam) => {
+  const area = AREAS[areaParam] ? areaParam : "all";
+  const list = DOS.filter((x) => x.group === group && (area === "all" || x.spots.some((s) => s.area === area)));
+  return { tab: "places", title: GROUPS[group], html: `<div class="page">${kinds(group)}
+    <h1>${group === "learn" ? "제주에 사는 동안 배워 봐요" : "제주에서 나는 것을 만들고 맛봐요"}</h1>
+    ${areaChips(area, group)}
+    ${say(group === "learn" ? "처음이어도 괜찮아요. 한 번 해 보고 마음에 들면 한 달 동안 이어서 배워요." : "몇 명부터 되는지 곳마다 달라요. 인원부터 보고 골라요.")}
+    <div class="cards">${list.map((x) => `<a class="card" href="#/do/${x.id}"><div class="pic">${thing(x)}<h2>${x.name}</h2></div>
+      <p class="meta">한 번에 ${x.price} · ${inSeason(x) ? x.time : `${x.months[0]}월부터`}</p><p>${x.story}</p></a>`).join("")}</div></div>` };
+};
+
+function doOne(id) {
+  const x = DOS.find((d) => d.id === id);
+  if (!x) return missing();
+  const town = myTown(), bus = town?.bus, c = x.course;
+  const near = (s) => town && s.area === town.area;
+  const spots = [...x.spots.filter(near), ...x.spots.filter((s) => !near(s))];
+  const all = c?.steps.every((s) => s[2]) ? c.steps.reduce((sum, s) => sum + s[2], 0) : 0;
+  return { tab: "places", title: x.name, over: true, html: `${today(thing(x), `${back}<h1 class="name">${x.name}</h1>`,
+    `<div class="sheet"><p class="story">${x.story}</p>
+      <div class="pair"><button class="btn main" data-act="jump" data-id="spots">어디서 하는지 볼래요</button><a class="btn" href="#/${x.group}">다른 것 볼래요</a></div>
+      ${facts([["한 번에", x.price], ["걸리는 시간", x.time], ["하는 때", x.when]])}</div>`, "place do")}
+    <div class="more">${say(doNow(x))}<div class="cols"><div class="col">
+      ${c ? `<h2>${c.title}</h2><ul class="legs course">${c.steps.map(([name, text, n, tail = ""]) => `<li><b>${name}</b><b class="won">${n ? won(n) + tail : "교육비 확인 중"}</b><span class="soft">${text}</span></li>`).join("")}</ul>
+      ${all ? `<p class="sum"><span>모두 더하면</span><b>${won(all)}쯤</b></p><p class="small soft">살암시민이 짜 본 예시예요. ${c.by || ""} 오가는 버스 요금은 빠져 있어요.</p>` : ""}` : ""}
+      <h2>알아 두면 좋아요</h2><ul class="know">${x.notes.map((n) => `<li>${n}</li>`).join("")}</ul>
+      <div class="warn"><h2>돌아오는 버스부터 봐요</h2><p>${bus ? `${STOP}에서 ${town.name} 가는 막차는 <b>${bus.last}</b>이에요. ` : ""}체험하는 곳에서 나오는 버스 시간은 확인 중이에요. 예약하기 전에 찾아봐요.</p>${bus ? `<p class="small soft">${bus.route}번, ${ROUTES[bus.route].checked} 시간표로 적었어요.</p>` : ""}</div>${busSite("")}
+    </div><section class="col" id="spots" tabindex="-1"><h2>${x.group === "learn" ? "배울 수 있는 곳" : "해 볼 수 있는 곳"}</h2>
+      <ul class="spots">${spots.map((s) => `<li><h3>${s.name}</h3><p class="cost">${s.price}</p>
+        <p class="meta">${s.where}${near(s) ? " · 내 동네 쪽" : ""}${s.who ? ` · ${s.who}` : ""}${ended(s) ? " · 2026년은 끝났어요" : ""}</p><p>${s.text}</p>
+        <a class="go" href="${s.url}" target="_blank" rel="noopener" aria-label="${s.name} 안내 볼래요 (새 창)">안내 볼래요<span aria-hidden="true">↗</span></a></li>`).join("")}</ul>
+      <p class="note"><b>예약하기 전에 가격을 다시 확인해요.</b> ${DO_CHECKED}에 예약 사이트와 소개 글에서 본 값이에요. 인원이 안 적힌 곳은 혼자도 되는지 물어봐요.</p>
+      <p class="small soft">순서는 순위가 아니에요. 광고비를 받지 않았어요.</p></section></div></div>` };
 }
 
 // ---------- 4. 장소 자세히 ----------
@@ -1118,7 +1260,7 @@ addEventListener("scroll", () => menu.classList.toggle("moved", scrollY > 20), {
 // 화면을 옮길 때만 풍경이 한 번 움직여요. 1분마다 시간이 바뀔 때는 움직이지 않아요.
 let enterTimer;
 const enter = () => { view.classList.add("enter"); clearTimeout(enterTimer); enterTimer = setTimeout(() => view.classList.remove("enter"), 1100); };
-const SCREENS = { "": home, about: intro, my, compare, places, place, trip };
+const SCREENS = { "": home, about: intro, my, compare, places, learn: doList("learn"), taste: doList("taste"), do: doOne, place, trip };
 let shown = "", moved = false;
 const toTop = () => { view.scrollTop = 0; scrollTo(0, 0); }; // 모바일 앱은 안쪽이, 웹사이트는 페이지가 움직여요
 // 새로 그려도 키보드로 고른 곳을 잃지 않게 기억해요.
@@ -1141,7 +1283,7 @@ function render() {
 }
 window.addEventListener("hashchange", (e) => {
   moved = true; enter(); render(); toTop();
-  const sameList = [e.oldURL, e.newURL].every((u) => /#\/places/.test(u)); // 지역만 바꿨을 때는 고른 버튼에 머물러요
+  const sameList = [e.oldURL, e.newURL].every((u) => /#\/(places|learn|taste)/.test(u)); // 지역만 바꿨을 때는 고른 버튼에 머물러요
   if (!sameList || !view.contains(document.activeElement)) view.focus({ preventScroll: true });
 });
 
@@ -1169,7 +1311,7 @@ const ACTS = {
   compareFits(ids) { save("compare", ids.split(",")); location.hash = "#/compare"; },
   back() { if (moved && history.length > 1) history.back(); else location.hash = "#/"; },
   demo(id) { demo = id; render(); toTop(); },
-  area(id) { location.replace("#/places/" + id); },
+  area(id, page) { location.replace(`#/${page}/${id}`); },
   pick(id) {
     const list = comparing();
     if (!list.includes(id) && list.length >= 3) { document.getElementById("pick-note").textContent = "세 곳을 모두 골랐어요. 하나를 빼면 더 고를 수 있어요."; shown = ""; return; }
