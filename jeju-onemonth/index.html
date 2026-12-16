@@ -61,6 +61,8 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .soft { color: var(--soft); }
 .night .soft { color: var(--mist); }
 .small { font-size: 14.5px; }
+.note { font-size: 16px; color: var(--ink); } /* 막차와 월세를 믿기 전에 꼭 읽어야 하는 안내 */
+.night .note { color: var(--sand); }
 .name { font: 700 40px/1.25 var(--display); letter-spacing: -.02em; }
 .kick { font-family: inherit; font-size: 16px; font-weight: 600; line-height: 1.6; letter-spacing: 0; color: var(--sea-deep); }
 .back, .go { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--sea-deep); font-weight: 600; text-align: left; text-decoration: none; }
@@ -130,6 +132,9 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .btn.main { background: var(--sea); color: var(--paper); }
 .pair { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
 .pair .btn { padding-inline: 8px; }
+.pair.one { grid-template-columns: 1fr; }
+.links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.links > * { display: flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--sea); font: inherit; font-size: 15px; text-decoration: underline; text-decoration-color: #9dbfbb; text-underline-offset: 5px; cursor: pointer; }
 .ask .pair { grid-template-columns: 1fr 1fr; }
 .panel .btn, .night .btn { background: rgb(207 224 221 / .16); color: var(--sand); }
 .panel .btn.main { background: var(--sand); color: var(--night); }
@@ -171,7 +176,7 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 @media (max-width: 359px) { .rents th, .rents td { padding-left: 4px; } .rents th:first-child { width: 21%; } .rents td b { letter-spacing: -.04em; } .rents td span { letter-spacing: -.05em; } }
 .rents td b, .rents td span { display: block; }
 .rents td span { font-size: 14px; color: var(--soft); }
-.fits dl { display: grid; gap: 2px 16px; grid-template-columns: auto 1fr; padding-top: 6px; }
+.fits dl { display: grid; gap: 2px 16px; grid-template-columns: 84px 1fr; padding-top: 6px; }
 .fits dt { color: var(--soft); }
 
 /* ---------- 내 한 달: 조건 8가지 ---------- */
@@ -195,7 +200,15 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .asks span { display: block; font-size: 14.5px; color: var(--soft); }
 .hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0 !important; }
 details > .asks { margin-top: 12px; }
+.fits details dl { padding: 0 0 4px; }
+.fits dl.web { display: none; }
 summary { min-height: 44px; padding: 9px 0; color: var(--sea); font-weight: 600; cursor: pointer; }
+
+/* 휴대폰: 이름과 특징을 한 줄에 놓아 세 동네를 덜 내리고 봐요 */
+@media (max-width: 899px) {
+  .fits > li { grid-template-columns: auto 1fr; column-gap: 12px; align-items: baseline; padding: 16px 20px 8px; }
+  .fits > li > :not(h2, .words) { grid-column: 1 / -1; }
+}
 
 /* ---------- 갈 곳 ---------- */
 .cards { display: grid; gap: 28px; }
@@ -318,7 +331,9 @@ nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-ser
   nav { order: 0; position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 6px; height: 76px; padding: 0 var(--side); background: var(--sand); box-shadow: none; transition: background .25s; }
   nav a { min-height: 46px; padding: 0 18px; display: flex; align-items: center; font-size: 16px; color: var(--ink); border-radius: 23px; transition: background .18s; }
   nav a svg { display: none; }
-  nav a[aria-current] { background: var(--paper); }
+  nav a[aria-current] { background: #d2e8e4; color: var(--sea-deep); }
+  nav.over a[aria-current] { background: var(--paper); }
+  nav.over.moved a[aria-current] { background: #d2e8e4; }
   nav .logo { display: flex; gap: 12px; margin-right: auto; padding: 0; font: 700 26px/1 var(--display); color: var(--sea-deep); }
   nav.over { background: transparent; }
   nav.over.dark { --focus: var(--sand); }
@@ -344,6 +359,7 @@ nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-ser
   h1 { font-size: 42px; line-height: 1.32; }
   h2 { font-size: 22px; }
   .small, .say p { font-size: 15.5px; }
+  p.small, p.note { max-width: 33em; } /* 한 줄에 45자쯤 */
   .name { font-size: clamp(56px, 5.4vw, 76px); line-height: 1.2; }
   .kick { font-size: 17px; line-height: 1.6; }
   .go { justify-content: start; }
@@ -369,6 +385,8 @@ nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-ser
   @media (hover: hover) { .sheet > .pair .btn:not(.main):hover { background: #d2e8e4; } }
   .sheet > .say { grid-area: 4 / 2; padding: 26px 40px 26px 0; }
   .sheet > .facts { grid-area: 4 / 3; align-self: center; justify-content: start; gap: 16px 44px; }
+  .sheet > .links { grid-area: 4 / 3 / 5 / 5; align-self: center; justify-content: end; }
+  .links > * { font-size: 16px; }
   .sheet > .go { grid-area: 4 / 4; align-self: center; padding-left: 24px; }
   .sheet > .ask { grid-area: 1 / 3 / 4 / 5; position: relative; align-self: end; justify-self: end; width: 348px; margin-bottom: 72px; }
   .place .facts { grid-area: 4 / 2 / 5 / 5; padding: 26px 0; }
@@ -404,6 +422,11 @@ nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-ser
   .about { padding-block: 36px 56px; } .about > * { max-width: 760px; }
 
   .cols { grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  /* 동네 결과: 나란히 놓고 같은 줄끼리 비교해요 */
+  .fits { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 24px; max-width: calc(var(--n) * 400px); }
+  .fits > li { display: flex; flex-direction: column; padding: 26px 28px; border-radius: 28px; }
+  .fits h2 { font-size: 26px; }
+  .fits dl.web { display: grid; margin-top: auto; padding-top: 14px; }
   .cols.wide { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); }
   .cols.wide > .col:first-child { gap: 24px; }
   .evening { gap: 26px; padding: 34px 40px 20px; border-radius: 28px; }
@@ -416,7 +439,7 @@ nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-ser
   .cards { grid-template-columns: repeat(3, 1fr); gap: 44px 30px; }
   .card .pic { height: 250px; }
   .card .scene .sun { width: 46px; right: 18%; }
-  .page > .btn { max-width: 380px; }
+  .page > .btn, .page > .col > .btn { max-width: 380px; }
   .first { padding: 30px; }
   .first h2 { font-size: 26px; }
   .toast { bottom: 32px; }
@@ -723,7 +746,7 @@ const sceneOf = (o) => scene(o.id, o.bestSeason === "spring" ? "flower" : "");
 
 // ---------- 조각 ----------
 const say = (text) => `<div class="say"><svg viewBox="0 0 40 34" role="img" aria-label="살암이"><path fill="#5c6367" d="M4 20C3 9 11 3 21 3s17 7 16 17-8 12-17 12S5 30 4 20z"/><g fill="#faf6ef"><circle cx="15" cy="17" r="2.2"/><circle cx="26" cy="17" r="2.2"/></g><path fill="none" stroke="#faf6ef" stroke-width="2" stroke-linecap="round" d="M17 23q3.5 3 7 0"/></svg><p>${text}</p></div>`;
-const busNote = (routes) => `<p class="small soft">${routes.map((r) => `${r}번은 ${ROUTES[r].checked} 시간표`).join(", ")}로 적었어요. 더 늦은 다른 버스가 있을 수 있으니 타기 전에 <a href="${BUS_SITE}" target="_blank" rel="noopener">제주버스정보시스템</a>에서 확인해요.</p>`;
+const busNote = (routes) => `<p class="note"><b>타기 전에 <a href="${BUS_SITE}" target="_blank" rel="noopener">제주버스정보시스템</a>에서 확인해요.</b> ${routes.map((r) => `${r}번은 ${ROUTES[r].checked} 시간표`).join(", ")}로 적었어요. 더 늦은 다른 버스가 있을 수 있어요.</p>`;
 const planToday = () => { const p = load("plan"); return p?.day === dayKey() ? findOreum(p.id) : null; };
 const farNote = `<div class="warn"><h2>${STOP} 근처가 아닌가요?</h2><p>이 막차를 타려면 터미널까지 가는 버스부터 확인해야 해요.</p></div>`;
 const go = (href, text) => `<a class="go" href="${href}">${text}<span aria-hidden="true">→</span></a>`;
@@ -737,7 +760,7 @@ const back = `<button class="back" data-act="back">← 뒤로</button>`;
 
 const ym = (s) => `${s.slice(0, 4)}년 ${Number(s.slice(4))}월`;
 const rentOf = (townId, kind) => RENT.towns[townId]?.[kind] || { count: 0 };
-const rentNote = (towns) => `<p class="small soft">국토교통부 전월세 실거래가, ${ym(RENT.from)}~${ym(RENT.to)} 월세 계약의 중간값이에요. 1년 넘게 빌리는 계약이 많아서 한 달 살기 요금은 이보다 비쌀 수 있어요. 단독·독채에는 다가구주택도 들어 있어요.${
+const rentNote = (towns) => `<p class="note">국토교통부 전월세 실거래가, ${ym(RENT.from)}~${ym(RENT.to)} 월세 계약의 중간값이에요. 1년 넘게 빌리는 계약이 많아서 한 달 살기 요금은 이보다 비쌀 수 있어요. 단독·독채에는 다가구주택도 들어 있어요.${
   [["hamdeok", "함덕은 조천읍 전체"], ["sehwa", "세화·구좌는 구좌읍 전체"], ["daejeong", "대정·모슬포는 영어교육도시가 있는 보성리와 구억리를 뺀 대정읍"]].filter(([id]) => towns.some((t) => t.id === id)).map(([, text]) => ` ${text} 기준이에요.`).join("")}</p>`;
 function rentTable(towns) {
   const table = (cell) => `<table><thead><tr><th scope="col">집 종류</th>${towns.map((t) => `<th scope="col">${t.name.replace("·", "·<wbr>")}</th>`).join("")}</tr></thead><tbody>${
@@ -824,9 +847,9 @@ const homeBefore = (town, bar) => `${today(scene("abu-oreum", "village"), `${bar
     <h1 class="kick">여기서 살아 볼 준비를 하고 있어요</h1><h2 class="name">${town.name}</h2>`,
     `<div class="sheet">${say("천천히 골라도 괜찮아요. 다른 동네의 막차도 나란히 놓고 봐요.")}
       <p class="story">${town.bus ? `${STOP}에서 오는 막차는 <b>${town.bus.last}</b>이에요. 동네에는 ${town.bus.arrive}쯤 도착해요.` : "이 동네 막차는 아직 확인하고 있어요."}</p>
-      <div class="pair"><a class="btn main" href="#/compare">동네 더 비교할래요</a><a class="btn" href="#/places/all">갈 곳 볼래요</a></div>
-      <button class="go" data-act="living" data-id="yes">이제 제주에 살고 있어요<span aria-hidden="true">→</span></button></div>`)}
-    <div class="more">${go(hasMonth() ? "#/my" : "#/my/1", hasMonth() ? "내 조건과 집 구할 때 물어볼 것 볼래요" : "나에게 맞는 동네 찾아볼래요")}${town.bus ? busNote([town.bus.route]) : ""}${installBar()}</div>`;
+      <div class="pair one"><a class="btn main" href="#/compare">동네 더 비교할래요</a></div>
+      <div class="links">${hasMonth() ? `<a href="#/my">집 구할 때 물어볼 것 볼래요</a>` : ""}<a href="#/places/all">갈 곳 볼래요</a><button data-act="living" data-id="yes">이제 제주에 살고 있어요</button></div></div>`)}
+    <div class="more">${town.bus ? busNote([town.bus.route]) : ""}${installBar()}</div>`;
 
 // ---------- 2. 동네 비교 ----------
 // 저녁 7시부터 밤 12시까지를 띠 하나로 보여 줘요. 소개 화면에서도 써요.
@@ -979,7 +1002,7 @@ function myStep(n, m) {
       ${s.hint ? `<p class="soft">${s.hint}</p>` : ""}
       ${s.parts.map((p) => `<fieldset><legend${p.label ? "" : ` class="hide"`}>${p.label || s.name}</legend>${chips(p)}</fieldset>`).join("")}
       <p class="small soft" id="step-note" role="status"></p>
-      <div class="pair"><a class="btn main" href="#/my${last ? "/done" : `/${n + 2}`}">${last ? "결과 볼래요" : answer(s, m) ? "다음" : "건너뛸래요"}</a>${n ? `<a class="btn" href="#/my/${n}">이전</a>` : `<a class="btn" href="#/compare">그만할래요</a>`}</div>
+      <div class="pair"><a class="btn ${last || answer(s, m) ? "main" : ""}" href="#/my${last ? "/done" : `/${n + 2}`}">${last ? "결과 볼래요" : answer(s, m) ? "다음" : "건너뛸래요"}</a>${n ? `<a class="btn" href="#/my/${n}">이전</a>` : `<a class="btn" href="#/compare">그만할래요</a>`}</div>
       ${!last && fits(m).length ? go("#/my/done", "지금까지 고른 답으로 결과 볼래요") : ""}
       <p class="small soft">고른 답은 이 기기에만 저장돼요.</p></section></div></div>` };
 }
@@ -990,19 +1013,24 @@ function myResult(m) {
   const good0 = shared("good"), but0 = shared("but"), all0 = shownTowns.length === 2 ? "두 곳 모두" : "세 곳 모두";
   const card = ({ t, good, but }) => {
     const g = good.filter((x) => !good0.includes(x)), b = but.filter((x) => !but0.includes(x));
+    const kinds = m.kind.length ? m.kind : Object.keys(KINDS), rents = kinds.map((k) => rentOf(t.id, k).rent).filter(Boolean), low = Math.min(...rents), high = Math.max(...rents);
+    const rent = (k) => { const v = rentOf(t.id, k).rent; return `<dt>${KINDS[k]}</dt><dd>${v ? `월세 ${v}만 원` : "계약이 적어요"}</dd>`; };
+    const home = m.move === "car" ? "" : `<dt>막차 도착</dt><dd>${t.bus ? `${t.bus.arrive}쯤` : "확인 중"}</dd>`;
     return `<li><h2>${t.name}</h2><p class="words">${WORDS[t.id]}</p>${g.length ? `<p>${g.join(". ")}.</p>` : ""}${b.length ? `<p class="but small">아쉬운 점: ${b.join(". ")}.</p>` : ""}
-        <dl class="small">${m.move === "car" ? "" : `<dt>막차로 도착</dt><dd>${t.bus ? `${t.bus.arrive}쯤` : "확인 중"}</dd>`}${(m.kind.length ? m.kind : Object.keys(KINDS)).map((k) => { const v = rentOf(t.id, k); return `<dt>${KINDS[k]}</dt><dd>${v.rent ? `월세 ${v.rent}만 원` : "계약이 적어요"}</dd>`; }).join("")}</dl></li>`;
+        <dl class="web">${home}${kinds.map(rent).join("")}</dl>
+        <div class="phone"><dl>${home}${kinds.length === 1 ? rent(kinds[0]) : `<dt>월세</dt><dd>${!rents.length ? "계약이 적어요" : low === high ? `${low}만 원쯤` : `${low}만~${high}만 원`}</dd>`}</dl>
+        ${kinds.length > 1 ? `<details><summary>집 종류별 월세 볼래요</summary><dl>${kinds.map(rent).join("")}</dl></details>` : ""}</div></li>`;
   };
   const ask = (list) => `<ul class="asks">${list.map(([text, why]) => `<li><b>${text}</b><span>${why}</span></li>`).join("")}</ul>`;
-  return { tab: "my", title: "내 한 달", html: `<div class="page"><div class="cols"><div class="col">
+  return { tab: "my", title: "내 한 달", html: `<div class="page"><div class="col">
     <h1>${shownTowns.length ? "이런 동네는 어때요?" : "어떤 한 달을 바라요?"}</h1>
     ${say(shownTowns.length ? "고른 조건과 맞는 동네예요. 순위는 아니니 아쉬운 점도 같이 봐요." : "교통수단이나 지역, 환경을 고르면 맞는 동네를 찾아 줄게요.")}
-    ${shownTowns.length ? `${good0.length || but0.length ? `<div class="both">${good0.length ? `<p><b>${all0}</b> ${good0.join(". ")}.</p>` : ""}${but0.length ? `<p class="small soft">${all0} 아쉬운 점: ${but0.join(". ")}.</p>` : ""}</div>` : ""}<ul class="fits">${shownTowns.map(card).join("")}</ul>
+    ${shownTowns.length ? `${good0.length || but0.length ? `<div class="both">${good0.length ? `<p><b>${all0}</b> ${good0.join(". ")}.</p>` : ""}${but0.length ? `<p class="small soft">${all0} 아쉬운 점: ${but0.join(". ")}.</p>` : ""}</div>` : ""}<ul class="fits" style="--n:${shownTowns.length}">${shownTowns.map(card).join("")}</ul>
       ${all.length > 3 ? `<p class="small soft">맞는 조건이 있는 동네가 ${all.length - 3}곳 더 있어요. 비교 화면에서 바꿔 볼 수 있어요.</p>` : ""}
       <button class="btn main" data-act="compareFits" data-id="${shownTowns.map((f) => f.t.id).join(",")}">${shownTowns.length > 1 ? "막차와 월세 비교할래요" : "막차와 월세 자세히 볼래요"}</button>` : `<a class="btn main" href="#/my/1">${hasMonth(m) ? "교통수단 고를래요" : "하나씩 골라 볼래요"}</a>`}
     <p class="small soft">동네의 분위기는 팀이 정리한 특징이라 직접 확인이 필요해요.</p>${shownTowns.length ? rentNote(shownTowns.map((f) => f.t)) : ""}</div>
-    <div class="col">${q.length ? `<section class="col"><h2>집 구할 때 물어볼 것</h2>${ask(q.slice(0, 5))}${q.length > 5 ? `<details><summary>${q.length - 5}개 더 볼래요</summary>${ask(q.slice(5))}</details>` : ""}</section>` : ""}
-      <section class="col"><h2>내가 고른 조건</h2>${mineList(m, -1)}<button class="btn" data-act="clearMonth" data-id="all">처음부터 다시 고를래요</button></section></div></div></div>` };
+    <div class="cols">${q.length ? `<section class="col"><h2>집 구할 때 물어볼 것</h2>${ask(q.slice(0, 5))}${q.length > 5 ? `<details><summary>${q.length - 5}개 더 볼래요</summary>${ask(q.slice(5))}</details>` : ""}</section>` : ""}
+      <section class="col"><h2>내가 고른 조건</h2>${mineList(m, -1)}<button class="btn" data-act="clearMonth" data-id="all">처음부터 다시 고를래요</button></section></div></div>` };
 }
 
 // ---------- 3. 갈 곳 목록 ----------
