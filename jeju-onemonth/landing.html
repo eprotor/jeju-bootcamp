@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>살암시민: 차는 두고 와요, 막차는 알려 줄게요</title>
+<meta name="description" content="제주 한 달 살기 도우미, 살암시민. 차 없이 지내기 좋은 동네를 찾고, 집에 오는 막차부터 확인해요.">
+<meta name="theme-color" content="#c4e0de">
+<meta property="og:title" content="차는 두고 와요, 막차는 알려 줄게요">
+<meta property="og:description" content="제주 한 달 살기 도우미, 살암시민">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://eprotor.github.io/jeju-bootcamp/jeju-onemonth/landing.html">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+/* 색, 글꼴, 풍경은 콘셉트 보드(concept.html)와 앱(index.html)에서 그대로 가져왔어요. 위에서 아래로 낮, 저녁, 다시 낮이 돼요. */
+:root {
+  color-scheme: light;
+  --sand: #faf6ef; --paper: #fffdf9; --sea: #0b7476; --sea-light: #e3f1ef; --sea-deep: #095f61;
+  --night: #0a3f42; --night-deep: #072c30; --mist: #cfe0dd; --ink: #2f3437; --soft: #5a6265; --line: #e6e0d4;
+  --display: "Gowun Batang", "Batang", serif;
+  --side: max(24px, (100% - 1120px) / 2);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--sand); color: var(--ink); font: 400 17px/1.7 "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; word-break: keep-all; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, .big, .logo { font-family: var(--display); font-weight: 700; letter-spacing: -.015em; text-wrap: balance; }
+h2 { font-size: clamp(29px, 3.4vw, 42px); line-height: 1.36; }
+h3 { font-size: 23px; line-height: 1.45; }
+img { display: block; width: 100%; height: auto; }
+.soft { color: var(--soft); }
+.small { font-size: 15px; line-height: 1.65; }
+section, header, footer { position: relative; padding-inline: var(--side); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 58px; padding: 12px 34px; border-radius: 16px; background: var(--sea); color: var(--paper); font-size: 18px; font-weight: 600; text-decoration: none; transition: background .18s, scale .18s; }
+.btn:hover { background: var(--sea-deep); }
+.btn:active { scale: .98; }
+a:focus-visible { outline: 3px solid var(--sea-deep); outline-offset: 4px; border-radius: 16px; }
+
+/* 풍경 */
+.scene { --p1: #4d9c92; --p2: #23736e; --f1: #b9d8d2; --f2: #97c5bd; --ground: #1a625f; position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#c4e0de, #f7efdc 85%); }
+.scene > * { position: absolute; display: block; }
+.sun { left: 49%; top: 15%; width: 92px; aspect-ratio: 1; border-radius: 50%; background: #fffaf0; }
+.far { left: 0; bottom: 0; width: 100%; height: 46%; overflow: visible; }
+.peak { right: max(-60px, (100% - 1500px) / 2); bottom: 7%; width: min(70%, 1000px); overflow: visible; }
+.field { left: 0; bottom: 0; width: 100%; height: 17%; fill: var(--ground); }
+.grass { left: 0; right: 0; bottom: 0; height: 44px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='94' height='44' fill='none' stroke='%23ecdcb4' stroke-linecap='round' stroke-width='1.8'%3E%3Cpath d='M3 44q1-12 5-20M12 44q2-18 9-33M23 44q0-10 5-17M31 44q2-20 8-36M42 44q1-12 6-22M52 44q1-18 9-30M62 44q0-9 4-16M70 44q2-19 8-35M82 44q1-12 6-23'/%3E%3C/svg%3E") repeat-x bottom; }
+.night .scene { --p1: #0e4a4d; --p2: #083236; --f1: #17585a; --f2: #114c4f; --ground: #062528; background: linear-gradient(#072c30, #1b6666 85%); }
+.night .scene::before { content: ""; position: absolute; inset: 0 0 45%; opacity: .6; background: radial-gradient(circle, #cfe0dd 1px, transparent 1.6px) 14px 20px / 173px 131px, radial-gradient(circle, #cfe0dd .8px, transparent 1.4px) 90px 70px / 127px 187px; }
+.night .sun { left: 49%; right: auto; top: 15%; width: 50px; background: none; box-shadow: inset -14px -8px 0 0 #e8dcc0; }
+.night .grass { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='94' height='44' fill='none' stroke='%232b5a5b' stroke-linecap='round' stroke-width='1.8'%3E%3Cpath d='M3 44q1-12 5-20M12 44q2-18 9-33M23 44q0-10 5-17M31 44q2-20 8-36M42 44q1-12 6-22M52 44q1-18 9-30M62 44q0-9 4-16M70 44q2-19 8-35M82 44q1-12 6-23'/%3E%3C/svg%3E"); }
+
+/* 휴대폰 틀 */
+.phone { position: relative; width: 310px; padding: 10px; border-radius: 42px; background: #20282a; box-shadow: 0 22px 44px rgb(10 63 66 / .2); }
+.phone img { border-radius: 33px; }
+.night .phone { background: #031a1d; box-shadow: 0 0 0 1px rgb(207 224 221 / .3); }
+
+/* 맨 위 */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px 64px; align-items: center; min-height: min(100svh, 860px); padding-block: 44px 52px; }
+.hero > div:not(.scene) { position: relative; }
+.hero .logo { font-size: 40px; line-height: 1.3; color: var(--sea-deep); }
+.logo small { display: block; font: 600 18px/1.6 "IBM Plex Sans KR", sans-serif; letter-spacing: 0; }
+h1 { margin: 26px 0 16px; font-size: clamp(40px, 5.1vw, 66px); line-height: 1.26; }
+.hero p { max-width: 430px; font-size: 18px; }
+.hero .btn { margin-top: 28px; }
+.hero .phone { width: 300px; }
+
+/* 이런 분께 */
+.who { padding-block: 104px 96px; }
+.who ul { list-style: none; margin: 40px 0 22px; border-bottom: 1px solid var(--line); }
+.who li { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 6px 56px; align-items: baseline; padding: 26px 0; border-top: 1px solid var(--line); }
+.who h3 { font-size: clamp(22px, 2.3vw, 28px); }
+.who b { display: block; color: var(--sea); }
+
+/* 기능 */
+.feature { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px 96px; align-items: center; padding-block: 56px; }
+.feature.flip { grid-template-columns: auto minmax(0, 1fr); }
+.feature.flip .phone { order: -1; }
+.feature > .phone { margin-inline: clamp(0px, 5vw, 80px); }
+.feature p { max-width: 450px; margin-top: 16px; }
+.does { background: var(--paper); padding-block: 96px 72px; }
+.does > h2 { margin-bottom: 8px; }
+.does .feature { padding-inline: 0; }
+.does .flip { margin-top: -230px; } /* 두 휴대폰을 엇갈리게 놓아 빈 곳을 줄여요 */
+.does .feature h3, .night h2 { font-size: clamp(27px, 3vw, 36px); line-height: 1.36; }
+.night { color: var(--sand); padding-block: 110px 150px; }
+.night > div:not(.scene) { position: relative; }
+.night .small { color: var(--mist); }
+
+/* 숫자 */
+.numbers { padding-block: 104px; }
+.tag { display: inline-block; margin-top: 18px; padding: 6px 16px; border-radius: 20px; background: var(--sea-light); color: var(--sea-deep); font-size: 16px; font-weight: 600; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 48px 72px; margin: 36px 0 34px; }
+.big { font-size: clamp(58px, 7.6vw, 100px); line-height: 1.15; color: var(--sea); letter-spacing: -.04em; white-space: nowrap; }
+.big small { font-size: .42em; letter-spacing: -.02em; }
+.pair p { max-width: 420px; margin-top: 10px; }
+
+/* 맨 아래 */
+.end { min-height: 640px; padding-block: 92px 300px; text-align: center; }
+.end > div:not(.scene) { position: relative; }
+.end p { margin: 12px 0 28px; }
+.end .sun { left: 12%; top: 16%; }
+.end .peak { right: auto; left: 50%; translate: -50% 0; bottom: 60px; width: min(88%, 900px); height: 230px; }
+.end .far { height: 48%; }
+.end .field { height: 22%; }
+.end .houses { left: 50%; bottom: 32px; width: 230px; translate: -50% 0; }
+.end .grass { height: 34px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='34' fill='%235c6367' stroke='%23474e52'%3E%3Cellipse cx='0' cy='11' rx='14' ry='9'/%3E%3Cellipse cx='26' cy='11' rx='13' ry='9.5'/%3E%3Cellipse cx='52' cy='11' rx='14' ry='9'/%3E%3Cellipse cx='13' cy='25' rx='14' ry='10'/%3E%3Cellipse cx='39' cy='25' rx='13.5' ry='9.5'/%3E%3C/svg%3E"); }
+footer { padding-block: 34px 44px; }
+footer p { max-width: 720px; }
+footer p + p { margin-top: 10px; }
+
+@media (max-width: 860px) {
+  body { font-size: 16px; }
+  .hero { grid-template-columns: 1fr; gap: 40px; min-height: 0; padding-block: 24px 64px; }
+  .hero p { font-size: 17px; }
+  .hero .logo { font-size: 32px; } .logo small { font-size: 16px; }
+  h1 { margin: 20px 0 12px; font-size: clamp(31px, 10vw, 52px); }
+  .hero .btn { margin-top: 22px; }
+  .hero .phone, .feature > .phone { justify-self: center; margin-inline: 0; width: min(100%, 300px); }
+  .sun { left: auto; right: 8%; top: 30px; width: 58px; }
+  .peak { right: -30%; width: 150%; }
+  .hero .far { height: 40%; }
+  .who { padding-block: 72px 64px; }
+  .who ul { margin-top: 28px; }
+  .who li { grid-template-columns: 1fr; padding: 22px 0; }
+  .does { padding-block: 68px 40px; }
+  .feature, .feature.flip { grid-template-columns: 1fr; gap: 28px; padding-block: 36px; }
+  .feature.flip .phone { order: 0; }
+  .does .flip { margin-top: 0; }
+  .night { padding-block: 76px 100px; }
+  .night .sun { left: auto; right: 24px; top: 34px; width: 36px; box-shadow: inset -10px -6px 0 0 #e8dcc0; }
+  .numbers { padding-block: 72px; }
+  .pair { grid-template-columns: 1fr; gap: 36px; }
+  .end { min-height: 560px; padding-block: 68px 280px; }
+  .end .peak { width: 130%; height: 170px; }
+  .end .sun { display: none; }
+  .btn { width: min(100%, 340px); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="scene" aria-hidden="true"><i class="sun"></i>
+    <svg class="far" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="var(--f1)" d="M0 40Q18 4 40 27T78 8T100 18V100H0z"/><path fill="var(--f2)" d="M0 62Q25 32 50 54T100 42V100H0z"/></svg>
+    <svg class="peak" viewBox="0 40 320 110"><defs><linearGradient id="sa" x1="0" y1="50" x2="0" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><path fill="url(#sa)" d="M10 150Q60 66 104 70q20 18 44 0 24-22 50 4 22 16 42 2 44 14 70 74z"/></svg>
+    <svg class="field" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 40Q30 0 60 32T100 22V100H0z"/></svg><i class="grass"></i></div>
+  <div>
+    <p class="logo">살암시민 <small>제주 한 달 살기 도우미</small></p>
+    <h1>차는 두고 와요,<br>막차는 알려 줄게요</h1>
+    <p>차 없이 제주에서 한 달을 살아 보고 싶은 사람을 위한 웹사이트와 모바일 앱이에요.</p>
+    <a class="btn" href="index.html">지금 써 보기</a>
+  </div>
+  <div class="phone"><img src="images/home.webp" width="750" height="1442" alt="살암시민의 낮 홈 화면. 오늘 갈 곳으로 따라비오름을 권하고, 아래에 집에 오는 막차 21시 35분이 보여요."></div>
+</header>
+
+<main>
+<section class="who">
+  <h2>이런 분께 추천해요</h2>
+  <ul>
+    <li><h3>막차를 놓쳐 본 적이 있다면</h3><p><b>이정윤, 24세 대학생</b>버스로 다녀요. 지난 여행에서 막차 시간을 잘못 본 뒤로, 돌아올 버스부터 확인하고 나가고 싶어요.</p></li>
+    <li><h3>일하면서 한 달을 지내고 싶다면</h3><p><b>김지현, 32세 원격근무 직장인</b>겨울 한 달을 제주에서 일하며 지내려고 해요. 조용하면서도 버스로 다닐 수 있는 동네를 찾아요.</p></li>
+    <li><h3>혼자 천천히 쉬고 싶다면</h3><p><b>이서연, 27세 퇴사 후 휴식 중</b>혼자 와요. 월세가 부담스럽지 않고 버스로 지내기 편한 동네가 궁금해요.</p></li>
+  </ul>
+  <p class="small soft">서비스를 만들며 상상한 가상 인물이에요.</p>
+</section>
+
+<section class="does">
+  <h2>살암시민이 하는 일</h2>
+  <article class="feature">
+    <div><h3>나에게 맞는 동네 찾기</h3><p>교통수단, 지역, 예산처럼 바라는 것을 고르면 어울리는 동네를 세 곳까지 보여 줘요. 순위는 매기지 않고, 아쉬운 점도 같이 적어요.</p></div>
+    <div class="phone"><img src="images/result.webp" width="750" height="1646" alt="동네 추천 결과 화면. 버스와 동쪽을 골랐더니 함덕, 세화·구좌, 성산의 막차 도착 시간과 월세가 나와요."></div>
+  </article>
+  <article class="feature flip">
+    <div><h3>막차와 월세 나란히 보기</h3><p>마음에 둔 동네의 막차와 집 종류별 월세를 한 화면에서 천천히 비교해요. 자료를 확인한 날짜도 함께 적어요.</p></div>
+    <div class="phone"><img src="images/compare.webp" width="750" height="1702" alt="동네 비교 화면. 터미널에서 오는 막차가 함덕 21시 35분, 애월 21시 30분, 서귀포 시내 19시 50분이고 아래에 집 종류별 월세가 나와요."></div>
+  </article>
+</section>
+
+<section class="feature night">
+  <div class="scene" aria-hidden="true"><i class="sun"></i>
+    <svg class="far" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="var(--f1)" d="M0 40Q18 4 40 27T78 8T100 18V100H0z"/><path fill="var(--f2)" d="M0 62Q25 32 50 54T100 42V100H0z"/></svg>
+    <svg class="peak" viewBox="0 40 320 110"><defs><linearGradient id="sb" x1="0" y1="50" x2="0" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><path fill="url(#sb)" d="M20 150Q60 86 104 84q56 34 112 0 44 2 84 66z"/></svg>
+    <svg class="field" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 40Q30 0 60 32T100 22V100H0z"/></svg><i class="grass"></i></div>
+  <div><h2>집에 가는 막차 크게 보기</h2><p>저녁이 되면 우리 동네로 가는 막차와 남은 시간을 가장 크게 보여 줘요. 재촉하지 않고, 슬슬 돌아갈 시간이라고만 말해요.</p><p class="small">제주버스터미널에서 떠나는 막차예요. 동네 10곳 중 8곳을 볼 수 있어요. 화면의 남은 시간은 예시예요.</p></div>
+  <div class="phone"><img src="images/evening.webp" width="750" height="1312" alt="저녁 홈 화면. 함덕 가는 막차 21시 35분이 가장 크게 보이고, 42분 남았다고 알려 줘요."></div>
+</section>
+
+<section class="numbers">
+  <h2>버스로 다니면 이만큼 불편해요</h2>
+  <p class="tag">연습용 가상 응답 50개로 본 숫자예요</p>
+  <div class="pair">
+    <div><p class="big"><small>10명 중</small> 10명</p><p>버스로 여행한 사람은 모두 버스 이용이 불편했다고 답했어요.</p></div>
+    <div><p class="big">4.2점 <small>/ 5점</small></p><p>그 불편이 여행에 준 영향이에요. 렌터카나 자가용으로 다닌 사람은 3.2점이었어요.</p></div>
+  </div>
+  <p class="small soft">실제 여행자의 답이 아니고, 한 달 살기가 아닌 짧은 여행을 물었어요. 실제 조사 결과로 인용하지 말아 주세요.</p>
+</section>
+
+<section class="end">
+  <div class="scene" aria-hidden="true"><i class="sun"></i>
+    <svg class="far" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="var(--f1)" d="M0 40Q18 4 40 27T78 8T100 18V100H0z"/><path fill="var(--f2)" d="M0 62Q25 32 50 54T100 42V100H0z"/></svg>
+    <svg class="peak" viewBox="0 40 320 110"><defs><linearGradient id="sc" x1="0" y1="50" x2="0" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><path fill="url(#sc)" d="M20 150Q60 86 104 84q56 34 112 0 44 2 84 66z"/></svg>
+    <svg class="field" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 40Q30 0 60 32T100 22V100H0z"/></svg><svg class="houses" viewBox="0 0 216 96"><g fill="#faf6ef"><path d="M22 40h84v56H22zM142 50h60v46h-60z"/></g><g fill="#0b7476"><path d="M8 44L64 4l56 40zM130 54l42-32 42 32zM54 66h20v30H54zM164 72h16v24h-16z"/></g></svg><i class="grass"></i></div>
+  <div><h2>돌아갈 걱정 없이, 천천히 다녀와요</h2><p>설치나 로그인 없이 바로 볼 수 있어요.</p><a class="btn" href="index.html">지금 써 보기</a></div>
+</section>
+</main>
+
+<footer class="small soft">
+  <p>오름에서 돌아오는 버스와 제주시 구도심, 노형·연동의 막차는 아직 확인하고 있어요. 타기 전에는 제주버스정보시스템에서 한 번 더 확인해 주세요.</p>
+  <p>살암시민은 제주 부트캠프에서 만들고 있는 서비스예요.</p>
+</footer>
+</body>
+</html>
