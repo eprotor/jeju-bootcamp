@@ -1,126 +1,146 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>살암시민 콘셉트 보드: 차 없는 동네살이</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <style>
-:root { color-scheme: light; --sand: #faf6ef; --sea: #0b7476; --night: #0a3f42; --tangerine: #f28c28; --ink: #2f3437; --soft: #5c6367; --display: "Gowun Batang", "Nanum Myeongjo", "AppleMyungjo", serif; }
-* { box-sizing: border-box; margin: 0; }
-body { background: var(--night); color: var(--ink); font: 400 1rem/1.6 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; word-break: keep-all; }
-.board { min-height: 100vh; display: grid; grid-template: auto 1fr auto auto / 1fr 1fr; background: linear-gradient(90deg, var(--sand) 50%, var(--night) 50%); }
-.board > * { padding-inline: max(28px, calc((50vw - 620px))) 28px; }
-.right { padding-inline: 36px max(28px, calc((50vw - 620px))) !important; color: #eaf3f1; }
-h1, h2, .time, .name { font-family: var(--display); font-weight: 700; line-height: 1.3; }
-h1 { font-size: clamp(2rem, 3.4vw, 2.9rem); color: var(--sea); }
-.top { padding-top: 32px; }
-.top p { font-size: 1.1rem; }
-.mood { display: flex; flex-wrap: wrap; gap: 4px 30px; list-style: none; padding: 36px 0 0; font: 700 1.5rem/1.5 var(--display); }
-.side { padding-top: 24px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px 28px; align-content: start; }
-h2 { grid-column: 1 / -1; font-size: 1.2rem; }
-h2 small { font: 400 .9rem "Pretendard", "Malgun Gothic", sans-serif; margin-left: 8px; opacity: .85; }
-.card { border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 2px 12px rgba(47, 52, 55, .1); align-self: start; }
-.card svg { display: block; width: 100%; height: 112px; }
-.card div { padding: 14px 20px 18px; }
-.name { font-size: 1.45rem; }
-.why { color: var(--soft); font-size: .95rem; }
-.back { margin-top: 10px; padding-top: 10px; border-top: 1px solid #e6e0d4; font-size: .95rem; }
-.right .card { background: #0f5357; box-shadow: none; }
-.right .card div { padding: 20px 22px 22px; }
-.time { font-size: 4.4rem; line-height: 1.15; color: var(--tangerine); }
-.left-min { font-size: 1.15rem; font-weight: 700; }
-.ride { margin-top: 12px; padding-top: 12px; border-top: 1px solid #3a7a7c; font-size: .95rem; }
-.say { display: grid; gap: 10px; align-content: start; }
-.say p { background: #fff; border-radius: 4px 16px 16px 16px; padding: 10px 14px; line-height: 1.5; }
-.right .say p { background: var(--sand); color: var(--ink); }
-.who { display: flex; align-items: center; gap: 8px; font-weight: 700; }
-.who svg { width: 40px; height: 34px; }
-.say .no { background: none !important; color: #c5d6d4 !important; padding: 0 2px; font-size: .9rem; }
-button { min-height: 46px; padding: 0 18px; border-radius: 12px; border: 2px solid var(--sea); font: inherit; font-weight: 700; cursor: pointer; background: var(--sea); color: #fff; }
-button:hover { background: #095e60; }
-button.line { background: transparent; color: var(--sea); }
-button.line:hover { background: #e3f0ee; }
-.right button { background: var(--sand); border-color: var(--sand); color: var(--night); }
-.right button:hover { background: #e9e0d0; }
-.right button.line { background: transparent; color: var(--sand); }
-.right button.line:hover { background: #14565a; }
-button:focus-visible { outline: 3px solid var(--tangerine); outline-offset: 3px; }
-.btns { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; }
-.ridge { grid-column: 1 / -1; padding: 0 !important; display: block; width: 100%; height: max(88px, 6.9vw); margin-bottom: -1px; }
-.wall { grid-column: 1 / -1; background: #23393a; padding-block: 10px 12px !important; padding-inline: 10px !important; display: grid; grid-template-columns: 1.15fr 1fr 1.1fr .85fr; gap: 8px; list-style: none; }
-.wall li { min-height: 104px; padding: 16px 24px; display: flex; flex-direction: column; justify-content: center; }
-.wall b { font-size: 1.1rem; } .wall span { font-size: .92rem; }
-.wall li:nth-child(1) { background: var(--sand); border-radius: 26px 18px 22px 30px; }
-.wall li:nth-child(2) { background: var(--sea); color: #fff; border-radius: 18px 28px 20px 24px; }
-.wall li:nth-child(3) { background: var(--night); color: #fff; border-radius: 30px 20px 28px 18px; }
-.wall li:nth-child(4) { background: var(--tangerine); color: #22282a; border-radius: 20px 30px 24px 26px; }
-@media (max-width: 1080px) { .side { grid-template-columns: 1fr; } }
-@media (max-width: 720px) {
-  .board { display: block; background: var(--sand); }
-  .board > * { padding-inline: 20px !important; }
-  .side { padding-bottom: 32px; } .right { background: var(--night); }
-  .mood { padding-block: 20px !important; background: none; color: var(--ink); font-size: 1.2rem; }
-  .ridge { display: none; } .wall { grid-template-columns: 1fr 1fr; padding-inline: 8px !important; } .wall li { padding: 14px 16px; }
+/* 색과 부품은 index.html과 같은 값이에요. */
+:root {
+  color-scheme: light;
+  --sand: #faf6ef; --paper: #fffdf9; --sea: #0b7476; --sea-light: #e3f1ef; --sea-deep: #095f61;
+  --night: #0a3f42; --tangerine: #f28c28; --mist: #cfe0dd; --ink: #2f3437; --soft: #5a6265; --line: #e6e0d4;
+  --display: "Gowun Batang", "Batang", serif;
+  --side: max(24px, (100vw - 1280px) / 2);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+ul { list-style: none; }
+body { min-height: 100vh; display: flex; flex-direction: column; background: var(--sand); color: var(--ink); font: 400 15px/1.55 "IBM Plex Sans KR", "Malgun Gothic", sans-serif; word-break: keep-all; }
+h1, h2, h3, .time { font-family: var(--display); font-weight: 700; line-height: 1.35; }
+h2 { font-size: 18px; }
+.soft { color: var(--soft); }
+
+/* 하루의 빛: 왼쪽은 낮, 오른쪽은 저녁 */
+.sky { position: relative; flex: 1 0 214px; max-height: 440px; overflow: hidden; background: linear-gradient(90deg, #dcebe8 0%, #d6e7e3 30%, #bcd5d1 42%, #8db4b0 52%, #508583 62%, #1f5659 72%, var(--night) 84%); }
+.sky svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sky .in { position: relative; display: flex; justify-content: space-between; gap: 40px; padding: 30px var(--side) 0; }
+h1 { font-size: clamp(36px, 4.2vw, 56px); line-height: 1.2; letter-spacing: -.02em; }
+.sky p { margin-top: 8px; font-size: 17px; }
+.mood { display: flex; gap: 28px; padding-top: 8px; color: var(--sand); font: 700 23px/1.4 var(--display); }
+
+/* 색: 화면에서 쓰는 양만큼 넓어요 */
+.colors { display: grid; grid-template-columns: 5fr 3fr 2.6fr 1.5fr; }
+.colors li { min-height: 78px; padding: 13px 20px; line-height: 1.45; }
+.colors li:first-child { padding-left: var(--side); }
+.colors b, .colors span { display: block; }
+.colors span { font-size: 14px; }
+
+.board { display: grid; grid-template-columns: 1.1fr 1fr 1.05fr; gap: 24px 36px; padding: 24px var(--side) 28px; }
+.board > section { display: grid; gap: 12px; align-content: start; }
+.card { display: grid; gap: 4px; padding: 18px 20px; border-radius: 24px; background: var(--paper); }
+.card h3 { font-size: 21px; }
+.card dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 16px; padding-top: 6px; }
+.card dt { color: var(--soft); }
+.card dd { font-weight: 600; }
+.card.night { background: var(--night); color: var(--sand); }
+.card.night .soft { color: var(--mist); }
+.time { font-size: 76px; line-height: 1.08; letter-spacing: -.03em; color: var(--tangerine); }
+button { font: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--sea-deep); outline-offset: 3px; }
+.btn { width: 100%; min-height: 52px; padding: 10px 16px; border: 0; border-radius: 16px; background: var(--sea-light); color: var(--sea-deep); font-weight: 600; transition: scale .18s; }
+.btn:active { scale: .98; }
+.btn.main { background: var(--sea); color: var(--paper); }
+.card .btn { margin-top: 12px; }
+.card.night .btn { background: rgb(207 224 221 / .16); color: var(--sand); }
+.card.night .btn:focus-visible { outline-color: var(--sand); }
+.pair { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--paper); color: var(--ink); font-size: 14.5px; }
+.chip[aria-pressed="true"] { background: var(--sea); border-color: var(--sea); color: var(--paper); font-weight: 600; }
+
+.who { display: flex; align-items: center; gap: 12px; }
+.who svg { flex: none; width: 46px; }
+.says { border-bottom: 1px solid var(--line); }
+.says li { display: grid; grid-template-columns: 94px 1fr; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+.says span { color: var(--soft); font-size: 14px; line-height: 1.66; }
+.no s { color: var(--soft); }
+
+@media (max-width: 980px) { .board { grid-template-columns: 1fr 1fr; } .words { grid-column: 1 / -1; } }
+@media (max-width: 760px) {
+  .sky { flex: none; height: 330px; background: linear-gradient(180deg, #dcebe8 0%, #d3e5e1 48%, #5f9391 70%, var(--night) 88%); }
+  .sky .in { display: block; padding-top: 24px; }
+  .sky p { font-size: 16px; }
+  .mood { position: absolute; left: 24px; top: 278px; gap: 20px; padding: 0; font-size: 20px; }
+  .colors { grid-template-columns: 1fr 1fr; }
+  .colors li, .colors li:first-child { padding-left: 24px; }
+  .board { grid-template-columns: 1fr; gap: 32px; }
 }
 </style>
 </head>
 <body>
-<main class="board">
-  <header class="top">
-    <h1>차 없는 동네살이</h1>
-    <p>돌아올 버스부터 알고 나가는, 차 없는 제주 한 달.</p>
-  </header>
-  <ul class="top right mood" aria-label="분위기 키워드"><li>느긋한</li><li>다정한</li><li>믿음직한</li></ul>
-
-  <section class="side">
-    <h2>낮<small>오늘 갈 곳 하나를 크게 보여 줘요</small></h2>
-    <article class="card">
-      <svg viewBox="0 0 320 112" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#d9ebe7" d="M0 0h320v112H0z"/><path fill="#b5d6cf" d="M0 78q70-50 130-14 50-48 190-4v52H0z"/><path fill="#fff" d="M112 54h96v46h-96z"/><path fill="#0b7476" d="m102 56 14-22h88l14 22z"/><path fill="#0a3f42" d="M124 68h18v32h-18z"/><path fill="#f7dfb9" d="M154 66h42v20h-42z"/><path stroke="#0b7476" stroke-width="2.5" d="M161 84V72m5 12V70m5 14V74m6 10V71m6 13V73"/><path fill="#5c6367" d="M0 100h320v12H0z"/><path stroke="#faf6ef" stroke-width="2" d="M0 100h320M34 100v12M82 100v12M141 100v12M190 100v12M238 100v12M287 100v12"/></svg>
-      <div>
-        <p class="name">동네 책방</p>
-        <p class="why">"혼자 앉아 있기 좋아요."<br />이 동네 주민 (예시)</p>
-        <p class="back">돌아올 막차 <b>19:50</b></p>
-      </div>
-    </article>
-    <div class="say">
-      <p class="who" style="background:none;padding:0"><svg viewBox="0 0 40 34" aria-hidden="true"><path fill="#5c6367" d="M4 20C3 9 11 3 21 3s17 7 16 17-8 12-17 12S5 30 4 20z"/><g fill="#faf6ef"><circle cx="15" cy="17" r="2.2"/><circle cx="26" cy="17" r="2.2"/></g><path fill="none" stroke="#faf6ef" stroke-width="2" stroke-linecap="round" d="M17 23q3.5 3 7 0"/></svg>살암이</p>
-      <p>혼저옵서예. 오늘은 여기 어때요?</p>
-      <p>마음에 안 들면 다른 곳도 보여 줄게요.</p>
-    </div>
-    <div class="btns"><button type="button">버스로 가기</button><button type="button" class="line">다른 곳 보기</button></div>
-  </section>
-
-  <section class="side right">
-    <h2>저녁<small>막차 2시간 전부터 막차를 크게 보여 줘요</small></h2>
-    <article class="card"><div>
-      <p>모슬포 가는 막차</p>
-      <p class="time">19:50</p>
-      <p class="left-min">42분 남았어요</p>
-      <p class="ride">202번, 제주버스터미널에서 타요</p>
-    </div></article>
-    <div class="say">
-      <p>슬슬 돌아갈 시간이에요. 막차까지 42분 남았어요.</p>
-      <p>오늘 버스는 끝났어요. 내일 첫차 시간을 알려 줄게요.</p>
-      <p class="no">이렇게는 말하지 않아요<br /><s>막차 임박! 서두르세요!</s></p>
-    </div>
-    <div class="btns"><button type="button">타는 곳 보기</button><button type="button" class="line">동네 비교하기</button></div>
-  </section>
-
-  <svg class="ridge" viewBox="0 0 1280 88" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <path fill="#cfe4df" d="M-900 88V66Q-600 20-300 56 0 80 120 52 250 8 390 46q120 26 250-4v46z"/>
-    <path fill="#0f5357" d="M640 88V42q120-34 230-6 130 34 230-4 100-26 220 20 300 40 860 4v32z"/>
-    <g><path fill="none" stroke="#5c6367" stroke-width="4" d="M566 88V34M618 88V34"/><path fill="#0b7476" d="M556 26h72v9h-72z"/><path fill="#5c6367" d="M572 66h40v5h-40z"/></g>
-    <g><path stroke="#eaf3f1" stroke-width="4" d="M664 88V36"/><circle cx="664" cy="28" r="13" fill="#f28c28"/><path fill="#22282a" d="M657 23h14v8h-14zM658 32h3v3h-3zM667 32h3v3h-3z"/></g>
+<header class="sky">
+  <svg viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="far"><stop offset="0" stop-color="#b3d1cb"/><stop offset=".5" stop-color="#7fb0ab"/><stop offset=".8" stop-color="#135257"/></linearGradient>
+      <linearGradient id="near"><stop offset="0" stop-color="#4f9a94"/><stop offset=".5" stop-color="#1f7273"/><stop offset=".8" stop-color="#072c30"/></linearGradient>
+    </defs>
+    <circle cx="610" cy="176" r="27" fill="#fffdf9"/>
+    <path d="M1230 134a27 27 0 1 0 22 42 23 23 0 0 1-22-42z" fill="#f7e9cf"/>
+    <path fill="url(#far)" d="M0 300v-62q120-16 210-38 70-22 130 4 110 42 230 26 130-8 220-44 60-26 120 0 110 46 250 40 150-8 280-28v102z"/>
+    <path fill="url(#near)" d="M0 300v-26q170-2 300-12 120-14 200-36 56-14 96 4 30 12 62-2 60-22 110 8 90 34 260 38 210 2 412-18v44z"/>
   </svg>
+  <div class="in">
+    <div><h1>차 없는 동네살이</h1><p>돌아올 버스부터 알고 나가는, 차 없는 제주 한 달.</p></div>
+    <ul class="mood" aria-label="분위기 키워드"><li>느긋한</li><li>다정한</li><li>믿음직한</li></ul>
+  </div>
+</header>
 
-  <ul class="wall" aria-label="대표 색 네 가지">
-    <li><b>모래</b><span>#FAF6EF</span><span>낮 바탕</span></li>
-    <li><b>바다 청록</b><span>#0B7476</span><span>버튼, 제목</span></li>
-    <li><b>밤바다</b><span>#0A3F42</span><span>저녁 바탕</span></li>
-    <li><b>감귤</b><span>#F28C28</span><span>막차처럼 꼭 볼 것만</span></li>
-  </ul>
+<ul class="colors" aria-label="대표 색 네 가지">
+  <li style="background:var(--sand)"><b>모래</b><span>#FAF6EF, 낮의 바탕</span></li>
+  <li style="background:var(--sea);color:var(--paper)"><b>바다 청록</b><span>#0B7476, 버튼</span></li>
+  <li style="background:var(--night);color:var(--paper)"><b>밤바다</b><span>#0A3F42, 저녁의 바탕</span></li>
+  <li style="background:var(--tangerine);color:#22282a"><b>감귤</b><span>#F28C28, 막차</span></li>
+</ul>
+
+<main class="board">
+  <section>
+    <h2>낮의 카드와 버튼</h2>
+    <article class="card">
+      <h3>세화·구좌</h3>
+      <p>바다가 가까워요. 조용한 마을이에요.</p>
+      <p class="soft">아쉬운 점: 마트와 병원 거리를 먼저 확인해요.</p>
+      <dl><dt>연립·다세대</dt><dd>월세 53만 원</dd></dl>
+    </article>
+    <div class="pair"><button type="button" class="btn main">여기 가 볼래요</button><button type="button" class="btn">다른 곳 볼래요</button></div>
+    <div class="chips" role="group" aria-label="고르는 버튼 예시"><button type="button" class="chip" aria-pressed="true">바다 가까이</button><button type="button" class="chip" aria-pressed="false">조용한 마을</button><button type="button" class="chip" aria-pressed="false">편리한 시내</button></div>
+  </section>
+
+  <section>
+    <h2>저녁의 카드와 버튼</h2>
+    <article class="card night">
+      <p>함덕 가는 막차</p>
+      <p class="time">21:35</p>
+      <p><b>42분 남았어요</b> (예시)</p>
+      <p class="soft">201번, 제주버스터미널에서 타요</p>
+      <button type="button" class="btn">버스 시간 찾아볼래요</button>
+    </article>
+  </section>
+
+  <section class="words">
+    <h2>안내 문구</h2>
+    <div class="who"><svg viewBox="0 0 40 34" aria-hidden="true"><path fill="#5c6367" d="M4 20C3 9 11 3 21 3s17 7 16 17-8 12-17 12S5 30 4 20z"/><g fill="#faf6ef"><circle cx="15" cy="17" r="2.2"/><circle cx="26" cy="17" r="2.2"/></g><path fill="none" stroke="#faf6ef" stroke-width="2" stroke-linecap="round" d="M17 23q3.5 3 7 0"/></svg><p><b>살암이</b><br>먼저 제주에 와서 살아 본 동네 이웃이에요.</p></div>
+    <ul class="says">
+      <li><span>낮</span>혼저옵서예. 오늘은 여기 어때요?</li>
+      <li><span>동네 고르기</span>순위는 아니니 아쉬운 점도 같이 봐요.</li>
+      <li><span>저녁</span>슬슬 돌아갈 시간이에요.</li>
+      <li class="no"><span>쓰지 않는 말</span><s>막차 임박! 서두르세요!</s></li>
+    </ul>
+  </section>
 </main>
+<script>
+document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") !== "true")));
+</script>
 </body>
 </html>
