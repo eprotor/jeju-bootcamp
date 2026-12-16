@@ -162,6 +162,39 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .town .live[aria-pressed="true"] { color: var(--soft); }
 .empty { min-height: 280px; align-items: center; justify-content: center; padding: 20px; border: 1.5px dashed #b8b1a3; border-radius: 28px; color: var(--soft); }
 
+/* ---------- 월세 시세 ---------- */
+.rents { display: grid; gap: 12px; }
+.rents table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.rents th, .rents td { padding: 11px 0 11px 8px; border-top: 1px solid var(--line); text-align: right; vertical-align: top; }
+.rents th:first-child { width: 27%; padding-left: 0; text-align: left; font-weight: 400; color: var(--soft); }
+.rents thead th { border-top: 0; line-height: 1.45; vertical-align: bottom; }
+@media (max-width: 359px) { .rents th, .rents td { padding-left: 4px; } .rents th:first-child { width: 21%; } .rents td b { letter-spacing: -.04em; } .rents td span { letter-spacing: -.05em; } }
+.rents td b, .rents td span { display: block; }
+.rents td span { font-size: 14px; color: var(--soft); }
+.fits dl { display: grid; gap: 2px 16px; grid-template-columns: auto 1fr; padding-top: 6px; }
+.fits dt { color: var(--soft); }
+
+/* ---------- 내 한 달: 조건 8가지 ---------- */
+.step { display: grid; gap: 20px; align-content: start; }
+.count { font-weight: 600; color: var(--sea); }
+.step fieldset { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: 10px; }
+.step legend { padding: 0 0 10px; font-weight: 600; }
+.step .pair { margin-top: 6px; }
+.mine { border-bottom: 1px solid var(--line); }
+.mine a { display: flex; justify-content: space-between; gap: 16px; min-height: 48px; padding: 11px 0; border-top: 1px solid var(--line); text-decoration: none; }
+.mine span { flex: none; color: var(--soft); }
+.mine b { text-align: right; }
+.mine .none { color: var(--soft); font-weight: 400; }
+.mine a[aria-current] span { color: var(--sea); font-weight: 600; }
+.fits { display: grid; gap: 12px; }
+.fits > li { display: grid; gap: 4px; padding: 18px 20px; border-radius: 24px; background: var(--paper); }
+.fits .but { color: var(--soft); }
+.asks { display: grid; gap: 12px; }
+.asks span { display: block; font-size: 14.5px; color: var(--soft); }
+.hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0 !important; }
+details > .asks { margin-top: 12px; }
+summary { min-height: 44px; padding: 9px 0; color: var(--sea); font-weight: 600; cursor: pointer; }
+
 /* ---------- 갈 곳 ---------- */
 .cards { display: grid; gap: 28px; }
 .card { display: grid; gap: 4px; align-content: start; border-radius: 24px; text-decoration: none; }
@@ -242,6 +275,12 @@ nav a[aria-current] svg { background: var(--sea-light); }
   nav.over.dark.moved { background: var(--night-deep); box-shadow: none; }
   main { overflow: visible; }
   .web { display: flex; }
+  .mine.web { display: block; } .col.web { display: grid; }
+  .step { padding: 34px 40px; border-radius: 28px; background: var(--paper); }
+  .step h1 { font-size: 34px; }
+  .step .chip { background: var(--sand); }
+  .step .chip[aria-pressed="true"] { background: var(--sea); }
+  .step .pair { max-width: 440px; }
   .page { padding: 48px var(--side) 72px; gap: 28px; }
   .more { padding: 8px var(--side) 56px; }
   .more > * { max-width: 720px; }
@@ -374,6 +413,8 @@ nav a[aria-current] svg { background: var(--sea-light); }
 </div>
 
 <!-- oreums.json의 내용을 그대로 옮겨 담았어요. 파일을 바로 열면 브라우저가 다른 파일을 읽지 못해서예요. -->
+<!-- 국토교통부 전월세 실거래가를 집계한 값이에요. salamsimin/export_rent.py가 채워요. -->
+<script type="application/json" id="rent">{"from":"202606","to":"202611","checked":"2026-12-16","towns":{"old-jeju":{"apt":{"rent":55,"range":[45,83],"deposit":500,"count":161},"rh":{"rent":50,"range":[40,61],"deposit":250,"count":175},"sh":{"rent":55,"range":[45,67],"deposit":300,"count":558},"offi":{"rent":54,"range":[47,70],"deposit":300,"count":277}},"nohyeong":{"apt":{"rent":53,"range":[45,88],"deposit":300,"count":415},"rh":{"rent":55,"range":[45,78],"deposit":300,"count":283},"sh":{"rent":54,"range":[45,68],"deposit":200,"count":498},"offi":{"rent":51,"range":[45,74],"deposit":300,"count":707}},"aewol":{"apt":{"rent":125,"range":[69,136],"deposit":1000,"count":16},"rh":{"rent":67,"range":[43,108],"deposit":500,"count":125},"sh":{"rent":71,"range":[54,125],"deposit":500,"count":331},"offi":{"rent":50,"range":[50,64],"deposit":200,"count":17}},"hallim":{"apt":{"rent":92,"range":[26,108],"deposit":1000,"count":13},"rh":{"rent":55,"range":[50,79],"deposit":450,"count":64},"sh":{"rent":67,"range":[50,104],"deposit":500,"count":106},"offi":{"rent":62,"range":[60,80],"deposit":500,"count":8}},"hamdeok":{"apt":{"rent":92,"range":[64,102],"deposit":1000,"count":21},"rh":{"rent":80,"range":[48,122],"deposit":500,"count":85},"sh":{"rent":67,"range":[50,92],"deposit":500,"count":167},"offi":{"rent":92,"range":[68,112],"deposit":850,"count":8}},"sehwa":{"apt":{"count":2},"rh":{"rent":53,"range":[38,83],"deposit":400,"count":26},"sh":{"rent":74,"range":[50,100],"deposit":500,"count":92},"offi":{"count":0}},"seongsan":{"apt":{"rent":42,"range":[28,51],"deposit":300,"count":21},"rh":{"rent":55,"range":[50,68],"deposit":300,"count":41},"sh":{"rent":62,"range":[45,83],"deposit":300,"count":86},"offi":{"count":0}},"seogwipo":{"apt":{"rent":46,"range":[32,100],"deposit":1000,"count":337},"rh":{"rent":66,"range":[44,94],"deposit":942,"count":186},"sh":{"rent":50,"range":[40,63],"deposit":200,"count":225},"offi":{"rent":50,"range":[40,63],"deposit":300,"count":107}},"jungmun":{"apt":{"rent":63,"range":[40,108],"deposit":500,"count":103},"rh":{"rent":76,"range":[55,93],"deposit":500,"count":70},"sh":{"rent":50,"range":[44,60],"deposit":200,"count":69},"offi":{"rent":50,"range":[49,60],"deposit":300,"count":30}},"daejeong":{"apt":{"rent":80,"range":[36,103],"deposit":1000,"count":11},"rh":{"rent":50,"range":[40,71],"deposit":750,"count":18},"sh":{"rent":52,"range":[40,87],"deposit":450,"count":72},"offi":{"rent":52,"range":[50,81],"deposit":500,"count":6}}}}</script>
 <script type="application/json" id="oreums">
 {
   "oreums": [
@@ -533,6 +574,9 @@ const TOWNS = [
   { id: "jungmun", name: "중문", area: "south", bus: { route: 202, last: "19:50", arrive: "22:23" } },
   { id: "daejeong", name: "대정·모슬포", area: "west", bus: { route: 202, last: "19:50", arrive: "21:50" } },
 ];
+// 일반 월세 시세: 국토교통부 전월세 실거래가를 동네와 집 종류로 나눈 중간값 (단위: 만 원)
+const RENT = JSON.parse(document.getElementById("rent").textContent);
+const KINDS = { apt: "아파트", rh: "연립·다세대", sh: "단독·독채", offi: "오피스텔" };
 const AREAS = { all: "모두", east: "동쪽", west: "서쪽", southeast: "남동쪽", south: "남쪽", city: "제주시내" };
 const SEASONS = { spring: "봄", summer: "여름", autumn: "가을", winter: "겨울" };
 const BUS_SITE = "https://bus.jeju.go.kr/";
@@ -559,6 +603,7 @@ function dayKey(plus = 0) { const d = seoul(); d.setDate(d.getDate() + plus); re
 function busState() {
   const bus = myTown()?.bus;
   if (!bus) return { mode: "day" };
+  if (onlyCar() && !demo) return { mode: "day" }; // 차로만 다니면 저녁 막차 화면으로 바꾸지 않아요
   if (living() === false) return { mode: "day" }; // 아직 제주에 없으니 남은 시간을 세지 않아요
   if (demo) return { mode: demo, left: demo === "evening" ? 42 : undefined };
   const now = seoul().getHours() * 60 + seoul().getMinutes();
@@ -581,7 +626,9 @@ function oreumOf(plus = 0) {
   if (plan?.day === dayKey(plus) && findOreum(plan.id)) return findOreum(plan.id);
   const d = seoul();
   const n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000) + plus;
-  return HOME_OREUMS[n % HOME_OREUMS.length];
+  // 아이나 부모님과 함께면 정상까지 20분 안쪽인 오름만 권해요.
+  const easy = ["kids", "parents"].includes(month().who) ? HOME_OREUMS.filter((o) => o.walkMinutes.max <= 20) : HOME_OREUMS;
+  return easy[n % easy.length];
 }
 const walk = ({ walkMinutes: w }) => w.min === w.max ? `${w.min}분쯤` : `${w.min}~${w.max}분`;
 const months = (o) => o.bestMonths.length ? `${o.bestMonths[0]}~${o.bestMonths.at(-1)}월` : SEASONS[o.bestSeason];
@@ -617,6 +664,20 @@ const busSite = (main) => `<a class="btn ${main}" href="${BUS_SITE}" target="_bl
 const livingChips = () => `<div class="stack" role="group" aria-label="지금 있는 곳"><p class="small">지금은 어느 쪽이에요?</p><div class="chips">${
   [["no", false, "갈 준비 중이에요"], ["yes", true, "제주에 살고 있어요"]].map(([id, value, label]) => `<button class="chip" data-act="living" data-id="${id}" aria-pressed="${living() === value}">${label}</button>`).join("")}</div></div>`;
 const back = `<button class="back" data-act="back">← 뒤로</button>`;
+
+const ym = (s) => `${s.slice(0, 4)}년 ${Number(s.slice(4))}월`;
+const rentOf = (townId, kind) => RENT.towns[townId]?.[kind] || { count: 0 };
+const rentNote = (towns) => `<p class="small soft">국토교통부 전월세 실거래가, ${ym(RENT.from)}~${ym(RENT.to)} 월세 계약의 중간값이에요. 1년 넘게 빌리는 계약이 많아서 한 달 살기 요금은 이보다 비쌀 수 있어요. 단독·독채에는 다가구주택도 들어 있어요.${
+  [["hamdeok", "함덕은 조천읍 전체"], ["sehwa", "세화·구좌는 구좌읍 전체"], ["daejeong", "대정·모슬포는 영어교육도시가 있는 보성리와 구억리를 뺀 대정읍"]].filter(([id]) => towns.some((t) => t.id === id)).map(([, text]) => ` ${text} 기준이에요.`).join("")}</p>`;
+function rentTable(towns) {
+  const table = (cell) => `<table><thead><tr><th scope="col">집 종류</th>${towns.map((t) => `<th scope="col">${t.name.replace("·", "·<wbr>")}</th>`).join("")}</tr></thead><tbody>${
+    Object.entries(KINDS).map(([k, name]) => `<tr><th scope="row">${name.replace("·", "·<wbr>")}</th>${towns.map((t) => `<td>${cell(rentOf(t.id, k))}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  return `<section class="rents"><h2>집 종류별 월세 시세</h2>
+    ${table((v) => v.rent ? `<b>${v.rent}만 원</b><span>${v.range[0]}~${v.range[1]}만</span>` : `<span>계약이 적어요</span>`)}
+    <p class="small soft">굵은 글씨는 중간값, 아래는 계약의 절반이 들어가는 범위예요.</p>
+    <details><summary>보증금과 계약 수도 볼래요</summary>${table((v) => `${v.rent ? `<b>${v.deposit}만 원</b>` : ""}<span>${v.count}건</span>`)}</details>
+    ${rentNote(towns)}</section>`;
+}
 
 // ---------- 앱 설치 ----------
 // 안드로이드와 컴퓨터(크롬, 엣지)는 브라우저가 설치할 수 있다고 알려 줄 때만 버튼이 나와요. 아이폰은 버튼을 만들 수 없어서 방법을 적어요.
@@ -662,7 +723,7 @@ function home() {
       <p class="story">${o.story.ko}</p>
       ${facts([["정상까지", walk(o)], ["가기 좋은 때", months(o)], ["있는 곳", o.location.ko.split(" ").at(-1)]])}
       <div class="pair">${planned ? `<a class="btn main" href="#/trip/${o.id}">버스 다시 볼래요</a><a class="btn" href="#/place/${o.id}">어떤 곳이에요?</a>` : `<a class="btn main" href="#/place/${o.id}">어떤 곳인지 볼래요</a><a class="btn" href="#/places">다른 곳 볼래요</a>`}</div>
-      ${!town ? go("#/compare", "내 동네 정하고 막차 볼래요") : go("#/trip", bus ? `집에 오는 막차 ${bus.last}` : `${town.name} 막차는 확인 중`)}</div>`)}
+      ${!town ? go(hasMonth() ? "#/my" : "#/my/1", hasMonth() ? "내 조건에 맞는 동네 볼래요" : "나에게 맞는 동네 찾아볼래요") : go("#/trip", bus ? `집에 오는 막차 ${bus.last}` : `${town.name} 막차는 확인 중`)}</div>`)}
     <div class="more">${bus ? busNote([bus.route]) : ""}${installBar()}${demoBar}</div>` };
 }
 
@@ -673,7 +734,7 @@ const homeBefore = (town, bar) => `${today(scene("abu-oreum", "village"), `${bar
       <p class="story">${town.bus ? `${STOP}에서 오는 막차는 <b>${town.bus.last}</b>이에요. 동네에는 ${town.bus.arrive}쯤 도착해요.` : "이 동네 막차는 아직 확인하고 있어요."}</p>
       <div class="pair"><a class="btn main" href="#/compare">동네 더 비교할래요</a><a class="btn" href="#/places/all">갈 곳 볼래요</a></div>
       <button class="go" data-act="living" data-id="yes">이제 제주에 살고 있어요<span aria-hidden="true">→</span></button></div>`)}
-    <div class="more">${town.bus ? busNote([town.bus.route]) : ""}${installBar()}</div>`;
+    <div class="more">${go(hasMonth() ? "#/my" : "#/my/1", hasMonth() ? "내 조건과 집 구할 때 물어볼 것 볼래요" : "나에게 맞는 동네 찾아볼래요")}${town.bus ? busNote([town.bus.route]) : ""}${installBar()}</div>`;
 
 // ---------- 2. 동네 비교 ----------
 // 주소에 오름이 있으면(#/compare/오름) 동네를 정한 뒤 그 오름의 왕복 버스로 돌아가요.
@@ -688,16 +749,152 @@ function compare(oreumId) {
     : `<p class="wait">확인 중</p><div class="track none" aria-hidden="true"></div><p class="small soft">막차를 아직 몰라요</p>`}
       <button class="live" data-act="live" data-id="${t.id}" data-plus="${going ? going.id : ""}" aria-pressed="${t.id === mine}">${t.id === mine ? "지금 내 동네예요" : `${t.name}에서 살래요`}</button></li>`;
   const mine = myTown()?.id;
+  const help = go(hasMonth() ? "#/my" : "#/my/1", hasMonth() ? "내 조건 다시 볼래요" : "어디가 맞을지 모르겠어요");
   return { tab: "compare", title: "동네 비교", html: `<div class="page"><div class="cols wide"><div class="col">
     <h1>차 없이 살기에는 어디가 편할까요?</h1>
     ${say(towns.length < 2 ? "마음에 둔 동네를 두세 곳 골라 주세요." : "막차 시간을 나란히 놓아 봤어요. 천천히 골라도 괜찮아요.")}
     ${going ? `<p>동네를 정하면 <b>${going.name.ko}</b> 버스 화면으로 돌아가요.</p>` : ""}
     <div class="chips" role="group" aria-label="비교할 동네">${TOWNS.map((t) => `<button class="chip" data-act="pick" data-id="${t.id}" aria-pressed="${picked.includes(t.id)}">${t.name}</button>`).join("")}</div>
-    <p class="small soft" id="pick-note" role="status">세 곳까지 고를 수 있어요. 지금 ${towns.length}곳 골랐어요.</p></div><div class="col">
+    <p class="small soft" id="pick-note" role="status">세 곳까지 고를 수 있어요. 지금 ${towns.length}곳 골랐어요.</p>
+    ${towns.length ? "" : help}</div><div class="col">
     ${towns.length ? `<section class="evening"><h2>터미널에서 집에 오는 막차</h2>
       <div class="hours" aria-hidden="true">${[19, 20, 21, 22, 23].map((h, i) => `<span style="--at:${i * 20}">${h}시</span>`).join("")}</div>
       <ul>${towns.map(strip).join("")}</ul></section>
-      ${routes.length ? `<p class="small soft">주황 점은 ${STOP}에서 막차가 떠나는 시간이고, 점선은 버스를 타고 집에 오는 동안이에요.</p>${busNote(routes)}` : ""}` : `<p class="web empty">고른 동네의 저녁이 여기에 나란히 나와요.</p>`}${mine ? livingChips() : ""}</div></div></div>` };
+      ${routes.length ? `<p class="small soft">주황 점은 ${STOP}에서 막차가 떠나는 시간이고, 점선은 버스를 타고 집에 오는 동안이에요.</p>${busNote(routes)}` : ""}${rentTable(towns)}${help}` : `<p class="web empty">고른 동네의 막차와 월세가 여기에 나란히 나와요.</p>`}${mine ? livingChips() : ""}</div></div></div>` };
+}
+
+// ---------- 내 한 달: 조건 8가지 ----------
+// 고른 답은 이 기기에만 저장해요. 동네를 고를 때는 확인한 막차, 지역, 기획서 6-1의 동네 특징만 써요.
+// 시세는 1년 넘는 계약이 많아 한 달 요금과 달라요. 그래서 예산으로 동네를 빼지 않고 아쉬운 점으로만 알려요.
+const TRAITS = { // 기획서 6-1의 특징 키워드
+  "old-jeju": ["life"], nohyeong: ["life"], aewol: ["sea"], hallim: ["sea"], hamdeok: ["sea"], sehwa: ["sea", "quiet"],
+  seongsan: ["sea"], seogwipo: ["life", "warm"], jungmun: ["sea", "warm"], daejeong: ["sea", "quiet"],
+};
+// max가 있으면 여러 개를 고를 수 있어요. ranked는 고른 순서가 중요한 질문이에요.
+const STEPS = [
+  { name: "시기와 기간", title: "언제, 얼마나 지낼 생각이에요?", parts: [
+    { key: "season", label: "시기", options: { spring: "봄", summer: "여름", autumn: "가을", winter: "겨울" } },
+    { key: "length", label: "기간", options: { short: "2~3주", month: "한 달", long: "두 달 넘게" } }] },
+  { name: "동행", title: "누구와 함께 와요?", parts: [{ key: "who", options: { alone: "혼자", pair: "연인이나 친구", kids: "아이와 함께", parents: "부모님과 함께" } }] },
+  { name: "목적", title: "어떻게 지내고 싶어요?", parts: [{ key: "why", options: { rest: "푹 쉬기", work: "일하면서 지내기", walk: "걷고 자연 보기", settle: "제주살이 미리 해 보기" } }] },
+  { name: "한 달 예산", title: "한 달에 얼마쯤 쓸 생각이에요?", hint: "숙소비와 생활비를 더한 금액이에요. 비행기 값은 빼요.", parts: [{ key: "budget", options: { b1: "100만 원까지", b2: "100만~200만 원", b3: "200만~300만 원", b4: "300만 원 넘게" } }] },
+  { name: "교통수단", title: "무엇을 타고 다닐 거예요?", parts: [{ key: "move", options: { bus: "버스", both: "버스와 차 둘 다", car: "렌터카나 내 차" } }] },
+  { name: "지역과 환경", title: "어떤 곳에서 지내고 싶어요?", parts: [
+    { key: "area", label: "지역 (여러 개 골라도 돼요)", max: 4, options: { city: "제주시내", east: "동쪽", west: "서쪽", south: "남쪽" } },
+    { key: "env", label: "환경 (여러 개 골라도 돼요)", max: 4, options: { sea: "바다 가까이", quiet: "조용한 마을", life: "편리한 시내", warm: "겨울에 덜 추운 곳" } }] },
+  { name: "숙소 조건", title: "어떤 집에서 지내고 싶어요?", parts: [
+    { key: "kind", label: "집 종류 (여러 개 골라도 돼요)", max: 4, options: KINDS },
+    { key: "home", label: "꼭 있어야 하는 것 (여러 개 골라도 돼요)", max: 8, options: { kitchen: "부엌", washer: "세탁기", net: "인터넷과 책상", parking: "주차 자리", step: "계단 없는 집", pet: "반려동물 가능", dry: "제습기", own: "혼자 쓰는 집" } }] },
+  { name: "생활 편의", title: "가까이 있으면 좋은 것을 골라요", hint: "중요한 순서대로 세 개까지 눌러요.", parts: [{ key: "need", max: 3, ranked: true, options: { mart: "마트·시장", clinic: "병원·약국", stop: "버스 정류장", cafe: "일하기 좋은 카페", laundry: "빨래방", path: "산책길" } }] },
+];
+const PARTS = STEPS.flatMap((s) => s.parts);
+// 저장된 값에서 지금 있는 선택지만 남겨요.
+function month() {
+  const saved = load("month") || {}, m = {};
+  for (const { key, max, options } of PARTS) {
+    const list = [saved[key]].flat().filter((v) => typeof v === "string" && Object.hasOwn(options, v));
+    m[key] = max ? [...new Set(list)].slice(0, max) : list[0] || "";
+  }
+  return m;
+}
+const answer = (step, m) => step.parts.flatMap((p) => p.max ? m[p.key].map((v, i) => p.ranked ? `${i + 1}. ${p.options[v]}` : p.options[v]) : p.options[m[p.key]] || []).join(", ");
+const hasMonth = (m = month()) => STEPS.some((s) => answer(s, m));
+const onlyCar = () => month().move === "car";
+const ridesBus = (m) => m.move === "bus" || m.move === "both" || m.need.includes("stop");
+
+// 조건에 맞는 동네: 순위를 매기지 않고, 맞는 조건과 아쉬운 점을 함께 적어요.
+function fits(m) {
+  const all = TOWNS.filter((t) => !m.area.length || m.area.includes(t.area)).map((t) => {
+    const has = (k) => TRAITS[t.id].includes(k), good = [], but = [];
+    if (m.area.length) good.push(`고른 지역(${AREAS[t.area]})이에요`);
+    if (ridesBus(m)) {
+      if (!t.bus) but.push("막차는 아직 확인 중이에요");
+      else if (mins(t.bus.last) >= 21 * 60) good.push(`터미널에서 오는 막차가 ${t.bus.last}까지 있어요`);
+      else but.push(`터미널에서 오는 막차가 ${t.bus.last}으로 일러요`);
+    }
+    const wantsLife = m.env.includes("life") || ["kids", "parents"].includes(m.who) || m.need.includes("mart") || m.need.includes("clinic");
+    if (wantsLife) (has("life") ? good : but).push(has("life") ? "마트와 병원이 가까운 시내예요" : "마트와 병원 거리를 먼저 확인해요");
+    if (m.env.includes("sea")) (has("sea") ? good : but).push(has("sea") ? "바다가 가까워요" : "바다까지는 조금 나가야 해요");
+    if (m.env.includes("quiet") && has("quiet")) good.push("조용한 마을이에요");
+    if (m.env.includes("warm") && has("warm")) good.push("겨울에 비교적 덜 추운 남쪽이에요");
+    // 고른 집 종류(안 골랐으면 모두) 가운데 가장 낮은 월세가 예산의 절반을 넘으면 알려요.
+    const rents = (m.kind.length ? m.kind : Object.keys(KINDS)).map((k) => rentOf(t.id, k).rent).filter(Boolean);
+    const limit = { b1: 100, b2: 200, b3: 300 }[m.budget];
+    if (m.kind.length && !rents.length) but.push("고른 집 종류의 월세 계약이 적어요");
+    else if (limit && Math.min(...rents) > limit / 2) but.push(`월세 시세가 ${Math.min(...rents)}만 원부터라 예산의 절반을 넘어요`);
+    return { t, good, but };
+  }).filter((f) => f.good.length);
+  return all.sort((a, b) => b.good.length - a.good.length || a.but.length - b.but.length);
+}
+// 집을 구할 때 물어볼 것: [질문, 묻는 까닭]. 같은 질문은 한 번만 나와요.
+function asks(m) {
+  const list = new Map(), add = (on, q, why) => { if (on && !list.has(q)) list.set(q, why); };
+  const home = (k) => m.home.includes(k), need = (k) => m.need.includes(k);
+  const NET = "인터넷이 얼마나 빠르고, 일할 책상이 있어요?", PARK = "주차할 자리가 있어요?", STEP = "계단 없이 들어갈 수 있어요?", DRY = "제습기가 있어요?";
+  add(home("kitchen"), "냄비와 밥솥까지 있는 부엌이에요?", "꼭 필요한 숙소 조건");
+  add(home("washer"), "세탁기는 혼자 써요, 같이 써요?", "꼭 필요한 숙소 조건");
+  add(home("net"), NET, "꼭 필요한 숙소 조건");
+  add(home("parking"), PARK, "꼭 필요한 숙소 조건");
+  add(home("step"), STEP, "꼭 필요한 숙소 조건");
+  add(home("pet"), "반려동물과 지낼 수 있어요? 더 내는 돈이 있어요?", "꼭 필요한 숙소 조건");
+  add(home("dry"), DRY, "꼭 필요한 숙소 조건");
+  add(home("own"), "집 전체를 혼자 써요?", "꼭 필요한 숙소 조건");
+  add(m.budget, "관리비, 청소비, 보증금까지 더하면 모두 얼마예요?", `한 달 예산 ${PARTS.find((p) => p.key === "budget").options[m.budget]}`);
+  add(ridesBus(m), "가장 가까운 정류장까지 걸어서 몇 분이에요?", "버스로 다녀서");
+  add(m.move === "car" || m.move === "both", PARK, "차로 다녀서");
+  add(m.why === "work", NET, "일하면서 지내서");
+  add(m.why === "rest", "가까이에 공사나 늦은 밤 소음이 있어요?", "푹 쉬고 싶어서");
+  add(m.why === "settle", "겨울과 장마철에는 지내기가 어때요?", "제주살이를 미리 해 봐서");
+  add(m.who === "pair", "두 사람이 지내도 요금이 같아요?", "둘이 와서");
+  add(m.who === "kids", "계단이나 난간에 아이가 다칠 곳은 없어요?", "아이와 함께라서");
+  add(m.who === "parents", STEP, "부모님과 함께라서");
+  add(m.who === "alone", "밤에 문단속은 어떻게 해요?", "혼자 지내서");
+  add(m.season === "summer", DRY, "여름이라서");
+  add(m.season === "winter", "난방은 무엇으로 하고, 난방비는 누가 내요?", "겨울이라서");
+  add(m.length === "short", "한 달보다 짧게 빌릴 수 있어요?", "2~3주 지내서");
+  add(m.length === "long", "중간에 나가면 얼마를 돌려받아요?", "두 달 넘게 지내서");
+  for (const k of m.need) {
+    const q = { mart: "걸어갈 수 있는 마트나 시장이 있어요?", clinic: "가까운 병원과 약국은 어디예요?", cafe: "노트북을 쓸 수 있는 카페가 가까이 있어요?", laundry: "가까운 빨래방은 어디예요?" }[k];
+    add(q, q, `생활 편의 ${m.need.indexOf(k) + 1}순위`);
+  }
+  add(need("path") || m.why === "walk", "걸어서 나갈 수 있는 산책길이 있어요?", need("path") ? `생활 편의 ${m.need.indexOf("path") + 1}순위` : "걷고 싶어서");
+  return [...list];
+}
+const mineList = (m, now, kind = "") => `<ul class="mine ${kind}">${STEPS.map((s, i) => { const a = answer(s, m); return `<li><a href="#/my/${i + 1}" ${now === i ? 'aria-current="step"' : ""}><span>${s.name}</span>${a ? `<b>${a}</b>` : `<b class="none">아직 안 골랐어요</b>`}</a></li>`; }).join("")}</ul>`;
+
+function my(param) {
+  const m = month();
+  if (param === undefined || param === "" || param === "done") return myResult(m);
+  const n = Number(param) - 1;
+  return STEPS[n] ? myStep(n, m) : missing();
+}
+function myStep(n, m) {
+  const s = STEPS[n], last = n === STEPS.length - 1;
+  const chips = (p) => `<div class="chips">${Object.entries(p.options).map(([v, name]) => {
+    const on = p.max ? m[p.key].includes(v) : m[p.key] === v;
+    return `<button class="chip" data-act="set" data-id="${p.key}:${v}" aria-pressed="${on}">${p.ranked && on ? `${m[p.key].indexOf(v) + 1}. ` : ""}${name}</button>`; }).join("")}</div>`;
+  return { tab: "compare", title: `내 한 달 · ${s.name}`, html: `<div class="page"><div class="cols wide">
+    <div class="col web"><div class="col"><h2>나에게 맞는 한 달</h2>${mineList(m, n, "web")}</div></div>
+    <section class="step"><p class="count">${s.name} · ${STEPS.length}개 중 ${n + 1}번째</p><h1>${s.title}</h1>
+      ${s.hint ? `<p class="soft">${s.hint}</p>` : ""}
+      ${s.parts.map((p) => `<fieldset><legend${p.label ? "" : ` class="hide"`}>${p.label || s.name}</legend>${chips(p)}</fieldset>`).join("")}
+      <p class="small soft" id="step-note" role="status"></p>
+      <div class="pair"><a class="btn main" href="#/my${last ? "/done" : `/${n + 2}`}">${last ? "결과 볼래요" : answer(s, m) ? "다음" : "건너뛸래요"}</a>${n ? `<a class="btn" href="#/my/${n}">이전</a>` : `<a class="btn" href="#/compare">그만할래요</a>`}</div>
+      <p class="small soft">고른 답은 이 기기에만 저장돼요.</p></section></div></div>` };
+}
+function myResult(m) {
+  const all = fits(m), shownTowns = all.slice(0, 3), q = asks(m);
+  const ask = (list) => `<ul class="asks">${list.map(([text, why]) => `<li><b>${text}</b><span>${why}</span></li>`).join("")}</ul>`;
+  return { tab: "compare", title: "내 한 달", html: `<div class="page"><div class="cols"><div class="col">
+    <h1>${shownTowns.length ? "이런 동네는 어때요?" : "어떤 한 달을 바라요?"}</h1>
+    ${say(shownTowns.length ? "고른 조건과 맞는 동네예요. 순위는 아니니 아쉬운 점도 같이 봐요." : "교통수단이나 지역, 환경을 고르면 맞는 동네를 찾아 줄게요.")}
+    ${shownTowns.length ? `<ul class="fits">${shownTowns.map(({ t, good, but }) => `<li><h2>${t.name}</h2><p>${good.join(". ")}.</p>${but.length ? `<p class="but small">아쉬운 점: ${but.join(". ")}.</p>` : ""}
+        <dl class="small">${(m.kind.length ? m.kind : Object.keys(KINDS)).map((k) => { const v = rentOf(t.id, k); return `<dt>${KINDS[k]}</dt><dd>${v.rent ? `월세 ${v.rent}만 원` : "계약이 적어요"}</dd>`; }).join("")}</dl></li>`).join("")}</ul>
+      ${all.length > 3 ? `<p class="small soft">맞는 조건이 있는 동네가 ${all.length - 3}곳 더 있어요. 비교 화면에서 바꿔 볼 수 있어요.</p>` : ""}
+      <button class="btn main" data-act="compareFits" data-id="${shownTowns.map((f) => f.t.id).join(",")}">${shownTowns.length > 1 ? "막차와 월세 비교할래요" : "막차와 월세 자세히 볼래요"}</button>` : `<a class="btn main" href="#/my/${hasMonth(m) ? 5 : 1}">${hasMonth(m) ? "교통수단 고를래요" : "하나씩 골라 볼래요"}</a>`}
+    <p class="small soft">동네의 분위기는 팀이 정리한 특징이라 직접 확인이 필요해요.</p>${shownTowns.length ? rentNote(shownTowns.map((f) => f.t)) : ""}</div>
+    <div class="col">${q.length ? `<section class="col"><h2>집 구할 때 물어볼 것</h2>${ask(q.slice(0, 5))}${q.length > 5 ? `<details><summary>${q.length - 5}개 더 볼래요</summary>${ask(q.slice(5))}</details>` : ""}</section>` : ""}
+      <section class="col"><h2>내가 고른 조건</h2>${mineList(m, -1)}<button class="btn" data-act="clearMonth" data-id="all">처음부터 다시 고를래요</button></section></div></div></div>` };
 }
 
 // ---------- 3. 갈 곳 목록 ----------
@@ -740,6 +937,7 @@ function trip(id) {
     <h1>${gone ? `${o.name.ko}, 내일 가 볼까요?` : `${o.name.ko} 다녀오는 버스`}</h1>`, "", "short")}
     <div class="more">${!town ? `${say("어느 동네에 살고 있어요? 알려 주면 집에 오는 막차를 보여 줄게요.")}
       <div class="pair"><a class="btn main" href="#/compare/${o.id}">내 동네 정할래요</a><a class="btn" href="#/places">다른 곳 볼래요</a></div>` : `
+      ${onlyCar() ? say("차로 다닌다고 했어요. 버스로 갈 때만 아래를 확인해요.") : ""}
       ${gone ? say("지금 나서면 돌아올 버스가 없어요. 내일 일찍 가 볼까요?") : ""}
       <div class="cols"><div class="col"><section class="first"><h2>오름에서 나오는 막차부터 확인해요</h2>
         <p>${o.name.ko}에서 떠나는 버스 시간은 아직 확인하지 못했어요. 나서기 전에 꼭 찾아봐요.</p>
@@ -780,7 +978,7 @@ addEventListener("scroll", () => menu.classList.toggle("moved", scrollY > 20), {
 // 화면을 옮길 때만 풍경이 한 번 움직여요. 1분마다 시간이 바뀔 때는 움직이지 않아요.
 let enterTimer;
 const enter = () => { view.classList.add("enter"); clearTimeout(enterTimer); enterTimer = setTimeout(() => view.classList.remove("enter"), 1100); };
-const SCREENS = { "": home, compare, places, place, trip };
+const SCREENS = { "": home, my, compare, places, place, trip };
 let shown = "", moved = false;
 const toTop = () => { view.scrollTop = 0; scrollTo(0, 0); }; // 모바일 앱은 안쪽이, 웹사이트는 페이지가 움직여요
 // 새로 그려도 키보드로 고른 곳을 잃지 않게 기억해요.
@@ -814,6 +1012,16 @@ const ACTS = {
     await ask?.prompt();
     render();
   },
+  set(id) {
+    const [key, value] = id.split(":"), m = month(), part = PARTS.find((p) => p.key === key);
+    if (!part.max) m[key] = m[key] === value ? "" : value; // 다시 누르면 빼요
+    else if (m[key].includes(value)) m[key] = m[key].filter((v) => v !== value);
+    else if (m[key].length < part.max) m[key] = [...m[key], value];
+    else { document.getElementById("step-note").textContent = `${part.max}개를 모두 골랐어요. 하나를 빼면 더 고를 수 있어요.`; shown = ""; return; }
+    save("month", m); render();
+  },
+  clearMonth() { save("month", {}); location.hash = "#/my/1"; },
+  compareFits(ids) { save("compare", ids.split(",")); location.hash = "#/compare"; },
   back() { if (moved && history.length > 1) history.back(); else location.hash = "#/"; },
   demo(id) { demo = id; render(); toTop(); },
   area(id) { location.replace("#/places/" + id); },
