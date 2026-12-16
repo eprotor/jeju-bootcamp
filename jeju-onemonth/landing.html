@@ -61,29 +61,37 @@ a:focus-visible { outline: 3px solid var(--sea-deep); outline-offset: 4px; borde
 .hero .logo { font-size: 40px; line-height: 1.3; color: var(--sea-deep); }
 .logo small { display: block; font: 600 18px/1.6 "IBM Plex Sans KR", sans-serif; letter-spacing: 0; }
 h1 { margin: 26px 0 16px; font-size: clamp(40px, 5.1vw, 66px); line-height: 1.26; }
-.hero p { max-width: 430px; font-size: 18px; }
+.hero p { text-wrap: balance; max-width: 430px; font-size: 18px; }
 .hero .btn { margin-top: 28px; }
 .hero .phone { width: 300px; }
 
+.float { position: fixed; z-index: 2; right: max(24px, env(safe-area-inset-right)); bottom: calc(24px + env(safe-area-inset-bottom)); min-height: 52px; padding: 10px 26px; font-size: 17px; box-shadow: 0 0 0 2px var(--sand), 0 10px 26px rgb(7 44 48 / .28); visibility: hidden; opacity: 0; translate: 0 10px; transition: opacity .2s, translate .2s, visibility .2s, background .18s; }
+.float.on { visibility: visible; opacity: 1; translate: 0; }
+
 /* 이런 분께 */
 .who { padding-block: 104px 96px; }
-.who ul { list-style: none; margin: 40px 0 22px; border-bottom: 1px solid var(--line); }
-.who li { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 6px 56px; align-items: baseline; padding: 26px 0; border-top: 1px solid var(--line); }
-.who h3 { font-size: clamp(22px, 2.3vw, 28px); }
-.who b { display: block; color: var(--sea); }
+.who ul { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin: 40px 0 34px; }
+.who li { display: flex; flex-direction: column; gap: 14px; padding-top: 22px; border-top: 2px solid var(--sea); }
+.who h3 { font-size: 23px; }
+.who li p { margin-top: auto; color: var(--sea-deep); font-weight: 600; font-size: 16px; }
 
 /* 기능 */
 .feature { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px 96px; align-items: center; padding-block: 56px; }
-.feature.flip { grid-template-columns: auto minmax(0, 1fr); }
-.feature.flip .phone { order: -1; }
-.feature > .phone { margin-inline: clamp(0px, 5vw, 80px); }
 .feature p { max-width: 450px; margin-top: 16px; }
+.feature .go { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 14px; color: var(--sea); font-weight: 600; text-underline-offset: 5px; }
+/* 아래가 잘린 휴대폰: 화면의 핵심만 실제 크기에 가깝게 보여 줘요 */
+.phone.cut { width: 100%; padding-bottom: 0; border-radius: 42px 42px 0 0; box-shadow: none; }
+.phone.cut img { border-radius: 33px 33px 0 0; }
+.shot { width: 480px; padding: 40px 50px 0; border-radius: 28px; background: #d2e8e4; overflow: hidden; }
+.flip > .shot { order: -1; }
 .does { background: var(--paper); padding-block: 96px 72px; }
 .does > h2 { margin-bottom: 8px; }
 .does .feature { padding-inline: 0; }
-.does .flip { margin-top: -230px; } /* 두 휴대폰을 엇갈리게 놓아 빈 곳을 줄여요 */
+.does .flip { grid-template-columns: auto minmax(0, 1fr); }
 .does .feature h3, .night h2 { font-size: clamp(27px, 3vw, 36px); line-height: 1.36; }
-.night { color: var(--sand); padding-block: 110px 150px; }
+.night { color: var(--sand); grid-template-columns: minmax(0, 1fr) 420px; padding-block: 150px 0; }
+.night .phone { align-self: end; }
+.night > div:first-of-type + div { padding-bottom: 120px; }
 .night > div:not(.scene) { position: relative; }
 .night .small { color: var(--mist); }
 
@@ -116,25 +124,31 @@ footer p + p { margin-top: 10px; }
   .hero .logo { font-size: 32px; } .logo small { font-size: 16px; }
   h1 { margin: 20px 0 12px; font-size: clamp(31px, 10vw, 52px); }
   .hero .btn { margin-top: 22px; }
-  .hero .phone, .feature > .phone { justify-self: center; margin-inline: 0; width: min(100%, 300px); }
+  .hero .phone { justify-self: center; width: min(100%, 300px); }
   .sun { left: auto; right: 8%; top: 30px; width: 58px; }
   .peak { right: -30%; width: 150%; }
   .hero .far { height: 40%; }
   .who { padding-block: 72px 64px; }
-  .who ul { margin-top: 28px; }
-  .who li { grid-template-columns: 1fr; padding: 22px 0; }
+  .who ul { grid-template-columns: 1fr; gap: 26px; margin: 28px 0 24px; }
+  .who li { gap: 6px; padding-top: 16px; border-top-width: 1px; }
+  .who h3 { font-size: 21px; }
   .does { padding-block: 68px 40px; }
   .feature, .feature.flip { grid-template-columns: 1fr; gap: 28px; padding-block: 36px; }
-  .feature.flip .phone { order: 0; }
-  .does .flip { margin-top: 0; }
-  .night { padding-block: 76px 100px; }
+  .does .flip { grid-template-columns: 1fr; }
+  .flip > .shot { order: 0; }
+  .shot { width: auto; margin-inline: -24px; padding: 28px 20px 0; border-radius: 0; }
+  .shot .phone { max-width: 400px; margin-inline: auto; }
+  .night { padding-block: 76px 0; }
+  .night > div:first-of-type + div { padding-bottom: 8px; }
+  .night .phone { max-width: 400px; justify-self: center; }
   .night .sun { left: auto; right: 24px; top: 34px; width: 36px; box-shadow: inset -10px -6px 0 0 #e8dcc0; }
   .numbers { padding-block: 72px; }
   .pair { grid-template-columns: 1fr; gap: 36px; }
   .end { min-height: 560px; padding-block: 68px 280px; }
   .end .peak { width: 130%; height: 170px; }
   .end .sun { display: none; }
-  .btn { width: min(100%, 340px); }
+  .btn:not(.float) { width: min(100%, 340px); }
+  .float { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -148,32 +162,32 @@ footer p + p { margin-top: 10px; }
   <div>
     <p class="logo">살암시민 <small>제주 한 달 살기 도우미</small></p>
     <h1>차는 두고 와요,<br>막차는 알려 줄게요</h1>
-    <p>차 없이 제주에서 한 달을 살아 보고 싶은 사람을 위한 웹사이트와 모바일 앱이에요.</p>
+    <p>차 없이 지내기 좋은 제주 동네를 찾고, 집에 오는 막차를 확인해요.</p>
     <a class="btn" href="index.html">지금 써 보기</a>
   </div>
-  <div class="phone"><img src="images/home.webp" width="750" height="1442" alt="살암시민의 낮 홈 화면. 오늘 갈 곳으로 따라비오름을 권하고, 아래에 집에 오는 막차 21시 35분이 보여요."></div>
+  <div class="phone "><img src="images/evening.webp" width="750" height="1312" alt="살암시민의 저녁 홈 화면. 함덕 가는 막차 21시 35분이 가장 크게 보이고, 42분 남았다고 알려 줘요."></div>
 </header>
 
 <main>
 <section class="who">
   <h2>이런 분께 추천해요</h2>
   <ul>
-    <li><h3>막차를 놓쳐 본 적이 있다면</h3><p><b>이정윤, 24세 대학생</b>버스로 다녀요. 지난 여행에서 막차 시간을 잘못 본 뒤로, 돌아올 버스부터 확인하고 나가고 싶어요.</p></li>
-    <li><h3>일하면서 한 달을 지내고 싶다면</h3><p><b>김지현, 32세 원격근무 직장인</b>겨울 한 달을 제주에서 일하며 지내려고 해요. 조용하면서도 버스로 다닐 수 있는 동네를 찾아요.</p></li>
-    <li><h3>혼자 천천히 쉬고 싶다면</h3><p><b>이서연, 27세 퇴사 후 휴식 중</b>혼자 와요. 월세가 부담스럽지 않고 버스로 지내기 편한 동네가 궁금해요.</p></li>
+    <li><h3>막차를 놓친 뒤로, 돌아올 버스부터 확인하고 싶어요</h3><p>이정윤, 24세 대학생</p></li>
+    <li><h3>일하며 지낼, 조용하고 버스가 다니는 동네를 찾아요</h3><p>김지현, 32세 원격근무 직장인</p></li>
+    <li><h3>혼자 쉬러 가요. 월세가 부담스럽지 않으면 좋겠어요</h3><p>이서연, 27세 퇴사 후 휴식 중</p></li>
   </ul>
-  <p class="small soft">서비스를 만들며 상상한 가상 인물이에요.</p>
+  <p class="small soft">서비스를 만들며 상상한 가상 인물이고, 말도 지어낸 예시예요.</p>
 </section>
 
 <section class="does">
   <h2>살암시민이 하는 일</h2>
   <article class="feature">
-    <div><h3>나에게 맞는 동네 찾기</h3><p>교통수단, 지역, 예산처럼 바라는 것을 고르면 어울리는 동네를 세 곳까지 보여 줘요. 순위는 매기지 않고, 아쉬운 점도 같이 적어요.</p></div>
-    <div class="phone"><img src="images/result.webp" width="750" height="1646" alt="동네 추천 결과 화면. 버스와 동쪽을 골랐더니 함덕, 세화·구좌, 성산의 막차 도착 시간과 월세가 나와요."></div>
+    <div><h3>나에게 맞는 동네 찾기</h3><p>교통수단, 지역, 예산처럼 바라는 것을 고르면 어울리는 동네를 세&nbsp;곳까지 보여 줘요. 순위는 매기지 않아요.</p><a class="go" href="index.html#/my/1">나에게 맞는 동네 찾아볼래요 <span aria-hidden="true">→</span></a></div>
+    <div class="shot"><div class="phone cut"><img src="images/result.webp" width="718" height="742" alt="동네 추천 결과 화면. 함덕은 막차 도착 22시 15분쯤에 월세 67만에서 92만 원, 세화·구좌는 22시 46분쯤에 53만에서 74만 원이에요."></div></div>
   </article>
   <article class="feature flip">
-    <div><h3>막차와 월세 나란히 보기</h3><p>마음에 둔 동네의 막차와 집 종류별 월세를 한 화면에서 천천히 비교해요. 자료를 확인한 날짜도 함께 적어요.</p></div>
-    <div class="phone"><img src="images/compare.webp" width="750" height="1702" alt="동네 비교 화면. 터미널에서 오는 막차가 함덕 21시 35분, 애월 21시 30분, 서귀포 시내 19시 50분이고 아래에 집 종류별 월세가 나와요."></div>
+    <div><h3>막차와 월세 나란히 보기</h3><p>서귀포 시내는 막차가 19:50이에요. 이런 차이를 집 종류별 월세와 함께 한 화면에서 비교해요.</p></div>
+    <div class="shot"><div class="phone cut"><img src="images/compare.webp" width="718" height="934" alt="동네 비교 화면. 터미널에서 집에 오는 막차가 함덕 21시 35분, 애월 21시 30분, 서귀포 시내 19시 50분이에요."></div></div>
   </article>
 </section>
 
@@ -182,8 +196,8 @@ footer p + p { margin-top: 10px; }
     <svg class="far" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="var(--f1)" d="M0 40Q18 4 40 27T78 8T100 18V100H0z"/><path fill="var(--f2)" d="M0 62Q25 32 50 54T100 42V100H0z"/></svg>
     <svg class="peak" viewBox="0 40 320 110"><defs><linearGradient id="sb" x1="0" y1="50" x2="0" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><path fill="url(#sb)" d="M20 150Q60 86 104 84q56 34 112 0 44 2 84 66z"/></svg>
     <svg class="field" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 40Q30 0 60 32T100 22V100H0z"/></svg><i class="grass"></i></div>
-  <div><h2>집에 가는 막차 크게 보기</h2><p>저녁이 되면 우리 동네로 가는 막차와 남은 시간을 가장 크게 보여 줘요. 재촉하지 않고, 슬슬 돌아갈 시간이라고만 말해요.</p><p class="small">제주버스터미널에서 떠나는 막차예요. 동네 10곳 중 8곳을 볼 수 있어요. 화면의 남은 시간은 예시예요.</p></div>
-  <div class="phone"><img src="images/evening.webp" width="750" height="1312" alt="저녁 홈 화면. 함덕 가는 막차 21시 35분이 가장 크게 보이고, 42분 남았다고 알려 줘요."></div>
+  <div><h2>집에 가는 막차 크게 보기</h2><p>저녁이 되면 우리 동네로 가는 막차와 남은 시간을 가장 크게 보여 줘요. 재촉하지 않아요.</p><p class="small">제주버스터미널에서 떠나는 막차예요. 동네 10곳 중 8곳을 볼 수 있어요. 화면의 남은 시간은 예시예요.</p></div>
+  <div class="phone cut"><img src="images/last.webp" width="750" height="628" alt="저녁 홈 화면의 윗부분. 함덕 가는 막차 21시 35분, 42분 남았어요."></div>
 </section>
 
 <section class="numbers">
@@ -209,5 +223,12 @@ footer p + p { margin-top: 10px; }
   <p>오름에서 돌아오는 버스와 제주시 구도심, 노형·연동의 막차는 아직 확인하고 있어요. 타기 전에는 제주버스정보시스템에서 한 번 더 확인해 주세요.</p>
   <p>살암시민은 제주 부트캠프에서 만들고 있는 서비스예요.</p>
 </footer>
+<a class="btn float" href="index.html">지금 써 보기</a>
+<script>
+// 첫 버튼이 지나간 뒤부터 마지막 버튼이 나오기 전까지만 따라와요.
+const first = document.querySelector(".hero .btn"), end = document.querySelector(".end"), float = document.querySelector(".float");
+const follow = () => float.classList.toggle("on", first.getBoundingClientRect().bottom < 0 && end.getBoundingClientRect().top > innerHeight - 90);
+addEventListener("scroll", follow, { passive: true }); addEventListener("resize", follow); follow();
+</script>
 </body>
 </html>
