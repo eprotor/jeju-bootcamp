@@ -43,10 +43,10 @@ button, .btn { font: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .night, .dusk .head { --focus: var(--sand); } /* 어두운 바탕에서는 밝은 테두리 */
 
-/* 모바일 앱: 화면을 꽉 채우고 메뉴는 아래에 둬요. 웹사이트(900px부터) 배치는 아래쪽에 있어요. */
+/* 모바일 앱(홈 화면에 설치): 화면을 꽉 채우고 메뉴는 아래에 둬요. 웹사이트는 아래쪽에서 메뉴를 위로 올려요. */
 .app { width: 100%; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 main { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; display: flex; flex-direction: column; }
-main:focus { outline: 0; }
+main:focus, .moment:focus { outline: 0; }
 main > * { flex: none; }
 main.night { background: var(--night-deep); color: var(--mist); }
 .page, .more { padding: calc(26px + env(safe-area-inset-top)) var(--side) 32px; display: grid; gap: 18px; align-content: start; }
@@ -77,7 +77,7 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .dusk .scene::before { content: ""; position: absolute; inset: 0 0 45%; opacity: .7;
   background: radial-gradient(circle, #cfe0dd 1px, transparent 1.6px) 14px 20px / 173px 131px, radial-gradient(circle, #cfe0dd .8px, transparent 1.4px) 90px 70px / 127px 187px; }
 .scene .far { left: 0; bottom: 0; width: 100%; height: 44%; overflow: visible; }
-.scene .peak { left: 50%; bottom: 7%; width: 112%; translate: -50% 0; }
+.scene .peak { left: 50%; bottom: 7%; width: 112%; translate: -50% 0; overflow: visible; }
 .scene .field { left: 0; bottom: 0; width: 100%; height: 17%; fill: var(--ground); }
 .scene .grass { left: 0; right: 0; bottom: 0; height: 44px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='94' height='44' fill='none' stroke='%23ecdcb4' stroke-linecap='round' stroke-width='1.8'%3E%3Cpath d='M3 44q1-12 5-20M12 44q2-18 9-33M23 44q0-10 5-17M31 44q2-20 8-36M42 44q1-12 6-22M52 44q1-18 9-30M62 44q0-9 4-16M70 44q2-19 8-35M82 44q1-12 6-23'/%3E%3C/svg%3E") repeat-x bottom; }
@@ -234,9 +234,10 @@ main > .foot { flex: 1 0 220px; max-height: 420px; margin-top: auto; background:
   .last:not(.dusk) .sun { top: 26px; right: 7%; }
 }
 
-nav { order: 1; flex: none; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 12px env(safe-area-inset-bottom); background: var(--paper); box-shadow: 0 -1px 0 var(--line); }
+nav { order: 1; flex: none; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 8px env(safe-area-inset-bottom); background: var(--paper); box-shadow: 0 -1px 0 var(--line); }
 nav a { min-height: 60px; display: grid; justify-items: center; align-content: start; gap: 1px; font-size: 14px; line-height: 1.5; color: var(--soft); text-decoration: none; }
-nav svg { width: 56px; height: 30px; padding: 3px 0; border-radius: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: background .18s; }
+nav .logo { display: none; }
+nav svg { width: 52px; height: 30px; padding: 3px 0; border-radius: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: background .18s; }
 nav a[aria-current] { color: var(--sea); font-weight: 600; }
 nav a[aria-current] svg { background: var(--sea-light); }
 .demo { display: grid; gap: 8px; padding-top: 14px; border-top: 1px dashed #a9a394; font-size: 14px; }
@@ -257,7 +258,52 @@ nav a[aria-current] svg { background: var(--sea-light); }
   .card:hover h2 { color: var(--sea-deep); }
 }
 
-/* ---------- 웹사이트: 메뉴는 위로, 풍경은 화면 끝까지 ---------- */
+/* ---------- 휴대폰으로 연 웹사이트: 메뉴는 위로. 내리면 이름 줄은 올라가고 메뉴만 남아요 ---------- */
+@media (max-width: 899px) {
+  .site .app { height: auto; min-height: 100dvh; overflow: visible; }
+  .site main { overflow: visible; }
+  .site nav { order: 0; position: sticky; top: -44px; z-index: 2; grid-template-columns: auto auto auto auto auto; justify-content: space-between; padding: 0 max(12px, (100% - 600px) / 2); background: var(--sand); }
+  .site nav a { min-height: 46px; display: flex; align-items: center; padding: 0 7px; font-size: 15px; color: var(--ink); white-space: nowrap; }
+  .site nav svg { display: none; }
+  .site nav a[aria-current] { color: var(--sea); box-shadow: inset 0 -3px 0 var(--sea); }
+  .site nav .logo { grid-column: 1 / -1; min-height: 44px; gap: 10px; font: 700 20px/1 var(--display); color: var(--sea-deep); }
+  .site nav.dark { --focus: var(--sand); background: var(--night-deep); box-shadow: none; }
+  .site nav.dark a, .site nav.dark .logo { color: var(--mist); }
+  .site nav.dark a[aria-current] { color: var(--sand); box-shadow: inset 0 -3px 0 var(--sand); }
+  .site .bar b { display: none; }
+  .site .bar { margin-bottom: 8px; }
+  .site .eve { flex-basis: auto; }
+  .site .toast { bottom: 24px; }
+}
+@media (max-width: 899px) and (max-height: 480px) {
+  .site nav { top: 0; grid-template-columns: auto repeat(5, auto); }
+  .site nav .logo { grid-column: auto; }
+  .site nav .logo small { display: none; }
+}
+nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-serif; }
+
+/* ---------- 소개: 처음 온 사람의 첫 화면 ---------- */
+.intro h1 { font-size: 31px; line-height: 1.36; }
+.intro .kick { margin-bottom: 6px; }
+.intro .pair { grid-template-columns: 1fr; }
+.moment { padding: 44px var(--side) 0; display: grid; gap: 22px; scroll-margin-top: 46px; }
+.moment .col { gap: 12px; }
+.when { font-weight: 600; color: var(--sea); }
+.moment h2, .closing h2 { font-size: 25px; text-wrap: balance; }
+.closing { position: relative; margin-top: 56px; padding: 44px var(--side) 190px; display: grid; gap: 12px; background: #0f474a; color: var(--mist); overflow: hidden; }
+.closing > .scene { position: absolute; inset: 0; }
+.closing > :not(.scene) { position: relative; }
+.closing h2 { color: var(--sand); }
+.closing .when { color: var(--mist); }
+.closing .time { margin-left: -2px; font-size: 92px; line-height: 1.08; letter-spacing: -.03em; color: var(--tangerine); }
+.closing .sun { display: none; }
+.closing .scene .peak { bottom: -4%; }
+.closing .scene .far { height: 22%; } .closing .scene .field { height: 9%; }
+.about { padding: 30px var(--side) 40px; display: grid; gap: 12px; }
+
+@media (max-width: 899px) { .intro > .scene .sun { top: 20px; right: 9%; width: 50px; } }
+
+/* ---------- 컴퓨터로 연 웹사이트: 메뉴는 위로, 풍경은 화면 끝까지 ---------- */
 @media (min-width: 900px) {
   :root { --side: max(40px, (100% - 1200px) / 2); }
   body { font-size: 17px; }
@@ -266,7 +312,7 @@ nav a[aria-current] svg { background: var(--sea-light); }
   nav a { min-height: 46px; padding: 0 18px; display: flex; align-items: center; font-size: 16px; color: var(--ink); border-radius: 23px; transition: background .18s; }
   nav a svg { display: none; }
   nav a[aria-current] { background: var(--paper); }
-  nav .logo { margin-right: auto; padding: 0; font: 700 26px/1 var(--display); color: var(--sea-deep); }
+  nav .logo { display: flex; gap: 12px; margin-right: auto; padding: 0; font: 700 26px/1 var(--display); color: var(--sea-deep); }
   nav.over { background: transparent; }
   nav.over.dark { --focus: var(--sand); }
   nav.over.dark a { color: var(--sand); }
@@ -333,6 +379,19 @@ nav a[aria-current] svg { background: var(--sea-light); }
   .today.short > .scene .peak { right: max(5%, (100% - 1300px) / 2); width: min(46%, 640px); }
   .short + .more { padding-top: 40px; gap: 28px; }
   .more > .pair { max-width: 440px; }
+
+  .intro h1 { font-size: clamp(44px, 4.5vw, 64px); line-height: 1.28; }
+  .intro .kick { font-size: 18px; margin-bottom: 10px; }
+  .intro .sheet > .story { max-width: 470px; }
+  .moment { grid-template-columns: minmax(300px, 1fr) minmax(0, 1.5fr); gap: clamp(40px, 6vw, 96px); align-items: center; padding-top: 96px; scroll-margin-top: 20px; }
+  .moment.flip { grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); }
+  .moment.flip > .col { order: 1; }
+  .moment h2, .closing h2 { font-size: 34px; }
+  .moment .card .pic { height: 320px; }
+  .closing { margin-top: 110px; padding-block: 84px 150px; }
+  .closing .time { font-size: 150px; }
+  .closing .scene .peak { left: auto; right: max(0px, (100% - 1400px) / 2); bottom: 2%; width: min(56%, 860px); translate: none; }
+  .about { padding-block: 36px 56px; } .about > * { max-width: 760px; }
 
   .cols { grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
   .cols.wide { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); }
@@ -402,9 +461,10 @@ nav a[aria-current] svg { background: var(--sea-light); }
 <body>
 <div class="app">
   <nav aria-label="메뉴">
-    <a class="logo web" href="#/">살암시민</a>
+    <a class="logo" href="#/">살암시민 <small>차 없는 제주 한 달</small></a>
     <a href="#/" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-6v-6h-4v6H4z"/></svg>홈</a>
-    <a href="#/compare" data-tab="compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V10l4-3 4 3v10zM13 20V7l4-3 4 3v13z"/></svg>동네</a>
+    <a href="#/my" data-tab="my"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8 3.5V7M16 3.5V7M9 15l2.2 2 4-3.8"/></svg>내 한 달</a>
+    <a href="#/compare" data-tab="compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V10l4-3 4 3v10zM13 20V7l4-3 4 3v13z"/></svg>동네 비교</a>
     <a href="#/trip" data-tab="bus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17V6q0-2 2-2h10q2 0 2 2v11zM5 12h14M7 17v3M17 17v3M8.5 14.5h.01M15.5 14.5h.01"/></svg>버스</a>
     <a href="#/places" data-tab="places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19q4-1 7-9 1-2 3-1t3-1q2 0 3 4 1 5 4 7z"/></svg>갈 곳</a>
   </nav>
@@ -690,14 +750,36 @@ function installBar() {
   return onIphone ? `<p class="install small">홈 화면에 두면 막차를 더 빨리 볼 수 있어요. 사파리의 공유 버튼을 누르고 "홈 화면에 추가"를 골라요.</p>` : "";
 }
 
+// ---------- 소개: 처음 온 사람의 홈. 동네를 정한 뒤에는 홈 아래 링크로 다시 볼 수 있어요 ----------
+function intro() {
+  const o = oreumOf(), show = ["aewol", "hamdeok", "seogwipo"].map((id) => TOWNS.find((t) => t.id === id)), town = show[1];
+  const link = (o) => `<a class="card" href="#/place/${o.id}"><div class="pic">${sceneOf(o)}<h2>${o.name.ko}</h2></div><p class="meta">${o.location.ko.split(" ").at(-1)} · 정상까지 ${walk(o)}</p><p>${o.story.ko}</p></a>`;
+  return { tab: "home", title: "차 없는 제주 한 달", over: true, html: `${today(scene("saebyeol-oreum"), `
+    <p class="kick">제주 한 달 살기 도우미</p><h1>돌아올 버스부터 알고 나가는,<br>차 없는 제주 한 달</h1>`,
+    `<div class="sheet"><p class="story">차 없이 제주에서 한 달을 살아 볼 사람을 위한 곳이에요. 나에게 맞는 동네를 찾고, 집에 오는 막차와 월세를 비교해요.</p>
+      <div class="pair"><a class="btn main" href="${hasMonth() ? "#/my" : "#/my/1"}">${hasMonth() ? "내 조건에 맞는 동네 볼래요" : "나에게 맞는 동네 찾아볼래요"}</a><button class="btn" data-act="jump" data-id="how">어떻게 쓰는지 볼래요</button></div></div>`, "intro")}
+    <section class="moment" id="how" tabindex="-1"><div class="col"><p class="when">떠나기 전에</p><h2>동네마다 다른 저녁을 나란히 봐요</h2>
+      <p>주황 점이 터미널에서 집에 오는 막차예요. 집 종류별 월세도 같이 비교할 수 있어요.</p>${go("#/compare", "동네 골라서 비교할래요")}</div>
+      <div class="evening">${HOURS}<ul>${show.map((t) => `<li class="town">${night(t)}</li>`).join("")}</ul></div></section>
+    <section class="moment flip"><div class="col"><p class="when">제주에서 맞은 아침에</p><h2>오늘 갈 곳을 하나만 권해요</h2>
+      <p>별점도 순위도 없어요. 이름에 담긴 이야기를 읽고 마음이 가면 나서요.</p>${go("#/places", "다른 오름도 볼래요")}</div>${link(o)}</section>
+    <section class="closing dusk night">${scene("abu-oreum")}<p class="when">해가 진 뒤에</p><h2>집에 가는 막차를 크게 보여 줘요</h2>
+      <div><p>${town.name} 가는 막차</p><p class="time">${town.bus.last}</p><p>${town.bus.route}번, ${STOP}에서 타요</p></div></section>
+    <section class="about"><h2>믿고 볼 수 있게 이렇게 적어요</h2>
+      <p>막차는 제주버스정보시스템의 시간표로, 월세는 국토교통부 전월세 실거래가로 적었어요. 모르는 것은 "확인 중"이라고 해요. 오름에서 나오는 막차는 아직 확인하고 있어요.</p>
+      ${busNote([202, 201])}${installBar()}</section>` };
+}
+
 // ---------- 1. 홈 ----------
 function home() {
-  const town = myTown(), bus = town?.bus, state = busState();
-  const bar = `<div class="bar"><b>살암시민</b><a href="#/compare">${town ? `내 동네 ${town.name}` : "동네 비교할래요"}</a></div>`;
+  const town = myTown();
+  if (!town) return intro();
+  const bus = town.bus, state = busState();
+  const bar = `<div class="bar"><b>살암시민</b><a href="#/compare">내 동네 ${town.name}</a></div>`;
   const demoBar = DEMO && bus && living() !== false ? `<div class="demo" role="group" aria-label="시연용 시간 바꾸기"><span class="soft">시연용: 다른 시간의 홈 보기</span><div class="chips">${
     [["", "지금"], ["day", "낮"], ["evening", "저녁"], ["gone", "막차 뒤"]].map(([id, label]) => `<button class="chip" data-act="demo" data-id="${id}" aria-pressed="${demo === id}">${label}</button>`).join("")}</div></div>` : "";
 
-  if (town && living() === false) return { tab: "home", title: "홈", over: true, html: homeBefore(town, bar) };
+  if (living() === false) return { tab: "home", title: "홈", over: true, html: homeBefore(town, bar) };
 
   if (state.mode !== "day" && (living() || demo)) {
     const evening = state.mode === "evening", first = ROUTES[bus.route].first;
@@ -715,7 +797,7 @@ function home() {
   }
 
   const o = oreumOf(), planned = !!planToday();
-  const ask = town && living() === null ? `<section class="ask"><h2>지금 제주에 살고 있어요?</h2>
+  const ask = living() === null ? `<section class="ask"><h2>지금 제주에 살고 있어요?</h2>
     <div class="pair"><button class="btn" data-act="living" data-id="yes">네, 살고 있어요</button><button class="btn" data-act="living" data-id="no">갈 준비 중이에요</button></div></section>` : "";
   return { tab: "home", title: "홈", over: true, html: `${today(sceneOf(o), `${bar}
     <h1 class="kick">${planned ? "오늘은 여기 가는 날이에요" : "오늘은 여기 어때요?"}</h1><h2 class="name">${o.name.ko}</h2>`,
@@ -723,8 +805,8 @@ function home() {
       <p class="story">${o.story.ko}</p>
       ${facts([["정상까지", walk(o)], ["가기 좋은 때", months(o)], ["있는 곳", o.location.ko.split(" ").at(-1)]])}
       <div class="pair">${planned ? `<a class="btn main" href="#/trip/${o.id}">버스 다시 볼래요</a><a class="btn" href="#/place/${o.id}">어떤 곳이에요?</a>` : `<a class="btn main" href="#/place/${o.id}">어떤 곳인지 볼래요</a><a class="btn" href="#/places">다른 곳 볼래요</a>`}</div>
-      ${!town ? go(hasMonth() ? "#/my" : "#/my/1", hasMonth() ? "내 조건에 맞는 동네 볼래요" : "나에게 맞는 동네 찾아볼래요") : go("#/trip", bus ? `집에 오는 막차 ${bus.last}` : `${town.name} 막차는 확인 중`)}</div>`)}
-    <div class="more">${bus ? busNote([bus.route]) : ""}${installBar()}${demoBar}</div>` };
+      ${go("#/trip", bus ? `집에 오는 막차 ${bus.last}` : `${town.name} 막차는 확인 중`)}</div>`)}
+    <div class="more">${bus ? busNote([bus.route]) : ""}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}${demoBar}</div>` };
 }
 
 // 제주에 오기 전의 홈: 오늘 갈 곳 대신 살아 볼 동네를 크게 보여 줘요.
@@ -737,18 +819,21 @@ const homeBefore = (town, bar) => `${today(scene("abu-oreum", "village"), `${bar
     <div class="more">${go(hasMonth() ? "#/my" : "#/my/1", hasMonth() ? "내 조건과 집 구할 때 물어볼 것 볼래요" : "나에게 맞는 동네 찾아볼래요")}${town.bus ? busNote([town.bus.route]) : ""}${installBar()}</div>`;
 
 // ---------- 2. 동네 비교 ----------
+// 저녁 7시부터 밤 12시까지를 띠 하나로 보여 줘요. 소개 화면에서도 써요.
+const HOURS = `<div class="hours" aria-hidden="true">${[19, 20, 21, 22, 23].map((h, i) => `<span style="--at:${i * 20}">${h}시</span>`).join("")}</div>`;
+const at = (hhmm) => ((mins(hhmm) - 19 * 60) / 3).toFixed(1);
+const night = ({ name, bus }) => `<h3>${name}</h3>${bus ? `<p class="time">${bus.last}</p>
+      <div class="track" style="--last:${at(bus.last)};--home:${at(bus.arrive)}" aria-hidden="true"><i></i></div><p class="small soft">${bus.route}번, ${bus.arrive}쯤 도착</p>`
+    : `<p class="wait">확인 중</p><div class="track none" aria-hidden="true"></div><p class="small soft">막차를 아직 몰라요</p>`}`;
 // 주소에 오름이 있으면(#/compare/오름) 동네를 정한 뒤 그 오름의 왕복 버스로 돌아가요.
 function compare(oreumId) {
   const going = findOreum(oreumId);
   const picked = comparing();
   const towns = picked.map((id) => TOWNS.find((t) => t.id === id)).filter(Boolean);
   const routes = [...new Set(towns.filter((t) => t.bus).map((t) => t.bus.route))];
-  const at = (hhmm) => ((mins(hhmm) - 19 * 60) / 3).toFixed(1); // 저녁 7시부터 밤 12시까지를 0~100으로
-  const strip = (t) => `<li class="town"><h3>${t.name}</h3>${t.bus ? `<p class="time">${t.bus.last}</p>
-      <div class="track" style="--last:${at(t.bus.last)};--home:${at(t.bus.arrive)}" aria-hidden="true"><i></i></div><p class="small soft">${t.bus.route}번, ${t.bus.arrive}쯤 도착</p>`
-    : `<p class="wait">확인 중</p><div class="track none" aria-hidden="true"></div><p class="small soft">막차를 아직 몰라요</p>`}
-      <button class="live" data-act="live" data-id="${t.id}" data-plus="${going ? going.id : ""}" aria-pressed="${t.id === mine}">${t.id === mine ? "지금 내 동네예요" : `${t.name}에서 살래요`}</button></li>`;
   const mine = myTown()?.id;
+  const strip = (t) => `<li class="town">${night(t)}
+      <button class="live" data-act="live" data-id="${t.id}" data-plus="${going ? going.id : ""}" aria-pressed="${t.id === mine}">${t.id === mine ? "지금 내 동네예요" : `${t.name}에서 살래요`}</button></li>`;
   const help = go(hasMonth() ? "#/my" : "#/my/1", hasMonth() ? "내 조건 다시 볼래요" : "어디가 맞을지 모르겠어요");
   return { tab: "compare", title: "동네 비교", html: `<div class="page"><div class="cols wide"><div class="col">
     <h1>차 없이 살기에는 어디가 편할까요?</h1>
@@ -758,7 +843,7 @@ function compare(oreumId) {
     <p class="small soft" id="pick-note" role="status">세 곳까지 고를 수 있어요. 지금 ${towns.length}곳 골랐어요.</p>
     ${towns.length ? "" : help}</div><div class="col">
     ${towns.length ? `<section class="evening"><h2>터미널에서 집에 오는 막차</h2>
-      <div class="hours" aria-hidden="true">${[19, 20, 21, 22, 23].map((h, i) => `<span style="--at:${i * 20}">${h}시</span>`).join("")}</div>
+      ${HOURS}
       <ul>${towns.map(strip).join("")}</ul></section>
       ${routes.length ? `<p class="small soft">주황 점은 ${STOP}에서 막차가 떠나는 시간이고, 점선은 버스를 타고 집에 오는 동안이에요.</p>${busNote(routes)}` : ""}${rentTable(towns)}${help}` : `<p class="web empty">고른 동네의 막차와 월세가 여기에 나란히 나와요.</p>`}${mine ? livingChips() : ""}</div></div></div>` };
 }
@@ -873,7 +958,7 @@ function myStep(n, m) {
   const chips = (p) => `<div class="chips">${Object.entries(p.options).map(([v, name]) => {
     const on = p.max ? m[p.key].includes(v) : m[p.key] === v;
     return `<button class="chip" data-act="set" data-id="${p.key}:${v}" aria-pressed="${on}">${p.ranked && on ? `${m[p.key].indexOf(v) + 1}. ` : ""}${name}</button>`; }).join("")}</div>`;
-  return { tab: "compare", title: `내 한 달 · ${s.name}`, html: `<div class="page"><div class="cols wide">
+  return { tab: "my", title: `내 한 달 · ${s.name}`, html: `<div class="page"><div class="cols wide">
     <div class="col web"><div class="col"><h2>나에게 맞는 한 달</h2>${mineList(m, n, "web")}</div></div>
     <section class="step"><p class="count">${s.name} · ${STEPS.length}개 중 ${n + 1}번째</p><h1>${s.title}</h1>
       ${s.hint ? `<p class="soft">${s.hint}</p>` : ""}
@@ -885,7 +970,7 @@ function myStep(n, m) {
 function myResult(m) {
   const all = fits(m), shownTowns = all.slice(0, 3), q = asks(m);
   const ask = (list) => `<ul class="asks">${list.map(([text, why]) => `<li><b>${text}</b><span>${why}</span></li>`).join("")}</ul>`;
-  return { tab: "compare", title: "내 한 달", html: `<div class="page"><div class="cols"><div class="col">
+  return { tab: "my", title: "내 한 달", html: `<div class="page"><div class="cols"><div class="col">
     <h1>${shownTowns.length ? "이런 동네는 어때요?" : "어떤 한 달을 바라요?"}</h1>
     ${say(shownTowns.length ? "고른 조건과 맞는 동네예요. 순위는 아니니 아쉬운 점도 같이 봐요." : "교통수단이나 지역, 환경을 고르면 맞는 동네를 찾아 줄게요.")}
     ${shownTowns.length ? `<ul class="fits">${shownTowns.map(({ t, good, but }) => `<li><h2>${t.name}</h2><p>${good.join(". ")}.</p>${but.length ? `<p class="but small">아쉬운 점: ${but.join(". ")}.</p>` : ""}
@@ -978,7 +1063,7 @@ addEventListener("scroll", () => menu.classList.toggle("moved", scrollY > 20), {
 // 화면을 옮길 때만 풍경이 한 번 움직여요. 1분마다 시간이 바뀔 때는 움직이지 않아요.
 let enterTimer;
 const enter = () => { view.classList.add("enter"); clearTimeout(enterTimer); enterTimer = setTimeout(() => view.classList.remove("enter"), 1100); };
-const SCREENS = { "": home, my, compare, places, place, trip };
+const SCREENS = { "": home, about: intro, my, compare, places, place, trip };
 let shown = "", moved = false;
 const toTop = () => { view.scrollTop = 0; scrollTo(0, 0); }; // 모바일 앱은 안쪽이, 웹사이트는 페이지가 움직여요
 // 새로 그려도 키보드로 고른 곳을 잃지 않게 기억해요.
@@ -995,7 +1080,7 @@ function render() {
   view.classList.toggle("night", !!s.night);
   menu.classList.toggle("over", !!s.over); // 웹사이트에서 메뉴가 풍경 위에 떠요
   menu.classList.toggle("dark", !!s.dark);
-  document.querySelector('[name="theme-color"]').content = s.dark ? "#072c30" : s.over ? "#c4e0de" : "#faf6ef"; // 휴대폰 맨 위 줄도 하늘색으로
+  document.querySelector('[name="theme-color"]').content = s.dark ? "#072c30" : s.over && installed() ? "#c4e0de" : "#faf6ef"; // 앱에서는 휴대폰 맨 위 줄도 하늘색으로
   document.title = `${s.title} · 살암시민`;
   document.querySelectorAll("[data-tab]").forEach((a) => a.dataset.tab === s.tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
 }
@@ -1006,6 +1091,11 @@ window.addEventListener("hashchange", (e) => {
 });
 
 const ACTS = {
+  jump(id) { // 같은 화면 안에서 아래로 내려가요
+    const to = document.getElementById(id);
+    to.focus({ preventScroll: true });
+    to.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  },
   async install() {
     const ask = installer;
     installer = null; // 한 번 물어본 창은 다시 열 수 없어요
@@ -1054,6 +1144,7 @@ view.addEventListener("click", (e) => {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { toast.textContent = ""; }, 6000);
 });
+document.documentElement.classList.toggle("site", !installed()); // 설치한 앱만 메뉴를 아래에 둬요
 setInterval(() => { if (!/^#\/compare/.test(location.hash)) render(); }, 15000);
 enter();
 render();
