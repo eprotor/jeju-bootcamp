@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>살암시민 발표자료: 차 없는 제주 한 달</title>
+<meta name="description" content="살암시민을 기획하고 만든 사흘의 과정을 담은 발표자료예요.">
+<meta property="og:title" content="살암시민 발표자료">
+<meta property="og:description" content="차는 두고 와요, 막차는 알려 줄게요">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+/* 색, 글꼴, 풍경은 콘셉트 보드와 앱에서 그대로 가져왔어요. 한 장은 1280 × 720이고, 화면 크기에 맞춰 커지거나 작아져요. */
+:root { color-scheme: light; --sand: #faf6ef; --paper: #fffdf9; --sea: #0b7476; --light: #e3f1ef; --deep: #095f61; --night: #0a3f42; --nd: #072c30; --mist: #cfe0dd; --ink: #2f3437; --soft: #5a6265; --line: #d9d3c6; --last: #f28c28; --display: "Gowun Batang", "Batang", serif; --z: 1; --talk: 128px; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { background: var(--nd); color: var(--ink); font: 400 24px/1.6 "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; word-break: keep-all; overflow: hidden; -webkit-font-smoothing: antialiased; }
+h1, h2, .big, .time, .logo, .turn, .gb, .nums b { font-family: var(--display); font-weight: 700; letter-spacing: -.02em; }
+h1 { font-size: 78px; line-height: 1.24; }
+h2 { font-size: 50px; line-height: 1.34; }
+h3 { font-size: 26px; line-height: 1.4; }
+ul, ol { list-style: none; }
+img, svg { display: block; }
+img { width: 100%; height: auto; }
+small, .small, .foot { font-size: 19px; line-height: 1.55; }
+em { font-style: normal; color: var(--sea); }
+.label { color: var(--deep); font-weight: 600; }
+.tag { display: inline-block; margin-top: 16px; padding: 4px 16px; border-radius: 20px; background: var(--light); color: var(--deep); font-size: 19px; font-weight: 600; }
+.foot { position: absolute; left: 80px; right: 80px; bottom: 52px; color: var(--soft); }
+.foot.wide { font-size: 24px; color: var(--ink); max-width: 900px; }
+
+.slide { position: absolute; left: 50%; top: calc((100% - 56px) / 2); width: 1280px; height: 720px; overflow: hidden; background: var(--sand); transform: translate(-50%, -50%) scale(var(--z)); visibility: hidden; opacity: 0; transition: opacity .35s, visibility .35s; }
+.slide.on { visibility: visible; opacity: 1; }
+.in { position: absolute; inset: 0; padding: 64px 80px; }
+.note { display: none; }
+
+/* 풍경 */
+.scene { --p1: #4d9c92; --p2: #23736e; --f1: #b9d8d2; --f2: #97c5bd; --g: #1a625f; position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#c4e0de, #f7efdc 85%); }
+.scene > * { position: absolute; display: block; }
+.sun { left: 61%; top: 11%; width: 92px; aspect-ratio: 1; border-radius: 50%; background: #fffaf0; }
+.far { left: 0; bottom: 0; width: 100%; height: 46%; overflow: visible; }
+.peak { right: -20px; bottom: 7%; width: 66%; overflow: visible; }
+.field { left: 0; bottom: 0; width: 100%; height: 17%; fill: var(--g); }
+.grass { left: 0; right: 0; bottom: 0; height: 44px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='94' height='44' fill='none' stroke='%23ecdcb4' stroke-linecap='round' stroke-width='1.8'%3E%3Cpath d='M3 44q1-12 5-20M12 44q2-18 9-33M23 44q0-10 5-17M31 44q2-20 8-36M42 44q1-12 6-22M52 44q1-18 9-30M62 44q0-9 4-16M70 44q2-19 8-35M82 44q1-12 6-23'/%3E%3C/svg%3E") repeat-x bottom; }
+.night .scene { --p1: #0e4a4d; --p2: #083236; --f1: #17585a; --f2: #114c4f; --g: #062528; background: linear-gradient(#072c30, #1b6666 85%); }
+.night .scene::before { content: ""; position: absolute; inset: 0 0 55%; opacity: .6; background: radial-gradient(circle, #cfe0dd 1px, transparent 1.6px) 14px 20px / 173px 131px, radial-gradient(circle, #cfe0dd .8px, transparent 1.4px) 90px 70px / 127px 187px; }
+.night .sun { width: 52px; background: none; box-shadow: inset -14px -8px 0 0 #e8dcc0; }
+.night .grass { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='94' height='44' fill='none' stroke='%232b5a5b' stroke-linecap='round' stroke-width='1.8'%3E%3Cpath d='M3 44q1-12 5-20M12 44q2-18 9-33M23 44q0-10 5-17M31 44q2-20 8-36M42 44q1-12 6-22M52 44q1-18 9-30M62 44q0-9 4-16M70 44q2-19 8-35M82 44q1-12 6-23'/%3E%3C/svg%3E"); }
+.cover .houses { right: 170px; bottom: 32px; width: 250px; }
+.cover .grass { height: 34px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='34' fill='%235c6367' stroke='%23474e52'%3E%3Cellipse cx='0' cy='11' rx='14' ry='9'/%3E%3Cellipse cx='26' cy='11' rx='13' ry='9.5'/%3E%3Cellipse cx='52' cy='11' rx='14' ry='9'/%3E%3Cellipse cx='13' cy='25' rx='14' ry='10'/%3E%3Cellipse cx='39' cy='25' rx='13.5' ry='9.5'/%3E%3C/svg%3E"); }
+.cover .sun { left: 82%; top: 13%; }
+.night { color: var(--sand); }
+.say { position: relative; max-width: 760px; }
+.say p { margin-top: 20px; max-width: 560px; }
+
+.cover .logo { margin: 0 0 34px; color: var(--deep); font-size: 40px; line-height: 1.3; }
+.cover .logo small { margin-left: 12px; font: 600 22px "IBM Plex Sans KR", sans-serif; letter-spacing: 0; }
+.ask .in, .day .in, .eve .in { display: flex; align-items: center; }
+.ask .say { max-width: 900px; padding-bottom: 60px; }
+.ask h2 { font-size: 66px; }
+.ask .sun { left: 84%; top: 14%; }
+.day h2, .eve h2 { font-size: 58px; }
+.day .say, .eve .say { max-width: 560px; padding-bottom: 50px; }
+.day .sun, .eve .sun { left: 49%; }
+.eve .small { color: var(--mist); }
+
+.phone { position: relative; flex: none; padding: 9px; border-radius: 40px; background: #20282a; box-shadow: 0 18px 40px rgb(10 63 66 / .2); }
+.phone img { border-radius: 32px; }
+.night .phone { background: #031a1d; box-shadow: 0 0 0 1px rgb(207 224 221 / .3); }
+.day .phone, .eve .phone { width: 318px; margin-left: auto; margin-right: 70px; }
+.web { padding: 8px; border-radius: 18px; background: #20282a; box-shadow: 0 18px 40px rgb(10 63 66 / .16); }
+.web img { border-radius: 11px; }
+
+/* 막차 띠 */
+.tracks { margin-top: 36px; display: grid; gap: 26px; }
+.tracks li { display: grid; grid-template-columns: 170px 1fr 170px; align-items: center; gap: 2px 32px; }
+.tracks b { font-size: 28px; }
+.tracks .time { font-size: 60px; line-height: 1.1; text-align: right; }
+.tracks small { grid-column: 2; color: var(--soft); }
+.track { position: relative; height: 18px; border-radius: 9px; background: #dcecea; }
+.track i { position: absolute; inset: 0 auto 0 0; width: var(--l); border-radius: 9px 0 0 9px; background: var(--sea); }
+.track i::after { content: ""; position: absolute; right: -15px; top: -6px; width: 30px; height: 30px; border-radius: 50%; background: var(--last); border: 4px solid var(--sand); }
+.track u { position: absolute; left: calc(var(--l) + 20px); width: calc(var(--h) - var(--l) - 20px); top: 7px; border-top: 4px dotted var(--sea); }
+
+.two { display: grid; grid-template-columns: 470px 1fr; gap: 80px; margin-top: 44px; align-items: start; }
+.big { font-size: 130px; line-height: 1.1; color: var(--sea); white-space: nowrap; }
+.big small { font-size: 48px; }
+.two > div > p:last-child { margin-top: 10px; }
+.bars { margin-top: 26px; display: grid; gap: 22px; }
+.bars li { display: grid; grid-template-columns: 1fr auto; gap: 6px 20px; align-items: center; }
+.bars span { grid-column: 1 / -1; }
+.bars i { height: 34px; width: var(--w); border-radius: 0 6px 6px 0; background: var(--sea); }
+.bars .dim i { background: #9db8b5; }
+.bars b { font-size: 32px; }
+
+.stack { display: flex; gap: 4px; margin-top: 40px; }
+.stack li { flex: var(--n) 1 0; min-width: 0; padding-top: 142px; position: relative; }
+.stack li::before { content: ""; position: absolute; inset: 0 0 auto; height: 128px; background: #c9dedb; }
+.stack li:first-child::before { border-radius: 14px 0 0 14px; }
+.stack li:last-child::before { border-radius: 0 14px 14px 0; }
+.stack .on::before { background: var(--sea); }
+.stack b { position: absolute; left: 20px; top: 34px; font: 700 44px/1.3 var(--display); color: var(--deep); }
+.stack .on b { color: #fff; }
+.stack span, .stack small { display: block; }
+.stack span { font-size: 22px; line-height: 1.4; font-weight: 600; }
+.stack small { margin-top: 6px; color: var(--soft); }
+.stack .on span { color: var(--deep); }
+
+.card { position: relative; width: 660px; margin-top: 6px; padding: 38px 44px 32px; border-radius: 28px; background: var(--paper); }
+.card h2 { font-size: 42px; margin: 4px 0 20px; }
+.who { color: var(--deep); font-weight: 600; }
+.persona .sun { left: 78%; }
+.persona .peak { right: -190px; }
+dl { display: grid; grid-template-columns: 130px 1fr; gap: 14px 20px; }
+dt { color: var(--deep); font-weight: 600; }
+.card dl { font-size: 22px; }
+.card .small { margin-top: 20px; color: var(--soft); }
+
+.concept { background: var(--light); }
+.turn { display: grid; grid-template-columns: 340px 1fr; gap: 50px; align-items: end; margin-top: 56px; }
+.turn p { font-size: 46px; line-height: 1.32; color: #52686a; }
+.turn p + p { font-size: 78px; color: var(--deep); line-height: 1.24; }
+.turn span { display: block; font: 400 24px/1.6 "IBM Plex Sans KR", sans-serif; letter-spacing: 0; }
+.words { position: absolute; left: 80px; right: 80px; bottom: 64px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+.words li { font-size: 21px; }
+.words b { display: block; font-size: 26px; color: var(--deep); }
+
+.cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 46px; }
+.cols > * { padding-top: 20px; border-top: 2px solid #a9c4c1; }
+.cols h3 { margin-bottom: 14px; }
+.cols li li, .cols div li { padding: 7px 0; font-size: 22px; line-height: 1.5; }
+.pick .cols { grid-template-columns: 1.35fr 1fr 1fr; }
+.pick .must { margin-top: -20px; padding: 28px 32px 30px; border: 0; border-radius: 24px; background: var(--sea); color: #fff; }
+.pick .must li { font-size: 25px; font-weight: 600; padding: 9px 0; }
+.days .cols { margin-top: 80px; }
+.days h2 { font-size: 58px; }
+.days .cols li li { font-size: 24px; padding: 10px 0; }
+.days .cols h3 { font: 700 40px/1.3 var(--display); color: var(--sea); margin: 0; }
+.days .cols p { font-weight: 600; margin-bottom: 16px; }
+
+.lane { margin-top: 32px; padding: 32px 36px 36px; border-radius: 24px; background: var(--light); }
+.lane h3 { color: var(--deep); margin-bottom: 14px; }
+.lane ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px; }
+.lane li { position: relative; font-size: 27px; font-weight: 600; line-height: 1.4; }
+.lane small { display: block; font-weight: 400; font-size: 20px; color: var(--soft); }
+.lane li + li::before { content: "→"; position: absolute; left: -32px; font-weight: 400; color: var(--sea); }
+.lane.dark { margin-top: 18px; background: var(--night); color: var(--sand); }
+.dark h3, .lane.dark li + li::before, .lane.dark small { color: var(--mist); }
+
+.show .in, .then .in { display: grid; grid-template-columns: 330px 1fr; gap: 50px; align-items: center; padding-right: 60px; }
+.show h2 { font-size: 38px; margin-bottom: 18px; }
+.show p + p { margin-top: 16px; }
+.txt .small { color: var(--soft); }
+.show.my .in { padding-bottom: 100px; }
+.show .over { position: absolute; width: 268px; right: 44px; bottom: 34px; padding: 8px; border-radius: 24px; }
+.over img { border-radius: 17px; }
+.honest .in { grid-template-columns: 1fr 318px; gap: 90px; padding-inline: 80px 130px; }
+.honest h2 { font-size: 54px; }
+.then .in { grid-template-columns: 1fr 276px 276px; gap: 56px; padding-inline: 80px; }
+.then h2 { font-size: 46px; margin-bottom: 18px; }
+figcaption { margin-top: 12px; text-align: center; font-weight: 600; }
+.then figure:last-child figcaption { color: var(--sea); }
+
+.light .half { position: absolute; top: 0; left: 0; width: 50%; height: 400px; }
+.light .half + .half { left: 50%; }
+.half p { position: absolute; left: 80px; top: 44px; font: 700 40px var(--display); }
+.half + .half p { left: 44px; }
+.half .peak { width: 84%; right: 0; }
+.half .sun { left: 66%; top: 14%; width: 70px; }
+.half.night .sun { width: 46px; }
+.under { position: absolute; left: 80px; right: 80px; bottom: 50px; height: 210px; display: grid; grid-template-columns: 370px 1fr auto; gap: 50px; align-items: center; }
+.under h2 { font-size: 42px; }
+.under > p { font-size: 21px; }
+.gb { font-size: 24px; }
+.sw { display: flex; gap: 22px; }
+.sw li { font-size: 20px; font-weight: 600; line-height: 1.4; text-align: center; height: 130px; }
+.sw li::before { content: ""; display: block; width: 72px; height: 72px; margin: 0 auto 8px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgb(47 52 55 / .15); }
+.sw small { display: block; font-weight: 400; font-size: 18px; }
+
+.nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 76px; }
+.nums li { border-top: 2px solid #a9c4c1; padding-top: 22px; }
+.nums b { display: block; margin: 8px 0 12px; font-size: 50px; line-height: 1.3; color: var(--sea); white-space: nowrap; }
+.nums i { font-style: normal; font-weight: 400; font-family: "IBM Plex Sans KR", sans-serif; font-size: .7em; }
+.nums small { display: block; font-size: 21px; }
+.nums .no b { font-size: 40px; line-height: 65px; color: var(--soft); }
+.made dl { margin-top: 38px; gap: 0 20px; }
+.made dt, .made dd { padding: 14px 0; border-top: 1px solid var(--line); }
+.todo { display: grid; grid-template-columns: 1fr 1fr; gap: 56px 60px; margin-top: 64px; }
+.todo li { padding-top: 20px; border-top: 2px solid var(--sea); }
+.todo b { display: block; font-size: 29px; color: var(--deep); }
+.end h2 { font-size: 70px; }
+.end .sun { left: 62%; }
+.scan { position: absolute; right: 80px; top: 64px; width: 250px; padding: 14px 14px 12px; border-radius: 22px; background: #fff; color: var(--deep); font-weight: 600; text-align: center; }
+.qr { width: 100%; }
+
+/* 아래 조작 줄 */
+.bar { position: fixed; inset: auto 0 0; height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: var(--nd); color: var(--mist); font-size: 16px; }
+.bar button { min-width: 44px; height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
+.bar button:hover, .bar button[aria-pressed=true] { background: #17494c; color: #fff; }
+.bar button:disabled { opacity: .35; cursor: default; }
+:focus-visible { outline: 3px solid #8fd0cb; outline-offset: -3px; }
+.way { flex: 1; height: 4px; border-radius: 2px; background: #1f4d50; }
+.way i { position: relative; display: block; height: 100%; border-radius: 2px; background: #8fd0cb; transition: width .35s; }
+.way i::after { content: ""; position: absolute; right: -6px; top: -4px; width: 12px; height: 12px; border-radius: 50%; background: #e3f1ef; }
+output { min-width: 66px; text-align: center; font-variant-numeric: tabular-nums; }
+#words { display: none; position: fixed; inset: auto 0 56px; height: var(--talk); padding: 18px max(24px, calc(50% - 480px)); overflow: auto; background: #0c3639; color: #eef6f4; font-size: 19px; line-height: 1.65; }
+.talk #words { display: block; }
+.talk .slide { top: calc((100% - 56px - var(--talk)) / 2); }
+
+/* 휴대폰을 세로로 들면 위에서 아래로 읽어요 */
+@media screen and (max-width: 760px) and (orientation: portrait) {
+  html, body { height: auto; }
+  body { overflow: auto; background: var(--sand); font-size: 17px; }
+  .bar, #words { display: none !important; }
+  .slide { position: relative; left: 0; top: 0 !important; width: auto; height: auto; transform: none; visibility: visible; opacity: 1; }
+  .in { position: relative; inset: auto; padding: 48px 24px; }
+  .view .in { padding-bottom: 230px; min-height: 560px; }
+  .view.day .in, .view.eve .in { padding-bottom: 70px; }
+  .note { display: block; position: relative; padding: 18px 24px 22px; background: var(--light); color: var(--ink); font-size: 16px; }
+  .concept .note { background: #d2e8e4; }
+  h1 { font-size: clamp(31px, 10vw, 40px); }
+  h2, .show h2, .then h2, .honest h2, .day h2, .eve h2, .under h2, .card h2 { font-size: clamp(26px, 8vw, 31px); }
+  .ask h2, .end h2 { font-size: clamp(30px, 9.4vw, 36px); }
+  h3 { font-size: 21px; }
+  small, .small, .tag, .lane small, .nums small, .stack small { font-size: 15px; }
+  .foot, .foot.wide { position: static; margin-top: 28px; font-size: 15px; }
+  .cover .logo { font-size: 30px; margin-bottom: 22px; }
+  .cover .logo small { display: block; margin: 0; font-size: 16px; }
+  .scene .sun, .day .sun, .eve .sun, .cover .sun { left: auto; right: 24px; top: 24px; width: 54px; }
+  .night .scene .sun { width: 40px; }
+  .peak, .persona .peak { width: 130%; right: -20%; }
+  .far { height: 260px; }
+  .field { height: 80px; }
+  .cover .houses { right: 24px; width: 190px; }
+  .ask .in, .day .in, .eve .in, .show .in, .then .in, .honest .in { display: block; padding-right: 24px; padding-left: 24px; }
+  .show.my .in { padding-bottom: 48px; }
+  .say, .day .say, .eve .say, .ask .say { max-width: none; padding-bottom: 0; }
+  .phone, .day .phone, .eve .phone, .show .over { position: relative; inset: auto; width: min(100%, 290px); margin: 28px auto 0; }
+  .web { margin-top: 24px; padding: 5px; border-radius: 12px; }
+  .web img { border-radius: 8px; }
+  .two, .turn, .words, .cols, .pick .cols, .nums, .todo { grid-template-columns: 1fr; gap: 28px; margin-top: 28px; }
+  .words { position: static; gap: 16px; }
+  .words li, .cols li li, .cols div li, .pick .must li { font-size: 17px; }
+  .words b, .todo b { font-size: 20px; }
+  .days .cols { margin-top: 28px; }
+  .days .cols h3 { font-size: 28px; }
+  .pick .must { margin: 0; padding: 22px; }
+  .turn p { font-size: 28px; }
+  .turn p + p { font-size: clamp(30px, 9.6vw, 38px); }
+  .turn span { font-size: 17px; }
+  .big { font-size: 84px; }
+  .big small { font-size: 30px; }
+  .bars b { font-size: 24px; }
+  .nums b, .nums .no b { font-size: 36px; line-height: 1.3; margin: 2px 0 6px; }
+  .tracks { margin-top: 28px; gap: 26px; }
+  .tracks li { grid-template-columns: 1fr auto; gap: 4px 12px; }
+  .tracks b { font-size: 20px; }
+  .tracks .time { font-size: 38px; grid-row: 1; grid-column: 2; }
+  .track, .tracks small { grid-column: 1 / -1; }
+  .tracks small { margin-top: 8px; }
+  .persona .sun { display: none; }
+  .ask .in { padding-top: 110px; }
+  .ask .say { padding-top: 0; }
+  .days .cols li li { font-size: 17px; padding: 6px 0; }
+  .days h2 { font-size: clamp(26px, 8vw, 31px); }
+  .stack { display: grid; gap: 14px; }
+  .stack li { padding: 0 0 0 110px; min-height: 64px; }
+  .stack li::before { inset: 0 auto 0 0; width: 92px; height: auto; border-radius: 12px !important; }
+  .stack b { left: 14px; top: 13px; font-size: 27px; }
+  .stack span { font-size: 18px; }
+  .stack small { margin: 0; }
+  .card { width: auto; padding: 26px 22px; }
+  dl, .card dl, .made dl { grid-template-columns: 1fr; gap: 2px; font-size: 17px; }
+  dd + dt { margin-top: 12px; }
+  .made dt { padding: 14px 0 0; margin: 0; }
+  .made dd { border: 0; padding: 0 0 14px; }
+  .lane { padding: 20px; }
+  .lane ol { grid-template-columns: 1fr; gap: 14px; }
+  .lane li { font-size: 18px; padding-left: 28px; }
+  .lane li::before, .lane li + li::before { content: "↓"; position: absolute; left: 0; }
+  .lane li:first-child::before { content: "•"; }
+  .light .in { padding-top: 284px; }
+  .light .half { height: 250px; }
+  .half p, .half + .half p { left: 24px; top: 20px; font-size: 26px; }
+  .half .scene .sun, .half.night .scene .sun { top: 22px; width: 38px; }
+  .half .far { height: 46%; }
+  .half .field { height: 17%; }
+  .under { position: static; height: auto; grid-template-columns: 1fr; gap: 24px; }
+  .sw { justify-content: space-between; gap: 8px; }
+  .sw li { font-size: 16px; height: auto; }
+  .sw li::before { width: 56px; height: 56px; }
+  .sw small { font-size: 14px; }
+  .under > p { font-size: 17px; }
+  .scan { display: block; position: relative; right: 0; top: 0; width: 190px; margin-top: 26px; }
+  .end.view .in { padding-bottom: 260px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { height: auto; }
+  body { overflow: visible; background: none; }
+  .bar, #words { display: none !important; }
+  .slide { position: relative; left: 0; top: 0 !important; transform: none; visibility: visible; opacity: 1; break-after: page; break-inside: avoid; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<main id="deck">
+<section class="slide view cover" id="s1" aria-label="1번째 장, 모두 22장">
+<div class="in"><div class="scene" aria-hidden="true"><i class="sun"></i>
+    <svg class="far" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="var(--f1)" d="M0 40Q18 4 40 27T78 8T100 18V100H0z"/><path fill="var(--f2)" d="M0 62Q25 32 50 54T100 42V100H0z"/></svg>
+    <svg class="peak" viewBox="0 40 320 110"><defs><linearGradient id="sa" x1="0" y1="50" x2="0" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><path fill="url(#sa)" d="M20 150Q60 86 104 84q56 34 112 0 44 2 84 66z"/></svg>
+    <svg class="field" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 40Q30 0 60 32T100 22V100H0z"/></svg><svg class="houses" viewBox="0 0 216 96"><g fill="#faf6ef"><path d="M22 40h84v56H22zM142 50h60v46h-60z"/></g><g fill="#0b7476"><path d="M8 44L64 4l56 40zM130 54l42-32 42 32zM54 66h20v30H54zM164 72h16v24h-16z"/></g></svg><i class="grass"></i></div><div class="say"><p class="logo">살암시민 <small>제주 한 달 살기 도우미</small></p>
+<h1>차는 두고 와요,<br>막차는 알려 줄게요</h1><p>차 없이 지내기 좋은 제주 동네를 찾고, 집에 오는 막차를 확인하는 웹사이트와 모바일 앱이에요.</p></div></div>
+<aside class="note">안녕하세요. 차 없이 제주에서 한 달을 살아 보려는 사람을 돕는 "살암시민"을 소개할게요. 사흘 동안 기획부터 화면까지 만든 과정을 함께 보여 드릴게요.</aside>
+</section>
+<section class="slide view night ask" id="s2" aria-label="2번째 장, 모두 22장">
+<div class="in"><div class="scene" aria-hidden="true"><i class="sun"></i>
+    <svg class="far" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="var(--f1)" d="M0 40Q18 4 40 27T78 8T100 18V100H0z"/><path fill="var(--f2)" d="M0 62Q25 32 50 54T100 42V100H0z"/></svg>
+    <svg class="peak" viewBox="0 40 320 110"><defs><linearGradient id="sb" x1="0" y1="50" x2="0" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><path fill="url(#sb)" d="M0 150Q50 72 100 80q34 22 66-6 40-16 62 18 30 4 92 58z"/></svg>
+    <svg class="field" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 40Q30 0 60 32T100 22V100H0z"/></svg><i class="grass"></i></div><div class="say"><h2>바다에서 노을을 보고<br>정류장에 왔는데,<br>막차가 이미 떠났다면요?</h2></div></div>
+<aside class="note">이럴 때 어떻게 하시겠어요? 어두운 정류장에서 택시비부터 걱정하게 돼요. 차 없이 제주에 사는 사람에게는 이런 저녁이 여러 번 올 수 있어요.</aside>
+</section>
+<section class="slide late" id="s3" aria-label="3번째 장, 모두 22장">
+<div class="in"><h2>같은 터미널에서 떠나도<br>막차는 <em>1시간 45분</em> 차이 나요</h2>
+<ul class="tracks"><li><b>함덕</b><div class="track" style="--l:51.7%;--h:65.0%"><i></i><u></u></div><span class="time">21:35</span><small>201번, 동네에는 22:15쯤 도착</small></li><li><b>애월</b><div class="track" style="--l:50.0%;--h:64.0%"><i></i><u></u></div><span class="time">21:30</span><small>202번, 동네에는 22:12쯤 도착</small></li><li><b>서귀포 시내</b><div class="track" style="--l:16.7%;--h:72.0%"><i></i><u></u></div><span class="time">19:50</span><small>202번, 동네에는 22:36쯤 도착</small></li></ul>
+<p class="foot">제주버스터미널에서 떠나는 시간이에요. 더 늦은 다른 버스가 있을 수 있어요.<br>201번은 2024년 8월 1일, 202번은 2026년 7월 15일 시간표로 적었어요.</p></div>
+<aside class="note">주황 점이 막차가 떠나는 시간이고, 점선은 버스를 타고 집에 오는 동안이에요. 서귀포 시내에 살면 저녁 7시 50분에는 터미널에 있어야 해요. 동네를 고를 때는 이 차이를 알기 어려워요.</aside>
+</section>
+<section class="slide survey" id="s4" aria-label="4번째 장, 모두 22장">
+<div class="in"><h2>버스로 다닌 사람은<br>모두 버스가 불편했어요</h2><span class="tag">연습용 가상 응답 50개로 본 숫자예요</span>
+<div class="two"><div><p class="big"><small>10명 중</small> 10명</p><p>버스로 여행한 사람 모두 버스 이용을 불편한 점으로 골랐어요.</p></div>
+<div><p class="label">불편이 여행에 준 영향 (5점 만점)</p><ul class="bars"><li><span>버스</span><i style="--w:84%"></i><b>4.2점</b></li><li class="dim"><span>렌터카·자가용</span><i style="--w:64%"></i><b>3.2점</b></li></ul></div></div>
+<p class="foot">실제 여행자의 답이 아니고, 한 달 살기가 아닌 짧은 여행을 물었어요. 확인할 가설로만 써요.</p></div>
+<aside class="note">이 숫자는 연습용으로 만든 가상 응답에서 나왔어요. 방향을 정하는 가설로 썼고, 실제 응답이 모이면 다시 확인해야 해요.</aside>
+</section>
+<section class="slide groups" id="s5" aria-label="5번째 장, 모두 22장">
+<div class="in"><h2>가장 많은 사람보다,<br>차가 없는 사람을 먼저 돕기로 했어요</h2><span class="tag">연습용 가상 응답 50개로 본 숫자예요</span>
+<ul class="stack"><li style="--n:32"><b>32%</b><span>맛집·카페<br>드라이브 여행자</span><small>대기 시간</small></li><li style="--n:28"><b>28%</b><span>아이와 부모님을<br>챙기는 가족</span><small>날씨, 갈 곳 찾기</small></li><li class="on" style="--n:24"><b>24%</b><span>차 없이 다니는<br>뚜벅이</span><small>버스 이용</small></li><li style="--n:16"><b>16%</b><span>길이 낯선<br>외국인</span><small>버스, 길 찾기</small></li></ul>
+<p class="foot wide">차가 없으면 어느 동네에 사느냐가 한 달을 크게 좌우해요.</p></div>
+<aside class="note">응답을 네 그룹으로 나눴어요. 아래 작은 글은 그룹마다 가장 많이 고른 불편이에요. 뚜벅이는 세 번째 크기지만, 한 달 살기에서는 동네와 버스가 하루하루를 바꿔요.</aside>
+</section>
+<section class="slide view persona" id="s6" aria-label="6번째 장, 모두 22장">
+<div class="in"><div class="scene" aria-hidden="true"><i class="sun"></i>
+    <svg class="far" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="var(--f1)" d="M0 40Q18 4 40 27T78 8T100 18V100H0z"/><path fill="var(--f2)" d="M0 62Q25 32 50 54T100 42V100H0z"/></svg>
+    <svg class="peak" viewBox="0 40 320 110"><defs><linearGradient id="sc" x1="0" y1="50" x2="0" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><path fill="url(#sc)" d="M10 150Q60 66 104 70q20 18 44 0 24-22 50 4 22 16 42 2 44 14 70 74z"/></svg>
+    <svg class="field" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 40Q30 0 60 32T100 22V100H0z"/></svg><i class="grass"></i></div><div class="card"><p class="who">이정윤, 24세 대학생</p><h2>막차를 놓친 뒤,<br>한 달을 살러 다시 와요</h2>
+<dl><dt>상황</dt><dd>운전이 익숙하지 않아 버스로 다니고, 택시는 되도록 타지 않아요.</dd><dt>불편한 순간</dt><dd>해변에서 해 지는 것을 보고 정류장에 왔는데, 막차 시간을 잘못 봤어요.</dd><dt>바라는 것</dt><dd>버스로 지내기 편한 동네와 정확한 막차 시간이 필요해요.</dd></dl><p class="small">가상 설문으로 만든 인물이고, 다시 온 이야기는 지어냈어요.</p></div></div>
+<aside class="note">핵심 페르소나 이정윤이에요. 이 사람이 떠나기 한 달 전부터 제주에서 저녁을 보낼 때까지 따라가며 화면을 만들었어요.</aside>
+</section>
+<section class="slide concept" id="s7" aria-label="7번째 장, 모두 22장">
+<div class="in"><p class="label">콘셉트: 차 없는 동네살이</p><div class="turn"><p><span>지도 앱은</span>가는 길을<br>알려 줘요</p><p><span>살암시민은</span>집에 오는 버스를<br>먼저 알려 줘요</p></div>
+<ul class="words"><li><b>느긋한</b>천천히 골라도 된다고 말해요</li><li><b>다정한</b>옆집 이웃처럼 말을 걸어요</li><li><b>믿음직한</b>모르는 것은 "확인 중"이라고 해요</li></ul></div>
+<aside class="note">콘셉트를 한 문장으로 말하면 "돌아올 버스부터 알고 나가는, 차 없는 제주 한 달"이에요. 순위와 별점, 재촉하는 말은 쓰지 않기로 했어요.</aside>
+</section>
+<section class="slide pick" id="s8" aria-label="8번째 장, 모두 22장">
+<div class="in"><h2>기능 후보 11개 중<br>4개를 먼저 만들기로 했어요</h2>
+<div class="cols"><div class="must"><h3>꼭 필요</h3><ul><li>차 없이 살기 좋은 동네 표시</li><li>막차 알림</li><li>버스로 하루 동선 짜기</li><li>현지인 추천 장소</li></ul></div>
+<div><h3>있으면 좋음</h3><ul><li>비·강풍 날 갈 곳 추천</li><li>조건으로 장소 찾기</li><li>동행별 첫 화면</li></ul></div>
+<div><h3>나중에</h3><ul><li>지금 문 연 곳 보기</li><li>일정 다시 짜기</li><li>붐비는 시간과 가까운 대안</li><li>여러 언어 버스 안내</li></ul></div></div></div>
+<aside class="note">이정윤에게 필요한 순서로 나눴어요. 위의 세 개는 같은 버스 시간표를 써서 차례로 만들 수 있어요. 현지인 추천은 설문 근거가 약하지만, 버스로 갈 곳을 채우려고 넣었어요.</aside>
+</section>
+<section class="slide flow" id="s9" aria-label="9번째 장, 모두 22장">
+<div class="in"><h2>오기 전에는 웹사이트,<br>사는 동안에는 모바일 앱이에요</h2>
+<div class="lane"><h3>제주에 오기 전</h3><ol><li>소개<small>무슨 곳인지 알아요</small></li><li>내 한 달<small>조건 8가지를 골라요</small></li><li>동네 비교<small>막차와 월세를 봐요</small></li><li>살아 볼 동네<small>떠날 준비를 해요</small></li></ol></div>
+<div class="lane dark"><h3>제주에 사는 동안</h3><ol><li>오늘 갈 곳<small>아침에 하나를 만나요</small></li><li>장소 자세히<small>마음이 가면 골라요</small></li><li>왕복 버스<small>돌아올 길부터 봐요</small></li><li>집에 가는 막차<small>저녁에 크게 보여요</small></li></ol></div></div>
+<aside class="note">같은 주소 하나로 웹사이트와 모바일 앱을 모두 써요. 휴대폰에서는 홈 화면에 설치할 수 있어요. 이제 이 순서대로 화면을 보여 드릴게요.</aside>
+</section>
+<section class="slide show" id="s10" aria-label="10번째 장, 모두 22장">
+<div class="in"><div class="txt"><h2>처음 온 사람도<br>바로 알아봐요</h2><p>첫 화면에서 누구를 돕는 곳인지 말하고, 동네 찾기를 바로 시작해요.</p></div><div class="web"><img src="images/slide-pc-intro.webp" width="1600" height="1000" alt="소개 화면. 돌아올 버스부터 알고 나가는, 차 없는 제주 한 달이라고 적혀 있어요."></div></div>
+<aside class="note">제주에 오기 전에 컴퓨터로 여는 첫 화면이에요. 실제 사이트 주소 뒤에 ?demo를 붙이면 낮과 저녁 화면도 골라서 볼 수 있어요.</aside>
+</section>
+<section class="slide show my" id="s11" aria-label="11번째 장, 모두 22장">
+<div class="in"><div class="txt"><h2>8가지를 묻고,<br>세 곳까지만 권해요</h2><p>질문은 건너뛸 수 있고, 중간에도 결과를 볼 수 있어요. 순위 대신 맞는 이유와 아쉬운 점을 함께 적어요.</p></div><div class="web"><img src="images/slide-pc-my.webp" width="1600" height="1000" alt="내 한 달 화면. 어떤 곳에서 지내고 싶은지 물어봐요."></div><div class="phone over"><img src="images/result.webp" width="718" height="742" alt="추천 결과. 함덕과 세화·구좌의 막차 도착 시간과 월세가 보여요."></div></div>
+<aside class="note">교통수단, 지역과 환경, 동행, 예산, 숙소, 생활 편의, 시기, 목적을 물어요. 교통수단과 지역만 골라도 결과가 나와요.</aside>
+</section>
+<section class="slide show" id="s12" aria-label="12번째 장, 모두 22장">
+<div class="in"><div class="txt"><h2>막차와 월세를<br>나란히 놓고 봐요</h2><p>막차가 얼마나 이른지 저녁 띠로 한눈에 비교해요. 아래에는 집 종류별 월세도 있어요.</p><p class="small">월세는 국토교통부 실거래가예요. 보통 1년 이상 계약이라 한 달 살기 가격과는 달라요.</p></div><div class="web"><img src="images/slide-pc-compare.webp" width="1600" height="1000" alt="동네 비교 화면. 함덕 21시 35분, 애월 21시 30분, 서귀포 시내 19시 50분이 띠로 보여요."></div></div>
+<aside class="note">앞에서 본 1시간 45분 차이가 앱에서는 이렇게 보여요. 마음에 드는 동네를 고르면 내 동네가 돼요.</aside>
+</section>
+<section class="slide view day" id="s13" aria-label="13번째 장, 모두 22장">
+<div class="in"><div class="scene" aria-hidden="true"><i class="sun"></i>
+    <svg class="far" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="var(--f1)" d="M0 40Q18 4 40 27T78 8T100 18V100H0z"/><path fill="var(--f2)" d="M0 62Q25 32 50 54T100 42V100H0z"/></svg>
+    <svg class="peak" viewBox="0 40 320 110"><defs><linearGradient id="sd" x1="0" y1="50" x2="0" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><path fill="url(#sd)" d="M10 150Q60 66 104 70q20 18 44 0 24-22 50 4 22 16 42 2 44 14 70 74z"/></svg>
+    <svg class="field" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 40Q30 0 60 32T100 22V100H0z"/></svg><i class="grass"></i></div><div class="say"><h2>낮에는<br>오늘 갈 곳 하나만<br>권해요</h2><p>별점도 순위도 없어요.<br>마음이 안 가면 다른 오름을 골라요.</p></div><div class="phone "><img src="images/slide-ph-home.webp" width="750" height="1444" alt="낮의 홈 화면. 오늘은 여기 어때요? 따라비오름."></div></div>
+<aside class="note">제주에서 맞은 아침이에요. 앱을 열면 오름 하나가 화면 가득 보여요. 이름에 담긴 이야기를 읽고 마음이 가면 나서요.</aside>
+</section>
+<section class="slide view night eve" id="s14" aria-label="14번째 장, 모두 22장">
+<div class="in"><div class="scene" aria-hidden="true"><i class="sun"></i>
+    <svg class="far" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="var(--f1)" d="M0 40Q18 4 40 27T78 8T100 18V100H0z"/><path fill="var(--f2)" d="M0 62Q25 32 50 54T100 42V100H0z"/></svg>
+    <svg class="peak" viewBox="0 40 320 110"><defs><linearGradient id="se" x1="0" y1="50" x2="0" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><path fill="url(#se)" d="M0 150Q50 72 100 80q34 22 66-6 40-16 62 18 30 4 92 58z"/></svg>
+    <svg class="field" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 40Q30 0 60 32T100 22V100H0z"/></svg><i class="grass"></i></div><div class="say"><h2>저녁에는<br>집에 가는 막차가<br>가장 커져요</h2><p>막차 2시간 전부터 화면이 밤으로 바뀌어요. 재촉하지 않고 "슬슬 돌아갈 시간이에요"라고만 말해요.</p><p class="small">화면의 남은 시간은 시연용 예시예요.</p></div><div class="phone "><img src="images/evening.webp" width="750" height="1312" alt="저녁 홈 화면. 함덕 가는 막차 21시 35분."></div></div>
+<aside class="note">이 서비스에서 가장 보여 주고 싶은 화면이에요. 감귤 주황은 막차처럼 꼭 봐야 할 곳에만 써요.</aside>
+</section>
+<section class="slide show honest" id="s15" aria-label="15번째 장, 모두 22장">
+<div class="in"><div class="txt"><h2>모르는 시간은<br>모른다고 말해요</h2><p>오름에서 나오는 버스 시간은 아직 확인하지 못했어요. 그래서 터미널 막차를 크게 보여 주는 대신, 직접 확인하라고 먼저 알려 줘요.</p><p>막차가 틀리면 정말로 집에 못 가니까요.</p></div><div class="phone "><img src="images/slide-ph-trip.webp" width="750" height="1444" alt="왕복 버스 화면. 오름에서 나오는 막차부터 확인해요라고 적혀 있어요."></div></div>
+<aside class="note">처음에는 터미널 막차를 크게 보여 줬어요. 써 보니 오름에서 돌아올 막차로 오해할 수 있어서 바꿨어요.</aside>
+</section>
+<section class="slide light" id="s16" aria-label="16번째 장, 모두 22장">
+<div class="in"><div class="half"><div class="scene" aria-hidden="true"><i class="sun"></i>
+    <svg class="far" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="var(--f1)" d="M0 40Q18 4 40 27T78 8T100 18V100H0z"/><path fill="var(--f2)" d="M0 62Q25 32 50 54T100 42V100H0z"/></svg>
+    <svg class="peak" viewBox="0 40 320 110"><defs><linearGradient id="sf" x1="0" y1="50" x2="0" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><path fill="url(#sf)" d="M20 150Q110 120 160 46q12-14 26 2 50 80 114 102z"/></svg>
+    <svg class="field" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 40Q30 0 60 32T100 22V100H0z"/></svg><i class="grass"></i></div><p>낮</p></div><div class="half night"><div class="scene" aria-hidden="true"><i class="sun"></i>
+    <svg class="far" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="var(--f1)" d="M0 40Q18 4 40 27T78 8T100 18V100H0z"/><path fill="var(--f2)" d="M0 62Q25 32 50 54T100 42V100H0z"/></svg>
+    <svg class="peak" viewBox="0 40 320 110"><defs><linearGradient id="sg" x1="0" y1="50" x2="0" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><path fill="url(#sg)" d="M20 150Q110 120 160 46q12-14 26 2 50 80 114 102z"/></svg>
+    <svg class="field" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 40Q30 0 60 32T100 22V100H0z"/></svg><i class="grass"></i></div><p>저녁</p></div><div class="under"><h2>제주의 하루를<br>화면에 담았어요</h2><ul class="sw"><li style="--c:#faf6ef">모래</li><li style="--c:#0b7476">바다</li><li style="--c:#0a3f42">밤</li><li style="--c:#f28c28">감귤<small>꼭 볼 곳만</small></li></ul><p>제목과 시간은 <b class="gb">고운바탕</b>,<br>나머지는 <b>IBM Plex Sans KR</b></p></div></div>
+<aside class="note">디자인 이름은 "하루의 빛"이에요. 같은 오름이 낮에는 밝게, 저녁에는 달빛으로 바뀌어요. 화면마다 가장 크게 보여 주는 것은 하나뿐이에요.</aside>
+</section>
+<section class="slide then" id="s17" aria-label="17번째 장, 모두 22장">
+<div class="in"><div class="txt"><h2>하루 사이에<br>이렇게 달라졌어요</h2><p>작은 그림 카드에서, 풍경이 화면을 채우는 홈으로 바꿨어요. 장소 이름을 가장 크게 썼어요.</p></div><figure><div class="phone "><img src="images/slide-v1.webp" width="750" height="1444" alt="12월 15일의 첫 홈 화면"></div><figcaption>12월 15일</figcaption></figure><figure><div class="phone "><img src="images/slide-ph-home.webp" width="750" height="1444" alt="12월 16일의 홈 화면"></div><figcaption>12월 16일</figcaption></figure></div>
+<aside class="note">12월 15일 화면은 2일차에 처음 만들었고, 12월 16일 화면은 지금 모습이에요. 그 사이에 컴퓨터용 화면도 생겼어요.</aside>
+</section>
+<section class="slide fix" id="s18" aria-label="18번째 장, 모두 22장">
+<div class="in"><h2>이정윤이 되어 써 보고,<br>막힌 곳을 고쳤어요</h2>
+<ul class="nums"><li><p>맞는 동네를 찾기까지</p><b>19번 <i>→</i> 5번</b><small>교통수단과 지역을 먼저 묻고, 중간에 결과를 보여 줘요</small></li><li><p>막차 시간을 보기까지</p><b>4번 <i>→</i> 1번</b><small>동네를 정하지 않아도 동네마다 막차가 나와요</small></li><li class="no"><p>오름에서 돌아올 막차</p><b>아직 못 찾아요</b><small>버스 시간을 조사해야 고칠 수 있어요</small></li></ul>
+<p class="foot">누르는 횟수예요. AI가 역할을 맡아 점검한 결과이고, 실제 사용자 테스트는 아직 하지 않았어요.</p></div>
+<aside class="note">점검은 AI(Claude)에게 이정윤, 디자이너, 처음 보는 사람의 역할을 맡겨서 했어요. 실제 사람이 써 보면 다른 문제가 나올 수 있어요.</aside>
+</section>
+<section class="slide days" id="s19" aria-label="19번째 장, 모두 22장">
+<div class="in"><h2>사흘 동안 이렇게 만들었어요</h2>
+<ol class="cols"><li><h3>1일차</h3><p>방향 정하기</p><ul><li>기획서 첫 버전부터 v5까지</li><li>동네 추천을 시험한 첫 앱</li><li>월세 실거래가 연결</li></ul></li><li><h3>2일차</h3><p>누구를 도울지 정하기</p><ul><li>설문 리포트와 페르소나 4명</li><li>기능 목록과 메뉴 구조도</li><li>콘셉트와 첫 화면 5개</li></ul></li><li><h3>3일차</h3><p>쓸 수 있게 만들기</p><ul><li>웹사이트와 모바일 앱, 화면 7개</li><li>맞춤 서비스 "내 한 달"</li><li>랜딩페이지와 기획서 v16</li></ul></li></ol></div>
+<aside class="note">날마다 앞의 결과를 다시 보고 고쳤어요. 기획서는 16번째 버전까지 왔고, 바뀐 이유를 모두 변경 이력에 남겼어요.</aside>
+</section>
+<section class="slide made" id="s20" aria-label="20번째 장, 모두 22장">
+<div class="in"><h2>가입도 설치도 없이<br>주소 하나로 열려요</h2>
+<dl><dt>화면</dt><dd>HTML, CSS, JavaScript로 만들었어요. 원하면 홈 화면에 앱처럼 설치할 수 있어요.</dd><dt>버스</dt><dd>제주버스정보시스템의 201번, 202번 시간표를 보고 정리했어요.</dd><dt>월세</dt><dd>국토교통부 전월세 실거래가를 동네와 집 종류별로 모았어요.</dd><dt>개인정보</dt><dd>고른 답은 쓰는 사람의 기기에만 저장해요.</dd><dt>공개</dt><dd>만든 과정은 GitHub에 있고, 화면은 GitHub Pages로 열어요.</dd></dl></div>
+<aside class="note">기획, 디자인, 코드는 AI(Claude)와 함께 만들었어요. 화면 파일에는 API 키가 들어 있지 않아요.</aside>
+</section>
+<section class="slide left" id="s21" aria-label="21번째 장, 모두 22장">
+<div class="in"><h2>약속을 지키려면<br>네 가지가 더 필요해요</h2>
+<ul class="todo"><li><b>오름에서 나오는 막차</b>오름 6곳의 정류장과 버스 시간을 조사해요.</li><li><b>제주시내 두 동네의 막차</b>구도심과 노형·연동은 아직 확인 중이에요.</li><li><b>제주 주민의 추천</b>실제로 사는 사람에게 묻고, 제주어도 확인받아요.</li><li><b>실제 사용자의 이야기</b>차 없이 한 달을 지낸 사람을 만나 가설을 확인해요.</li></ul></div>
+<aside class="note">아직 부족한 점이에요. 이 네 가지가 채워져야 "돌아갈 걱정 없이 나가요"라는 약속을 지킬 수 있어요.</aside>
+</section>
+<section class="slide view cover end" id="s22" aria-label="22번째 장, 모두 22장">
+<div class="in"><div class="scene" aria-hidden="true"><i class="sun"></i>
+    <svg class="far" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="var(--f1)" d="M0 40Q18 4 40 27T78 8T100 18V100H0z"/><path fill="var(--f2)" d="M0 62Q25 32 50 54T100 42V100H0z"/></svg>
+    <svg class="peak" viewBox="0 40 320 110"><defs><linearGradient id="sh" x1="0" y1="50" x2="0" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><path fill="url(#sh)" d="M20 150Q60 86 104 84q56 34 112 0 44 2 84 66z"/></svg>
+    <svg class="field" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 40Q30 0 60 32T100 22V100H0z"/></svg><svg class="houses" viewBox="0 0 216 96"><g fill="#faf6ef"><path d="M22 40h84v56H22zM142 50h60v46h-60z"/></g><g fill="#0b7476"><path d="M8 44L64 4l56 40zM130 54l42-32 42 32zM54 66h20v30H54zM164 72h16v24h-16z"/></g></svg><i class="grass"></i></div><div class="say"><h2>살암시민 살아진다</h2><p>"살다 보면 다 살아진다"는 제주 말이에요.<br>돌아갈 걱정 없이, 천천히 다녀와요.</p></div><a class="scan" href="index.html"><svg class="qr" viewBox="0 0 39 39" role="img" aria-label="살암시민 앱으로 가는 QR 코드" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h39v39H0z"/><path fill="#072c30" d="M3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM14 3h1v1h-1zM17 3h1v1h-1zM19 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM23 3h1v1h-1zM26 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM31 3h1v1h-1zM32 3h1v1h-1zM33 3h1v1h-1zM34 3h1v1h-1zM35 3h1v1h-1zM3 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM17 4h1v1h-1zM20 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM29 4h1v1h-1zM35 4h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM23 5h1v1h-1zM27 5h1v1h-1zM29 5h1v1h-1zM31 5h1v1h-1zM32 5h1v1h-1zM33 5h1v1h-1zM35 5h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM25 6h1v1h-1zM27 6h1v1h-1zM29 6h1v1h-1zM31 6h1v1h-1zM32 6h1v1h-1zM33 6h1v1h-1zM35 6h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM9 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM29 7h1v1h-1zM31 7h1v1h-1zM32 7h1v1h-1zM33 7h1v1h-1zM35 7h1v1h-1zM3 8h1v1h-1zM9 8h1v1h-1zM13 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM27 8h1v1h-1zM29 8h1v1h-1zM35 8h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM19 9h1v1h-1zM21 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM27 9h1v1h-1zM29 9h1v1h-1zM30 9h1v1h-1zM31 9h1v1h-1zM32 9h1v1h-1zM33 9h1v1h-1zM34 9h1v1h-1zM35 9h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM25 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM20 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM27 11h1v1h-1zM29 11h1v1h-1zM32 11h1v1h-1zM34 11h1v1h-1zM35 11h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM16 12h1v1h-1zM19 12h1v1h-1zM20 12h1v1h-1zM21 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM29 12h1v1h-1zM30 12h1v1h-1zM32 12h1v1h-1zM33 12h1v1h-1zM35 12h1v1h-1zM3 13h1v1h-1zM5 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM29 13h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM32 13h1v1h-1zM34 13h1v1h-1zM35 13h1v1h-1zM3 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM21 14h1v1h-1zM22 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM30 14h1v1h-1zM32 14h1v1h-1zM35 14h1v1h-1zM3 15h1v1h-1zM4 15h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM12 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM31 15h1v1h-1zM32 15h1v1h-1zM34 15h1v1h-1zM35 15h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM22 16h1v1h-1zM27 16h1v1h-1zM30 16h1v1h-1zM33 16h1v1h-1zM34 16h1v1h-1zM5 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM24 17h1v1h-1zM25 17h1v1h-1zM29 17h1v1h-1zM30 17h1v1h-1zM31 17h1v1h-1zM32 17h1v1h-1zM33 17h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM23 18h1v1h-1zM24 18h1v1h-1zM26 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM29 18h1v1h-1zM31 18h1v1h-1zM32 18h1v1h-1zM33 18h1v1h-1zM5 19h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM28 19h1v1h-1zM29 19h1v1h-1zM31 19h1v1h-1zM33 19h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM18 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM27 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM31 20h1v1h-1zM32 20h1v1h-1zM34 20h1v1h-1zM35 20h1v1h-1zM5 21h1v1h-1zM6 21h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM15 21h1v1h-1zM18 21h1v1h-1zM21 21h1v1h-1zM25 21h1v1h-1zM27 21h1v1h-1zM28 21h1v1h-1zM29 21h1v1h-1zM30 21h1v1h-1zM31 21h1v1h-1zM33 21h1v1h-1zM34 21h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM13 22h1v1h-1zM15 22h1v1h-1zM18 22h1v1h-1zM20 22h1v1h-1zM28 22h1v1h-1zM31 22h1v1h-1zM3 23h1v1h-1zM4 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM22 23h1v1h-1zM24 23h1v1h-1zM32 23h1v1h-1zM33 23h1v1h-1zM34 23h1v1h-1zM3 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM18 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM26 24h1v1h-1zM29 24h1v1h-1zM32 24h1v1h-1zM33 24h1v1h-1zM35 24h1v1h-1zM5 25h1v1h-1zM9 25h1v1h-1zM10 25h1v1h-1zM11 25h1v1h-1zM13 25h1v1h-1zM16 25h1v1h-1zM17 25h1v1h-1zM18 25h1v1h-1zM20 25h1v1h-1zM24 25h1v1h-1zM25 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM28 25h1v1h-1zM29 25h1v1h-1zM30 25h1v1h-1zM32 25h1v1h-1zM34 25h1v1h-1zM35 25h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM7 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM13 26h1v1h-1zM14 26h1v1h-1zM15 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM21 26h1v1h-1zM23 26h1v1h-1zM25 26h1v1h-1zM27 26h1v1h-1zM31 26h1v1h-1zM32 26h1v1h-1zM34 26h1v1h-1zM35 26h1v1h-1zM3 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM9 27h1v1h-1zM10 27h1v1h-1zM14 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM17 27h1v1h-1zM20 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM28 27h1v1h-1zM29 27h1v1h-1zM30 27h1v1h-1zM31 27h1v1h-1zM34 27h1v1h-1zM11 28h1v1h-1zM13 28h1v1h-1zM15 28h1v1h-1zM17 28h1v1h-1zM18 28h1v1h-1zM19 28h1v1h-1zM22 28h1v1h-1zM27 28h1v1h-1zM31 28h1v1h-1zM32 28h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM5 29h1v1h-1zM6 29h1v1h-1zM7 29h1v1h-1zM8 29h1v1h-1zM9 29h1v1h-1zM11 29h1v1h-1zM13 29h1v1h-1zM16 29h1v1h-1zM17 29h1v1h-1zM20 29h1v1h-1zM21 29h1v1h-1zM22 29h1v1h-1zM23 29h1v1h-1zM26 29h1v1h-1zM27 29h1v1h-1zM29 29h1v1h-1zM31 29h1v1h-1zM3 30h1v1h-1zM9 30h1v1h-1zM11 30h1v1h-1zM12 30h1v1h-1zM13 30h1v1h-1zM19 30h1v1h-1zM20 30h1v1h-1zM21 30h1v1h-1zM24 30h1v1h-1zM25 30h1v1h-1zM26 30h1v1h-1zM27 30h1v1h-1zM31 30h1v1h-1zM32 30h1v1h-1zM33 30h1v1h-1zM34 30h1v1h-1zM3 31h1v1h-1zM5 31h1v1h-1zM6 31h1v1h-1zM7 31h1v1h-1zM9 31h1v1h-1zM12 31h1v1h-1zM13 31h1v1h-1zM14 31h1v1h-1zM16 31h1v1h-1zM17 31h1v1h-1zM18 31h1v1h-1zM19 31h1v1h-1zM20 31h1v1h-1zM21 31h1v1h-1zM22 31h1v1h-1zM23 31h1v1h-1zM24 31h1v1h-1zM25 31h1v1h-1zM26 31h1v1h-1zM27 31h1v1h-1zM28 31h1v1h-1zM29 31h1v1h-1zM30 31h1v1h-1zM31 31h1v1h-1zM33 31h1v1h-1zM34 31h1v1h-1zM3 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM7 32h1v1h-1zM9 32h1v1h-1zM11 32h1v1h-1zM13 32h1v1h-1zM16 32h1v1h-1zM17 32h1v1h-1zM19 32h1v1h-1zM20 32h1v1h-1zM23 32h1v1h-1zM25 32h1v1h-1zM30 32h1v1h-1zM35 32h1v1h-1zM3 33h1v1h-1zM5 33h1v1h-1zM6 33h1v1h-1zM7 33h1v1h-1zM9 33h1v1h-1zM11 33h1v1h-1zM12 33h1v1h-1zM16 33h1v1h-1zM17 33h1v1h-1zM18 33h1v1h-1zM19 33h1v1h-1zM20 33h1v1h-1zM23 33h1v1h-1zM25 33h1v1h-1zM27 33h1v1h-1zM28 33h1v1h-1zM29 33h1v1h-1zM30 33h1v1h-1zM32 33h1v1h-1zM3 34h1v1h-1zM9 34h1v1h-1zM13 34h1v1h-1zM15 34h1v1h-1zM16 34h1v1h-1zM20 34h1v1h-1zM21 34h1v1h-1zM25 34h1v1h-1zM26 34h1v1h-1zM27 34h1v1h-1zM30 34h1v1h-1zM31 34h1v1h-1zM35 34h1v1h-1zM3 35h1v1h-1zM4 35h1v1h-1zM5 35h1v1h-1zM6 35h1v1h-1zM7 35h1v1h-1zM8 35h1v1h-1zM9 35h1v1h-1zM11 35h1v1h-1zM12 35h1v1h-1zM13 35h1v1h-1zM15 35h1v1h-1zM16 35h1v1h-1zM19 35h1v1h-1zM20 35h1v1h-1zM24 35h1v1h-1zM26 35h1v1h-1zM28 35h1v1h-1zM29 35h1v1h-1zM31 35h1v1h-1zM33 35h1v1h-1z"/></svg><span>지금 써 보기</span></a></div>
+<aside class="note">QR 코드를 찍으면 앱이 바로 열려요. 들어 주셔서 고맙습니다.</aside>
+</section>
+</main>
+<nav class="bar" aria-label="발표 조작"><button id="prev" aria-label="이전 장">←</button><div class="way" aria-hidden="true"><i></i></div><output id="no"></output><button id="next" aria-label="다음 장">→</button><button id="talk" aria-pressed="false">설명 보기</button><button id="full">전체 화면</button></nav>
+<script>
+// ← → 로 넘기고, N으로 설명을, F로 전체 화면을 열어요. 주소 끝의 #번호로 원하는 장을 바로 열 수 있어요.
+const $ = (id) => document.getElementById(id), slides = [...document.querySelectorAll(".slide")], root = document.documentElement;
+const words = document.body.appendChild(Object.assign(document.createElement("div"), { id: "words" }));
+const tall = matchMedia("(max-width: 760px) and (orientation: portrait)");
+let now = 0;
+function fit() {
+  const h = innerHeight - 56 - (root.classList.contains("talk") ? 128 : 0);
+  root.style.setProperty("--z", Math.min(innerWidth / 1280, h / 720));
+}
+function show(n, keep) {
+  now = Math.max(0, Math.min(slides.length - 1, n || 0));
+  slides.forEach((s, i) => { s.classList.toggle("on", i === now); s.inert = !tall.matches && i !== now; });
+  $("no").textContent = `${now + 1} / ${slides.length}`;
+  document.querySelector(".way i").style.width = `${(now / (slides.length - 1)) * 100}%`;
+  words.textContent = slides[now].querySelector(".note").textContent;
+  $("prev").disabled = !now; $("next").disabled = now === slides.length - 1;
+  if (!keep && !tall.matches) history.replaceState(null, "", `#${now + 1}`);
+}
+const talk = () => { $("talk").setAttribute("aria-pressed", root.classList.toggle("talk")); fit(); };
+const full = () => document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.();
+$("prev").onclick = () => show(now - 1); $("next").onclick = () => show(now + 1); $("talk").onclick = talk; $("full").onclick = full;
+$("full").hidden = !root.requestFullscreen;
+addEventListener("keydown", (e) => {
+  if (tall.matches || e.ctrlKey || e.metaKey || e.altKey) return;
+  const onButton = e.target.closest?.("button, a") && (e.key === " " || e.key === "Enter");
+  const k = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, " ": 1, Enter: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
+  if (k && !onButton) { e.preventDefault(); show(now + k); }
+  else if (e.key === "Home") show(0);
+  else if (e.key === "End") show(slides.length - 1);
+  else if (e.code === "KeyN") talk();
+  else if (e.code === "KeyF") full();
+});
+let x0 = 0;
+addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+addEventListener("touchend", (e) => { const d = e.changedTouches[0].clientX - x0; if (!tall.matches && Math.abs(d) > 50) show(now + (d < 0 ? 1 : -1)); }, { passive: true });
+addEventListener("resize", fit);
+addEventListener("hashchange", () => show(+location.hash.slice(1) - 1, true));
+tall.addEventListener("change", () => show(now, true));
+fit(); show(+location.hash.slice(1) - 1, true);
+</script>
+</body>
+</html>
