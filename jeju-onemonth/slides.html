@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>살암시민 발표자료: 차 없는 제주 한 달</title>
-<meta name="description" content="살암시민을 기획하고 만든 사흘의 과정을 담은 발표자료예요.">
+<meta name="description" content="살암시민을 기획하고 만든 나흘의 과정을 담은 발표자료예요.">
 <meta property="og:title" content="살암시민 발표자료">
 <meta property="og:description" content="차는 두고 와요, 막차는 알려 줄게요">
 <link rel="icon" href="icons/icon-192.png">
@@ -135,7 +135,8 @@ dt { color: var(--deep); font-weight: 600; }
 .pick .must li { font-size: 25px; font-weight: 600; padding: 9px 0; }
 .days .cols { margin-top: 80px; }
 .days h2 { font-size: 58px; }
-.days .cols li li { font-size: 24px; padding: 10px 0; }
+.days .cols { grid-template-columns: repeat(4, 1fr); gap: 34px; }
+.days .cols li li { font-size: 22px; padding: 9px 0; }
 .days .cols h3 { font: 700 40px/1.3 var(--display); color: var(--sea); margin: 0; }
 .days .cols p { font-weight: 600; margin-bottom: 16px; }
 
@@ -243,7 +244,7 @@ output { min-width: 66px; text-align: center; font-variant-numeric: tabular-nums
   .words { position: static; gap: 16px; }
   .words li, .cols li li, .cols div li, .pick .must li { font-size: 17px; }
   .words b, .todo b { font-size: 20px; }
-  .days .cols { margin-top: 28px; }
+  .days .cols { grid-template-columns: 1fr; gap: 28px; margin-top: 28px; }
   .days .cols h3 { font-size: 28px; }
   .pick .must { margin: 0; padding: 22px; }
   .turn p { font-size: 28px; }
@@ -308,41 +309,41 @@ output { min-width: 66px; text-align: center; font-variant-numeric: tabular-nums
 </head>
 <body>
 <main id="deck">
-<section class="slide view cover" id="s1" aria-label="1번째 장, 모두 22장">
+<section class="slide view cover" id="s1" aria-label="1번째 장, 모두 24장">
 <div class="in"><div class="scene" aria-hidden="true"><i class="sun"></i>
     <svg class="far" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="var(--f1)" d="M0 40Q18 4 40 27T78 8T100 18V100H0z"/><path fill="var(--f2)" d="M0 62Q25 32 50 54T100 42V100H0z"/></svg>
     <svg class="peak" viewBox="0 40 320 110"><defs><linearGradient id="sa" x1="0" y1="50" x2="0" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><path fill="url(#sa)" d="M20 150Q60 86 104 84q56 34 112 0 44 2 84 66z"/></svg>
     <svg class="field" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 40Q30 0 60 32T100 22V100H0z"/></svg><svg class="houses" viewBox="0 0 216 96"><g fill="#faf6ef"><path d="M22 40h84v56H22zM142 50h60v46h-60z"/></g><g fill="#0b7476"><path d="M8 44L64 4l56 40zM130 54l42-32 42 32zM54 66h20v30H54zM164 72h16v24h-16z"/></g></svg><i class="grass"></i></div><div class="say"><p class="logo">살암시민 <small>제주 한 달 살기 도우미</small></p>
 <h1>차는 두고 와요,<br>막차는 알려 줄게요</h1><p>차 없이 지내기 좋은 제주 동네를 찾고, 집에 오는 막차를 확인하는 웹사이트와 모바일 앱이에요.</p></div></div>
-<aside class="note">안녕하세요. 차 없이 제주에서 한 달을 살아 보려는 사람을 돕는 "살암시민"을 소개할게요. 사흘 동안 기획부터 화면까지 만든 과정을 함께 보여 드릴게요.</aside>
+<aside class="note">안녕하세요. 차 없이 제주에서 한 달을 살아 보려는 사람을 돕는 "살암시민"을 소개할게요. 나흘 동안 기획부터 화면까지 만든 과정을 함께 보여 드릴게요.</aside>
 </section>
-<section class="slide view night ask" id="s2" aria-label="2번째 장, 모두 22장">
+<section class="slide view night ask" id="s2" aria-label="2번째 장, 모두 24장">
 <div class="in"><div class="scene" aria-hidden="true"><i class="sun"></i>
     <svg class="far" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="var(--f1)" d="M0 40Q18 4 40 27T78 8T100 18V100H0z"/><path fill="var(--f2)" d="M0 62Q25 32 50 54T100 42V100H0z"/></svg>
     <svg class="peak" viewBox="0 40 320 110"><defs><linearGradient id="sb" x1="0" y1="50" x2="0" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><path fill="url(#sb)" d="M0 150Q50 72 100 80q34 22 66-6 40-16 62 18 30 4 92 58z"/></svg>
     <svg class="field" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 40Q30 0 60 32T100 22V100H0z"/></svg><i class="grass"></i></div><div class="say"><h2>바다에서 노을을 보고<br>정류장에 왔는데,<br>막차가 이미 떠났다면요?</h2></div></div>
 <aside class="note">이럴 때 어떻게 하시겠어요? 어두운 정류장에서 택시비부터 걱정하게 돼요. 차 없이 제주에 사는 사람에게는 이런 저녁이 여러 번 올 수 있어요.</aside>
 </section>
-<section class="slide late" id="s3" aria-label="3번째 장, 모두 22장">
+<section class="slide late" id="s3" aria-label="3번째 장, 모두 24장">
 <div class="in"><h2>같은 터미널에서 떠나도<br>막차는 <em>1시간 45분</em> 차이 나요</h2>
 <ul class="tracks"><li><b>함덕</b><div class="track" style="--l:51.7%;--h:65.0%"><i></i><u></u></div><span class="time">21:35</span><small>201번, 동네에는 22:15쯤 도착</small></li><li><b>애월</b><div class="track" style="--l:50.0%;--h:64.0%"><i></i><u></u></div><span class="time">21:30</span><small>202번, 동네에는 22:12쯤 도착</small></li><li><b>서귀포 시내</b><div class="track" style="--l:16.7%;--h:72.0%"><i></i><u></u></div><span class="time">19:50</span><small>202번, 동네에는 22:36쯤 도착</small></li></ul>
 <p class="foot">제주버스터미널에서 떠나는 시간이에요. 더 늦은 다른 버스가 있을 수 있어요.<br>201번은 2024년 8월 1일, 202번은 2026년 7월 15일 시간표로 적었어요.</p></div>
 <aside class="note">주황 점이 막차가 떠나는 시간이고, 점선은 버스를 타고 집에 오는 동안이에요. 서귀포 시내에 살면 저녁 7시 50분에는 터미널에 있어야 해요. 동네를 고를 때는 이 차이를 알기 어려워요.</aside>
 </section>
-<section class="slide survey" id="s4" aria-label="4번째 장, 모두 22장">
+<section class="slide survey" id="s4" aria-label="4번째 장, 모두 24장">
 <div class="in"><h2>버스로 다닌 사람은<br>모두 버스가 불편했어요</h2><span class="tag">연습용 가상 응답 50개로 본 숫자예요</span>
 <div class="two"><div><p class="big"><small>10명 중</small> 10명</p><p>버스로 여행한 사람 모두 버스 이용을 불편한 점으로 골랐어요.</p></div>
 <div><p class="label">불편이 여행에 준 영향 (5점 만점)</p><ul class="bars"><li><span>버스</span><i style="--w:84%"></i><b>4.2점</b></li><li class="dim"><span>렌터카·자가용</span><i style="--w:64%"></i><b>3.2점</b></li></ul></div></div>
 <p class="foot">실제 여행자의 답이 아니고, 한 달 살기가 아닌 짧은 여행을 물었어요. 확인할 가설로만 써요.</p></div>
 <aside class="note">이 숫자는 연습용으로 만든 가상 응답에서 나왔어요. 방향을 정하는 가설로 썼고, 실제 응답이 모이면 다시 확인해야 해요.</aside>
 </section>
-<section class="slide groups" id="s5" aria-label="5번째 장, 모두 22장">
+<section class="slide groups" id="s5" aria-label="5번째 장, 모두 24장">
 <div class="in"><h2>가장 많은 사람보다,<br>차가 없는 사람을 먼저 돕기로 했어요</h2><span class="tag">연습용 가상 응답 50개로 본 숫자예요</span>
 <ul class="stack"><li style="--n:32"><b>32%</b><span>맛집·카페<br>드라이브 여행자</span><small>대기 시간</small></li><li style="--n:28"><b>28%</b><span>아이와 부모님을<br>챙기는 가족</span><small>날씨, 갈 곳 찾기</small></li><li class="on" style="--n:24"><b>24%</b><span>차 없이 다니는<br>뚜벅이</span><small>버스 이용</small></li><li style="--n:16"><b>16%</b><span>길이 낯선<br>외국인</span><small>버스, 길 찾기</small></li></ul>
 <p class="foot wide">차가 없으면 어느 동네에 사느냐가 한 달을 크게 좌우해요.</p></div>
 <aside class="note">응답을 네 그룹으로 나눴어요. 아래 작은 글은 그룹마다 가장 많이 고른 불편이에요. 뚜벅이는 세 번째 크기지만, 한 달 살기에서는 동네와 버스가 하루하루를 바꿔요.</aside>
 </section>
-<section class="slide view persona" id="s6" aria-label="6번째 장, 모두 22장">
+<section class="slide view persona" id="s6" aria-label="6번째 장, 모두 24장">
 <div class="in"><div class="scene" aria-hidden="true"><i class="sun"></i>
     <svg class="far" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="var(--f1)" d="M0 40Q18 4 40 27T78 8T100 18V100H0z"/><path fill="var(--f2)" d="M0 62Q25 32 50 54T100 42V100H0z"/></svg>
     <svg class="peak" viewBox="0 40 320 110"><defs><linearGradient id="sc" x1="0" y1="50" x2="0" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><path fill="url(#sc)" d="M10 150Q60 66 104 70q20 18 44 0 24-22 50 4 22 16 42 2 44 14 70 74z"/></svg>
@@ -350,55 +351,63 @@ output { min-width: 66px; text-align: center; font-variant-numeric: tabular-nums
 <dl><dt>상황</dt><dd>운전이 익숙하지 않아 버스로 다니고, 택시는 되도록 타지 않아요.</dd><dt>불편한 순간</dt><dd>해변에서 해 지는 것을 보고 정류장에 왔는데, 막차 시간을 잘못 봤어요.</dd><dt>바라는 것</dt><dd>버스로 지내기 편한 동네와 정확한 막차 시간이 필요해요.</dd></dl><p class="small">가상 설문으로 만든 인물이고, 다시 온 이야기는 지어냈어요.</p></div></div>
 <aside class="note">핵심 페르소나 이정윤이에요. 이 사람이 떠나기 한 달 전부터 제주에서 저녁을 보낼 때까지 따라가며 화면을 만들었어요.</aside>
 </section>
-<section class="slide concept" id="s7" aria-label="7번째 장, 모두 22장">
+<section class="slide concept" id="s7" aria-label="7번째 장, 모두 24장">
 <div class="in"><p class="label">콘셉트: 차 없는 동네살이</p><div class="turn"><p><span>지도 앱은</span>가는 길을<br>알려 줘요</p><p><span>살암시민은</span>집에 오는 버스를<br>먼저 알려 줘요</p></div>
 <ul class="words"><li><b>느긋한</b>천천히 골라도 된다고 말해요</li><li><b>다정한</b>옆집 이웃처럼 말을 걸어요</li><li><b>믿음직한</b>모르는 것은 "확인 중"이라고 해요</li></ul></div>
 <aside class="note">콘셉트를 한 문장으로 말하면 "돌아올 버스부터 알고 나가는, 차 없는 제주 한 달"이에요. 순위와 별점, 재촉하는 말은 쓰지 않기로 했어요.</aside>
 </section>
-<section class="slide pick" id="s8" aria-label="8번째 장, 모두 22장">
+<section class="slide pick" id="s8" aria-label="8번째 장, 모두 24장">
 <div class="in"><h2>기능 후보 11개 중<br>4개를 먼저 만들기로 했어요</h2>
 <div class="cols"><div class="must"><h3>꼭 필요</h3><ul><li>차 없이 살기 좋은 동네 표시</li><li>막차 알림</li><li>버스로 하루 동선 짜기</li><li>현지인 추천 장소</li></ul></div>
 <div><h3>있으면 좋음</h3><ul><li>비·강풍 날 갈 곳 추천</li><li>조건으로 장소 찾기</li><li>동행별 첫 화면</li></ul></div>
 <div><h3>나중에</h3><ul><li>지금 문 연 곳 보기</li><li>일정 다시 짜기</li><li>붐비는 시간과 가까운 대안</li><li>여러 언어 버스 안내</li></ul></div></div></div>
 <aside class="note">이정윤에게 필요한 순서로 나눴어요. 위의 세 개는 같은 버스 시간표를 써서 차례로 만들 수 있어요. 현지인 추천은 설문 근거가 약하지만, 버스로 갈 곳을 채우려고 넣었어요.</aside>
 </section>
-<section class="slide flow" id="s9" aria-label="9번째 장, 모두 22장">
+<section class="slide flow" id="s9" aria-label="9번째 장, 모두 24장">
 <div class="in"><h2>오기 전에는 웹사이트,<br>사는 동안에는 모바일 앱이에요</h2>
 <div class="lane"><h3>제주에 오기 전</h3><ol><li>소개<small>무슨 곳인지 알아요</small></li><li>내 한 달<small>조건 8가지를 골라요</small></li><li>동네 비교<small>막차와 월세를 봐요</small></li><li>살아 볼 동네<small>떠날 준비를 해요</small></li></ol></div>
 <div class="lane dark"><h3>제주에 사는 동안</h3><ol><li>오늘 갈 곳<small>아침에 하나를 만나요</small></li><li>장소 자세히<small>마음이 가면 골라요</small></li><li>왕복 버스<small>돌아올 길부터 봐요</small></li><li>집에 가는 막차<small>저녁에 크게 보여요</small></li></ol></div></div>
 <aside class="note">같은 주소 하나로 웹사이트와 모바일 앱을 모두 써요. 휴대폰에서는 홈 화면에 설치할 수 있어요. 이제 이 순서대로 화면을 보여 드릴게요.</aside>
 </section>
-<section class="slide show" id="s10" aria-label="10번째 장, 모두 22장">
+<section class="slide show" id="s10" aria-label="10번째 장, 모두 24장">
 <div class="in"><div class="txt"><h2>처음 온 사람도<br>바로 알아봐요</h2><p>첫 화면에서 누구를 돕는 곳인지 말하고, 동네 찾기를 바로 시작해요.</p></div><div class="web"><img src="images/slide-pc-intro.webp" width="1600" height="1000" alt="소개 화면. 돌아올 버스부터 알고 나가는, 차 없는 제주 한 달이라고 적혀 있어요."></div></div>
 <aside class="note">제주에 오기 전에 컴퓨터로 여는 첫 화면이에요. 실제 사이트 주소 뒤에 ?demo를 붙이면 낮과 저녁 화면도 골라서 볼 수 있어요.</aside>
 </section>
-<section class="slide show my" id="s11" aria-label="11번째 장, 모두 22장">
+<section class="slide show my" id="s11" aria-label="11번째 장, 모두 24장">
 <div class="in"><div class="txt"><h2>8가지를 묻고,<br>세 곳까지만 권해요</h2><p>질문은 건너뛸 수 있고, 중간에도 결과를 볼 수 있어요. 순위 대신 맞는 이유와 아쉬운 점을 함께 적어요.</p></div><div class="web"><img src="images/slide-pc-my.webp" width="1600" height="1000" alt="내 한 달 화면. 어떤 곳에서 지내고 싶은지 물어봐요."></div><div class="phone over"><img src="images/result.webp" width="718" height="742" alt="추천 결과. 함덕과 세화·구좌의 막차 도착 시간과 월세가 보여요."></div></div>
 <aside class="note">교통수단, 지역과 환경, 동행, 예산, 숙소, 생활 편의, 시기, 목적을 물어요. 교통수단과 지역만 골라도 결과가 나와요.</aside>
 </section>
-<section class="slide show" id="s12" aria-label="12번째 장, 모두 22장">
+<section class="slide show" id="s12" aria-label="12번째 장, 모두 24장">
 <div class="in"><div class="txt"><h2>막차와 월세를<br>나란히 놓고 봐요</h2><p>막차가 얼마나 이른지 저녁 띠로 한눈에 비교해요. 아래에는 집 종류별 월세도 있어요.</p><p class="small">월세는 국토교통부 실거래가예요. 보통 1년 이상 계약이라 한 달 살기 가격과는 달라요.</p></div><div class="web"><img src="images/slide-pc-compare.webp" width="1600" height="1000" alt="동네 비교 화면. 함덕 21시 35분, 애월 21시 30분, 서귀포 시내 19시 50분이 띠로 보여요."></div></div>
 <aside class="note">앞에서 본 1시간 45분 차이가 앱에서는 이렇게 보여요. 마음에 드는 동네를 고르면 내 동네가 돼요.</aside>
 </section>
-<section class="slide view day" id="s13" aria-label="13번째 장, 모두 22장">
+<section class="slide view day" id="s13" aria-label="13번째 장, 모두 24장">
 <div class="in"><div class="scene" aria-hidden="true"><i class="sun"></i>
     <svg class="far" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="var(--f1)" d="M0 40Q18 4 40 27T78 8T100 18V100H0z"/><path fill="var(--f2)" d="M0 62Q25 32 50 54T100 42V100H0z"/></svg>
     <svg class="peak" viewBox="0 40 320 110"><defs><linearGradient id="sd" x1="0" y1="50" x2="0" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><path fill="url(#sd)" d="M10 150Q60 66 104 70q20 18 44 0 24-22 50 4 22 16 42 2 44 14 70 74z"/></svg>
     <svg class="field" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 40Q30 0 60 32T100 22V100H0z"/></svg><i class="grass"></i></div><div class="say"><h2>낮에는<br>오늘 갈 곳 하나만<br>권해요</h2><p>별점도 순위도 없어요.<br>마음이 안 가면 다른 오름을 골라요.</p></div><div class="phone "><img src="images/slide-ph-home.webp" width="750" height="1444" alt="낮의 홈 화면. 오늘은 여기 어때요? 따라비오름."></div></div>
 <aside class="note">제주에서 맞은 아침이에요. 앱을 열면 오름 하나가 화면 가득 보여요. 이름에 담긴 이야기를 읽고 마음이 가면 나서요.</aside>
 </section>
-<section class="slide view night eve" id="s14" aria-label="14번째 장, 모두 22장">
+<section class="slide show my" id="s14" aria-label="14번째 장, 모두 24장">
+<div class="in"><div class="txt"><h2>한 달이라서<br>배울 수 있어요</h2><p>서핑, 승마, 해녀 물질을 골랐어요. 처음 한 번부터 이어서 배우는 순서와 드는 돈을 보여 줘요.</p><p class="small">가격은 2026년 12월 17일에 본 값이고, 코스는 살암시민이 짠 예시예요.</p></div><div class="web"><img src="images/slide-pc-learn.webp" width="1600" height="1000" alt="배우기 화면. 서핑, 승마, 해녀 물질의 한 번 가격이 보여요."></div><div class="phone over"><img src="images/slide-ph-course.webp" width="750" height="1048" alt="서핑 한 달 코스. 강습 두 번, 보드와 웻슈트 빌리기를 더하면 18만 원쯤이에요."></div></div>
+<aside class="note">짧은 여행이면 한 번 해 보고 끝나지만, 한 달이면 이어서 배울 수 있어요. 서핑은 강습 두 번과 장비 빌리는 값을 더해 18만 원쯤이에요. 해녀학교는 두 달 넘게 걸려서, 하루 체험을 먼저 소개해요.</aside>
+</section>
+<section class="slide show my" id="s15" aria-label="15번째 장, 모두 24장">
+<div class="in"><div class="txt"><h2>제주에서 나는 것을<br>만들고 맛봐요</h2><p>감귤 따기, 오메기떡과 빙떡, 전통술이에요. 하는 곳마다 가격을 적고, 내 동네와 가까운 곳부터 보여 줘요.</p><p class="small">술 체험은 성인만 할 수 있어요.</p></div><div class="web"><img src="images/slide-pc-taste.webp" width="1600" height="1000" alt="맛과 술 화면. 감귤 따기, 오메기떡과 빙떡, 오메기술과 고소리술이 보여요."></div><div class="phone over"><img src="images/slide-ph-spots.webp" width="750" height="1200" alt="감귤을 딸 수 있는 농장과 가격이 보여요."></div></div>
+<aside class="note">떡과 전통술은 열 명부터 받는 곳이 있어서, 확인한 곳에는 인원도 적었어요. 술을 맛본 날에는 운전하지 말고 버스로 돌아오라고 알려 줘요. 이 체험들은 설문이 아니라 팀의 판단으로 더했어요.</aside>
+</section>
+<section class="slide view night eve" id="s16" aria-label="16번째 장, 모두 24장">
 <div class="in"><div class="scene" aria-hidden="true"><i class="sun"></i>
     <svg class="far" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="var(--f1)" d="M0 40Q18 4 40 27T78 8T100 18V100H0z"/><path fill="var(--f2)" d="M0 62Q25 32 50 54T100 42V100H0z"/></svg>
     <svg class="peak" viewBox="0 40 320 110"><defs><linearGradient id="se" x1="0" y1="50" x2="0" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><path fill="url(#se)" d="M0 150Q50 72 100 80q34 22 66-6 40-16 62 18 30 4 92 58z"/></svg>
     <svg class="field" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 40Q30 0 60 32T100 22V100H0z"/></svg><i class="grass"></i></div><div class="say"><h2>저녁에는<br>집에 가는 막차가<br>가장 커져요</h2><p>막차 2시간 전부터 화면이 밤으로 바뀌어요. 재촉하지 않고 "슬슬 돌아갈 시간이에요"라고만 말해요.</p><p class="small">화면의 남은 시간은 시연용 예시예요.</p></div><div class="phone "><img src="images/evening.webp" width="750" height="1312" alt="저녁 홈 화면. 함덕 가는 막차 21시 35분."></div></div>
 <aside class="note">이 서비스에서 가장 보여 주고 싶은 화면이에요. 감귤 주황은 막차처럼 꼭 봐야 할 곳에만 써요.</aside>
 </section>
-<section class="slide show honest" id="s15" aria-label="15번째 장, 모두 22장">
+<section class="slide show honest" id="s17" aria-label="17번째 장, 모두 24장">
 <div class="in"><div class="txt"><h2>모르는 시간은<br>모른다고 말해요</h2><p>오름에서 나오는 버스 시간은 아직 확인하지 못했어요. 그래서 터미널 막차를 크게 보여 주는 대신, 직접 확인하라고 먼저 알려 줘요.</p><p>막차가 틀리면 정말로 집에 못 가니까요.</p></div><div class="phone "><img src="images/slide-ph-trip.webp" width="750" height="1444" alt="왕복 버스 화면. 오름에서 나오는 막차부터 확인해요라고 적혀 있어요."></div></div>
 <aside class="note">처음에는 터미널 막차를 크게 보여 줬어요. 써 보니 오름에서 돌아올 막차로 오해할 수 있어서 바꿨어요.</aside>
 </section>
-<section class="slide light" id="s16" aria-label="16번째 장, 모두 22장">
+<section class="slide light" id="s18" aria-label="18번째 장, 모두 24장">
 <div class="in"><div class="half"><div class="scene" aria-hidden="true"><i class="sun"></i>
     <svg class="far" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="var(--f1)" d="M0 40Q18 4 40 27T78 8T100 18V100H0z"/><path fill="var(--f2)" d="M0 62Q25 32 50 54T100 42V100H0z"/></svg>
     <svg class="peak" viewBox="0 40 320 110"><defs><linearGradient id="sf" x1="0" y1="50" x2="0" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><path fill="url(#sf)" d="M20 150Q110 120 160 46q12-14 26 2 50 80 114 102z"/></svg>
@@ -408,32 +417,32 @@ output { min-width: 66px; text-align: center; font-variant-numeric: tabular-nums
     <svg class="field" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 40Q30 0 60 32T100 22V100H0z"/></svg><i class="grass"></i></div><p>저녁</p></div><div class="under"><h2>제주의 하루를<br>화면에 담았어요</h2><ul class="sw"><li style="--c:#faf6ef">모래</li><li style="--c:#0b7476">바다</li><li style="--c:#0a3f42">밤</li><li style="--c:#f28c28">감귤<small>꼭 볼 곳만</small></li></ul><p>제목과 시간은 <b class="gb">고운바탕</b>,<br>나머지는 <b>IBM Plex Sans KR</b></p></div></div>
 <aside class="note">디자인 이름은 "하루의 빛"이에요. 같은 오름이 낮에는 밝게, 저녁에는 달빛으로 바뀌어요. 화면마다 가장 크게 보여 주는 것은 하나뿐이에요.</aside>
 </section>
-<section class="slide then" id="s17" aria-label="17번째 장, 모두 22장">
+<section class="slide then" id="s19" aria-label="19번째 장, 모두 24장">
 <div class="in"><div class="txt"><h2>하루 사이에<br>이렇게 달라졌어요</h2><p>작은 그림 카드에서, 풍경이 화면을 채우는 홈으로 바꿨어요. 장소 이름을 가장 크게 썼어요.</p></div><figure><div class="phone "><img src="images/slide-v1.webp" width="750" height="1444" alt="12월 15일의 첫 홈 화면"></div><figcaption>12월 15일</figcaption></figure><figure><div class="phone "><img src="images/slide-ph-home.webp" width="750" height="1444" alt="12월 16일의 홈 화면"></div><figcaption>12월 16일</figcaption></figure></div>
-<aside class="note">12월 15일 화면은 2일차에 처음 만들었고, 12월 16일 화면은 지금 모습이에요. 그 사이에 컴퓨터용 화면도 생겼어요.</aside>
+<aside class="note">12월 15일 화면은 2일차에 처음 만들었고, 12월 16일 화면은 지금 홈의 모습이에요. 그 사이에 컴퓨터용 화면도 생겼어요.</aside>
 </section>
-<section class="slide fix" id="s18" aria-label="18번째 장, 모두 22장">
+<section class="slide fix" id="s20" aria-label="20번째 장, 모두 24장">
 <div class="in"><h2>이정윤이 되어 써 보고,<br>막힌 곳을 고쳤어요</h2>
 <ul class="nums"><li><p>맞는 동네를 찾기까지</p><b>19번 <i>→</i> 5번</b><small>교통수단과 지역을 먼저 묻고, 중간에 결과를 보여 줘요</small></li><li><p>막차 시간을 보기까지</p><b>4번 <i>→</i> 1번</b><small>동네를 정하지 않아도 동네마다 막차가 나와요</small></li><li class="no"><p>오름에서 돌아올 막차</p><b>아직 못 찾아요</b><small>버스 시간을 조사해야 고칠 수 있어요</small></li></ul>
 <p class="foot">누르는 횟수예요. AI가 역할을 맡아 점검한 결과이고, 실제 사용자 테스트는 아직 하지 않았어요.</p></div>
 <aside class="note">점검은 AI(Claude)에게 이정윤, 디자이너, 처음 보는 사람의 역할을 맡겨서 했어요. 실제 사람이 써 보면 다른 문제가 나올 수 있어요.</aside>
 </section>
-<section class="slide days" id="s19" aria-label="19번째 장, 모두 22장">
-<div class="in"><h2>사흘 동안 이렇게 만들었어요</h2>
-<ol class="cols"><li><h3>1일차</h3><p>방향 정하기</p><ul><li>기획서 첫 버전부터 v5까지</li><li>동네 추천을 시험한 첫 앱</li><li>월세 실거래가 연결</li></ul></li><li><h3>2일차</h3><p>누구를 도울지 정하기</p><ul><li>설문 리포트와 페르소나 4명</li><li>기능 목록과 메뉴 구조도</li><li>콘셉트와 첫 화면 5개</li></ul></li><li><h3>3일차</h3><p>쓸 수 있게 만들기</p><ul><li>웹사이트와 모바일 앱, 화면 7개</li><li>맞춤 서비스 "내 한 달"</li><li>랜딩페이지와 기획서 v16</li></ul></li></ol></div>
-<aside class="note">날마다 앞의 결과를 다시 보고 고쳤어요. 기획서는 16번째 버전까지 왔고, 바뀐 이유를 모두 변경 이력에 남겼어요.</aside>
+<section class="slide days" id="s21" aria-label="21번째 장, 모두 24장">
+<div class="in"><h2>나흘 동안 이렇게 만들었어요</h2>
+<ol class="cols"><li><h3>1일차</h3><p>방향 정하기</p><ul><li>기획서 첫 버전부터 v5까지</li><li>동네 추천을 시험한 첫 앱</li><li>월세 실거래가 연결</li></ul></li><li><h3>2일차</h3><p>누구를 도울지 정하기</p><ul><li>설문 리포트와 페르소나 4명</li><li>기능 목록과 메뉴 구조도</li><li>콘셉트와 첫 화면 5개</li></ul></li><li><h3>3일차</h3><p>쓸 수 있게 만들기</p><ul><li>웹사이트와 앱, 화면 7개</li><li>맞춤 서비스 "내 한 달"</li><li>랜딩페이지와 기획서 v16</li></ul></li><li><h3>4일차</h3><p>즐길 거리 더하기</p><ul><li>배우기, 맛과 술 체험 6가지</li><li>비용과 한 달 코스</li><li>기획서 v17</li></ul></li></ol></div>
+<aside class="note">날마다 앞의 결과를 다시 보고 고쳤어요. 기획서는 17번째 버전까지 왔고, 바뀐 이유를 모두 변경 이력에 남겼어요.</aside>
 </section>
-<section class="slide made" id="s20" aria-label="20번째 장, 모두 22장">
+<section class="slide made" id="s22" aria-label="22번째 장, 모두 24장">
 <div class="in"><h2>가입도 설치도 없이<br>주소 하나로 열려요</h2>
 <dl><dt>화면</dt><dd>HTML, CSS, JavaScript로 만들었어요. 원하면 홈 화면에 앱처럼 설치할 수 있어요.</dd><dt>버스</dt><dd>제주버스정보시스템의 201번, 202번 시간표를 보고 정리했어요.</dd><dt>월세</dt><dd>국토교통부 전월세 실거래가를 동네와 집 종류별로 모았어요.</dd><dt>개인정보</dt><dd>고른 답은 쓰는 사람의 기기에만 저장해요.</dd><dt>공개</dt><dd>만든 과정은 GitHub에 있고, 화면은 GitHub Pages로 열어요.</dd></dl></div>
 <aside class="note">기획, 디자인, 코드는 AI(Claude)와 함께 만들었어요. 화면 파일에는 API 키가 들어 있지 않아요.</aside>
 </section>
-<section class="slide left" id="s21" aria-label="21번째 장, 모두 22장">
+<section class="slide left" id="s23" aria-label="23번째 장, 모두 24장">
 <div class="in"><h2>약속을 지키려면<br>네 가지가 더 필요해요</h2>
 <ul class="todo"><li><b>오름에서 나오는 막차</b>오름 6곳의 정류장과 버스 시간을 조사해요.</li><li><b>제주시내 두 동네의 막차</b>구도심과 노형·연동은 아직 확인 중이에요.</li><li><b>제주 주민의 추천</b>실제로 사는 사람에게 묻고, 제주어도 확인받아요.</li><li><b>실제 사용자의 이야기</b>차 없이 한 달을 지낸 사람을 만나 가설을 확인해요.</li></ul></div>
 <aside class="note">아직 부족한 점이에요. 이 네 가지가 채워져야 "돌아갈 걱정 없이 나가요"라는 약속을 지킬 수 있어요.</aside>
 </section>
-<section class="slide view cover end" id="s22" aria-label="22번째 장, 모두 22장">
+<section class="slide view cover end" id="s24" aria-label="24번째 장, 모두 24장">
 <div class="in"><div class="scene" aria-hidden="true"><i class="sun"></i>
     <svg class="far" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="var(--f1)" d="M0 40Q18 4 40 27T78 8T100 18V100H0z"/><path fill="var(--f2)" d="M0 62Q25 32 50 54T100 42V100H0z"/></svg>
     <svg class="peak" viewBox="0 40 320 110"><defs><linearGradient id="sh" x1="0" y1="50" x2="0" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><path fill="url(#sh)" d="M20 150Q60 86 104 84q56 34 112 0 44 2 84 66z"/></svg>
