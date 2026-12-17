@@ -268,6 +268,18 @@ summary { min-height: 44px; padding: 9px 0; color: var(--sea); font-weight: 600;
 .pickers label { display: grid; gap: 6px; font-weight: 600; }
 .pickers select { width: 100%; min-height: 54px; padding: 10px 44px 10px 16px; border: 1px solid #a9c4c1; border-radius: 16px; color: var(--ink); font: 600 17px/1.4 "IBM Plex Sans KR", "Malgun Gothic", sans-serif; appearance: none;
   background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%230b7476' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 18px center; }
+/* 한 달에 얼마 들까요?: 적은 숙소비와 식비에 버스와 체험 값을 더해요 */
+.money { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
+.money input { width: 100%; min-width: 0; min-height: 54px; padding: 10px 16px; border: 1px solid #a9c4c1; border-radius: 16px; background: var(--paper); color: var(--ink); font: 600 17px/1.4 "IBM Plex Sans KR", "Malgun Gothic", sans-serif; }
+.money input::placeholder { color: var(--soft); font-weight: 400; }
+.hint { font-weight: 400; }
+#cost { display: grid; gap: 18px; min-width: 0; scroll-margin-top: 110px; }
+.bill { display: grid; gap: 6px; padding: 26px 22px; border-radius: 28px; background: var(--sea-light); }
+.bill .total { font: 700 clamp(34px, 10.5vw, 44px)/1.25 var(--display); letter-spacing: -.02em; color: var(--sea-deep); }
+.bill .left { font: 700 19px/1.5 var(--display); }
+.items li { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.items li > span { grid-column: 1 / -1; }
+.items .none { color: var(--soft); font-weight: 400; }
 #rise { display: grid; gap: 18px; min-width: 0; scroll-margin-top: 110px; }
 .up { --focus: var(--sand); position: relative; overflow: hidden; display: grid; padding: 24px 22px 92px; border-radius: 28px; background: var(--night); color: var(--mist); }
 .up > .scene { position: absolute; inset: 0; }
@@ -310,7 +322,7 @@ nav a[aria-current] svg { background: var(--sea-light); }
   .btn.main:hover { background: var(--sea-deep); }
   .panel .btn:hover, .night .btn:hover { background: rgb(207 224 221 / .26); }
   .panel .btn.main:hover { background: #fff; }
-  .chip:hover, .pickers select:hover { border-color: var(--sea); }
+  .chip:hover, .pickers select:hover, .money input:hover { border-color: var(--sea); }
   .go:hover, .back:hover, .live:hover, .bar a:hover { text-decoration: underline; text-underline-offset: 4px; }
   .card:hover .peak { translate: -50% -8px; }
   .card:hover h2 { color: var(--sea-deep); }
@@ -443,7 +455,9 @@ nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-ser
   .up { padding: 34px 38px 130px; }
   .up .time { font-size: 128px; line-height: 1.08; }
   .up > .scene .sun { top: 34px; right: 8%; }
-  #rise .cols { gap: 32px; }
+  #rise .cols, #cost .cols { gap: 32px; }
+  .bill { padding: 34px 38px; }
+  .bill .total { font-size: 60px; }
   .short { --scene: auto; min-height: 400px; }
   .short .head { min-height: 0; }
   .today.short > .scene .peak { right: max(5%, (100% - 1300px) / 2); width: min(46%, 640px); }
@@ -815,7 +829,7 @@ function rentTable(towns) {
     ${table((v) => v.rent ? `<b>${v.rent}만 원</b><span>${v.range[0]}~${v.range[1]}만</span>` : `<span>계약이 적어요</span>`)}
     <p class="small soft">굵은 글씨는 중간값, 아래는 계약의 절반이 들어가는 범위예요.</p>
     <details><summary>보증금과 계약 수도 볼래요</summary>${table((v) => `${v.rent ? `<b>${v.deposit}만 원</b>` : ""}<span>${v.count}건</span>`)}</details>
-    ${rentNote(towns)}</section>`;
+    ${rentNote(towns)}${go("#/cost", "한 달에 얼마 들지 더해 볼래요")}</section>`;
 }
 
 // ---------- 앱 설치 ----------
@@ -1074,6 +1088,7 @@ function myResult(m) {
     ${shownTowns.length ? `${good0.length || but0.length ? `<div class="both">${good0.length ? `<p><b>${all0}</b> ${good0.join(". ")}.</p>` : ""}${but0.length ? `<p class="small soft">${all0} 아쉬운 점: ${but0.join(". ")}.</p>` : ""}</div>` : ""}<ul class="fits" style="--n:${shownTowns.length}">${shownTowns.map(card).join("")}</ul>
       ${all.length > 3 ? `<p class="small soft">맞는 조건이 있는 동네가 ${all.length - 3}곳 더 있어요. 비교 화면에서 바꿔 볼 수 있어요.</p>` : ""}
       <button class="btn main" data-act="compareFits" data-id="${shownTowns.map((f) => f.t.id).join(",")}">${shownTowns.length > 1 ? "막차와 월세 비교할래요" : "막차와 월세 자세히 볼래요"}</button>` : `<a class="btn main" href="#/my/1">${hasMonth(m) ? "교통수단 고를래요" : "하나씩 골라 볼래요"}</a>`}
+    ${go("#/cost", "한 달에 얼마 들지 더해 볼래요")}
     <p class="small soft">동네의 분위기는 팀이 정리한 특징이라 직접 확인이 필요해요.</p>${shownTowns.length ? rentNote(shownTowns.map((f) => f.t)) : ""}</div>
     <div class="cols">${q.length ? `<section class="col"><h2>집 구할 때 물어볼 것</h2>${ask(q.slice(0, 5))}${q.length > 5 ? `<details><summary>${q.length - 5}개 더 볼래요</summary>${ask(q.slice(5))}</details>` : ""}</section>` : ""}
       <section class="col"><h2>내가 고른 조건</h2>${mineList(m, -1)}<button class="btn" data-act="clearMonth" data-id="all">처음부터 다시 고를래요</button></section></div></div>` };
@@ -1338,6 +1353,92 @@ function riseAgain() {
 }
 const onRise = () => /^#\/?rise/.test(location.hash);
 
+// ---------- 7. 한 달에 얼마 들까요? ----------
+// 숙소비와 식비는 쓰는 사람이 적어요. 시세는 1년 넘는 계약이 많아 더하지 않고 참고로만 보여 줘요.
+const FARE = 1150; // 간선·지선 버스, 어른 교통카드 한 번 값. 제주버스정보시스템 요금표
+const FARE_SITE = "https://bus.jeju.go.kr/", FARE_CHECKED = "2026년 12월 17일";
+const STAYS = { 14: "2주", 21: "3주", 30: "한 달", 60: "두 달" };
+const RIDES = { 0: "안 타요", 2: "2일", 4: "4일", 7: "날마다" };
+// 한 사람이 한 번 할 때의 값 [가장 싼 곳, 가장 비싼 곳]. DOS의 spots에 적힌 값과 같아야 해요.
+const DO_COST = { surf: [50000, 60000], horse: [10000, 90000], haenyeo: [30000, 30000], tangerine: [6500, 20000], tteok: [12000, 30000], sul: [30000, 50000] };
+const manwon = (text) => { const n = parseFloat(String(text ?? "").replace(/[^\d.]/g, "")); return n > 0 ? Math.min(Math.round(n * 10) / 10, 9999) : 0; };
+const about = (n) => n ? won(Math.max(1000, Math.round(n / 1000) * 1000)) : "0원";
+const span = (low, high) => about(low) === about(high) ? about(low) : `${about(low)}~${about(high)}`;
+function plan() {
+  const v = load("cost") || {}, m = month(), has = (o, x) => Object.hasOwn(o, String(x));
+  const days = has(STAYS, v.days) ? Number(v.days) : { short: 21, long: 60 }[m.length] || 30;
+  return {
+    town: TOWNS.some((t) => t.id === v.town) ? v.town : myTown()?.id || "",
+    kind: has(KINDS, v.kind) ? v.kind : m.kind[0] || "",
+    days,
+    ride: has(RIDES, v.ride) ? Number(v.ride) : m.move === "car" ? 0 : 4,
+    stay: manwon(v.stay), food: manwon(v.food),
+    budget: v.budget === undefined ? (days < 60 && { b1: 100, b2: 200, b3: 300 }[m.budget]) || 0 : manwon(v.budget), // "내 한 달"의 예산은 한 달 값이에요
+    dos: [v.dos].flat().filter((id) => typeof id === "string" && has(DO_COST, id)),
+  };
+}
+function costHint() {
+  const { town, kind } = plan(), t = TOWNS.find((x) => x.id === town);
+  if (!t || !kind) return "동네와 집 종류를 고르면 월세 시세를 참고로 보여 줄게요.";
+  const v = rentOf(t.id, kind);
+  return v.rent ? `${t.name} ${KINDS[kind]} 월세 계약은 ${v.rent}만 원이 중간이에요. 1년 넘는 계약이 많아 한 달 요금은 더 비쌀 수 있어요.` : `${t.name} ${KINDS[kind]} 월세는 계약이 적어서 시세를 적지 않았어요.`;
+}
+function costResult() {
+  const c = plan(), t = TOWNS.find((x) => x.id === c.town);
+  const days = Math.round(c.days / 7 * c.ride), bus = days * 2 * FARE, food = c.food * 10000 * c.days, stay = c.stay * 10000;
+  const picked = DOS.filter((x) => c.dos.includes(x.id)), sum = (i) => picked.reduce((n, x) => n + DO_COST[x.id][i], 0);
+  const low = stay + food + bus + sum(0), high = stay + food + bus + sum(1), miss = [!stay && "숙소비", !food && "식비"].filter(Boolean);
+  const round = (n) => Math.round(n / 10000), total = !high ? "0원" : high < 10000 ? about(high) : round(low) === round(high) ? `${round(low)}만 원쯤` : `${round(low)}만~${round(high)}만 원`;
+  const over = c.budget ? high / 10000 - c.budget : 0, sure = low / 10000 > c.budget, gap = Math.max(1, Math.round(Math.abs(over)));
+  const word = !c.budget ? "" : over > 0 ? sure ? `예산보다 ${gap}만 원쯤 많아요.` : `예산 ${c.budget}만 원을 넘을 수도 있어요.` : miss.length ? "" : Math.round(over) === 0 ? "예산과 거의 같아요." : `예산에서 ${gap}만 원쯤 남아요.`;
+  const row = (name, value, text) => `<li><b>${name}</b>${value ? `<b class="won">${value}</b>` : `<b class="none">아직 안 적었어요</b>`}<span class="small soft">${text}</span></li>`;
+  const off = picked.filter((x) => !inSeason(x)), top = [...picked].sort((a, b) => DO_COST[b.id][1] - DO_COST[a.id][1])[0];
+  const tips = over > 0 ? [
+    food && `하루 식비를 ${about(Math.min(5000, c.food * 5000))} 줄이면 ${about(Math.min(5000, c.food * 5000) * c.days)}을 아껴요.`,
+    top && `체험 가운데 가장 비싼 것(${top.name})을 빼면 ${about(DO_COST[top.id][1])}까지 줄어요.`,
+    stay && "숙소비는 다른 동네나 집 종류와 비교해 봐요.",
+  ].filter(Boolean) : [];
+  return `<section class="bill"><h2>${miss.length ? `${miss.join("와 ")}를 빼고 더하면` : `${STAYS[c.days]} 동안 이만큼 들어요`}</h2><p class="total">${total}</p>
+      ${word ? `<p class="left">${word}</p>` : ""}<p class="small">${miss.length ? `${miss.join("와 ")}를 적으면 모두 더해 줄게요.` : `하루에 ${about(high / c.days)}쯤이에요. 한 사람이 지낼 때로 계산했어요.`}</p></section>
+    <div class="cols"><section class="col"><h2>무엇에 얼마나 드나요?</h2><ul class="items">
+      ${row("숙소비", stay && about(stay), `${STAYS[c.days]} 동안 내는 돈을 적은 값이에요.`)}
+      ${row("식비", food && about(food), food ? `하루 ${about(c.food * 10000)} × ${c.days}일` : "하루에 쓸 만큼 적어요.")}
+      ${row("버스", about(bus) , c.ride ? `${days}일 동안 오가는 두 번, 한 번에 1,150원이에요.` : "버스를 타지 않는 것으로 계산했어요. 차에 드는 돈은 빠져 있어요.")}
+      ${row("체험", span(sum(0), sum(1)), picked.length ? `${picked.map((x) => x.name).join(", ")} 한 번씩이에요.` : "고른 체험이 없어요.")}</ul></section>
+    <div class="col">${tips.length ? `<h2>이렇게 줄여 볼 수 있어요</h2><ul class="know">${tips.map((x) => `<li>${x}</li>`).join("")}</ul>` : ""}
+      ${off.length ? say(`${off.map((x) => x.name).join(", ")}${off.length > 1 ? "은 모두" : " 체험은"} 지금 쉬는 때예요. 지낼 때와 맞는지 먼저 봐요.`) : say("숙소비에 관리비와 청소비가 들어 있는지 집주인에게 꼭 물어봐요.")}
+      <h2>빠져 있는 돈</h2><ul class="know"><li>비행기 값, 보증금, 택시비, 선물</li><li>급행버스와 공항 리무진. 일반 버스보다 비싸요.</li>${c.dos.includes("haenyeo") ? "<li>해녀 물질은 '3만 원부터'라서 더 들 수 있어요.</li>" : ""}</ul>
+      <p class="note">버스 요금은 <a href="${FARE_SITE}" target="_blank" rel="noopener">제주버스정보시스템</a>의 어른 교통카드 값이에요. ${FARE_CHECKED}에 확인했어요. 체험 값은 곳마다 달라서 예약하기 전에 물어봐요.</p>
+      ${go("#/my/done", t ? "집 구할 때 물어볼 것 볼래요" : "나에게 맞는 동네 찾아볼래요")}</div></div>`;
+}
+function cost() {
+  const c = plan(), option = (id, name, on) => `<option value="${id}"${id === on ? " selected" : ""}>${name}</option>`;
+  const chips = (key, options, on) => `<div class="chips">${Object.entries(options).map(([id, name]) => `<button class="chip" data-act="cost" data-id="${key}:${id}" aria-pressed="${on(id)}">${name}</button>`).join("")}</div>`;
+  const money = (key, label, unit, hint = "") => `<div class="stack"><label for="cost-${key}">${label}</label><div class="money"><input id="cost-${key}" data-cost="${key}" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="숫자만 적어요" value="${c[key] || ""}"${hint ? ` aria-describedby="hint-${key}"` : ""}><b>${unit}</b></div>${hint ? `<p class="small soft hint" id="hint-${key}">${hint}</p>` : ""}</div>`;
+  const group = (label, html) => `<div class="stack" role="group" aria-label="${label}"><b>${label}</b>${html}</div>`;
+  return { tab: "my", title: "한 달에 얼마 들까요?", html: `<div class="page"><div class="cols wide"><div class="col">${back}<h1>한 달에 얼마 들까요?</h1>
+    <p>숙소비와 식비를 적으면 버스와 체험 값까지 더해 줘요.</p>
+    <div class="pickers">
+      <label>지낼 동네<select data-cost="town">${option("", "아직 안 정했어요", c.town)}${TOWNS.map((t) => option(t.id, t.name, c.town)).join("")}</select></label>
+      <label>집 종류<select data-cost="kind">${option("", "아직 안 정했어요", c.kind)}${Object.entries(KINDS).map(([k, name]) => option(k, name, c.kind)).join("")}</select></label>
+      ${group("지내는 기간", chips("days", STAYS, (id) => Number(id) === c.days))}
+      ${money("stay", "지내는 동안 낼 숙소비", "만 원", costHint())}
+      ${money("food", "하루 식비", "만 원", "예를 들어 1만 5천 원은 1.5로 적어요.")}
+      ${group("일주일에 버스로 나가는 날", chips("ride", RIDES, (id) => Number(id) === c.ride))}
+      ${group("한 번씩 해 보고 싶은 체험", chips("dos", Object.fromEntries(DOS.map((x) => [x.id, x.name])), (id) => c.dos.includes(id)))}
+      ${money("budget", "예산 (안 적어도 돼요)", "만 원", "지내는 동안 모두 쓸 돈이에요. 비행기 값은 빼요.")}
+    </div><p class="small soft">적은 내용은 이 기기에만 저장돼요.</p></div>
+    <div id="cost" role="status">${costResult()}</div></div></div>` };
+}
+// 적는 칸은 그대로 두고 결과만 새로 그려요. 글자를 치는 동안 칸이 사라지지 않아요.
+function costAgain() {
+  const box = document.getElementById("cost"), hint = document.getElementById("hint-stay");
+  if (box) { box.innerHTML = costResult(); hint.textContent = costHint(); }
+  shown = "";
+}
+const saveCost = (key, value) => save("cost", { ...load("cost"), [key]: value });
+const onCost = () => /^#\/?cost/.test(location.hash);
+
 // 짧은 화면 아래에 까는 풍경
 const FOOT = scene("yongnuni-oreum", "foot");
 const missing = () => ({ tab: "", title: "없는 화면", html: `<div class="page"><h1>길을 잘못 들었어요</h1>${say("괜찮아요. 홈에서 다시 시작해요.")}<a class="btn main" href="#/">홈으로 갈래요</a></div>${FOOT}` });
@@ -1348,7 +1449,7 @@ addEventListener("scroll", () => menu.classList.toggle("moved", scrollY > 20), {
 // 화면을 옮길 때만 풍경이 한 번 움직여요. 1분마다 시간이 바뀔 때는 움직이지 않아요.
 let enterTimer;
 const enter = () => { view.classList.add("enter"); clearTimeout(enterTimer); enterTimer = setTimeout(() => view.classList.remove("enter"), 1100); };
-const SCREENS = { "": home, about: intro, my, compare, places, learn: doList("learn"), taste: doList("taste"), do: doOne, place, trip, rise };
+const SCREENS = { "": home, about: intro, my, compare, places, learn: doList("learn"), taste: doList("taste"), do: doOne, place, trip, rise, cost };
 let shown = "", moved = false;
 const toTop = () => { view.scrollTop = 0; scrollTo(0, 0); }; // 모바일 앱은 안쪽이, 웹사이트는 페이지가 움직여요
 // 새로 그려도 키보드로 고른 곳을 잃지 않게 기억해요.
@@ -1418,6 +1519,12 @@ const ACTS = {
     view.querySelectorAll('[data-act="walk"]').forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === id));
     riseAgain();
   },
+  cost(id) {
+    const [key, value] = id.split(":"), { dos } = plan();
+    saveCost(key, key !== "dos" ? Number(value) : dos.includes(value) ? dos.filter((x) => x !== value) : [...dos, value]);
+    view.querySelectorAll(`[data-act="cost"][data-id^="${key}:"]`).forEach((b) => { const v = b.dataset.id.split(":")[1]; b.setAttribute("aria-pressed", key === "dos" ? plan().dos.includes(v) : v === value); });
+    costAgain();
+  },
   plan(id, plus) { save("living", true); save("plan", { id, day: dayKey(Number(plus)) }); location.hash = "#/"; },
 };
 view.addEventListener("click", (e) => {
@@ -1431,6 +1538,14 @@ view.addEventListener("change", (e) => {
   save("outing", { from, to, [key]: e.target.value, day: dayKey() });
   riseAgain();
 });
+let costTimer;
+view.addEventListener("input", (e) => {
+  const key = e.target.dataset.cost;
+  if (!key) return;
+  saveCost(key, e.target.value);
+  clearTimeout(costTimer);
+  costTimer = setTimeout(costAgain, 300); // 다 적을 때까지 잠깐 기다려요
+});
 // 인터넷이 끊겼을 때 버스 사이트를 누르면 오류 페이지 대신 알려 줘요.
 const toast = document.getElementById("toast");
 let toastTimer;
@@ -1442,7 +1557,7 @@ view.addEventListener("click", (e) => {
   toastTimer = setTimeout(() => { toast.textContent = ""; }, 6000);
 });
 document.documentElement.classList.toggle("site", !installed()); // 설치한 앱만 메뉴를 아래에 둬요
-setInterval(() => { if (onRise()) riseAgain(); else if (!/^#\/compare/.test(location.hash)) render(); }, 15000);
+setInterval(() => { if (onRise()) riseAgain(); else if (onCost()) return; else if (!/^#\/compare/.test(location.hash)) render(); }, 15000);
 enter();
 render();
 
