@@ -134,6 +134,7 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .pair .btn { padding-inline: 8px; }
 .pair.one { grid-template-columns: 1fr; }
 .links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.next { margin: 12px 0; padding: 10px 14px 4px; border-left: 3px solid var(--sea); } /* 추천 글 바로 아래, 다음에 할 일 */
 .links > * { display: flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--sea); font: inherit; font-size: 15px; text-decoration: underline; text-decoration-color: #9dbfbb; text-underline-offset: 5px; cursor: pointer; }
 .ask .pair { grid-template-columns: 1fr 1fr; }
 .panel .btn, .night .btn { background: rgb(207 224 221 / .16); color: var(--sand); }
@@ -1793,11 +1794,14 @@ function peakCard(x, p) {
   const rows = [["분위기", o.moods.join(", ")], ["비 오는 날", `${o.rainOk ? "" : "권하지 않아요. "}${o.rainWhy}`], ["시간", time], ["쉬는 날", x.closed && offDays(x.closed)], ["요금", price], ["있는 것", has], ["확인 중", later]];
   const but = x.but === BUS_LATER ? "" : x.but.replace(`. ${BUS_LATER}`, ".");
   const story = OREUMS.some((y) => y.id === x.id);
+  // 추천 카드에서는 글을 읽고 바로 할 수 있는 일을 이어 줘요. 주소와 전화는 살암시민 자료에서만 가져와요.
+  const book = p && x.phone && /예약/.test(`${x.hours?.note || ""}${x.but}`);
+  const next = !p ? "" : `<div class="next"><b>다음에 할 일</b><div class="links">${book ? `<a href="tel:${x.phone}" aria-label="${x.name} 예약을 전화로 물어보기 ${x.phone}">예약을 전화로 물어볼래요</a>` : ""}<a href="${x.source}" target="_blank" rel="noopener" aria-label="${x.name} 여는 시간과 가는 길 안내 볼래요 (새 창)">여는 시간과 가는 길 안내 볼래요 ↗</a>${onlyCar() ? "" : `<a href="#/rise" aria-label="${x.name}에서 집에 오는 막차에 맞춰 몇 시에 일어설지 볼래요">막차에 맞춰 몇 시에 일어설지 볼래요</a>`}</div></div>`;
   return `<li><h3>${x.name}</h3><p class="meta">${x.region.replace(/^(제주시|서귀포시) /, "")} · ${o.level}${x.area === myTown()?.area ? " · 내 동네 쪽" : ""}</p>
     <p class="cost">${o.timeOf} ${walk(x)}${mark("걷는 시간")}</p>${x.closed && closedOn(x, 0) ? "<p><b>오늘은 쉬는 날이에요.</b></p>" : ""}
-    ${p ? `<p class="why"><b>${p.ai ? "AI가 추천한 까닭" : "왜 추천했어요?"}</b><br>${p.why}</p>${p.course ? `<p><b>이렇게 다녀와요</b> ${p.course}</p>` : ""}${p.miss.length ? `<p><b>맞지 않는 점</b> ${p.miss.join(". ")}.</p>` : ""}` : ""}<p>${p ? o.intro : `${o.intro} ${x.good}`}</p>${but ? `<p><b>아쉬운 점</b> ${but}${mark("아쉬운 점")}</p>` : ""}
+    ${p ? `<p class="why"><b>${p.ai ? "AI가 추천한 까닭" : "왜 추천했어요?"}</b><br>${p.why}</p>${p.course ? `<p><b>이렇게 다녀와요</b> ${p.course}</p>` : ""}${p.miss.length ? `<p><b>맞지 않는 점</b> ${p.miss.join(". ")}.</p>` : ""}${next}` : ""}<p>${p ? o.intro : `${o.intro} ${x.good}`}</p>${but ? `<p><b>아쉬운 점</b> ${but}${mark("아쉬운 점")}</p>` : ""}
     ${p ? `<details><summary aria-label="${x.name} 자세히 볼래요">자세히 볼래요</summary><p>${x.good}</p>` : ""}<dl class="table">${rows.filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}${mark(k)}</dd></div>`).join("")}</dl>${whyBox(doubt)}${p ? "</details>" : ""}
-    <div class="links">${story ? `<a href="#/place/${x.id}" aria-label="${x.name} 이름 이야기 볼래요">이름 이야기 볼래요</a>` : ""}${x.phone ? `<a href="tel:${x.phone}" aria-label="${x.phone === TOUR_CALL ? "제주관광정보센터" : x.name}에 전화하기">${x.phone === TOUR_CALL ? "제주관광정보센터 " : ""}${x.phone}</a>` : ""}<a href="${x.source}" target="_blank" rel="noopener" aria-label="${x.name} 안내 볼래요 (새 창)">안내 볼래요 ↗</a></div></li>`;
+    <div class="links">${story ? `<a href="#/place/${x.id}" aria-label="${x.name} 이름 이야기 볼래요">이름 이야기 볼래요</a>` : ""}${x.phone && !book ? `<a href="tel:${x.phone}" aria-label="${x.phone === TOUR_CALL ? "제주관광정보센터" : x.name}에 전화하기">${x.phone === TOUR_CALL ? "제주관광정보센터 " : ""}${x.phone}</a>` : ""}${p ? "" : `<a href="${x.source}" target="_blank" rel="noopener" aria-label="${x.name} 안내 볼래요 (새 창)">안내 볼래요 ↗</a>`}</div></li>`;
 }
 const peakDark = (q) => { const t = [q.mood.includes("sunrise") && "해 뜨기 전에는 버스가 없을 수 있어요. 첫차 시간부터 봐요.", q.mood.includes("sunset") && "노을을 보고 내려오면 어두워요. 손전등을 챙기고, 막차 시간부터 봐요."].filter(Boolean).join(" "); return t ? say(t) : ""; };
 const peakNote = (order) => `<p class="note"><b>나서기 전에 오를 수 있는지 안내나 전화로 확인해요.</b> ${DO_CHECKED}에 비짓제주에서 본 내용이에요. 산불조심기간이나 날씨 때문에 길을 막을 수 있고, 땅 주인이 막는 곳도 있어요.</p>
