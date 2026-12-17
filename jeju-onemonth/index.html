@@ -35,8 +35,8 @@
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100dvh; background: var(--sand); color: var(--ink);
   font: 16px/1.65 "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; word-break: keep-all; -webkit-font-smoothing: antialiased; }
-h1, h2, h3, p, dl, dd, ul { margin: 0; }
-ul { padding: 0; list-style: none; }
+h1, h2, h3, p, dl, dd, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
 b, dd { font-weight: 600; }
 a { color: inherit; }
 button, .btn { font: inherit; cursor: pointer; }
@@ -263,6 +263,21 @@ summary { min-height: 44px; padding: 9px 0; color: var(--sea); font-weight: 600;
 /* 낮의 버스 화면: 밝은 하늘에서는 주황 글자가 흐려서 짙은 청록으로 써요 */
 .last:not(.dusk) .time { color: var(--sea-deep); }
 .last:not(.dusk) .left { color: var(--ink); }
+/* 몇 시에 일어설까요?: 지금 있는 곳과 동네를 고르면 늦어도 일어날 시간을 크게 보여 줘요 */
+.pickers { display: grid; gap: 16px; }
+.pickers label { display: grid; gap: 6px; font-weight: 600; }
+.pickers select { width: 100%; min-height: 54px; padding: 10px 44px 10px 16px; border: 1px solid #a9c4c1; border-radius: 16px; color: var(--ink); font: 600 17px/1.4 "IBM Plex Sans KR", "Malgun Gothic", sans-serif; appearance: none;
+  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%230b7476' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 18px center; }
+#rise { display: grid; gap: 18px; min-width: 0; scroll-margin-top: 110px; }
+.up { --focus: var(--sand); position: relative; overflow: hidden; display: grid; padding: 24px 22px 92px; border-radius: 28px; background: var(--night); color: var(--mist); }
+.up > .scene { position: absolute; inset: 0; }
+.up > .scene .sun { top: 26px; }
+.up > .scene .peak { width: 80%; left: auto; right: -6%; bottom: 4%; translate: none; }
+.up > .scene .far { height: 22%; } .up > .scene .field { height: 12%; } .up > .scene .grass { height: 30px; }
+.up > :not(.scene) { position: relative; }
+.up h2 { color: var(--sand); }
+.up .time { margin-left: -2px; font-size: 80px; line-height: 1.12; letter-spacing: -.03em; color: var(--tangerine); }
+.up .left { font: 700 20px/1.5 var(--display); color: var(--sand); }
 /* 짧은 화면은 아래에 풍경을 깔아 비어 보이지 않게 해요 */
 main > .foot { flex: 1 0 220px; max-height: 420px; margin-top: auto; background: linear-gradient(var(--sand), #d3e6e0 45%, #f7efdc 90%); }
 .foot .sun { display: none; }
@@ -295,7 +310,7 @@ nav a[aria-current] svg { background: var(--sea-light); }
   .btn.main:hover { background: var(--sea-deep); }
   .panel .btn:hover, .night .btn:hover { background: rgb(207 224 221 / .26); }
   .panel .btn.main:hover { background: #fff; }
-  .chip:hover { border-color: var(--sea); }
+  .chip:hover, .pickers select:hover { border-color: var(--sea); }
   .go:hover, .back:hover, .live:hover, .bar a:hover { text-decoration: underline; text-underline-offset: 4px; }
   .card:hover .peak { translate: -50% -8px; }
   .card:hover h2 { color: var(--sea-deep); }
@@ -425,6 +440,10 @@ nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-ser
   .last .head { grid-area: 1 / 2 / 4 / 5; padding-bottom: 60px; }
   .last .sheet { grid-area: 1 / 3 / 4 / 5; align-self: end; justify-self: end; display: grid; width: 380px; margin-bottom: 64px; padding: 28px; border-radius: 28px; }
   .last + .more { padding-top: 28px; }
+  .up { padding: 34px 38px 130px; }
+  .up .time { font-size: 128px; line-height: 1.08; }
+  .up > .scene .sun { top: 34px; right: 8%; }
+  #rise .cols { gap: 32px; }
   .short { --scene: auto; min-height: 400px; }
   .short .head { min-height: 0; }
   .today.short > .scene .peak { right: max(5%, (100% - 1300px) / 2); width: min(46%, 640px); }
@@ -674,6 +693,7 @@ nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-ser
   }
 }
 </script>
+<script type="application/json" id="ways">{"hamdeok>old-jeju":[201,"back","22:20","23:05","22:00"],"hamdeok>nohyeong":[201,"back","22:20","23:05","22:00"],"hamdeok>aewol":[201,"back","20:20","22:12","20:00","21:05",202,"21:30"],"hamdeok>hallim":[201,"back","20:20","22:30","20:00","21:05",202,"21:30"],"hamdeok>sehwa":[201,"out","22:15","22:46","21:55"],"hamdeok>seongsan":[201,"out","22:15","23:02","21:55"],"hamdeok>seogwipo":[201,"out","20:28","22:53","20:13"],"hamdeok>jungmun":[201,"back","18:40","22:23","18:25","19:25",202,"19:50"],"hamdeok>daejeong":[201,"back","18:40","21:50","18:25","19:25",202,"19:50"],"gimnyeong>old-jeju":[201,"back","22:06","23:05","21:46"],"gimnyeong>nohyeong":[201,"back","22:06","23:05","21:46"],"gimnyeong>aewol":[201,"back","20:06","22:12","19:46","21:05",202,"21:30"],"gimnyeong>hallim":[201,"back","20:06","22:30","19:46","21:05",202,"21:30"],"gimnyeong>hamdeok":[201,"back","22:06","22:20","21:46"],"gimnyeong>sehwa":[201,"out","22:29","22:46","22:09"],"gimnyeong>seongsan":[201,"out","22:29","23:02","22:09"],"gimnyeong>seogwipo":[201,"out","20:44","22:53","20:29"],"gimnyeong>jungmun":[201,"back","18:26","22:23","18:11","19:25",202,"19:50"],"gimnyeong>daejeong":[201,"back","18:26","21:50","18:11","19:25",202,"19:50"],"woljeong>old-jeju":[201,"back","21:47","23:05","21:27"],"woljeong>nohyeong":[201,"back","21:47","23:05","21:27"],"woljeong>aewol":[201,"back","19:47","22:12","19:27","21:05",202,"21:30"],"woljeong>hallim":[201,"back","19:47","22:30","19:27","21:05",202,"21:30"],"woljeong>hamdeok":[201,"back","21:47","22:20","21:27"],"woljeong>sehwa":[201,"out","22:29","22:46","22:09"],"woljeong>seongsan":[201,"out","22:29","23:02","22:09"],"woljeong>seogwipo":[201,"out","20:44","22:53","20:29"],"woljeong>jungmun":[201,"back","18:07","22:23","17:52","19:25",202,"19:50"],"woljeong>daejeong":[201,"back","18:07","21:50","17:52","19:25",202,"19:50"],"sehwa>old-jeju":[201,"back","21:47","23:05","21:27"],"sehwa>nohyeong":[201,"back","21:47","23:05","21:27"],"sehwa>aewol":[201,"back","19:47","22:12","19:27","21:05",202,"21:30"],"sehwa>hallim":[201,"back","19:47","22:30","19:27","21:05",202,"21:30"],"sehwa>hamdeok":[201,"back","21:47","22:20","21:27"],"sehwa>seongsan":[201,"out","22:46","23:02","22:28"],"sehwa>seogwipo":[201,"out","21:05","22:53","20:50"],"sehwa>jungmun":[201,"back","18:07","22:23","17:52","19:25",202,"19:50"],"sehwa>daejeong":[201,"back","18:07","21:50","17:52","19:25",202,"19:50"],"ilchulbong>old-jeju":[201,"back","21:25","23:05","21:05"],"ilchulbong>nohyeong":[201,"back","21:25","23:05","21:05"],"ilchulbong>aewol":[201,"back","19:25","22:12","19:05","21:05",202,"21:30"],"ilchulbong>hallim":[201,"back","19:25","22:30","19:05","21:05",202,"21:30"],"ilchulbong>hamdeok":[201,"back","21:25","22:20","21:05"],"ilchulbong>sehwa":[201,"back","21:25","21:47","21:05"],"ilchulbong>seogwipo":[201,"out","21:29","22:53","21:14"],"goseong>old-jeju":[201,"back","21:13","23:05","20:53"],"goseong>nohyeong":[201,"back","21:13","23:05","20:53"],"goseong>aewol":[201,"back","19:13","22:12","18:53","21:05",202,"21:30"],"goseong>hallim":[201,"back","19:13","22:30","18:53","21:05",202,"21:30"],"goseong>hamdeok":[201,"back","21:13","22:20","20:53"],"goseong>sehwa":[201,"back","21:13","21:47","20:53"],"goseong>seogwipo":[201,"out","21:36","22:53","21:21"],"pyoseon>old-jeju":[201,"back","20:49","23:05","20:29"],"pyoseon>nohyeong":[201,"back","20:49","23:05","20:29"],"pyoseon>aewol":[201,"back","18:49","22:12","18:29","21:05",202,"21:30"],"pyoseon>hallim":[201,"back","18:49","22:30","18:29","21:05",202,"21:30"],"pyoseon>hamdeok":[201,"back","20:49","22:20","20:29"],"pyoseon>sehwa":[201,"back","20:49","21:47","20:29"],"pyoseon>seongsan":[201,"back","22:35","22:54","22:20"],"pyoseon>seogwipo":[201,"out","22:03","22:53","21:48"],"namwon>old-jeju":[201,"back","20:27","23:05","20:07"],"namwon>nohyeong":[201,"back","20:27","23:05","20:07"],"namwon>aewol":[201,"back","18:27","22:12","18:07","21:05",202,"21:30"],"namwon>hallim":[201,"back","18:27","22:30","18:07","21:05",202,"21:30"],"namwon>hamdeok":[201,"back","20:27","22:20","20:07"],"namwon>sehwa":[201,"back","20:27","21:47","20:07"],"namwon>seongsan":[201,"back","22:15","22:54","22:00"],"namwon>seogwipo":[201,"out","22:23","22:53","22:08"],"seogwipo>old-jeju":[202,"back","19:49","22:28","19:40"],"seogwipo>nohyeong":[202,"back","19:49","22:28","19:40"],"seogwipo>aewol":[202,"back","19:49","21:47","19:21"],"seogwipo>hallim":[202,"back","19:49","21:28","19:21"],"seogwipo>hamdeok":[201,"back","19:40","22:20","19:20"],"seogwipo>sehwa":[201,"back","19:40","21:47","19:20"],"seogwipo>seongsan":[201,"back","21:35","22:54","21:20"],"seogwipo>jungmun":[202,"back","21:30","21:44","21:05"],"seogwipo>daejeong":[202,"back","21:30","22:15","21:05"],"jungmun>old-jeju":[202,"back","20:03","22:28","19:35"],"jungmun>nohyeong":[202,"back","20:03","22:28","19:35"],"jungmun>aewol":[202,"back","20:03","21:47","19:35"],"jungmun>hallim":[202,"back","20:03","21:28","19:35"],"jungmun>hamdeok":[202,"back","18:08","22:15","17:49","21:06",201,"21:35"],"jungmun>sehwa":[202,"back","18:08","22:46","17:49","21:06",201,"21:35"],"jungmun>seogwipo":[202,"out","22:23","22:36","21:55"],"jungmun>daejeong":[202,"back","21:44","22:15","21:19"],"hwasun>old-jeju":[202,"back","20:19","22:28","19:51"],"hwasun>nohyeong":[202,"back","20:19","22:28","19:51"],"hwasun>aewol":[202,"back","20:19","21:47","19:51"],"hwasun>hallim":[202,"back","20:19","21:28","19:51"],"hwasun>hamdeok":[202,"back","18:28","22:15","18:09","21:06",201,"21:35"],"hwasun>sehwa":[202,"back","18:28","22:46","18:09","21:06",201,"21:35"],"hwasun>seogwipo":[202,"out","22:08","22:36","21:40"],"hwasun>jungmun":[202,"out","22:08","22:23","21:40"],"hwasun>daejeong":[202,"back","22:00","22:15","21:35"],"moseulpo>old-jeju":[202,"back","20:34","22:28","20:09"],"moseulpo>nohyeong":[202,"back","20:34","22:28","20:09"],"moseulpo>aewol":[202,"back","20:34","21:47","20:09"],"moseulpo>hallim":[202,"back","20:34","21:28","20:09"],"moseulpo>hamdeok":[202,"back","18:46","22:15","18:26","21:06",201,"21:35"],"moseulpo>sehwa":[202,"back","18:46","22:46","18:26","21:06",201,"21:35"],"moseulpo>seogwipo":[202,"out","21:50","22:36","21:25"],"moseulpo>jungmun":[202,"out","21:50","22:23","21:25"],"gosan>old-jeju":[202,"back","20:52","22:28","20:27"],"gosan>nohyeong":[202,"back","20:52","22:28","20:27"],"gosan>aewol":[202,"back","20:52","21:47","20:27"],"gosan>hallim":[202,"back","20:52","21:28","20:27"],"gosan>hamdeok":[202,"back","19:04","22:15","18:44","21:06",201,"21:35"],"gosan>sehwa":[202,"back","19:04","22:46","18:44","21:06",201,"21:35"],"gosan>seongsan":[202,"back","19:04","23:02","18:44","21:06",201,"21:35"],"gosan>seogwipo":[202,"out","21:25","22:36","21:00"],"gosan>jungmun":[202,"out","21:25","22:23","21:00"],"gosan>daejeong":[202,"out","21:25","21:50","21:00"],"sinchang>old-jeju":[202,"back","21:06","22:28","20:41"],"sinchang>nohyeong":[202,"back","21:06","22:28","20:41"],"sinchang>aewol":[202,"back","21:06","21:47","20:41"],"sinchang>hallim":[202,"back","21:06","21:28","20:41"],"sinchang>hamdeok":[202,"back","19:19","22:15","18:59","21:06",201,"21:35"],"sinchang>sehwa":[202,"back","19:19","22:46","18:59","21:06",201,"21:35"],"sinchang>seongsan":[202,"back","19:19","23:02","18:59","21:06",201,"21:35"],"sinchang>seogwipo":[202,"out","21:16","22:36","20:51"],"sinchang>jungmun":[202,"out","21:16","22:23","20:51"],"sinchang>daejeong":[202,"out","21:16","21:50","20:51"],"hyeopjae>old-jeju":[202,"back","21:06","22:28","20:41"],"hyeopjae>nohyeong":[202,"back","21:06","22:28","20:41"],"hyeopjae>aewol":[202,"back","21:06","21:47","20:41"],"hyeopjae>hallim":[202,"back","21:06","21:28","20:41"],"hyeopjae>hamdeok":[202,"back","19:19","22:15","18:59","21:06",201,"21:35"],"hyeopjae>sehwa":[202,"back","19:19","22:46","18:59","21:06",201,"21:35"],"hyeopjae>seongsan":[202,"back","19:19","23:02","18:59","21:06",201,"21:35"],"hyeopjae>seogwipo":[202,"out","20:56","22:36","20:31"],"hyeopjae>jungmun":[202,"out","20:56","22:23","20:31"],"hyeopjae>daejeong":[202,"out","20:56","21:50","20:31"],"hallim>old-jeju":[202,"back","21:28","22:28","21:03"],"hallim>nohyeong":[202,"back","21:28","22:28","21:03"],"hallim>aewol":[202,"back","21:28","21:47","21:03"],"hallim>hamdeok":[202,"back","19:41","22:15","19:21","21:06",201,"21:35"],"hallim>sehwa":[202,"back","19:41","22:46","19:21","21:06",201,"21:35"],"hallim>seongsan":[202,"back","19:41","23:02","19:21","21:06",201,"21:35"],"hallim>seogwipo":[202,"out","20:56","22:36","20:31"],"hallim>jungmun":[202,"out","20:56","22:23","20:31"],"hallim>daejeong":[202,"out","20:56","21:50","20:31"],"gwakji>old-jeju":[202,"back","21:28","22:28","21:03"],"gwakji>nohyeong":[202,"back","21:28","22:28","21:03"],"gwakji>aewol":[202,"back","21:28","21:47","21:03"],"gwakji>hallim":[202,"out","22:12","22:30","21:43"],"gwakji>hamdeok":[202,"back","19:41","22:15","19:21","21:06",201,"21:35"],"gwakji>sehwa":[202,"back","19:41","22:46","19:21","21:06",201,"21:35"],"gwakji>seongsan":[202,"back","19:41","23:02","19:21","21:06",201,"21:35"],"gwakji>seogwipo":[202,"out","20:38","22:36","20:13"],"gwakji>jungmun":[202,"out","20:38","22:23","20:13"],"gwakji>daejeong":[202,"out","20:38","21:50","20:13"],"aewol>old-jeju":[202,"back","21:47","22:28","21:22"],"aewol>nohyeong":[202,"back","21:47","22:28","21:22"],"aewol>hallim":[202,"out","22:12","22:30","21:43"],"aewol>hamdeok":[202,"back","20:03","22:15","19:43","21:06",201,"21:35"],"aewol>sehwa":[202,"back","20:03","22:46","19:43","21:06",201,"21:35"],"aewol>seongsan":[202,"back","20:03","23:02","19:43","21:06",201,"21:35"],"aewol>seogwipo":[202,"out","20:38","22:36","20:13"],"aewol>jungmun":[202,"out","20:38","22:23","20:13"],"aewol>daejeong":[202,"out","20:38","21:50","20:13"],"terminal>aewol":[202,"out","21:30","22:12","20:57"],"terminal>hallim":[202,"out","21:30","22:30","20:57"],"terminal>hamdeok":[201,"out","21:35","22:15","21:15"],"terminal>sehwa":[201,"out","21:35","22:46","21:15"],"terminal>seongsan":[201,"out","21:35","23:02","21:15"],"terminal>seogwipo":[202,"out","19:50","22:36","19:45"],"terminal>jungmun":[202,"out","19:50","22:23","19:25"],"terminal>daejeong":[202,"out","19:50","21:50","19:25"]}</script>
 <script>
 const DATA = JSON.parse(document.getElementById("oreums").textContent);
 const OREUMS = DATA.oreums;
@@ -772,10 +792,10 @@ const sceneOf = (o) => scene(o.id, o.bestSeason === "spring" ? "flower" : "");
 
 // ---------- 조각 ----------
 const say = (text) => `<div class="say"><svg viewBox="0 0 40 34" role="img" aria-label="살암이"><path fill="#5c6367" d="M4 20C3 9 11 3 21 3s17 7 16 17-8 12-17 12S5 30 4 20z"/><g fill="#faf6ef"><circle cx="15" cy="17" r="2.2"/><circle cx="26" cy="17" r="2.2"/></g><path fill="none" stroke="#faf6ef" stroke-width="2" stroke-linecap="round" d="M17 23q3.5 3 7 0"/></svg><p>${text}</p></div>`;
-const busNote = (routes) => `<p class="note"><b>타기 전에 <a href="${BUS_SITE}" target="_blank" rel="noopener">제주버스정보시스템</a>에서 확인해요.</b> ${routes.map((r) => `${r}번은 ${ROUTES[r].checked} 시간표`).join(", ")}로 적었어요. 더 늦은 다른 버스가 있을 수 있어요.</p>`;
-const planToday = () => { const p = load("plan"); return p?.day === dayKey() ? findOreum(p.id) : null; };
-const farNote = `<div class="warn"><h2>${STOP} 근처가 아닌가요?</h2><p>이 막차를 타려면 터미널까지 가는 버스부터 확인해야 해요.</p></div>`;
 const go = (href, text) => `<a class="go" href="${href}">${text}<span aria-hidden="true">→</span></a>`;
+const busNote = (routes, dates) => `<p class="note"><b>타기 전에 <a href="${BUS_SITE}" target="_blank" rel="noopener">제주버스정보시스템</a>에서 확인해요.</b> ${(dates || routes.map((r) => [r, "out"])).map(([r, way]) => `${r}번은 ${sheetDate(r, way)} 시간표`).join(", ")}로 적었어요. 더 늦은 다른 버스가 있을 수 있어요.</p>`;
+const planToday = () => { const p = load("plan"); return p?.day === dayKey() ? findOreum(p.id) : null; };
+const farNote = () => `<div class="warn"><h2>${STOP} 근처가 아닌가요?</h2><p>이 막차는 터미널에서 떠나요. 지금 있는 곳을 고르면 그곳에서 떠나는 막차를 알려 줄게요.</p>${go("#/rise", "몇 시에 일어설지 볼래요")}</div>`;
 const facts = (list) => `<dl class="facts">${list.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
 // 풍경 위에 제목, 아래 시트. 웹사이트에서는 시트의 글과 버튼이 풍경 위로 올라가요.
 const today = (art, head, sheet, kind = "") => `<section class="today ${kind}">${art}<div class="head">${head}</div>${sheet}</section>`;
@@ -847,9 +867,9 @@ function home() {
     return { tab: "home", night: true, over: true, dark: true, title: "홈", html: `${today(scene(next.id), `${bar}
       <h1>${evening ? `${town.name} 가는 막차` : `${day} 첫차`}</h1><p class="time">${evening ? bus.last : first}</p>
       ${evening ? `<p class="left">${leftText(state.left)}</p>` : ""}<p>${bus.route}번, ${STOP}에서 타요.<br>${ROUTES[bus.route].checked.replace(/ \d+일$/, "")} 시간표 기준이에요.</p>`,
-      `<div class="panel">${say(evening ? "슬슬 돌아갈 시간이에요. 터미널까지 가는 버스부터 확인해요."
+      `<div class="panel">${say(evening ? "슬슬 돌아갈 시간이에요. 놀러 나왔다면 지금 있는 곳에서 떠나는 막차부터 봐요."
         : state.mode === "gone" ? `오늘 버스는 끝났어요. 내일 첫차는 ${first}이에요.` : `아직 버스가 없는 시간이에요. 첫차는 ${first}이에요.`)}
-      ${busSite("main")}
+      ${evening ? `<a class="btn main" href="#/rise">몇 시에 일어설지 볼래요</a>${busSite("")}` : busSite("main")}
       ${evening && planToday() ? `<a class="btn" href="#/trip/${planToday().id}">${planToday().name.ko} 버스 다시 볼래요</a>` : ""}
       ${go(`#/place/${next.id}`, `${day}은 ${next.name.ko}에 가 볼까요?`)}</div>`, "dusk eve")}
       <div class="more">${busNote([bus.route])}${installBar()}${demoBar}</div>` };
@@ -865,7 +885,7 @@ function home() {
       ${facts([["정상까지", walk(o)], ["가기 좋은 때", months(o)], ["있는 곳", o.location.ko.split(" ").at(-1)]])}
       <div class="pair">${planned ? `<a class="btn main" href="#/trip/${o.id}">버스 다시 볼래요</a><a class="btn" href="#/place/${o.id}">어떤 곳이에요?</a>` : `<a class="btn main" href="#/place/${o.id}">어떤 곳인지 볼래요</a><a class="btn" href="#/places">다른 곳 볼래요</a>`}</div>
       ${go("#/trip", bus ? `집에 오는 막차 ${bus.last}` : `${town.name} 막차는 확인 중`)}</div>`)}
-    <div class="more"><section class="extra"><h2>제주에서만 해 볼 수 있는 것</h2>${go("#/learn", "서핑, 승마, 해녀 물질 배워 볼래요")}${go("#/taste", "감귤, 떡, 전통술 맛볼래요")}</section>${bus ? busNote([bus.route]) : ""}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}${demoBar}</div>` };
+    <div class="more">${go("#/rise", "놀러 나왔어요? 몇 시에 일어설지 볼래요")}<section class="extra"><h2>제주에서만 해 볼 수 있는 것</h2>${go("#/learn", "서핑, 승마, 해녀 물질 배워 볼래요")}${go("#/taste", "감귤, 떡, 전통술 맛볼래요")}</section>${bus ? busNote([bus.route]) : ""}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}${demoBar}</div>` };
 }
 
 // 제주에 오기 전의 홈: 오늘 갈 곳 대신 살아 볼 동네를 크게 보여 줘요.
@@ -1237,18 +1257,86 @@ function lastBus() {
   const title = first ? `${mode === "gone" ? "내일" : "오늘"} 첫차` : living() === false ? "동네로 가는 막차" : "오늘의 막차";
   if (!town) return { tab: "bus", title: "버스", html: `<div class="page"><div class="cols wide"><div class="col"><h1>동네마다 다른 막차예요</h1>
     ${say("제주버스터미널에서 떠나는 시간이에요. 동네를 정하지 않아도 천천히 둘러봐요.")}
-    <div class="web">${go("#/compare", "마음에 둔 동네끼리 비교할래요")}</div></div>
+    <div class="web">${go("#/compare", "마음에 둔 동네끼리 비교할래요")}</div>${go("#/rise", "놀러 간 곳에서 몇 시에 일어설지 볼래요")}</div>
     <div class="col"><ul class="lasts">${[...TOWNS.filter((t) => t.bus), ...TOWNS.filter((t) => !t.bus)].map((t) => `<li><b>${t.name}</b>${t.bus ? `<span class="time">${t.bus.last}</span><span class="small soft">${t.bus.route}번, ${t.bus.arrive}쯤 도착</span>` : `<span class="soft">확인 중</span>`}</li>`).join("")}</ul>
     <div class="phone">${go("#/compare", "마음에 둔 동네끼리 비교할래요")}</div>${busNote([202, 201])}</div></div></div>` };
   if (!bus) return { tab: "bus", title: "버스", html: `<div class="page"><h1>${title}</h1>
-    ${say(`${town.name} 막차는 아직 확인하고 있어요. 제주버스정보시스템에서 볼 수 있어요.`)}${again}${busSite(again ? "" : "main")}</div>${FOOT}` };
+    ${say(`${town.name} 막차는 아직 확인하고 있어요. 제주버스정보시스템에서 볼 수 있어요.`)}${again}${busSite(again ? "" : "main")}${go("#/rise", "놀러 간 곳에서 몇 시에 일어설지 볼래요")}</div>${FOOT}` };
   const dusk = mode !== "day"; // 홈처럼 막차 2시간 전부터 저녁 풍경
   return { tab: "bus", title: "버스", over: true, dark: dusk, html: `${today(scene("abu-oreum"), `
     <h1>${title}</h1><p>${STOP} → ${town.name}</p><p class="time">${first ? ROUTES[bus.route].first : bus.last}</p>
     ${!first && left !== undefined ? `<p class="left">${leftText(left)}</p>` : ""}<p>${bus.route}번${first ? "" : `, 동네에는 ${bus.arrive}쯤 도착해요`}</p>`,
-    `<div class="sheet">${first || living() === false ? "" : farNote}${again}${busSite(again ? "" : "main")}</div>`, `${dusk ? "dusk " : ""}last`)}
+    `<div class="sheet">${first || living() === false ? "" : farNote()}${again}${busSite(again ? "" : "main")}</div>`, `${dusk ? "dusk " : ""}last`)}
     <div class="more">${busNote([bus.route])}</div>` };
 }
+
+// ---------- 6. 몇 시에 일어설까요? ----------
+// 놀러 간 곳에서 집에 오는 막차 (docs/막차표.md). "있는 곳>동네": [노선, 방향, 막차, 동네 도착, 그 앞 버스, 터미널 도착, 갈아탈 노선, 갈아탈 버스]
+// 뒤의 세 칸은 제주버스터미널에서 갈아타는 길에만 있어요. 갈아타는 시간은 20분 넘게 두었어요.
+const WAYS = JSON.parse(document.getElementById("ways").textContent);
+const SPARE = 10; // 정류장에 미리 가 있을 시간 (팀이 정한 값)
+const WALKS = [5, 10, 20, 30];
+// 시간표에 없는 해변은 버스가 먼저 지나는 큰 정류장의 시간을 써요: { back: 터미널 쪽, out: 서귀포 쪽 }
+const SPOTS = {
+  "동쪽": { hamdeok: "함덕", gimnyeong: "김녕", woljeong: "월정리", sehwa: "세화", ilchulbong: "성산일출봉", goseong: "고성리 (성산읍)" },
+  "남쪽": { pyoseon: "표선", namwon: "남원", seogwipo: "서귀포버스터미널", jungmun: "중문" },
+  "서쪽": { hwasun: "화순", moseulpo: "모슬포", gosan: "고산", sinchang: "신창", hyeopjae: "협재·금능해변", hallim: "한림", gwakji: "곽지해변", aewol: "애월" },
+  "제주시내": { terminal: STOP },
+};
+const SPOT = Object.assign({}, ...Object.values(SPOTS));
+const NEAR = { woljeong: { back: "세화", out: "김녕" }, gwakji: { back: "한림", out: "애월" }, hyeopjae: { back: "신창", out: "한림" } };
+const ALREADY = { hamdeok: "hamdeok", sehwa: "sehwa", ilchulbong: "seongsan", goseong: "seongsan", seogwipo: "seogwipo", jungmun: "jungmun", moseulpo: "daejeong", hallim: "hallim", aewol: "aewol", terminal: "old-jeju" };
+const sheetDate = (route, way) => route === 202 && way === "back" ? "2022년 12월 20일" : ROUTES[route].checked;
+const clock = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+// 고른 곳은 그날 하루만 기억해요. 걷는 시간은 계속 기억해요.
+const outing = () => {
+  const v = load("outing"), today = v?.day === dayKey() ? v : {};
+  const to = TOWNS.some((t) => t.id === today.to) ? today.to : myTown()?.id || "";
+  return { from: today.from === "other" || Object.hasOwn(SPOT, today.from ?? "") ? today.from : "", to, walk: WALKS.includes(load("walk")) ? load("walk") : 10 };
+};
+function riseResult() {
+  const { from, to, walk } = outing(), town = TOWNS.find((t) => t.id === to);
+  const box = (html) => `<section class="first">${html}</section>`;
+  if (!from || !town) return say(`${!from && !town ? "지금 있는 곳과 돌아갈 동네를" : from ? "돌아갈 동네를" : "지금 있는 곳을"} 골라 주세요. 몇 시에 일어나면 되는지 알려 줄게요.`);
+  if (ALREADY[from] === to) return say(`${town.name}에 이미 와 있어요. 버스 걱정 없이 천천히 있어요.`);
+  const way = WAYS[`${from}>${to}`];
+  if (!way) return box(`<h2>이 길은 아직 확인 중이에요</h2><p>${from === "other" ? "고른 곳에서" : `${SPOT[from]}에서`} ${town.name}까지 돌아오는 버스를 아직 몰라요. 짐작해서 적지 않을게요. 나서기 전에 꼭 찾아봐요.</p>${busSite("main")}`);
+  const [route, dir, last, arrive, before, change, route2, last2] = way;
+  const off = walk + SPARE, up = mins(last) - off, near = NEAR[from]?.[dir], city = town.area === "city", old = route === 202 && dir === "back";
+  const now = seoul().getHours() * 60 + seoul().getMinutes(), live = living() !== false && now >= 240;
+  const gone = live && now > mins(last), late = live && !gone && now > mins(last) - walk, soon = live && !gone && !late && now >= up;
+  const left = up - now, h = Math.floor(left / 60), m = left % 60;
+  const word = gone ? "오늘 막차는 떠났어요." : late ? "걸어가면 막차를 놓칠 수 있어요." : soon ? "이제 천천히 일어나요." : live ? `아직 ${[h && `${h}시간`, m && `${m}분`].filter(Boolean).join(" ")} 더 있어도 돼요.` : "";
+  const dates = [[route, dir], ...(route2 ? [[route2, "out"]] : [])];
+  return `<section class="up dusk">${scene("abu-oreum")}<h2>${gone ? "내일은 늦어도 이때 일어나요" : "늦어도 이때는 일어나요"}</h2><p class="time">${clock(up)}</p>${word ? `<p class="left">${word}</p>` : ""}<p>${city ? STOP : town.name}까지 가는 막차는 <b>${last}</b>이에요.${old ? "<br>2022년 시간표라 타기 전에 꼭 다시 확인해요." : ""}</p></section>
+    ${gone || late ? `<div class="warn"><h2>${gone ? "다른 버스나 택시를 찾아봐요" : "더 가까운 정류장이나 택시를 찾아봐요"}</h2><p>201번과 202번만 본 시간이라, 더 늦은 다른 버스가 있을 수 있어요.</p></div>${busSite("main")}` : ""}
+    <div class="cols"><div class="col"><h2>집까지 이렇게 가요</h2><ol class="legs">
+      <li><b>${clock(up)} 일어나기</b><span class="soft">정류장까지 ${walk}분 걷고, ${SPARE}분 먼저 도착해요.</span></li>
+      <li><b>${last} ${route}번 타기</b><span class="soft">${near ? `바로 앞 큰 정류장인 ${near}에서 떠나는 시간이에요. ${SPOT[from]}에는 조금 뒤에 와요.` : `${SPOT[from]}에서 떠나는 시간이에요.`} ${dir === "back" ? STOP : "서귀포"} 쪽으로 가는 버스를 타요.</span></li>
+      ${change ? `<li><b>${change} ${STOP}에서 갈아타기</b><span class="soft">${last2}에 떠나는 ${route2}번을 타요.${town.bus?.last === last2 ? " 이 동네로 가는 막차예요." : ""}</span></li>` : ""}
+      <li><b>${arrive}쯤 ${city ? STOP : town.name} 도착</b>${city ? `<span class="soft">터미널에서 집까지 가는 버스는 아직 확인 중이에요. 늦은 시간이라 먼저 찾아봐요.</span>` : ""}</li></ol></div>
+    <div class="col">${say(`${before} 버스를 타면 한 번 놓쳐도 막차가 남아 있어요. 그러려면 ${clock(mins(before) - off)}에 일어나요.`)}
+      ${busNote([], dates)}${gone || late ? "" : busSite("")}</div></div>`;
+}
+function rise() {
+  const { from, to, walk } = outing();
+  const option = (id, name, on) => `<option value="${id}"${id === on ? " selected" : ""}>${name}</option>`;
+  return { tab: "bus", title: "몇 시에 일어설까요?", html: `<div class="page"><div class="cols wide"><div class="col">${back}<h1>몇 시에 일어설까요?</h1>
+    <p>놀러 나온 곳에서 집에 오는 막차를 보고, 늦어도 일어날 시간을 알려 줘요.</p>
+    <div class="pickers">
+      <label>지금 있는 곳<select data-pick="from">${option("", "골라 주세요", from)}${Object.entries(SPOTS).map(([area, list]) => `<optgroup label="${area}">${Object.entries(list).map(([id, name]) => option(id, name, from)).join("")}</optgroup>`).join("")}${option("other", "여기 없는 곳이에요 (오름 등)", from)}</select></label>
+      <label>돌아갈 동네<select data-pick="to">${option("", "골라 주세요", to)}${TOWNS.map((t) => option(t.id, t.name, to)).join("")}</select></label>
+      <div class="stack" role="group" aria-label="정류장까지 걷는 시간"><b>정류장까지 걷는 시간</b><div class="chips">${WALKS.map((w) => `<button class="chip" data-act="walk" data-id="${w}" aria-pressed="${w === walk}">${w}분</button>`).join("")}</div></div>
+    </div></div>
+    <div id="rise" role="status">${riseResult()}</div></div></div>` };
+}
+// 고르는 칸은 그대로 두고 결과만 새로 그려요. 열어 둔 목록이 닫히지 않아요.
+function riseAgain() {
+  const box = document.getElementById("rise"), html = riseResult();
+  if (box && box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
+  shown = "";
+}
+const onRise = () => /^#\/?rise/.test(location.hash);
 
 // 짧은 화면 아래에 까는 풍경
 const FOOT = scene("yongnuni-oreum", "foot");
@@ -1260,7 +1348,7 @@ addEventListener("scroll", () => menu.classList.toggle("moved", scrollY > 20), {
 // 화면을 옮길 때만 풍경이 한 번 움직여요. 1분마다 시간이 바뀔 때는 움직이지 않아요.
 let enterTimer;
 const enter = () => { view.classList.add("enter"); clearTimeout(enterTimer); enterTimer = setTimeout(() => view.classList.remove("enter"), 1100); };
-const SCREENS = { "": home, about: intro, my, compare, places, learn: doList("learn"), taste: doList("taste"), do: doOne, place, trip };
+const SCREENS = { "": home, about: intro, my, compare, places, learn: doList("learn"), taste: doList("taste"), do: doOne, place, trip, rise };
 let shown = "", moved = false;
 const toTop = () => { view.scrollTop = 0; scrollTo(0, 0); }; // 모바일 앱은 안쪽이, 웹사이트는 페이지가 움직여요
 // 새로 그려도 키보드로 고른 곳을 잃지 않게 기억해요.
@@ -1325,11 +1413,23 @@ const ACTS = {
     else location.replace("#/trip/" + oreumId);
   },
   living(id) { save("living", id === "yes"); demo = ""; render(); if (!/^#\/compare/.test(location.hash)) toTop(); },
+  walk(id) {
+    save("walk", Number(id));
+    view.querySelectorAll('[data-act="walk"]').forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === id));
+    riseAgain();
+  },
   plan(id, plus) { save("living", true); save("plan", { id, day: dayKey(Number(plus)) }); location.hash = "#/"; },
 };
 view.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]");
   if (b) ACTS[b.dataset.act](b.dataset.id, b.dataset.plus);
+});
+view.addEventListener("change", (e) => {
+  const key = e.target.dataset.pick;
+  if (!key) return;
+  const { from, to } = outing();
+  save("outing", { from, to, [key]: e.target.value, day: dayKey() });
+  riseAgain();
 });
 // 인터넷이 끊겼을 때 버스 사이트를 누르면 오류 페이지 대신 알려 줘요.
 const toast = document.getElementById("toast");
@@ -1342,7 +1442,7 @@ view.addEventListener("click", (e) => {
   toastTimer = setTimeout(() => { toast.textContent = ""; }, 6000);
 });
 document.documentElement.classList.toggle("site", !installed()); // 설치한 앱만 메뉴를 아래에 둬요
-setInterval(() => { if (!/^#\/compare/.test(location.hash)) render(); }, 15000);
+setInterval(() => { if (onRise()) riseAgain(); else if (!/^#\/compare/.test(location.hash)) render(); }, 15000);
 enter();
 render();
 
