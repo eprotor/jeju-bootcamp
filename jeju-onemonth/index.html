@@ -62,7 +62,7 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .night .soft { color: var(--mist); }
 .small { font-size: 14.5px; }
 .note { font-size: 16px; color: var(--ink); } /* 막차와 월세를 믿기 전에 꼭 읽어야 하는 안내 */
-.night .note { color: var(--sand); }
+.night .note, .night .more .go { color: var(--sand); }
 .name { font: 700 40px/1.25 var(--display); letter-spacing: -.02em; }
 .kick { font-family: inherit; font-size: 16px; font-weight: 600; line-height: 1.6; letter-spacing: 0; color: var(--sea-deep); }
 .back, .go { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--sea-deep); font-weight: 600; text-align: left; text-decoration: none; }
@@ -91,6 +91,12 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .scene.village .field { height: 30%; }
 .scene.village .peak { bottom: 13%; }
 .today > .scene.village .grass { bottom: 30px; } /* 시트에 가려지지 않게 */
+
+/* 오름 그림: 풍경 자리를 그림으로 채워요 */
+.scene:has(> img) { background: linear-gradient(#cfdedb, #f6f1e4 60%); }
+.scene:has(> img) > :not(img, small) { display: none; }
+.scene > img { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+.scene > small { right: 14px; bottom: 44px; padding: 2px 10px; border-radius: 99px; background: rgb(250 246 239 / .88); color: var(--ink); font-size: 13px; line-height: 1.6; }
 
 /* ---------- 큰 화면 하나: 풍경 위에 제목, 그 아래 시트 ---------- */
 .today { position: relative; display: flex; flex-direction: column; background: #d3e6e0; }
@@ -254,6 +260,11 @@ summary { min-height: 44px; padding: 9px 0; color: var(--sea); font-weight: 600;
 .card { display: grid; gap: 4px; align-content: start; border-radius: 24px; text-decoration: none; }
 .card .pic { position: relative; height: 190px; margin-bottom: 8px; border-radius: 24px; overflow: hidden; isolation: isolate; background: #d3e6e0; }
 .card .scene { height: 100%; }
+.card .scene > img { object-position: 50% 62%; transition: scale .5s var(--ease); }
+.card .scene > small, .short .scene > small { right: 10px; bottom: 10px; }
+@media (min-width: 600px) and (max-width: 899px) {
+  .today > .scene > img { left: auto; right: 0; width: 60%; object-position: 50% 70%; mask-image: linear-gradient(90deg, transparent, #000 40%); }
+}
 .card .scene .sun { width: 36px; right: 14%; }
 .card .scene .peak { width: 96%; transition: translate .5s var(--ease); }
 .card h2 { position: absolute; left: 18px; top: 14px; font-size: 26px; }
@@ -375,6 +386,7 @@ nav a[aria-current] svg { background: var(--sea-light); }
   .opts button:hover, .chip:hover, .pickers select:hover, .money input:hover { border-color: var(--sea); }
   .go:hover, .back:hover, .live:hover, .bar a:hover { text-decoration: underline; text-underline-offset: 4px; }
   .card:hover .peak { translate: -50% -8px; }
+  .card:hover .scene > img { scale: 1.03; }
   .card:hover h2 { color: var(--sea-deep); }
 }
 
@@ -470,6 +482,9 @@ nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-ser
   .scene .sun { width: 110px; right: 26%; top: 20%; }
   .dusk .scene .sun { width: 52px; right: 17%; top: 140px; box-shadow: inset -15px -8px 0 0 #e8dcc0; }
   .today > .scene .peak, .foot .peak { left: auto; right: max(-24px, (100% - 1500px) / 2); width: min(64%, 1000px); translate: none; }
+  .today > .scene > img { left: auto; right: 0; width: min(66%, 1100px); object-position: 50% 78%; mask-image: linear-gradient(90deg, transparent, #000 42%); }
+  .today.short > .scene > img { object-position: 50% 72%; }
+  .today > .scene > small { right: var(--side); bottom: 18px; }
   .scene .houses { left: auto; right: 20%; width: 300px; bottom: 60px; translate: none; }
   .scene.village .field { height: 22%; }
   .scene.village .peak { bottom: 7%; }
@@ -864,7 +879,8 @@ function scene(id, kind = "") {
     <svg class="peak" viewBox="0 40 320 110"><defs><linearGradient id="slope-${id}" x1="0" y1="50" x2="0" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><path fill="url(#slope-${id})" d="${RIDGES[id] || RIDGES["saebyeol-oreum"]}"/></svg>
     <svg class="field" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 40Q30 0 60 32T100 22V100H0z"/></svg>${kind === "village" ? HOUSES : ""}<i class="grass"></i></div>`;
 }
-const sceneOf = (o) => scene(o.id, o.bestSeason === "spring" ? "flower" : "");
+// 오름이 정해진 화면에는 Gemini로 그린 그림을 써요. 그림을 못 받으면 그림과 안내를 지우고 위의 풍경을 보여 줘요.
+const sceneOf = (o, lazy = "") => scene(o.id, o.bestSeason === "spring" ? "flower" : "").replace(/<\/div>$/, `<img src="images/oreum/${o.id}.webp" width="502" height="502" alt="" ${lazy} decoding="async" onerror="this.nextSibling.remove();this.remove()"><small>상상해서 그린 그림이에요.</small></div>`);
 
 // ---------- 조각 ----------
 const say = (text) => `<div class="say"><svg viewBox="0 0 40 34" role="img" aria-label="살암이"><path fill="#5c6367" d="M4 20C3 9 11 3 21 3s17 7 16 17-8 12-17 12S5 30 4 20z"/><g fill="#faf6ef"><circle cx="15" cy="17" r="2.2"/><circle cx="26" cy="17" r="2.2"/></g><path fill="none" stroke="#faf6ef" stroke-width="2" stroke-linecap="round" d="M17 23q3.5 3 7 0"/></svg><p>${text}</p></div>`;
@@ -908,7 +924,7 @@ function installBar() {
 // ---------- 소개: 처음 온 사람의 홈. 동네를 정한 뒤에는 홈 아래 링크로 다시 볼 수 있어요 ----------
 function intro() {
   const o = oreumOf(), show = ["aewol", "hamdeok", "seogwipo"].map((id) => TOWNS.find((t) => t.id === id)), town = show[1];
-  const link = (o) => `<a class="card" href="#/place/${o.id}"><div class="pic">${sceneOf(o)}<h2>${o.name.ko}</h2></div><p class="meta">${o.location.ko.split(" ").at(-1)} · 정상까지 ${walk(o)}</p><p>${o.story.ko}</p></a>`;
+  const link = (o) => `<a class="card" href="#/place/${o.id}"><div class="pic">${sceneOf(o, 'loading="lazy"')}<h2>${o.name.ko}</h2></div><p class="meta">${o.location.ko.split(" ").at(-1)} · 정상까지 ${walk(o)}</p><p>${o.story.ko}</p></a>`;
   return { tab: "home", title: "차 없는 제주 한 달", over: true, html: `${today(scene("saebyeol-oreum"), `
     <p class="kick">제주 한 달 살기 도우미</p><h1>돌아올 버스부터 알고 나가는,<br>차 없는 제주 한 달</h1>`,
     `<div class="sheet"><p class="story">차 없이 제주에서 한 달을 살아 볼 사람을 위한 곳이에요. 나에게 맞는 동네를 찾고, 집에 오는 막차와 월세를 비교해요.</p>
@@ -1165,7 +1181,7 @@ function places(areaParam) {
     ${areaChips(area, "places")}
     ${list.length ? say("순위는 없어요. 이름에 담긴 이야기를 읽고 마음 가는 곳을 골라요.") : say("이쪽은 아직 추천을 모으고 있어요. 옆 동네부터 가 볼까요?")}
     <div class="stack">${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${go("#/ask/1", "비가 오거나 바람이 세요? 갈 만한 곳 볼래요")}</div>
-    ${list.length ? `<div class="cards">${list.map((o) => `<a class="card" href="#/place/${o.id}"><div class="pic">${sceneOf(o)}<h2>${o.name.ko}</h2></div>
+    ${list.length ? `<div class="cards">${list.map((o) => `<a class="card" href="#/place/${o.id}"><div class="pic">${sceneOf(o, 'loading="lazy"')}<h2>${o.name.ko}</h2></div>
       <p class="meta">${o.location.ko.split(" ").at(-1)} · 정상까지 ${walk(o)}</p><p>${o.story.ko}</p></a>`).join("")}</div>` : ""}
     ${area === "all" ? "" : `<button class="btn ${list.length ? "" : "main"}" data-act="area" data-id="all" data-plus="places">다른 동네도 볼래요</button>`}</div>${list.length ? "" : FOOT}` };
 }
