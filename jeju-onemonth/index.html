@@ -1641,7 +1641,8 @@ const PEAK = {
   who: { alone: "혼자", couple: "커플", family: "가족", friends: "친구" },
   mood: { sunrise: "일출", sunset: "노을", grass: "억새", forest: "숲길", sea: "바다 전망", crater: "분화구" },
 };
-const PEAK_CHECK = { walkMinutes: "걷는 시간", price: "요금", good: "소개", but: "아쉬운 점", "oreum.rainOk": "비 오는 날" };
+const PEAK_CHECK = { walkMinutes: "걷는 시간", price: "요금", good: "소개", but: "아쉬운 점", "oreum.moods": "분위기", "oreum.rainOk": "비 오는 날", address: "주소" };
+const TOUR_CALL = "064-740-6000"; // 오름 번호가 아니라 제주관광정보센터예요.
 const BUS_LATER = "돌아오는 버스 시간은 확인 중이에요.";
 let peakFrom = 0, peakHtml = "";
 const onPeaks = () => /^#\/?oreum/.test(location.hash);
@@ -1659,7 +1660,7 @@ function peakCard(x) {
   const h = x.hours, time = h && (h.close ? `${h.open}~${h.close}${h.lastEntry ? ` (${h.lastEntry}까지 들어가요)` : ""}. ${h.note}` : `${h.open}~${h.lastEntry}에 출발해요. ${h.note}`);
   const price = x.price.adult === null ? "" : `${x.price.adult ? `어른 ${coin(x.price.adult)}${x.price.child ? `, 어린이 ${coin(x.price.child)}` : ""}` : "무료"}${x.price.note ? `. ${x.price.note}` : ""}`;
   const has = Object.keys(HAS).filter((k) => x.needs[k]).map((k) => HAS[k]).join(", ");
-  const later = [!time && "여는 시간", !x.closed && "쉬는 날", !price && "요금", !x.needs.toilet && "화장실", !x.needs.parking && "주차장", "버스 시간"].filter(Boolean).join(", ");
+  const later = [!time && "여는 시간", !x.closed && "쉬는 날", !price && "요금", x.needs.toilet === null && "화장실", x.needs.parking === null && "주차장", "버스 시간"].filter(Boolean).join(", ");
   const rows = [["분위기", o.moods.join(", ")], ["비 오는 날", `${o.rainOk ? "" : "권하지 않아요. "}${o.rainWhy}`], ["시간", time], ["쉬는 날", x.closed && offDays(x.closed)], ["요금", price], ["있는 것", has], ["확인 중", later]];
   const but = x.but === BUS_LATER ? "" : x.but.replace(`. ${BUS_LATER}`, ".");
   const story = OREUMS.some((y) => y.id === x.id);
@@ -1667,7 +1668,7 @@ function peakCard(x) {
     <p class="cost">${o.timeOf} ${walk(x)}${mark("걷는 시간")}</p>${x.closed && closedOn(x, 0) ? "<p><b>오늘은 쉬는 날이에요.</b></p>" : ""}
     <p>${o.intro} ${x.good}</p>${but ? `<p><b>아쉬운 점</b> ${but}${mark("아쉬운 점")}</p>` : ""}
     <dl class="table">${rows.filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}${mark(k)}</dd></div>`).join("")}</dl>${whyBox(doubt)}
-    <div class="links">${story ? `<a href="#/place/${x.id}" aria-label="${x.name} 이름 이야기 볼래요">이름 이야기 볼래요</a>` : ""}${x.phone ? `<a href="tel:${x.phone}" aria-label="${x.name}에 전화하기">${x.phone}</a>` : ""}<a href="${x.source}" target="_blank" rel="noopener" aria-label="${x.name} 안내 볼래요 (새 창)">안내 볼래요 ↗</a></div></li>`;
+    <div class="links">${story ? `<a href="#/place/${x.id}" aria-label="${x.name} 이름 이야기 볼래요">이름 이야기 볼래요</a>` : ""}${x.phone ? `<a href="tel:${x.phone}" aria-label="${x.phone === TOUR_CALL ? "제주관광정보센터" : x.name}에 전화하기">${x.phone === TOUR_CALL ? "제주관광정보센터 " : ""}${x.phone}</a>` : ""}<a href="${x.source}" target="_blank" rel="noopener" aria-label="${x.name} 안내 볼래요 (새 창)">안내 볼래요 ↗</a></div></li>`;
 }
 function peakResult() {
   if (roomsFail) return loadFail();
@@ -1683,7 +1684,7 @@ function peakResult() {
     ${now.length ? `<ul class="spots rooms">${now.map(peakCard).join("")}</ul>` : ""}
     ${list.length > 3 ? `<button class="btn" data-act="peakMore" data-id="${from + 3 < list.length ? from + 3 : 0}">${from + 3 < list.length ? `다른 오름도 볼래요 (${list.length - from - 3}곳 더)` : "처음 본 오름으로 돌아갈래요"}</button>` : ""}
     ${ways.length ? `<div class="stack"><b>조건을 바꾸면 더 볼 수 있어요</b><div class="chips">${ways.map(([id, text, n]) => `<button class="chip" data-act="peak" data-id="${id}">${text} ${n}곳</button>`).join("")}</div></div>` : ""}
-    ${now.length ? `<p class="note"><b>나서기 전에 오를 수 있는지 안내나 전화로 확인해요.</b> ${DO_CHECKED}에 비짓제주에서 본 내용이에요. 산불조심기간이나 날씨 때문에 길을 막을 수 있어요.</p>
+    ${now.length ? `<p class="note"><b>나서기 전에 오를 수 있는지 안내나 전화로 확인해요.</b> ${DO_CHECKED}에 비짓제주에서 본 내용이에요. 산불조심기간이나 날씨 때문에 길을 막을 수 있고, 땅 주인이 막는 곳도 있어요.</p>
     <p class="small soft">순서는 순위가 아니에요. 내 동네 쪽부터 보여 줘요. 난이도, 어울리는 동행, 분위기, 비 오는 날은 안내를 보고 살암시민이 정했어요. 광고비를 받지 않았어요.</p>` : ""}
     ${onlyCar() ? "" : go("#/trip", "집에 오는 막차 먼저 볼래요")}`;
 }
