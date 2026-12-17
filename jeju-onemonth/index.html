@@ -135,6 +135,9 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .pair.one { grid-template-columns: 1fr; }
 .links { display: flex; flex-wrap: wrap; gap: 0 24px; }
 .pick-title { font-size: 18px; font-weight: 600; }
+.peak-pic { margin: -6px -8px 8px; }
+.peak-pic img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 75%; border-radius: 18px; background: var(--mist); }
+.peak-pic figcaption { margin: 4px 8px 0; font-size: 14.5px; color: var(--soft); }
 .course { margin: 0 0 12px; padding: 0; list-style: none; }
 .spots .course li { display: block; position: relative; padding: 0 0 10px 18px; border-radius: 0; background: none; border-left: 2px solid var(--sea-light); margin-left: 6px; }
 .spots .course li::before { content: ""; position: absolute; left: -6px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--sea); }
@@ -581,6 +584,13 @@ nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-ser
   @keyframes grow { from { width: 0; } }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (min-width: 1200px) {
+  /* 추천 카드: 넓은 화면에서는 그림을 왼쪽, 글을 오른쪽에 둬요 */
+  .picks > li:has(> .peak-pic) { grid-template-columns: 260px minmax(0, 1fr); column-gap: 24px; }
+  .picks > li:has(> .peak-pic) > * { grid-column: 2; }
+  .picks > li > .peak-pic { grid-column: 1; grid-row: 1 / span 8; margin: 0 0 10px; }
+  .peak-pic img { aspect-ratio: 1; }
+}
 </style>
 </head>
 <body>
@@ -1822,6 +1832,7 @@ function pickResult() {
   const list = byAi ? ai.picks.map((p) => ({ x: p.x, ai: true, title: esc(p.title), why: esc(p.reason), tip: esc(p.tip), steps: [["출발", p.start], ["오름", p.oreum], ["근처 들를 곳", p.near]].filter(([, v]) => v).map(([k, v]) => [k, esc(v)]), miss: peakScore(p.x, q).miss })) : picks(q);
   return `<h2 id="peaks-top" tabindex="-1">${byAi ? "AI가 고른 오름 3곳이에요" : "고른 답과 잘 맞는 오름 3곳이에요"}</h2>${peakDark(q)}
     <ul class="spots rooms picks">${list.map((p) => peakCard(p.x, p)).join("")}</ul>${shareBox()}${aiBox(q)}
+    <p class="small soft">오름 그림은 Gemini로 만들었어요. 실제 모습과 다를 수 있어요.</p>
     ${peakNote(byAi ? "세 곳은 AI가 골랐어요. 순서는 순위가 아니에요." : "고른 답과 많이 맞는 곳부터 보여 줘요. 똑같이 맞으면 내 동네 쪽과 어렵지 않은 곳을 먼저 보여 주고, 나머지는 날마다 돌아가며 보여 줘요.")}`;
 }
 const onFound = () => /^#\/?oreum\/found/.test(location.hash);
@@ -1841,7 +1852,9 @@ function peakCard(x, p) {
   // 추천 카드에서는 글을 읽고 바로 할 수 있는 일을 이어 줘요. 주소와 전화는 살암시민 자료에서만 가져와요.
   const book = p && x.phone && /예약/.test(`${x.hours?.note || ""}${x.but}`);
   const next = !p ? "" : `<div class="next"><b>다음에 할 일</b><div class="links">${book ? `<a href="tel:${x.phone}" aria-label="${x.name} 예약을 전화로 물어보기 ${x.phone}">예약을 전화로 물어볼래요</a>` : ""}<a href="${x.source}" target="_blank" rel="noopener" aria-label="${x.name} 여는 시간과 가는 길 안내 볼래요 (새 창)">여는 시간과 가는 길 안내 볼래요 ↗</a>${onlyCar() ? "" : `<a href="#/rise" aria-label="${x.name}에서 집에 오는 막차에 맞춰 몇 시에 일어설지 볼래요">막차에 맞춰 몇 시에 일어설지 볼래요</a>`}</div></div>`;
-  return `<li><h3>${x.name}</h3><p class="meta">${x.region.replace(/^(제주시|서귀포시) /, "")} · ${o.level}${x.area === myTown()?.area ? " · 내 동네 쪽" : ""}</p>
+  // 추천 카드에만 그림을 넣어요. 그림을 못 받으면 그림 자리를 없애고 글만 보여 줘요.
+  const pic = p ? `<figure class="peak-pic"><img src="images/oreum/${x.id}.webp" width="502" height="502" loading="lazy" decoding="async" alt="${x.name} 그림" onerror="this.parentNode.remove()"><figcaption>상상해서 그린 그림이에요.</figcaption></figure>` : "";
+  return `<li>${pic}<h3>${x.name}</h3><p class="meta">${x.region.replace(/^(제주시|서귀포시) /, "")} · ${o.level}${x.area === myTown()?.area ? " · 내 동네 쪽" : ""}</p>
     <p class="cost">${o.timeOf} ${walk(x)}${mark("걷는 시간")}</p>${x.closed && closedOn(x, 0) ? "<p><b>오늘은 쉬는 날이에요.</b></p>" : ""}
     ${p ? `${p.title ? `<p class="pick-title">${p.title}</p>` : ""}<p class="why"><b>${p.ai ? "AI가 추천한 까닭" : "왜 추천했어요?"}</b><br>${p.why}</p>${p.tip ? `<p><b>꿀팁</b> ${p.tip}</p>` : ""}${p.steps ? `<p><b>이렇게 다녀와요</b></p><ol class="course">${p.steps.map(([k, v]) => `<li><b>${k}</b> ${v}</li>`).join("")}</ol>` : ""}${p.miss.length ? `<p><b>맞지 않는 점</b> ${p.miss.join(". ")}.</p>` : ""}${next}` : ""}<p>${p ? o.intro : `${o.intro} ${x.good}`}</p>${but ? `<p><b>아쉬운 점</b> ${but}${mark("아쉬운 점")}</p>` : ""}
     ${p ? `<details><summary aria-label="${x.name} 자세히 볼래요">자세히 볼래요</summary><p>${x.good}</p>` : ""}<dl class="table">${rows.filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}${mark(k)}</dd></div>`).join("")}</dl>${whyBox(doubt)}${p ? "</details>" : ""}
