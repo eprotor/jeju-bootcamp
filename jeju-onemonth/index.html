@@ -876,7 +876,7 @@ function intro() {
       <p>주황 점이 터미널에서 집에 오는 막차예요. 집 종류별 월세도 같이 비교할 수 있어요.</p>${go("#/compare", "동네 골라서 비교할래요")}</div>
       <div class="evening">${HOURS}<ul>${show.map((t) => `<li class="town">${night(t)}</li>`).join("")}</ul></div></section>
     <section class="moment flip"><div class="col"><p class="when">제주에서 맞은 아침에</p><h2>오늘 갈 곳을 하나만 권해요</h2>
-      <p>별점도 순위도 없어요. 이름에 담긴 이야기를 읽고 마음이 가면 나서요.</p>${go("#/oreum", "동행과 분위기로 오름 찾아볼래요")}${go("#/ask/1", "비가 오거나 바람이 센 날 갈 곳 찾아볼래요")}${go("#/learn", "제주에서 배울 수 있는 것도 볼래요")}</div>${link(o)}</section>
+      <p>별점도 순위도 없어요. 이름에 담긴 이야기를 읽고 마음이 가면 나서요.</p>${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${go("#/ask/1", "비가 오거나 바람이 센 날 갈 곳 찾아볼래요")}${go("#/learn", "제주에서 배울 수 있는 것도 볼래요")}</div>${link(o)}</section>
     <section class="closing dusk night">${scene("abu-oreum")}<p class="when">해가 진 뒤에</p><h2>집에 가는 막차를 크게 보여 줘요</h2>
       <div><p>${town.name} 가는 막차</p><p class="time">${town.bus.last}</p><p>${town.bus.route}번, ${STOP}에서 타요</p></div></section>
     <section class="about"><h2>믿고 볼 수 있게 이렇게 적어요</h2>
@@ -907,7 +907,7 @@ function home() {
       ${evening ? `<a class="btn main" href="#/rise">몇 시에 일어설지 볼래요</a>${busSite("")}` : busSite("main")}
       ${evening && planToday() ? `<a class="btn" href="#/trip/${planToday().id}">${planToday().name.ko} 버스 다시 볼래요</a>` : ""}
       ${go(`#/place/${next.id}`, `${day}은 ${next.name.ko}에 가 볼까요?`)}</div>`, "dusk eve")}
-      <div class="more">${busNote([bus.route])}${installBar()}${demoBar}</div>` };
+      <div class="more">${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${busNote([bus.route])}${installBar()}${demoBar}</div>` };
   }
 
   const o = oreumOf(), planned = !!planToday();
@@ -920,7 +920,7 @@ function home() {
       ${facts([["정상까지", walk(o)], ["가기 좋은 때", months(o)], ["있는 곳", o.location.ko.split(" ").at(-1)]])}
       <div class="pair">${planned ? `<a class="btn main" href="#/trip/${o.id}">버스 다시 볼래요</a><a class="btn" href="#/place/${o.id}">어떤 곳이에요?</a>` : `<a class="btn main" href="#/place/${o.id}">어떤 곳인지 볼래요</a><a class="btn" href="#/places">다른 곳 볼래요</a>`}</div>
       ${go("#/trip", bus ? `집에 오는 막차 ${bus.last}` : `${town.name} 막차는 확인 중`)}</div>`)}
-    <div class="more">${go("#/oreum", "누구와 가요? 나에게 맞는 오름 찾아볼래요")}${go("#/rise", "놀러 나왔어요? 몇 시에 일어설지 볼래요")}${go("#/ask/1", "비가 오거나 바람이 세요? 갈 만한 곳 볼래요")}<section class="extra"><h2>제주에서만 해 볼 수 있는 것</h2>${go("#/learn", "서핑, 승마, 해녀 물질 배워 볼래요")}${go("#/taste", "감귤, 떡, 전통술 맛볼래요")}</section>${bus ? busNote([bus.route]) : ""}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}${demoBar}</div>` };
+    <div class="more">${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${go("#/rise", "놀러 나왔어요? 몇 시에 일어설지 볼래요")}${go("#/ask/1", "비가 오거나 바람이 세요? 갈 만한 곳 볼래요")}<section class="extra"><h2>제주에서만 해 볼 수 있는 것</h2>${go("#/learn", "서핑, 승마, 해녀 물질 배워 볼래요")}${go("#/taste", "감귤, 떡, 전통술 맛볼래요")}</section>${bus ? busNote([bus.route]) : ""}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}${demoBar}</div>` };
 }
 
 // 제주에 오기 전의 홈: 오늘 갈 곳 대신 살아 볼 동네를 크게 보여 줘요.
@@ -929,7 +929,7 @@ const homeBefore = (town, bar) => `${today(scene("abu-oreum", "village"), `${bar
     `<div class="sheet">${say("천천히 골라도 괜찮아요. 다른 동네의 막차도 나란히 놓고 봐요.")}
       <p class="story">${town.bus ? `${STOP}에서 오는 막차는 <b>${town.bus.last}</b>이에요. 동네에는 ${town.bus.arrive}쯤 도착해요.` : "이 동네 막차는 아직 확인하고 있어요."}</p>
       <div class="pair one"><a class="btn main" href="#/compare">동네 더 비교할래요</a></div>
-      <div class="links">${hasMonth() ? `<a href="#/my">집 구할 때 물어볼 것 볼래요</a>` : ""}<a href="#/places/all">갈 곳 볼래요</a><button data-act="living" data-id="yes">이제 제주에 살고 있어요</button></div></div>`)}
+      <div class="links">${hasMonth() ? `<a href="#/my">집 구할 때 물어볼 것 볼래요</a>` : ""}<a href="#/places/all">갈 곳 볼래요</a><a href="#/want/1">내 취향에 맞는 오름 찾아볼래요</a><button data-act="living" data-id="yes">이제 제주에 살고 있어요</button></div></div>`)}
     <div class="more">${town.bus ? busNote([town.bus.route]) : ""}${installBar()}</div>`;
 
 // ---------- 2. 동네 비교 ----------
@@ -1123,7 +1123,7 @@ function places(areaParam) {
     <h1>천천히 걸어 볼 오름이에요</h1>
     ${areaChips(area, "places")}
     ${list.length ? say("순위는 없어요. 이름에 담긴 이야기를 읽고 마음 가는 곳을 골라요.") : say("이쪽은 아직 추천을 모으고 있어요. 옆 동네부터 가 볼까요?")}
-    <div class="stack">${go("#/oreum", "누구와 가요? 나에게 맞는 오름 찾아볼래요")}${go("#/ask/1", "비가 오거나 바람이 세요? 갈 만한 곳 볼래요")}</div>
+    <div class="stack">${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${go("#/ask/1", "비가 오거나 바람이 세요? 갈 만한 곳 볼래요")}</div>
     ${list.length ? `<div class="cards">${list.map((o) => `<a class="card" href="#/place/${o.id}"><div class="pic">${sceneOf(o)}<h2>${o.name.ko}</h2></div>
       <p class="meta">${o.location.ko.split(" ").at(-1)} · 정상까지 ${walk(o)}</p><p>${o.story.ko}</p></a>`).join("")}</div>` : ""}
     ${area === "all" ? "" : `<button class="btn ${list.length ? "" : "main"}" data-act="area" data-id="all" data-plus="places">다른 동네도 볼래요</button>`}</div>${list.length ? "" : FOOT}` };
@@ -1602,45 +1602,56 @@ function rainAgain() {
 const onRain = () => /^#\/?rain/.test(location.hash);
 
 // ---------- 9. 하나씩 묻는 입력 화면 ----------
-// 한 화면에 질문 하나. 고른 답은 오늘 하루만 기억하고, 마지막에 결과 화면(#/rain/found)으로 넘겨요.
-const ASK = [
-  { key: "w", name: "날씨", title: "지금 날씨가 어때요?", hint: "날씨에 맞는 곳만 남길게요.", options: RAIN.w },
-  { key: "area", name: "지역", title: "어느 쪽에서 찾을까요?", hint: "지금 있는 곳과 가까운 쪽이 편해요.", options: { city: "제주시내", east: "동쪽", west: "서쪽", south: "남쪽", all: "어디든 좋아요" } },
-  { key: "who", name: "함께", title: "누구와 함께 가요?", hint: "함께 가는 사람에게 맞는 까닭도 알려 줄게요.", options: RAIN.who },
-  { key: "need", name: "꼭 필요한 것", title: "꼭 필요한 것이 있어요?", hint: "여러 개 골라도 되고, 없으면 그냥 넘어가도 돼요.", options: RAIN.need, many: true },
-];
-function asked() {
-  const v = load("ask"), now = v?.day === dayKey() ? v : {}, a = { need: [] };
-  for (const s of ASK) {
+// 한 화면에 질문 하나. 고른 답은 오늘 하루만 기억하고, 마지막에 결과 화면으로 넘겨요.
+// ask: 비 오는 날 갈 곳(#/ask/1), want: 내 취향에 맞는 오름(#/want/1)
+const PEAK = {
+  who: { alone: "혼자", couple: "커플", family: "가족", friends: "친구" },
+  walk: { 20: "20분까지", 30: "30분까지", 60: "1시간까지", any: "오래 걸어도 좋아요" },
+  time: { 30: "30분쯤", 60: "1시간쯤", 120: "2시간쯤", any: "반나절 넘게" },
+  mood: { sunrise: "일출", sunset: "노을", grass: "억새", forest: "숲길", sea: "바다 전망", crater: "분화구" },
+};
+const ASKS = {
+  ask: { name: "비 오는데 어디 갈까요?", done: "결과 받기", steps: [
+    { key: "w", name: "날씨", title: "지금 날씨가 어때요?", hint: "날씨에 맞는 곳만 남길게요.", options: RAIN.w },
+    { key: "area", name: "지역", title: "어느 쪽에서 찾을까요?", hint: "지금 있는 곳과 가까운 쪽이 편해요.", options: { city: "제주시내", east: "동쪽", west: "서쪽", south: "남쪽", all: "어디든 좋아요" } },
+    { key: "who", name: "함께", title: "누구와 함께 가요?", hint: "함께 가는 사람에게 맞는 까닭도 알려 줄게요.", options: RAIN.who },
+    { key: "need", name: "꼭 필요한 것", title: "꼭 필요한 것이 있어요?", hint: "여러 개 골라도 되고, 없으면 그냥 넘어가도 돼요.", options: RAIN.need, many: true },
+  ], end(a) { save("rain", { w: a.w, area: a.area, who: a.who, need: a.need }); rainDay = rainFrom = 0; location.hash = "#/rain/found"; } },
+  want: { name: "내 취향에 맞는 오름", done: "추천 받기", steps: [
+    { key: "who", name: "함께", title: "누구와 가나요?", hint: "혼자여도 좋아요. 함께 걷기 좋은 오름을 찾아볼게요.", options: PEAK.who },
+    { key: "walk", name: "걷기", title: "얼마나 걸을 수 있나요?", hint: "정상까지 오르거나 한 바퀴 도는 시간이에요. 무리하지 않아도 돼요.", options: PEAK.walk },
+    { key: "time", name: "시간", title: "시간은 얼마나 있나요?", hint: "오름에 다녀오는 시간만 생각해요. 버스로 오가는 시간은 따로 봐요.", options: PEAK.time },
+    { key: "mood", name: "풍경", title: "어떤 풍경을 보고 싶나요?", hint: "여러 개 골라도 되고, 마음 가는 것이 없으면 그냥 넘어가도 돼요.", options: PEAK.mood, many: true },
+  ], end(a) { save("oreum", { who: a.who, walk: a.walk, time: a.time, mood: a.mood }); peakFrom = 0; location.hash = "#/oreum/found"; } },
+};
+function asked(page) {
+  const v = load(page), now = v?.day === dayKey() ? v : {}, a = {};
+  for (const s of ASKS[page].steps) {
     if (s.many) a[s.key] = [now[s.key]].flat().filter((x) => typeof x === "string" && Object.hasOwn(s.options, x));
     else if (typeof now[s.key] === "string" && Object.hasOwn(s.options, now[s.key])) a[s.key] = now[s.key];
   }
   return a;
 }
 const askText = (s, a) => [a[s.key]].flat().filter(Boolean).map((v) => s.options[v]).join(", ");
-const askOpen = (a) => { const i = ASK.findIndex((s) => !s.many && !a[s.key]); return i < 0 ? ASK.length - 1 : i; }; // 아직 답하지 않은 첫 질문
-function ask(param) {
-  const a = asked(), want = Number(param || 1) - 1;
-  if (!ASK[want]) return missing();
-  const n = Math.min(want, askOpen(a)), s = ASK[n], last = n === ASK.length - 1;
-  if (n < want) location.replace(`#/ask/${n + 1}`); // 앞 질문을 건너뛰고 열면 그 질문부터 물어요
-  const list = `<ul class="mine web">${ASK.map((x, i) => { const t = askText(x, a); const row = `<span>${x.name}</span>${t ? `<b>${t}</b>` : `<b class="none">아직 안 골랐어요</b>`}`; return `<li>${i <= askOpen(a) ? `<a href="#/ask/${i + 1}" ${i === n ? 'aria-current="step"' : ""}>${row}</a>` : `<div>${row}</div>`}</li>`; }).join("")}</ul>`;
-  return { tab: "places", title: `${s.title} (${n + 1}/${ASK.length})`, html: `<div class="page"><div class="cols wide">
-    <div class="col web"><div class="col"><h2>비 오는데 어디 갈까요?</h2>${list}</div></div>
-    <section class="step one"><div class="far-along"><p class="count">${ASK.length}개 중 ${n + 1}번째</p><div class="bars" aria-hidden="true">${ASK.map((_, i) => `<i${i <= n ? ' class="on"' : ""}></i>`).join("")}</div></div>
+const askOpen = (steps, a) => { const i = steps.findIndex((s) => !s.many && !a[s.key]); return i < 0 ? steps.length - 1 : i; }; // 아직 답하지 않은 첫 질문
+const ask = (page) => (param) => {
+  const { name, done, steps } = ASKS[page], a = asked(page), open = askOpen(steps, a), want = Number(param || 1) - 1;
+  if (!steps[want]) return missing();
+  const n = Math.min(want, open), s = steps[n], last = n === steps.length - 1;
+  if (n < want) location.replace(`#/${page}/${n + 1}`); // 앞 질문을 건너뛰고 열면 그 질문부터 물어요
+  const list = `<ul class="mine web">${steps.map((x, i) => { const t = askText(x, a); const row = `<span>${x.name}</span>${t ? `<b>${t}</b>` : `<b class="none">아직 안 골랐어요</b>`}`; return `<li>${i <= open ? `<a href="#/${page}/${i + 1}" ${i === n ? 'aria-current="step"' : ""}>${row}</a>` : `<div>${row}</div>`}</li>`; }).join("")}</ul>`;
+  return { tab: "places", title: `${s.title} (${n + 1}/${steps.length})`, html: `<div class="page"><div class="cols wide">
+    <div class="col web"><div class="col"><h2>${name}</h2>${list}</div></div>
+    <section class="step one"><div class="far-along"><p class="count" role="img" aria-label="질문 ${steps.length}개 중 ${n + 1}번째">${n + 1}/${steps.length}</p><div class="bars" aria-hidden="true">${steps.map((_, i) => `<i${i <= n ? ' class="on"' : ""}></i>`).join("")}</div></div>
       <h1 id="ask-title">${s.title}</h1><p class="soft">${s.hint}</p>
-      <div class="opts" role="group" aria-labelledby="ask-title">${Object.entries(s.options).map(([v, name]) => `<button data-act="ask" data-id="${s.key}:${v}" aria-pressed="${[a[s.key]].flat().includes(v)}">${name}</button>`).join("")}</div>
+      <div class="opts" role="group" aria-labelledby="ask-title">${Object.entries(s.options).map(([v, label]) => `<button data-act="ask" data-id="${page}:${s.key}:${v}" aria-pressed="${[a[s.key]].flat().includes(v)}">${label}</button>`).join("")}</div>
       <p class="small" id="ask-note" role="status"></p>
-      <div class="pair">${n ? `<a class="btn" href="#/ask/${n}">이전</a>` : `<a class="btn" href="#/">그만할래요</a>`}<button class="btn ${s.many || a[s.key] ? "main" : ""}" data-act="askNext" data-id="${n}">${last ? "결과 받기" : "다음"}</button></div>
+      <div class="pair">${n ? `<a class="btn" href="#/${page}/${n}">이전</a>` : `<a class="btn" href="#/">그만할래요</a>`}<button class="btn ${s.many || a[s.key] ? "main" : ""}" data-act="askNext" data-id="${page}:${n}">${last ? done : "다음"}</button></div>
     </section></div></div>` };
-}
+};
 
 // ---------- 10. 어떤 오름에 갈까요? ----------
 // 오름 자료도 data.json에 있어요. 난이도, 동행, 분위기는 안내를 보고 살암시민이 정한 값이에요.
-const PEAK = {
-  who: { alone: "혼자", couple: "커플", family: "가족", friends: "친구" },
-  mood: { sunrise: "일출", sunset: "노을", grass: "억새", forest: "숲길", sea: "바다 전망", crater: "분화구" },
-};
 const PEAK_CHECK = { walkMinutes: "걷는 시간", price: "요금", good: "소개", but: "아쉬운 점", "oreum.moods": "분위기", "oreum.rainOk": "비 오는 날", address: "주소" };
 const TOUR_CALL = "064-740-6000"; // 오름 번호가 아니라 제주관광정보센터예요.
 const BUS_LATER = "돌아오는 버스 시간은 확인 중이에요.";
@@ -1648,10 +1659,13 @@ let peakFrom = 0, peakHtml = "";
 const onPeaks = () => /^#\/?oreum/.test(location.hash);
 function peakPick() {
   const v = load("oreum") || {}, mine = { alone: "alone", pair: "couple", kids: "family", parents: "family" }[month().who] || "";
-  return { who: v.who === "" || Object.hasOwn(PEAK.who, v.who) ? v.who : mine, mood: [v.mood].flat().filter((x) => typeof x === "string" && Object.hasOwn(PEAK.mood, x)) };
+  return { who: v.who === "" || Object.hasOwn(PEAK.who, v.who) ? v.who : mine, walk: Object.hasOwn(PEAK.walk, v.walk) ? v.walk : "", time: Object.hasOwn(PEAK.time, v.time) ? v.time : "", mood: [v.mood].flat().filter((x) => typeof x === "string" && Object.hasOwn(PEAK.mood, x)) };
 }
+// 다녀오는 시간: 정상까지만 적힌 곳은 내려오는 시간까지 두 배로 어림잡아요.
+const thereBack = (x) => x.walkMinutes.max * (/까지$/.test(x.oreum.timeOf) ? 2 : 1);
+const within = (n, limit) => !limit || limit === "any" || n <= Number(limit);
 function peaks(q) {
-  const list = PEAKS.filter(({ oreum: o }) => (!q.who || o.with.includes(PEAK.who[q.who])) && q.mood.every((k) => o.moods.includes(PEAK.mood[k])));
+  const list = PEAKS.filter(({ oreum: o }) => (!q.who || o.with.includes(PEAK.who[q.who])) && q.mood.every((k) => o.moods.includes(PEAK.mood[k]))).filter((x) => within(x.walkMinutes.max, q.walk) && within(thereBack(x), q.time));
   const area = myTown()?.area, near = (x) => area && x.area === area ? 1 : 0, turned = turn(list);
   return turned.sort((a, b) => near(b) - near(a));
 }
@@ -1676,26 +1690,32 @@ function peakResult() {
   const q = peakPick(), list = peaks(q), from = peakFrom < list.length ? peakFrom : 0, now = list.slice(from, from + 3);
   const ways = list.length >= 3 ? [] : [
     ...q.mood.map((k) => [`mood:${k}`, `"${PEAK.mood[k]}" 조건을 빼면`, { mood: q.mood.filter((x) => x !== k) }]),
+    ...["walk", "time"].map((k) => q[k] && q[k] !== "any" && [`${k}:any`, k === "walk" ? "더 오래 걸으면" : "시간을 더 내면", { [k]: "any" }]),
     q.who && [`who:${q.who}`, `"${PEAK.who[q.who]}" 조건을 빼면`, { who: "" }],
   ].filter(Boolean).map(([id, text, change]) => [id, text, peaks({ ...q, ...change }).length]).filter(([, , n]) => n > list.length).slice(0, 3);
   const dark = [q.mood.includes("sunrise") && "해 뜨기 전에는 버스가 없을 수 있어요. 첫차 시간부터 봐요.", q.mood.includes("sunset") && "노을을 보고 내려오면 어두워요. 손전등을 챙기고, 막차 시간부터 봐요."].filter(Boolean).join(" ");
   return `<h2 id="peaks-top" tabindex="-1">${list.length ? `맞는 오름 ${list.length}곳${list.length > 3 ? ` 가운데 ${now.length}곳` : ""}이에요` : "조건에 모두 맞는 오름을 못 찾았어요"}</h2>
-    ${dark && list.length ? say(dark) : ""}${!list.length && !ways.length ? say("분위기를 하나씩 빼 보면 더 나와요.") : ""}
+    ${dark && list.length ? say(dark) : ""}${!list.length && !ways.length ? say("괜찮아요. 풍경이나 걷는 시간을 하나씩 바꿔 보면 더 나와요.") : ""}
     ${now.length ? `<ul class="spots rooms">${now.map(peakCard).join("")}</ul>` : ""}
     ${list.length > 3 ? `<button class="btn" data-act="peakMore" data-id="${from + 3 < list.length ? from + 3 : 0}">${from + 3 < list.length ? `다른 오름도 볼래요 (${list.length - from - 3}곳 더)` : "처음 본 오름으로 돌아갈래요"}</button>` : ""}
     ${ways.length ? `<div class="stack"><b>조건을 바꾸면 더 볼 수 있어요</b><div class="chips">${ways.map(([id, text, n]) => `<button class="chip" data-act="peak" data-id="${id}">${text} ${n}곳</button>`).join("")}</div></div>` : ""}
     ${now.length ? `<p class="note"><b>나서기 전에 오를 수 있는지 안내나 전화로 확인해요.</b> ${DO_CHECKED}에 비짓제주에서 본 내용이에요. 산불조심기간이나 날씨 때문에 길을 막을 수 있고, 땅 주인이 막는 곳도 있어요.</p>
-    <p class="small soft">순서는 순위가 아니에요. 내 동네 쪽부터 보여 줘요. 난이도, 어울리는 동행, 분위기, 비 오는 날은 안내를 보고 살암시민이 정했어요. 광고비를 받지 않았어요.</p>` : ""}
+    <p class="small soft">순서는 순위가 아니에요. 내 동네 쪽부터 보여 줘요. 난이도, 어울리는 동행, 분위기, 비 오는 날은 안내를 보고 살암시민이 정했어요. 정상까지만 적힌 곳은 내려오는 시간까지 두 배로 어림잡아 골랐어요. 광고비를 받지 않았어요.</p>` : ""}
     ${onlyCar() ? "" : go("#/trip", "집에 오는 막차 먼저 볼래요")}`;
 }
 const peakDown = () => { const n = PEAKS ? peaks(peakPick()).length : 0; return n ? `맞는 오름 ${n}곳 볼래요` : "결과 볼래요"; };
-function oreum() {
+const peakMine = (q) => [q.who && PEAK.who[q.who], q.walk && `걷기 ${PEAK.walk[q.walk]}`, q.time && `시간 ${PEAK.time[q.time]}`, ...q.mood.map((k) => PEAK.mood[k])].filter(Boolean).join(" · ") || "아직 없어요";
+function oreum(param) {
   if (!PEAKS && !roomsFail) loadRooms();
   const q = peakPick();
+  if (param === "found") return { tab: "places", title: "찾은 오름", html: `<div class="page"><div class="cols wide"><div class="col">${back}<h1>이런 오름은 어때요?</h1>
+    ${say("고른 조건에 맞는 곳만 남겼어요. 순위는 아니니 아쉬운 점도 같이 봐요.")}<p><b>고른 조건</b><br><span id="peaks-mine">${peakMine(q)}</span></p>
+    <div class="stack">${go("#/want/1", "처음부터 다시 고를래요")}${go("#/oreum", "조건을 한눈에 바꿀래요")}</div></div>
+    <div id="peaks" role="status">${peakHtml = peakResult()}</div></div></div>` };
   const group = (key, label) => `<div class="stack" role="group" aria-label="${label}"><b>${label}</b><div class="chips">${Object.entries(PEAK[key]).map(([id, name]) => `<button class="chip" data-act="peak" data-id="${key}:${id}" aria-pressed="${[q[key]].flat().includes(id)}">${name}</button>`).join("")}</div></div>`;
   return { tab: "places", title: "어떤 오름에 갈까요?", html: `<div class="page"><div class="cols wide"><div class="col">${back}<h1>어떤 오름에 갈까요?</h1>
-    <p>함께 가는 사람과 보고 싶은 풍경을 고르면 맞는 오름을 찾아 줘요.</p>
-    <div class="pickers">${group("who", "함께 가는 사람")}${group("mood", "보고 싶은 분위기 (여러 개 골라도 돼요)")}</div>
+    <p>함께 가는 사람, 걷는 시간, 보고 싶은 풍경을 고르면 맞는 오름을 찾아 줘요.</p>
+    <div class="pickers">${group("who", "함께 가는 사람")}${group("walk", "걸을 수 있는 시간")}${group("time", "오름에 다녀올 시간")}${group("mood", "보고 싶은 분위기 (여러 개 골라도 돼요)")}</div>
     <button class="btn main down" id="peaks-down" data-act="jump" data-id="peaks-top">${peakDown()}</button>${go("#/ask/1", "비가 오거나 바람이 세요? 갈 만한 곳 볼래요")}</div>
     <div id="peaks" role="status">${peakHtml = peakResult()}</div></div></div>` };
 }
@@ -1704,7 +1724,9 @@ function peakAgain() {
   if (!box) return;
   const inside = box.contains(document.activeElement);
   if (peakHtml !== html) { box.innerHTML = peakHtml = html; if (inside) document.getElementById("peaks-top")?.focus({ preventScroll: true }); }
-  document.getElementById("peaks-down").textContent = peakDown();
+  const down = document.getElementById("peaks-down"), mine = document.getElementById("peaks-mine");
+  if (down) down.textContent = peakDown();
+  if (mine) mine.textContent = peakMine(q);
   view.querySelectorAll('.pickers [data-act="peak"]').forEach((b) => { const [key, id] = b.dataset.id.split(":"); b.setAttribute("aria-pressed", [q[key]].flat().includes(id)); });
   shown = "";
 }
@@ -1719,7 +1741,7 @@ addEventListener("scroll", () => menu.classList.toggle("moved", scrollY > 20), {
 // 화면을 옮길 때만 풍경이 한 번 움직여요. 1분마다 시간이 바뀔 때는 움직이지 않아요.
 let enterTimer;
 const enter = () => { view.classList.add("enter"); clearTimeout(enterTimer); enterTimer = setTimeout(() => view.classList.remove("enter"), 1100); };
-const SCREENS = { "": home, about: intro, my, compare, places, learn: doList("learn"), taste: doList("taste"), do: doOne, place, trip, rise, cost, rain, ask, oreum };
+const SCREENS = { "": home, about: intro, my, compare, places, learn: doList("learn"), taste: doList("taste"), do: doOne, place, trip, rise, cost, rain, ask: ask("ask"), want: ask("want"), oreum };
 let shown = "", moved = false;
 const toTop = () => { view.scrollTop = 0; scrollTo(0, 0); }; // 모바일 앱은 안쪽이, 웹사이트는 페이지가 움직여요
 // 새로 그려도 키보드로 고른 곳을 잃지 않게 기억해요.
@@ -1803,23 +1825,22 @@ const ACTS = {
     rainAgain();
   },
   ask(id) {
-    const [key, value] = id.split(":"), a = asked(), s = ASK.find((x) => x.key === key);
+    const [page, key, value] = id.split(":"), a = asked(page), s = ASKS[page].steps.find((x) => x.key === key);
     a[key] = !s.many ? value : a[key].includes(value) ? a[key].filter((x) => x !== value) : [...a[key], value];
-    save("ask", { ...a, day: dayKey() }); render();
+    save(page, { ...a, day: dayKey() }); render();
   },
   askNext(id) {
-    const n = Number(id), a = asked(), s = ASK[n];
+    const [page, at] = id.split(":"), n = Number(at), { steps, end } = ASKS[page], a = asked(page), s = steps[n];
     if (!s.many && !a[s.key]) { document.getElementById("ask-note").textContent = "하나를 골라 주세요."; shown = ""; return; }
-    if (n < ASK.length - 1) { location.hash = `#/ask/${n + 2}`; return; }
-    save("rain", { w: a.w, area: a.area, who: a.who, need: a.need }); rainDay = rainFrom = 0;
-    location.hash = "#/rain/found";
+    if (n < steps.length - 1) location.hash = `#/${page}/${n + 2}`;
+    else end(a);
   },
   rainMore(id) { rainFrom = Number(id); rainAgain(); document.getElementById("rain-top").scrollIntoView(); },
   rainLoad() { roomsFail = false; rainAgain(); peakAgain(); loadRooms(); },
   peak(id) {
     const [key, value] = id.split(":"), q = peakPick();
     peakFrom = 0;
-    save("oreum", { ...q, [key]: key === "who" ? (q.who === value ? "" : value) : q.mood.includes(value) ? q.mood.filter((x) => x !== value) : [...q.mood, value] });
+    save("oreum", { ...q, [key]: key !== "mood" ? (q[key] === value ? "" : value) : q.mood.includes(value) ? q.mood.filter((x) => x !== value) : [...q.mood, value] });
     peakAgain();
   },
   peakMore(id) { peakFrom = Number(id); peakAgain(); document.getElementById("peaks-top").scrollIntoView(); },
