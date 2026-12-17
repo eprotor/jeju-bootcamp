@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "살암시민 추천 데이터",
-    "version": 2,
+    "version": 3,
     "updated": "2026-12-17",
     "spec": "docs/추천기능.md",
     "use": "3번 '비 오는데 어디 갈까요?'에 쓰려고 만들었어요. 체험 값은 2번 '한 달에 얼마 들까요?'에도 쓸 수 있어요. 1번의 막차는 docs/막차표.csv에 있어요.",
@@ -26,7 +26,7 @@
       "area": {
         "city": "제주시내",
         "east": "동쪽",
-        "west": "서쪽",
+        "west": "서쪽(대정, 안덕까지)",
         "south": "남쪽",
         "southeast": "남동쪽(표선, 남원)"
       },
@@ -58,25 +58,39 @@
       "months": "체험은 할 수 있는 달, 오름은 가장 좋은 달. null이면 정해지지 않음",
       "price": "원. 0은 무료, null은 확인 중. 체험은 adult부터 adultMax까지",
       "bus": "status가 '확인 중'이면 버스로 가는 길을 아직 몰라요. 노선은 안내에 적힌 것이고 시간은 들어 있지 않아요.",
-      "verify": "\"확인 필요\"인 값의 목록. field는 어느 값인지, why는 까닭. 빈 목록이면 2026-12-17 점검에서 다른 점을 찾지 못했다는 뜻이에요. 앞으로도 늘 맞는다는 뜻은 아니에요."
+      "verify": "\"확인 필요\"인 값의 목록. field는 어느 값인지, why는 까닭. 빈 목록이면 2026-12-17 점검에서 다른 점을 찾지 못했다는 뜻이에요. 앞으로도 늘 맞는다는 뜻은 아니에요.",
+      "walkMinutes": "오름에서 걷는 시간(분). 장소와 체험은 null이에요. 어디까지 걷는 시간인지는 oreum.timeOf에 있고, 정상까지면 내려오는 시간은 들어 있지 않아요.",
+      "oreum": {
+        "zone": "지역. 동·서·남·북·중산간. 중산간은 바닷가 마을에서 떨어진 안쪽이에요. 앱의 동네 묶음(area)과는 달라요.",
+        "timeOf": "walkMinutes가 어디까지 걷는 시간인지",
+        "level": "난이도. 쉬움·보통·어려움",
+        "with": "어울리는 동행. 혼자·커플·가족·친구",
+        "moods": "분위기. 일출·노을·억새·숲길·바다 전망·분화구",
+        "rainOk": "비 오는 날 갈 수 있는지. true는 가벼운 비일 때만이에요. 센 비나 바람, 번개가 있으면 어디든 가지 않아요.",
+        "rainWhy": "그렇게 정한 까닭",
+        "intro": "한 줄 소개"
+      }
     },
     "basis": {
       "공식": "시간, 쉬는 날, 요금, 버스는 각 시설의 공식 안내(source), 주소와 시설은 비짓제주",
-      "팀": "weather, good, but, tags는 확인한 내용을 보고 팀이 정했어요. 오름과 체험의 날씨도 팀의 판단이에요. 오름은 앱에 있던 자료를 옮겼고 이번에 다시 확인하지 않아 checked가 null이에요. 체험 가격은 예약 사이트와 블로그에서 본 값도 있어요.",
-      "점검": "2026-12-17에 장소는 공식 안내와 비짓제주, 버스 노선은 제주버스정보시스템의 정류장별 노선과 맞춰 봤어요. 시설(needs)은 비짓제주에 적힌 것이고 가서 본 것은 아니에요."
+      "팀": "weather, good, but, tags는 확인한 내용을 보고 팀이 정했어요. 오름과 체험의 날씨도 팀의 판단이에요. 체험 가격은 예약 사이트와 블로그에서 본 값도 있어요.",
+      "점검": "2026-12-17에 장소는 공식 안내와 비짓제주, 버스 노선은 제주버스정보시스템의 정류장별 노선과 맞춰 봤어요. 시설(needs)은 비짓제주에 적힌 것이고 가서 본 것은 아니에요.",
+      "오름": "주소, 위치, 시설, 설명은 비짓제주(source)를 2026-12-17에 봤어요. 오르는 시간도 비짓제주에 있으면 그 값을 썼고, 후기나 블로그에서 본 값은 verify에 적었어요. 지역 나누기, 난이도, 어울리는 동행, 비 오는 날 가능 여부는 길이 완만한지, 계단이 있는지, 얼마나 걸리는지를 보고 팀이 정했어요. 가서 걸어 본 것은 아니에요."
     },
     "missing": [
       "아기 의자가 있는 곳",
       "수유실 (민속자연사박물관만 확인)",
       "일부 장소의 요금, 시간, 버스로 가는 길",
-      "표선·남원의 실내 장소"
+      "표선·남원의 실내 장소",
+      "오름으로 가는 버스와 돌아오는 막차"
     ],
     "sources": [
       "https://www.visitjeju.net",
-      "https://bus.jeju.go.kr"
+      "https://bus.jeju.go.kr",
+      "https://www.jeju.com/blog/spot-oreum-12-by-region"
     ]
   },
-  "count": 37,
+  "count": 55,
   "items": [
     {
       "id": "national-museum",
@@ -162,7 +176,8 @@
         "휠체어"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "folklore-museum",
@@ -256,7 +271,8 @@
         "버스 번호 확인"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "jeju-art-museum",
@@ -344,7 +360,8 @@
         "버스 번호 확인"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "peace-park",
@@ -440,7 +457,8 @@
         "버스 번호 확인"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "nexon-museum",
@@ -537,7 +555,8 @@
         "휠체어"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "dongmun-market",
@@ -619,7 +638,8 @@
         "월요일에 열어요"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "arte-museum",
@@ -692,7 +712,8 @@
         "월요일에 열어요"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "hallim-market",
@@ -768,7 +789,8 @@
         "주차"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "contemporary-art",
@@ -850,7 +872,8 @@
         "휠체어"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "kim-tschang-yeul",
@@ -928,7 +951,8 @@
         "주차"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "bonte-museum",
@@ -1003,7 +1027,8 @@
         "월요일에 열어요"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "figure-museum",
@@ -1081,7 +1106,8 @@
         "월요일에 열어요"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "osulloc",
@@ -1166,7 +1192,8 @@
         "월요일에 열어요"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "chusa-museum",
@@ -1251,7 +1278,8 @@
         "버스 번호 확인"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "yeomiji",
@@ -1330,7 +1358,8 @@
         "월요일에 열어요"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "gidang-museum",
@@ -1408,7 +1437,8 @@
         "주차"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "soam-museum",
@@ -1492,7 +1522,8 @@
         "주차"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "citrus-museum",
@@ -1582,7 +1613,8 @@
         "주차"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "olle-market",
@@ -1665,7 +1697,8 @@
         "월요일에 열어요"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "bunker",
@@ -1744,7 +1777,8 @@
         "월요일에 열어요"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "aqua-planet",
@@ -1827,7 +1861,8 @@
         "월요일에 열어요"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "haenyeo-museum",
@@ -1918,7 +1953,8 @@
         "버스 번호 확인"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "heritage-center",
@@ -2011,7 +2047,8 @@
         "월요일에 열어요"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "hangil-memorial",
@@ -2096,7 +2133,8 @@
         "월요일에 열어요"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "stone-park",
@@ -2185,7 +2223,8 @@
         "휠체어"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": null
     },
     {
       "id": "surf",
@@ -2289,7 +2328,8 @@
         "체험",
         "바깥",
         "맑은 날"
-      ]
+      ],
+      "oreum": null
     },
     {
       "id": "horse",
@@ -2385,7 +2425,8 @@
         "인원 확인",
         "바깥",
         "맑은 날"
-      ]
+      ],
+      "oreum": null
     },
     {
       "id": "haenyeo",
@@ -2472,7 +2513,8 @@
         "체험",
         "날씨 먼저 확인",
         "하는 때가 정해짐"
-      ]
+      ],
+      "oreum": null
     },
     {
       "id": "tangerine",
@@ -2595,7 +2637,8 @@
         "체험",
         "날씨 먼저 확인",
         "하는 때가 정해짐"
-      ]
+      ],
+      "oreum": null
     },
     {
       "id": "tteok",
@@ -2690,7 +2733,8 @@
         "체험",
         "인원 확인",
         "날씨 먼저 확인"
-      ]
+      ],
+      "oreum": null
     },
     {
       "id": "sul",
@@ -2777,7 +2821,8 @@
         "성인만",
         "인원 확인",
         "날씨 먼저 확인"
-      ]
+      ],
+      "oreum": null
     },
     {
       "id": "seongsan-ilchulbong",
@@ -2787,9 +2832,212 @@
       "region": "서귀포시 성산읍",
       "area": "east",
       "town": null,
-      "address": null,
-      "lat": null,
-      "lng": null,
+      "address": "제주특별자치도 서귀포시 성산읍 일출로 284-12",
+      "lat": 33.46215,
+      "lng": 126.93642,
+      "weather": {
+        "rain": "bad",
+        "wind": "bad"
+      },
+      "who": {},
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": true,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": true
+      },
+      "hours": {
+        "open": "06:00",
+        "close": "18:00",
+        "lastEntry": "17:00",
+        "note": "11~2월 시간이에요. 3~4월과 9~10월은 05:00~19:00, 5~8월은 04:30~20:00이에요."
+      },
+      "closed": {
+        "weekly": [],
+        "monthly": [
+          {
+            "week": 1,
+            "day": 1
+          }
+        ],
+        "holidays": [],
+        "note": "첫째 월요일이 공휴일이면 다음 날 쉬어요."
+      },
+      "months": [
+        3,
+        4
+      ],
+      "price": {
+        "adult": 5000,
+        "youth": null,
+        "child": null,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": {
+        "min": 30,
+        "max": 40
+      },
+      "good": "정상에 지름 600m쯤 되는 큰 분화구가 있고, 해돋이가 아름답기로 이름났어요.",
+      "but": "입장료가 있어요. 매달 첫째 월요일에는 쉬고, 정상까지 계단이 이어져요.",
+      "phone": "064-783-0959",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500349",
+      "checked": "2026-12-17",
+      "verify": [
+        {
+          "label": "확인 필요",
+          "field": "price",
+          "why": "5,000원은 여행 블로그에서 본 값이에요. 청소년과 어린이 요금은 아직 몰라요."
+        }
+      ],
+      "tags": [
+        "오름",
+        "자연",
+        "바깥",
+        "동쪽",
+        "보통",
+        "일출",
+        "바다 전망",
+        "분화구",
+        "혼자",
+        "커플과",
+        "친구와",
+        "가족과",
+        "맑은 날"
+      ],
+      "adultOnly": false,
+      "spots": null,
+      "oreum": {
+        "zone": "동",
+        "timeOf": "정상까지",
+        "level": "보통",
+        "with": [
+          "혼자",
+          "커플",
+          "가족",
+          "친구"
+        ],
+        "moods": [
+          "일출",
+          "바다 전망",
+          "분화구"
+        ],
+        "rainOk": false,
+        "rainWhy": "계단과 오르막이 길어 젖으면 미끄러워요.",
+        "intro": "바다 위로 솟은 분화구에서 해돋이를 보는 곳이에요."
+      }
+    },
+    {
+      "id": "saebyeol-oreum",
+      "name": "새별오름",
+      "type": "oreum",
+      "place": "outdoor",
+      "region": "제주시 애월읍",
+      "area": "west",
+      "town": null,
+      "address": "제주특별자치도 제주시 애월읍 봉성리 산 59-8",
+      "lat": 33.36723,
+      "lng": 126.35711,
+      "weather": {
+        "rain": "bad",
+        "wind": "bad"
+      },
+      "who": {},
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "months": [
+        10,
+        11
+      ],
+      "price": {
+        "adult": null,
+        "youth": null,
+        "child": null,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": {
+        "min": 20,
+        "max": 30
+      },
+      "good": "맑은 날 정상에서 제주 서쪽 바닷가와 비양도가 보여요.",
+      "but": "가파른 구간이 있어요. 돌아오는 버스 시간은 확인 중이에요.",
+      "phone": "064-728-2753",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500309",
+      "checked": "2026-12-17",
+      "verify": [],
+      "tags": [
+        "오름",
+        "자연",
+        "바깥",
+        "중산간",
+        "보통",
+        "억새",
+        "노을",
+        "바다 전망",
+        "커플과",
+        "친구와",
+        "맑은 날"
+      ],
+      "adultOnly": false,
+      "spots": null,
+      "oreum": {
+        "zone": "중산간",
+        "timeOf": "정상까지",
+        "level": "보통",
+        "with": [
+          "커플",
+          "친구"
+        ],
+        "moods": [
+          "억새",
+          "노을",
+          "바다 전망"
+        ],
+        "rainOk": false,
+        "rainWhy": "젖으면 길이 미끄럽고 전망이 가려져요.",
+        "intro": "가을이면 오름 전체가 억새로 덮이는 곳이에요."
+      }
+    },
+    {
+      "id": "darangswi-oreum",
+      "name": "다랑쉬오름",
+      "type": "oreum",
+      "place": "outdoor",
+      "region": "제주시 구좌읍",
+      "area": "east",
+      "town": null,
+      "address": "제주특별자치도 제주시 구좌읍 세화리 2705",
+      "lat": 33.47478,
+      "lng": 126.82626,
       "weather": {
         "rain": "bad",
         "wind": "bad"
@@ -2808,10 +3056,7 @@
       },
       "hours": null,
       "closed": null,
-      "months": [
-        3,
-        4
-      ],
+      "months": [],
       "price": {
         "adult": null,
         "youth": null,
@@ -2826,51 +3071,168 @@
         "note": null
       },
       "walkMinutes": {
-        "min": 25,
-        "max": 25
+        "min": 30,
+        "max": 40
       },
-      "good": "분화구 둘레의 봉우리들이 성벽처럼 둘러서 있어 '성산'이라 불려요.",
-      "but": "입장료가 있고 쉬는 날이 있어요. 가기 전에 확인해 주세요.",
-      "phone": null,
-      "source": "https://eprotor.github.io/jeju-bootcamp/jeju-onemonth/#/place/seongsan-ilchulbong",
-      "checked": null,
+      "good": "정상에서 깊고 또렷한 분화구와 둘레의 오름, 들판이 보여요.",
+      "but": "어느 쪽으로 올라도 가팔라요. 산불조심기간(2월 1일~5월 15일, 11월 1일~12월 15일)에는 막을 수 있어요.",
+      "phone": "064-740-6000",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500118",
+      "checked": "2026-12-17",
       "verify": [
         {
           "label": "확인 필요",
           "field": "walkMinutes",
-          "why": "앱에 있던 값이에요. 공식 안내와 맞춰 보지 못했어요."
-        },
-        {
-          "label": "확인 필요",
-          "field": "good",
-          "why": "이름 이야기의 출처를 찾지 못했어요."
+          "why": "앱에는 30분, 여행 블로그에는 40분이라고 적혀 있어요. 공식 안내에는 시간이 없어요."
         },
         {
           "label": "확인 필요",
           "field": "but",
-          "why": "입장료가 얼마인지, 언제 쉬는지 아직 몰라요."
+          "why": "산불조심기간에 막을 수 있다는 말은 여행 블로그에서 봤어요. 가기 전에 064-740-6000에 물어보세요."
         }
       ],
       "tags": [
         "오름",
         "자연",
         "바깥",
+        "동쪽",
+        "어려움",
+        "일출",
+        "억새",
+        "분화구",
+        "혼자",
+        "친구와",
         "맑은 날"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": {
+        "zone": "동",
+        "timeOf": "정상까지",
+        "level": "어려움",
+        "with": [
+          "혼자",
+          "친구"
+        ],
+        "moods": [
+          "일출",
+          "억새",
+          "분화구"
+        ],
+        "rainOk": false,
+        "rainWhy": "비탈이 가팔라 젖으면 미끄러워요.",
+        "intro": "달처럼 둥근 분화구를 내려다보는 오름이에요."
+      }
     },
     {
-      "id": "saebyeol-oreum",
-      "name": "새별오름",
+      "id": "yongnuni-oreum",
+      "name": "용눈이오름",
       "type": "oreum",
       "place": "outdoor",
-      "region": "제주시 애월읍",
-      "area": "west",
+      "region": "제주시 구좌읍",
+      "area": "east",
       "town": null,
-      "address": null,
-      "lat": null,
-      "lng": null,
+      "address": "제주특별자치도 제주시 구좌읍 종달리 산28",
+      "lat": 33.45993,
+      "lng": 126.83164,
+      "weather": {
+        "rain": "bad",
+        "wind": "bad"
+      },
+      "who": {
+        "kids": "길이 짧고 완만해요",
+        "parents": "길이 짧고 완만해요"
+      },
+      "needs": {
+        "toilet": null,
+        "parking": null,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "months": [],
+      "price": {
+        "adult": null,
+        "youth": null,
+        "child": null,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": {
+        "min": 15,
+        "max": 20
+      },
+      "good": "길이 완만해 걷기 편하고, 맑은 날에는 성산일출봉과 우도까지 보여요.",
+      "but": "오랫동안 쉬다가 2023년 7월에 다시 열린 곳이라, 정해진 길로만 걸어요.",
+      "phone": "064-740-6000",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500466",
+      "checked": "2026-12-17",
+      "verify": [],
+      "tags": [
+        "오름",
+        "자연",
+        "바깥",
+        "동쪽",
+        "쉬움",
+        "일출",
+        "억새",
+        "바다 전망",
+        "분화구",
+        "혼자",
+        "커플과",
+        "가족과",
+        "친구와",
+        "아이와",
+        "부모님과",
+        "짧게 걷기",
+        "맑은 날"
+      ],
+      "adultOnly": false,
+      "spots": null,
+      "oreum": {
+        "zone": "동",
+        "timeOf": "정상까지",
+        "level": "쉬움",
+        "with": [
+          "혼자",
+          "커플",
+          "가족",
+          "친구"
+        ],
+        "moods": [
+          "일출",
+          "억새",
+          "바다 전망",
+          "분화구"
+        ],
+        "rainOk": false,
+        "rainWhy": "풀밭 능선이라 비바람을 피할 곳이 없어요.",
+        "intro": "부드러운 능선을 따라 15분이면 오르는 오름이에요."
+      }
+    },
+    {
+      "id": "ttarabi-oreum",
+      "name": "따라비오름",
+      "type": "oreum",
+      "place": "outdoor",
+      "region": "서귀포시 표선면",
+      "area": "southeast",
+      "town": null,
+      "address": "제주특별자치도 서귀포시 표선면 가시리 산 62",
+      "lat": 33.38916,
+      "lng": 126.75325,
       "weather": {
         "rain": "bad",
         "wind": "bad"
@@ -2910,32 +3272,346 @@
         "min": 20,
         "max": 30
       },
-      "good": "초저녁 하늘에 홀로 뜬 샛별처럼 외롭게 서 있다고 해서 '새별오름'이라 불려요.",
-      "but": "돌아오는 버스 시간은 확인 중이에요.",
+      "good": "10~11월에 억새가 가장 좋고, 분화구 세 개를 이어 걸을 수 있어요.",
+      "but": "화장실이 없고 계단이 있어요. 돌아오는 버스 시간은 확인 중이에요.",
       "phone": null,
-      "source": "https://eprotor.github.io/jeju-bootcamp/jeju-onemonth/#/place/saebyeol-oreum",
-      "checked": null,
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500168",
+      "checked": "2026-12-17",
       "verify": [],
       "tags": [
         "오름",
         "자연",
         "바깥",
+        "중산간",
+        "보통",
+        "억새",
+        "일출",
+        "분화구",
+        "혼자",
+        "커플과",
+        "친구와",
         "맑은 날"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": {
+        "zone": "중산간",
+        "timeOf": "정상까지",
+        "level": "보통",
+        "with": [
+          "혼자",
+          "커플",
+          "친구"
+        ],
+        "moods": [
+          "억새",
+          "일출",
+          "분화구"
+        ],
+        "rainOk": false,
+        "rainWhy": "젖으면 길이 미끄럽고 전망이 가려져요.",
+        "intro": "분화구 세 개와 봉우리 여섯 개를 억새가 덮는 오름이에요."
+      }
     },
     {
-      "id": "darangswi-oreum",
-      "name": "다랑쉬오름",
+      "id": "abu-oreum",
+      "name": "아부오름",
       "type": "oreum",
       "place": "outdoor",
       "region": "제주시 구좌읍",
       "area": "east",
       "town": null,
-      "address": null,
-      "lat": null,
-      "lng": null,
+      "address": "제주특별자치도 제주시 구좌읍 송당리 산 164-1",
+      "lat": 33.44878,
+      "lng": 126.7774,
+      "weather": {
+        "rain": "bad",
+        "wind": "bad"
+      },
+      "who": {
+        "kids": "길이 짧고 완만해요",
+        "parents": "길이 짧고 완만해요"
+      },
+      "needs": {
+        "toilet": null,
+        "parking": null,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "months": [],
+      "price": {
+        "adult": null,
+        "youth": null,
+        "child": null,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": {
+        "min": 5,
+        "max": 10
+      },
+      "good": "길이 짧고 완만해요. 분화구 안에 둥글게 심은 삼나무숲이 보여요.",
+      "but": "돌아오는 버스 시간은 확인 중이에요.",
+      "phone": null,
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500407",
+      "checked": "2026-12-17",
+      "verify": [
+        {
+          "label": "확인 필요",
+          "field": "walkMinutes",
+          "why": "비짓제주 방문 후기에는 5분, 여행 블로그에는 10분이라고 적혀 있어요. 공식 안내에는 시간이 없어요."
+        }
+      ],
+      "tags": [
+        "오름",
+        "자연",
+        "바깥",
+        "중산간",
+        "쉬움",
+        "노을",
+        "분화구",
+        "혼자",
+        "커플과",
+        "가족과",
+        "친구와",
+        "아이와",
+        "부모님과",
+        "짧게 걷기",
+        "맑은 날"
+      ],
+      "adultOnly": false,
+      "spots": null,
+      "oreum": {
+        "zone": "중산간",
+        "timeOf": "정상까지",
+        "level": "쉬움",
+        "with": [
+          "혼자",
+          "커플",
+          "가족",
+          "친구"
+        ],
+        "moods": [
+          "노을",
+          "분화구"
+        ],
+        "rainOk": false,
+        "rainWhy": "젖으면 길이 미끄럽고 전망이 가려져요.",
+        "intro": "10분이면 올라 둥근 삼나무숲을 내려다보는 오름이에요."
+      }
+    },
+    {
+      "id": "jimibong",
+      "name": "지미봉",
+      "type": "oreum",
+      "place": "outdoor",
+      "region": "제주시 구좌읍",
+      "area": "east",
+      "town": null,
+      "address": "제주특별자치도 제주시 구좌읍 종달리 산3-1",
+      "lat": 33.48953,
+      "lng": 126.87794,
+      "weather": {
+        "rain": "bad",
+        "wind": "bad"
+      },
+      "who": {},
+      "needs": {
+        "toilet": null,
+        "parking": null,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "months": [],
+      "price": {
+        "adult": null,
+        "youth": null,
+        "child": null,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": {
+        "min": 20,
+        "max": 30
+      },
+      "good": "정상에서 성산일출봉, 우도, 종달리 앞바다가 다 보여요.",
+      "but": "길이 가파른 편이라 편한 운동화를 신어야 해요. 돌아오는 버스 시간은 확인 중이에요.",
+      "phone": null,
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500610",
+      "checked": "2026-12-17",
+      "verify": [
+        {
+          "label": "확인 필요",
+          "field": "walkMinutes",
+          "why": "비짓제주에 올라온 방문 후기에서 본 값이에요. 공식 안내에는 시간이 없어요."
+        }
+      ],
+      "tags": [
+        "오름",
+        "자연",
+        "바깥",
+        "동쪽",
+        "보통",
+        "바다 전망",
+        "혼자",
+        "커플과",
+        "친구와",
+        "맑은 날"
+      ],
+      "adultOnly": false,
+      "spots": null,
+      "oreum": {
+        "zone": "동",
+        "timeOf": "정상까지",
+        "level": "보통",
+        "with": [
+          "혼자",
+          "커플",
+          "친구"
+        ],
+        "moods": [
+          "바다 전망"
+        ],
+        "rainOk": false,
+        "rainWhy": "길이 가팔라요. 마른 날에도 내려올 때 조심하라고 안내해요.",
+        "intro": "우도와 성산일출봉을 한눈에 보는 종달리의 오름이에요."
+      }
+    },
+    {
+      "id": "akkeun-darangswi-oreum",
+      "name": "아끈다랑쉬오름",
+      "type": "oreum",
+      "place": "outdoor",
+      "region": "제주시 구좌읍",
+      "area": "east",
+      "town": null,
+      "address": "제주특별자치도 제주시 구좌읍 세화리 2593",
+      "lat": 33.47431,
+      "lng": 126.83115,
+      "weather": {
+        "rain": "bad",
+        "wind": "bad"
+      },
+      "who": {
+        "kids": "길이 짧고 완만해요",
+        "parents": "길이 짧고 완만해요"
+      },
+      "needs": {
+        "toilet": null,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "months": [
+        10
+      ],
+      "price": {
+        "adult": null,
+        "youth": null,
+        "child": null,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": {
+        "min": 10,
+        "max": 10
+      },
+      "good": "10분이면 올라요. 10월에는 정상 분화구까지 억새가 가득해요.",
+      "but": "화장실과 돌아오는 버스 시간은 확인 중이에요.",
+      "phone": null,
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500406",
+      "checked": "2026-12-17",
+      "verify": [],
+      "tags": [
+        "오름",
+        "자연",
+        "바깥",
+        "동쪽",
+        "쉬움",
+        "억새",
+        "노을",
+        "분화구",
+        "혼자",
+        "커플과",
+        "가족과",
+        "친구와",
+        "아이와",
+        "부모님과",
+        "짧게 걷기",
+        "맑은 날"
+      ],
+      "adultOnly": false,
+      "spots": null,
+      "oreum": {
+        "zone": "동",
+        "timeOf": "정상까지",
+        "level": "쉬움",
+        "with": [
+          "혼자",
+          "커플",
+          "가족",
+          "친구"
+        ],
+        "moods": [
+          "억새",
+          "노을",
+          "분화구"
+        ],
+        "rainOk": false,
+        "rainWhy": "젖으면 길이 미끄럽고 전망이 가려져요.",
+        "intro": "다랑쉬오름 앞에 앉은 작고 낮은 억새 오름이에요."
+      }
+    },
+    {
+      "id": "yeongjusan",
+      "name": "영주산",
+      "type": "oreum",
+      "place": "outdoor",
+      "region": "서귀포시 표선면",
+      "area": "southeast",
+      "town": null,
+      "address": "제주특별자치도 서귀포시 표선면 번영로",
+      "lat": 33.4054,
+      "lng": 126.79736,
       "weather": {
         "rain": "bad",
         "wind": "bad"
@@ -2972,51 +3648,462 @@
         "min": 30,
         "max": 30
       },
-      "good": "분화구가 보름달처럼 둥글다고 해서 '달'을 뜻하는 다랑쉬라 불려요.",
-      "but": "돌아오는 버스 시간은 확인 중이에요.",
+      "good": "길이 완만하고, 목장과 성읍마을, 멀리 성산일출봉이 보여요.",
+      "but": "완만한 길은 동쪽뿐이에요. 다른 쪽은 가팔라요. 돌아오는 버스 시간은 확인 중이에요.",
+      "phone": "064-760-4413",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500449",
+      "checked": "2026-12-17",
+      "verify": [],
+      "tags": [
+        "오름",
+        "자연",
+        "바깥",
+        "중산간",
+        "쉬움",
+        "일출",
+        "바다 전망",
+        "혼자",
+        "커플과",
+        "가족과",
+        "친구와",
+        "맑은 날"
+      ],
+      "adultOnly": false,
+      "spots": null,
+      "oreum": {
+        "zone": "중산간",
+        "timeOf": "정상까지",
+        "level": "쉬움",
+        "with": [
+          "혼자",
+          "커플",
+          "가족",
+          "친구"
+        ],
+        "moods": [
+          "일출",
+          "바다 전망"
+        ],
+        "rainOk": false,
+        "rainWhy": "젖으면 길이 미끄럽고 전망이 가려져요.",
+        "intro": "하늘까지 이어진 듯한 '천국의 계단'을 걷는 오름이에요."
+      }
+    },
+    {
+      "id": "baekyagi-oreum",
+      "name": "백약이오름",
+      "type": "oreum",
+      "place": "outdoor",
+      "region": "서귀포시 표선면",
+      "area": "southeast",
+      "town": null,
+      "address": "제주특별자치도 서귀포시 표선면 성읍리 산 1",
+      "lat": 33.43728,
+      "lng": 126.79018,
+      "weather": {
+        "rain": "bad",
+        "wind": "bad"
+      },
+      "who": {
+        "kids": "길이 짧고 완만해요",
+        "parents": "길이 짧고 완만해요"
+      },
+      "needs": {
+        "toilet": null,
+        "parking": null,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "months": [
+        10
+      ],
+      "price": {
+        "adult": null,
+        "youth": null,
+        "child": null,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": {
+        "min": 15,
+        "max": 20
+      },
+      "good": "길이 낮고 완만해 아이나 가족과 걷기 좋아요.",
+      "but": "지금은 정상에 오를 수 없어요. 화장실도 없어요.",
       "phone": null,
-      "source": "https://eprotor.github.io/jeju-bootcamp/jeju-onemonth/#/place/darangswi-oreum",
-      "checked": null,
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500232",
+      "checked": "2026-12-17",
       "verify": [
         {
           "label": "확인 필요",
           "field": "walkMinutes",
-          "why": "30분이라고 적었는데 40분이라고 쓴 안내도 있어요. 가파른 길이에요."
-        },
-        {
-          "label": "확인 필요",
-          "field": "good",
-          "why": "이름 이야기는 여러 가지예요. 비짓제주에는 \"높은 봉우리\"라는 뜻이라는 이야기도 있어요."
+          "why": "안내에는 왕복 30~40분이라고 적혀 있어요. 반으로 나눈 값이에요. 정상을 막은 뒤의 시간은 다를 수 있어요."
         }
       ],
       "tags": [
         "오름",
         "자연",
         "바깥",
+        "중산간",
+        "쉬움",
+        "억새",
+        "커플과",
+        "가족과",
+        "친구와",
+        "아이와",
+        "부모님과",
+        "짧게 걷기",
         "맑은 날"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": {
+        "zone": "중산간",
+        "timeOf": "정상 아래까지",
+        "level": "쉬움",
+        "with": [
+          "커플",
+          "가족",
+          "친구"
+        ],
+        "moods": [
+          "억새"
+        ],
+        "rainOk": false,
+        "rainWhy": "젖으면 길이 미끄럽고 전망이 가려져요.",
+        "intro": "길가에 억새가 피는 완만한 오름이에요."
+      }
     },
     {
-      "id": "yongnuni-oreum",
-      "name": "용눈이오름",
+      "id": "sangumburi",
+      "name": "산굼부리",
       "type": "oreum",
       "place": "outdoor",
-      "region": "제주시 구좌읍",
+      "region": "제주시 조천읍",
       "area": "east",
       "town": null,
-      "address": null,
-      "lat": null,
-      "lng": null,
+      "address": "제주특별자치도 제주시 조천읍 비자림로 768",
+      "lat": 33.43162,
+      "lng": 126.69001,
+      "weather": {
+        "rain": "partly",
+        "wind": "bad"
+      },
+      "who": {
+        "kids": "길이 완만하고 화장실이 있어요",
+        "parents": "길이 완만하고 휠체어를 빌릴 수 있어요"
+      },
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": true,
+        "elevator": null,
+        "wheelchair": true,
+        "accessibleToilet": true
+      },
+      "hours": {
+        "open": "09:00",
+        "close": "17:40",
+        "lastEntry": "17:00",
+        "note": "11~2월과 7~8월 시간이에요. 3~6월과 9~10월은 18:40까지(입장 18:00까지)예요."
+      },
+      "closed": {
+        "weekly": [],
+        "monthly": [],
+        "holidays": [],
+        "note": "쉬는 날이 없어요."
+      },
+      "months": [],
+      "price": {
+        "adult": 7000,
+        "youth": 6000,
+        "child": 6000,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": {
+        "min": 40,
+        "max": 40
+      },
+      "good": "길이 완만하고 화장실과 주차장이 있어요. 가을에는 넓은 억새밭이 펼쳐져요.",
+      "but": "입장료가 있고, 정해진 시간에만 들어가요.",
+      "phone": "064-783-9900",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500283",
+      "checked": "2026-12-17",
+      "verify": [
+        {
+          "label": "확인 필요",
+          "field": "needs.stepFree",
+          "why": "비짓제주에는 턱이 없다고 적혀 있지만, 일부 길에 계단이 있다는 글도 있어요."
+        }
+      ],
+      "tags": [
+        "오름",
+        "자연",
+        "바깥",
+        "중산간",
+        "쉬움",
+        "억새",
+        "분화구",
+        "혼자",
+        "커플과",
+        "가족과",
+        "친구와",
+        "아이와",
+        "부모님과",
+        "가벼운 비"
+      ],
+      "adultOnly": false,
+      "spots": null,
+      "oreum": {
+        "zone": "중산간",
+        "timeOf": "둘러보기",
+        "level": "쉬움",
+        "with": [
+          "혼자",
+          "커플",
+          "가족",
+          "친구"
+        ],
+        "moods": [
+          "억새",
+          "분화구"
+        ],
+        "rainOk": true,
+        "rainWhy": "가벼운 비라면 완만한 길을 걸을 수 있어요. 날씨에 따라 일찍 닫을 수 있어요.",
+        "intro": "완만한 길 끝에서 아주 큰 분화구를 만나는 곳이에요."
+      }
+    },
+    {
+      "id": "geomun-oreum",
+      "name": "거문오름",
+      "type": "oreum",
+      "place": "outdoor",
+      "region": "제주시 조천읍",
+      "area": "east",
+      "town": null,
+      "address": "제주특별자치도 제주시 조천읍 선교로 569-36",
+      "lat": 33.457,
+      "lng": 126.71431,
       "weather": {
         "rain": "bad",
         "wind": "bad"
       },
-      "who": {
-        "kids": "20분 안에 걸어요",
-        "parents": "20분 안에 걸어요"
+      "who": {},
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
       },
+      "hours": {
+        "open": "09:00",
+        "close": null,
+        "lastEntry": "14:00",
+        "note": "30분마다 출발해요. 미리 예약해야 해요."
+      },
+      "closed": {
+        "weekly": [
+          2
+        ],
+        "monthly": [],
+        "holidays": [
+          "설날",
+          "추석"
+        ],
+        "note": null
+      },
+      "months": [],
+      "price": {
+        "adult": 2000,
+        "youth": 1000,
+        "child": 1000,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": {
+        "min": 60,
+        "max": 60
+      },
+      "good": "해설을 들으며 숲길을 걸어요. 더 긴 코스(2시간 30분, 3시간 30분)도 있어요.",
+      "but": "미리 예약해야 하고 화요일에는 쉬어요. 한 번에 50명만 들어가요.",
+      "phone": "064-710-8981",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500034",
+      "checked": "2026-12-17",
+      "verify": [
+        {
+          "label": "확인 필요",
+          "field": "price",
+          "why": "어른 2,000원, 청소년과 어린이 1,000원은 여행 블로그에서 본 값이에요."
+        },
+        {
+          "label": "확인 필요",
+          "field": "walkMinutes",
+          "why": "정상 코스 1시간은 여행 블로그에서 본 값이에요."
+        }
+      ],
+      "tags": [
+        "오름",
+        "자연",
+        "바깥",
+        "중산간",
+        "보통",
+        "숲길",
+        "혼자",
+        "가족과",
+        "친구와",
+        "맑은 날"
+      ],
+      "adultOnly": false,
+      "spots": null,
+      "oreum": {
+        "zone": "중산간",
+        "timeOf": "정상 코스",
+        "level": "보통",
+        "with": [
+          "혼자",
+          "가족",
+          "친구"
+        ],
+        "moods": [
+          "숲길"
+        ],
+        "rainOk": false,
+        "rainWhy": "날씨가 나쁘면 모두 막아요.",
+        "intro": "해설을 들으며 걷는 세계자연유산 숲길이에요."
+      }
+    },
+    {
+      "id": "mulyeongari-oreum",
+      "name": "물영아리오름",
+      "type": "oreum",
+      "place": "outdoor",
+      "region": "서귀포시 남원읍",
+      "area": "southeast",
+      "town": null,
+      "address": "제주특별자치도 서귀포시 남원읍 중산간동로 6101",
+      "lat": 33.32758,
+      "lng": 126.71674,
+      "weather": {
+        "rain": "bad",
+        "wind": "bad"
+      },
+      "who": {},
+      "needs": {
+        "toilet": null,
+        "parking": null,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "months": [],
+      "price": {
+        "adult": null,
+        "youth": null,
+        "child": null,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": {
+        "min": 100,
+        "max": 100
+      },
+      "good": "삼나무숲 사이를 천천히 걷는 둘레길이에요.",
+      "but": "지금은 둘레길만 걸을 수 있어요. 정상의 습지는 볼 수 없어요.",
+      "phone": "064-728-6200",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500202",
+      "checked": "2026-12-17",
+      "verify": [],
+      "tags": [
+        "오름",
+        "자연",
+        "바깥",
+        "중산간",
+        "보통",
+        "숲길",
+        "혼자",
+        "친구와",
+        "맑은 날"
+      ],
+      "adultOnly": false,
+      "spots": null,
+      "oreum": {
+        "zone": "중산간",
+        "timeOf": "한 바퀴",
+        "level": "보통",
+        "with": [
+          "혼자",
+          "친구"
+        ],
+        "moods": [
+          "숲길"
+        ],
+        "rainOk": false,
+        "rainWhy": "숲길과 나무 계단이 젖으면 미끄러워요.",
+        "intro": "람사르 습지를 품은 오름의 둘레를 걷는 숲길이에요."
+      }
+    },
+    {
+      "id": "jeolmul-oreum",
+      "name": "절물오름",
+      "type": "oreum",
+      "place": "outdoor",
+      "region": "제주시 봉개동",
+      "area": "city",
+      "town": null,
+      "address": "제주특별자치도 제주시 명림로 584 일대",
+      "lat": 33.4338,
+      "lng": 126.62747,
+      "weather": {
+        "rain": "bad",
+        "wind": "bad"
+      },
+      "who": {},
       "needs": {
         "toilet": null,
         "parking": null,
@@ -3046,53 +4133,66 @@
       },
       "walkMinutes": {
         "min": 20,
-        "max": 20
+        "max": 30
       },
-      "good": "가운데가 움푹 파인 모습이 용이 누워 있던 자리 같다고 해서 '용눈이'라 불려요.",
-      "but": "자연 회복을 위해 한동안 출입을 막았던 곳이에요. 탐방할 수 있는지 먼저 확인하고 정해진 탐방로로만 걸어 주세요.",
-      "phone": null,
-      "source": "https://eprotor.github.io/jeju-bootcamp/jeju-onemonth/#/place/yongnuni-oreum",
-      "checked": null,
+      "good": "울창한 숲길을 걷고, 정상 전망대에서 멀리 바다와 오름들을 봐요.",
+      "but": "절물자연휴양림을 지나가요. 휴양림 요금과 시간은 확인 중이에요.",
+      "phone": "064-721-7421",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500524",
+      "checked": "2026-12-17",
       "verify": [
         {
           "label": "확인 필요",
-          "field": "but",
-          "why": "출입을 막던 기간이 2023년 7월에 끝나 지금은 오를 수 있다는 글이 있어요. 공식 안내로는 확인하지 못했어요."
-        },
-        {
-          "label": "확인 필요",
           "field": "walkMinutes",
-          "why": "20분이라고 적었는데 15분이라고 쓴 안내도 있어요."
-        },
-        {
-          "label": "확인 필요",
-          "field": "good",
-          "why": "이름 이야기의 출처를 찾지 못했어요."
+          "why": "여행 기사마다 왕복 40분, 왕복 1시간으로 달라요. 반으로 나눈 값이에요."
         }
       ],
       "tags": [
         "오름",
         "자연",
-        "아이와",
-        "부모님과",
         "바깥",
-        "맑은 날",
-        "짧게 걷기"
+        "중산간",
+        "보통",
+        "숲길",
+        "바다 전망",
+        "혼자",
+        "커플과",
+        "가족과",
+        "친구와",
+        "맑은 날"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": {
+        "zone": "중산간",
+        "timeOf": "정상까지",
+        "level": "보통",
+        "with": [
+          "혼자",
+          "커플",
+          "가족",
+          "친구"
+        ],
+        "moods": [
+          "숲길",
+          "바다 전망"
+        ],
+        "rainOk": false,
+        "rainWhy": "젖으면 길이 미끄럽고 전망이 가려져요.",
+        "intro": "휴양림 숲을 지나 전망대까지 오르는 오름이에요."
+      }
     },
     {
-      "id": "ttarabi-oreum",
-      "name": "따라비오름",
+      "id": "eoseungsaengak",
+      "name": "어승생악",
       "type": "oreum",
       "place": "outdoor",
-      "region": "서귀포시 표선면",
-      "area": "southeast",
+      "region": "제주시 해안동",
+      "area": "city",
       "town": null,
-      "address": null,
-      "lat": null,
-      "lng": null,
+      "address": "제주특별자치도 제주시 해안동 1100도로 555번지 (해안동 산220-12번지)",
+      "lat": 33.39737,
+      "lng": 126.49035,
       "weather": {
         "rain": "bad",
         "wind": "bad"
@@ -3111,10 +4211,192 @@
       },
       "hours": null,
       "closed": null,
-      "months": [
-        10,
-        11
+      "months": [],
+      "price": {
+        "adult": 0,
+        "youth": 0,
+        "child": 0,
+        "note": "어리목 주차료는 따로 내요."
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": {
+        "min": 30,
+        "max": 30
+      },
+      "good": "정상까지 1.3km예요. 한라산의 짧은 탐방로를 걸어 볼 수 있어요.",
+      "but": "들어갈 수 있는 시간이 철마다 달라요. 가기 전에 한라산국립공원에 확인해 주세요.",
+      "phone": "064-713-9953",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500429",
+      "checked": "2026-12-17",
+      "verify": [
+        {
+          "label": "확인 필요",
+          "field": "walkMinutes",
+          "why": "여행 블로그에서 본 값이에요. 공식 안내에는 시간이 없어요."
+        },
+        {
+          "label": "확인 필요",
+          "field": "price",
+          "why": "탐방료가 없다는 말은 여행 블로그에서 봤어요. 어리목 주차료는 따로 내요."
+        }
       ],
+      "tags": [
+        "오름",
+        "자연",
+        "바깥",
+        "중산간",
+        "보통",
+        "숲길",
+        "분화구",
+        "혼자",
+        "가족과",
+        "친구와",
+        "맑은 날"
+      ],
+      "adultOnly": false,
+      "spots": null,
+      "oreum": {
+        "zone": "중산간",
+        "timeOf": "정상까지",
+        "level": "보통",
+        "with": [
+          "혼자",
+          "가족",
+          "친구"
+        ],
+        "moods": [
+          "숲길",
+          "분화구"
+        ],
+        "rainOk": false,
+        "rainWhy": "날씨가 나쁘면 한라산 탐방로를 막을 수 있어요.",
+        "intro": "한라산국립공원 안에서 30분이면 오르는 짧은 길이에요."
+      }
+    },
+    {
+      "id": "keun-nokkome-oreum",
+      "name": "큰노꼬메오름",
+      "type": "oreum",
+      "place": "outdoor",
+      "region": "제주시 애월읍",
+      "area": "west",
+      "town": null,
+      "address": "제주특별자치도 제주시 애월읍 유수암리 산 138",
+      "lat": 33.39231,
+      "lng": 126.41524,
+      "weather": {
+        "rain": "bad",
+        "wind": "bad"
+      },
+      "who": {},
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "months": [],
+      "price": {
+        "adult": null,
+        "youth": null,
+        "child": null,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": {
+        "min": 60,
+        "max": 60
+      },
+      "good": "정상에서 한라산과 한림 앞바다가 또렷하게 보이고, 가을에는 억새가 좋아요.",
+      "but": "한쪽만 한 시간쯤 걸리고 중간부터 가팔라요. 쉼터는 두 곳 있어요.",
+      "phone": null,
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000021515",
+      "checked": "2026-12-17",
+      "verify": [],
+      "tags": [
+        "오름",
+        "자연",
+        "바깥",
+        "중산간",
+        "어려움",
+        "숲길",
+        "억새",
+        "노을",
+        "바다 전망",
+        "혼자",
+        "친구와",
+        "맑은 날"
+      ],
+      "adultOnly": false,
+      "spots": null,
+      "oreum": {
+        "zone": "중산간",
+        "timeOf": "정상까지",
+        "level": "어려움",
+        "with": [
+          "혼자",
+          "친구"
+        ],
+        "moods": [
+          "숲길",
+          "억새",
+          "노을",
+          "바다 전망"
+        ],
+        "rainOk": false,
+        "rainWhy": "가파른 길이 길어 젖으면 위험해요.",
+        "intro": "숲길을 지나 높은 능선에서 한라산을 보는 오름이에요."
+      }
+    },
+    {
+      "id": "geum-oreum",
+      "name": "금오름",
+      "type": "oreum",
+      "place": "outdoor",
+      "region": "제주시 한림읍",
+      "area": "west",
+      "town": null,
+      "address": "제주특별자치도 제주시 한림읍 금악리 산 1-1",
+      "lat": 33.35299,
+      "lng": 126.31394,
+      "weather": {
+        "rain": "partly",
+        "wind": "bad"
+      },
+      "who": {},
+      "needs": {
+        "toilet": null,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "months": [],
       "price": {
         "adult": null,
         "youth": null,
@@ -3132,48 +4414,454 @@
         "min": 20,
         "max": 30
       },
-      "good": "주변 오름들 가운데 어른인 '땅할아버지' 같다고 해서 '따라비'라는 이름이 붙었다고 해요.",
-      "but": "돌아오는 버스 시간은 확인 중이에요.",
-      "phone": null,
-      "source": "https://eprotor.github.io/jeju-bootcamp/jeju-onemonth/#/place/ttarabi-oreum",
-      "checked": null,
+      "good": "분화구 둘레를 걸으며 한라산과 비양도를 볼 수 있어요.",
+      "but": "해 질 무렵에는 사람이 많아요. 돌아오는 버스 시간은 확인 중이에요.",
+      "phone": "064-740-6000",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000019460",
+      "checked": "2026-12-17",
       "verify": [
         {
           "label": "확인 필요",
-          "field": "good",
-          "why": "이름 이야기의 출처를 찾지 못했어요."
+          "field": "walkMinutes",
+          "why": "여행 블로그에서 본 값이에요. 공식 안내에는 시간이 없어요."
+        },
+        {
+          "label": "확인 필요",
+          "field": "oreum.rainOk",
+          "why": "길이 포장되어 있다는 말은 여행 블로그에서 봤어요."
         }
       ],
       "tags": [
         "오름",
         "자연",
         "바깥",
+        "서쪽",
+        "보통",
+        "노을",
+        "분화구",
+        "바다 전망",
+        "혼자",
+        "커플과",
+        "가족과",
+        "친구와",
+        "가벼운 비"
+      ],
+      "adultOnly": false,
+      "spots": null,
+      "oreum": {
+        "zone": "서",
+        "timeOf": "정상까지",
+        "level": "보통",
+        "with": [
+          "혼자",
+          "커플",
+          "가족",
+          "친구"
+        ],
+        "moods": [
+          "노을",
+          "분화구",
+          "바다 전망"
+        ],
+        "rainOk": true,
+        "rainWhy": "길이 포장되어 있어 가벼운 비라면 걸을 수 있어요. 전망은 가려질 수 있어요.",
+        "intro": "노을이 질 때 사람들이 찾는 분화구 오름이에요."
+      }
+    },
+    {
+      "id": "jeoji-oreum",
+      "name": "저지오름",
+      "type": "oreum",
+      "place": "outdoor",
+      "region": "제주시 한경면",
+      "area": "west",
+      "town": null,
+      "address": "제주특별자치도 제주시 한경면 저지리 산 51",
+      "lat": 33.33301,
+      "lng": 126.25095,
+      "weather": {
+        "rain": "bad",
+        "wind": "bad"
+      },
+      "who": {},
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "months": [],
+      "price": {
+        "adult": null,
+        "youth": null,
+        "child": null,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": {
+        "min": 15,
+        "max": 40
+      },
+      "good": "둘레길이 완만한 숲길이고, 전망대에서 한라산과 비양도, 가파도가 보여요.",
+      "but": "정상 쪽은 계단이에요. 오르는 길에 따라 15분에서 40분까지 걸려요.",
+      "phone": null,
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000020959",
+      "checked": "2026-12-17",
+      "verify": [],
+      "tags": [
+        "오름",
+        "자연",
+        "바깥",
+        "서쪽",
+        "보통",
+        "숲길",
+        "노을",
+        "바다 전망",
+        "혼자",
+        "커플과",
+        "가족과",
         "맑은 날"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": {
+        "zone": "서",
+        "timeOf": "정상까지",
+        "level": "보통",
+        "with": [
+          "혼자",
+          "커플",
+          "가족"
+        ],
+        "moods": [
+          "숲길",
+          "노을",
+          "바다 전망"
+        ],
+        "rainOk": false,
+        "rainWhy": "정상으로 가는 계단이 젖으면 미끄러워요.",
+        "intro": "아름다운 숲으로 상을 받은 숲길 오름이에요."
+      }
     },
     {
-      "id": "abu-oreum",
-      "name": "아부오름",
+      "id": "gunsan-oreum",
+      "name": "군산오름",
       "type": "oreum",
       "place": "outdoor",
-      "region": "제주시 구좌읍",
-      "area": "east",
+      "region": "서귀포시 안덕면",
+      "area": "west",
       "town": null,
-      "address": null,
-      "lat": null,
-      "lng": null,
+      "address": "제주특별자치도 서귀포시 안덕면 창천리 산 3-1",
+      "lat": 33.25162,
+      "lng": 126.36819,
+      "weather": {
+        "rain": "partly",
+        "wind": "bad"
+      },
+      "who": {},
+      "needs": {
+        "toilet": null,
+        "parking": null,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "months": [],
+      "price": {
+        "adult": null,
+        "youth": null,
+        "child": null,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": {
+        "min": 30,
+        "max": 30
+      },
+      "good": "길이 포장되어 있어요. 한라산, 중문, 산방산, 마라도가 한눈에 보여요.",
+      "but": "차도 같은 길로 다녀서 걸을 때 조심해야 해요. 돌아오는 버스 시간은 확인 중이에요.",
+      "phone": "064-740-6000",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500068",
+      "checked": "2026-12-17",
+      "verify": [],
+      "tags": [
+        "오름",
+        "자연",
+        "바깥",
+        "남쪽",
+        "쉬움",
+        "일출",
+        "노을",
+        "바다 전망",
+        "혼자",
+        "커플과",
+        "가족과",
+        "친구와",
+        "가벼운 비"
+      ],
+      "adultOnly": false,
+      "spots": null,
+      "oreum": {
+        "zone": "남",
+        "timeOf": "정상까지",
+        "level": "쉬움",
+        "with": [
+          "혼자",
+          "커플",
+          "가족",
+          "친구"
+        ],
+        "moods": [
+          "일출",
+          "노을",
+          "바다 전망"
+        ],
+        "rainOk": true,
+        "rainWhy": "길이 포장되어 있어 가벼운 비라면 걸을 수 있어요. 전망은 가려질 수 있어요.",
+        "intro": "해돋이와 노을을 모두 볼 수 있는 포장길 오름이에요."
+      }
+    },
+    {
+      "id": "songaksan",
+      "name": "송악산",
+      "type": "oreum",
+      "place": "outdoor",
+      "region": "서귀포시 대정읍",
+      "area": "west",
+      "town": null,
+      "address": "제주특별자치도 서귀포시 대정읍 상모리 179-4",
+      "lat": 33.20774,
+      "lng": 126.2909,
+      "weather": {
+        "rain": "bad",
+        "wind": "bad"
+      },
+      "who": {},
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "months": [],
+      "price": {
+        "adult": null,
+        "youth": null,
+        "child": null,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": {
+        "min": 60,
+        "max": 90
+      },
+      "good": "길이 험하지 않고 형제섬, 가파도, 마라도까지 보여요.",
+      "but": "정상은 2027년 7월 31일까지 막혀 있어 둘레길만 걸어요. 바람이 센 편이에요.",
+      "phone": "064-760-2917",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500378",
+      "checked": "2026-12-17",
+      "verify": [
+        {
+          "label": "확인 필요",
+          "field": "walkMinutes",
+          "why": "여행 안내마다 1시간, 1시간 30분, 2시간으로 달라요. 공식 안내에는 시간이 없어요."
+        }
+      ],
+      "tags": [
+        "오름",
+        "자연",
+        "바깥",
+        "남쪽",
+        "쉬움",
+        "바다 전망",
+        "노을",
+        "일출",
+        "혼자",
+        "커플과",
+        "가족과",
+        "친구와",
+        "맑은 날"
+      ],
+      "adultOnly": false,
+      "spots": null,
+      "oreum": {
+        "zone": "남",
+        "timeOf": "한 바퀴",
+        "level": "쉬움",
+        "with": [
+          "혼자",
+          "커플",
+          "가족",
+          "친구"
+        ],
+        "moods": [
+          "바다 전망",
+          "노을",
+          "일출"
+        ],
+        "rainOk": false,
+        "rainWhy": "바람을 막아 줄 것이 없는 바닷가 절벽 길이에요.",
+        "intro": "바다 절벽을 따라 형제섬과 가파도를 보며 걷는 둘레길이에요."
+      }
+    },
+    {
+      "id": "gogeunsan",
+      "name": "고근산",
+      "type": "oreum",
+      "place": "outdoor",
+      "region": "서귀포시 서호동",
+      "area": "south",
+      "town": null,
+      "address": "제주 서귀포시 서호동 1287",
+      "lat": 33.2668,
+      "lng": 126.51374,
+      "weather": {
+        "rain": "bad",
+        "wind": "bad"
+      },
+      "who": {},
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "months": [],
+      "price": {
+        "adult": null,
+        "youth": null,
+        "child": null,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": {
+        "min": 15,
+        "max": 25
+      },
+      "good": "편백나무와 삼나무 사이를 오르면 범섬과 서귀포 시내가 보여요.",
+      "but": "오르막과 계단이 있어요. 돌아오는 버스 시간은 확인 중이에요.",
+      "phone": "064-760-3031",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500050",
+      "checked": "2026-12-17",
+      "verify": [
+        {
+          "label": "확인 필요",
+          "field": "walkMinutes",
+          "why": "해외 여행 사이트의 방문 후기에서 본 값이에요. 공식 안내에는 시간이 없어요."
+        },
+        {
+          "label": "확인 필요",
+          "field": "but",
+          "why": "계단과 오르막 이야기도 방문 후기에서 봤어요."
+        }
+      ],
+      "tags": [
+        "오름",
+        "자연",
+        "바깥",
+        "남쪽",
+        "보통",
+        "숲길",
+        "바다 전망",
+        "일출",
+        "혼자",
+        "가족과",
+        "친구와",
+        "맑은 날"
+      ],
+      "adultOnly": false,
+      "spots": null,
+      "oreum": {
+        "zone": "남",
+        "timeOf": "정상까지",
+        "level": "보통",
+        "with": [
+          "혼자",
+          "가족",
+          "친구"
+        ],
+        "moods": [
+          "숲길",
+          "바다 전망",
+          "일출"
+        ],
+        "rainOk": false,
+        "rainWhy": "젖으면 길이 미끄럽고 전망이 가려져요.",
+        "intro": "서귀포 시내 가까이에서 범섬 앞바다를 보는 오름이에요."
+      }
+    },
+    {
+      "id": "dodubong",
+      "name": "도두봉",
+      "type": "oreum",
+      "place": "outdoor",
+      "region": "제주시 도두동",
+      "area": "city",
+      "town": null,
+      "address": "제주특별자치도 제주시 도두항길 4-17",
+      "lat": 33.50714,
+      "lng": 126.46848,
       "weather": {
         "rain": "bad",
         "wind": "bad"
       },
       "who": {
-        "kids": "20분 안에 걸어요",
-        "parents": "20분 안에 걸어요"
+        "kids": "길이 짧고 완만해요",
+        "parents": "길이 짧고 완만해요"
       },
       "needs": {
-        "toilet": null,
+        "toilet": true,
         "parking": null,
         "nursing": null,
         "motherRoom": null,
@@ -3203,29 +4891,252 @@
         "min": 10,
         "max": 10
       },
-      "good": "아버지처럼 낮고 듬직하게 앉아 있다고 해서 '아부(아버지)'라 불려요.",
-      "but": "돌아오는 버스 시간은 확인 중이에요.",
+      "good": "길이 완만하고 낮아 부담 없이 올라요. 화장실도 있어요.",
+      "but": "사진 찍는 자리('키세스 존')는 줄을 설 때가 있어요.",
       "phone": null,
-      "source": "https://eprotor.github.io/jeju-bootcamp/jeju-onemonth/#/place/abu-oreum",
-      "checked": null,
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500143",
+      "checked": "2026-12-17",
       "verify": [
         {
           "label": "확인 필요",
-          "field": "good",
-          "why": "이름 이야기의 출처를 찾지 못했어요."
+          "field": "walkMinutes",
+          "why": "비짓제주에 올라온 방문 후기에서 본 값이에요. 공식 안내에는 시간이 없어요."
         }
       ],
       "tags": [
         "오름",
         "자연",
+        "바깥",
+        "북쪽",
+        "쉬움",
+        "바다 전망",
+        "숲길",
+        "혼자",
+        "커플과",
+        "가족과",
+        "친구와",
         "아이와",
         "부모님과",
-        "바깥",
-        "맑은 날",
-        "짧게 걷기"
+        "짧게 걷기",
+        "맑은 날"
       ],
       "adultOnly": false,
-      "spots": null
+      "spots": null,
+      "oreum": {
+        "zone": "북",
+        "timeOf": "정상까지",
+        "level": "쉬움",
+        "with": [
+          "혼자",
+          "커플",
+          "가족",
+          "친구"
+        ],
+        "moods": [
+          "바다 전망",
+          "숲길"
+        ],
+        "rainOk": false,
+        "rainWhy": "젖으면 길이 미끄럽고 전망이 가려져요.",
+        "intro": "공항 옆에서 비행기와 바다를 함께 보는 낮은 오름이에요."
+      }
+    },
+    {
+      "id": "sarabong",
+      "name": "사라봉",
+      "type": "oreum",
+      "place": "outdoor",
+      "region": "제주시 건입동",
+      "area": "city",
+      "town": null,
+      "address": "제주특별자치도 제주시 사라봉동길 74 (건입동)",
+      "lat": 33.51921,
+      "lng": 126.5473,
+      "weather": {
+        "rain": "bad",
+        "wind": "bad"
+      },
+      "who": {
+        "kids": "15분이면 올라요",
+        "parents": "15분이면 올라요"
+      },
+      "needs": {
+        "toilet": null,
+        "parking": null,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "months": [],
+      "price": {
+        "adult": null,
+        "youth": null,
+        "child": null,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": {
+        "min": 15,
+        "max": 15
+      },
+      "good": "'사봉낙조'라 불릴 만큼 노을이 아름답고, 동네 사람들이 운동하러 와요.",
+      "but": "오르는 길이 계단과 흙길이에요. 돌아오는 버스 시간은 확인 중이에요.",
+      "phone": "064-728-3605",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500277",
+      "checked": "2026-12-17",
+      "verify": [
+        {
+          "label": "확인 필요",
+          "field": "walkMinutes",
+          "why": "비짓제주에 올라온 방문 후기에서 본 값이에요. 공식 안내에는 시간이 없어요."
+        },
+        {
+          "label": "확인 필요",
+          "field": "but",
+          "why": "계단과 흙길 이야기는 방문 후기에서 봤어요."
+        }
+      ],
+      "tags": [
+        "오름",
+        "자연",
+        "바깥",
+        "북쪽",
+        "쉬움",
+        "노을",
+        "바다 전망",
+        "혼자",
+        "커플과",
+        "가족과",
+        "친구와",
+        "아이와",
+        "부모님과",
+        "짧게 걷기",
+        "맑은 날"
+      ],
+      "adultOnly": false,
+      "spots": null,
+      "oreum": {
+        "zone": "북",
+        "timeOf": "정상까지",
+        "level": "쉬움",
+        "with": [
+          "혼자",
+          "커플",
+          "가족",
+          "친구"
+        ],
+        "moods": [
+          "노을",
+          "바다 전망"
+        ],
+        "rainOk": false,
+        "rainWhy": "계단과 흙길이 젖으면 미끄러워요.",
+        "intro": "제주시내에서 바다로 지는 노을을 보는 동네 오름이에요."
+      }
+    },
+    {
+      "id": "seoubong",
+      "name": "서우봉",
+      "type": "oreum",
+      "place": "outdoor",
+      "region": "제주시 조천읍",
+      "area": "east",
+      "town": null,
+      "address": "제주특별자치도 제주시 조천읍 함덕리 169-1",
+      "lat": 33.53441,
+      "lng": 126.63425,
+      "weather": {
+        "rain": "bad",
+        "wind": "bad"
+      },
+      "who": {},
+      "needs": {
+        "toilet": null,
+        "parking": null,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "months": [],
+      "price": {
+        "adult": 0,
+        "youth": 0,
+        "child": 0,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": {
+        "min": 50,
+        "max": 50
+      },
+      "good": "입장료가 없어요. 봄에는 유채꽃, 가을에는 코스모스가 피어요.",
+      "but": "불이 없는 길이라 해가 지기 전에 내려와야 해요.",
+      "phone": "064-783-8014",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500335",
+      "checked": "2026-12-17",
+      "verify": [
+        {
+          "label": "확인 필요",
+          "field": "walkMinutes",
+          "why": "둘레길 2.5km를 50분쯤 걷는다고 쓴 블로그 글에서 본 값이에요."
+        }
+      ],
+      "tags": [
+        "오름",
+        "자연",
+        "바깥",
+        "북쪽",
+        "쉬움",
+        "바다 전망",
+        "혼자",
+        "커플과",
+        "가족과",
+        "친구와",
+        "맑은 날"
+      ],
+      "adultOnly": false,
+      "spots": null,
+      "oreum": {
+        "zone": "북",
+        "timeOf": "한 바퀴",
+        "level": "쉬움",
+        "with": [
+          "혼자",
+          "커플",
+          "가족",
+          "친구"
+        ],
+        "moods": [
+          "바다 전망"
+        ],
+        "rainOk": false,
+        "rainWhy": "젖으면 길이 미끄럽고 전망이 가려져요.",
+        "intro": "함덕 바다를 옆에 두고 걷는 꽃밭 오름이에요."
+      }
     }
   ]
 }
