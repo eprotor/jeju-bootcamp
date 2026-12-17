@@ -1659,9 +1659,9 @@ function peakCard(x) {
   const h = x.hours, time = h && (h.close ? `${h.open}~${h.close}${h.lastEntry ? ` (${h.lastEntry}까지 들어가요)` : ""}. ${h.note}` : `${h.open}~${h.lastEntry}에 출발해요. ${h.note}`);
   const price = x.price.adult === null ? "" : `${x.price.adult ? `어른 ${coin(x.price.adult)}${x.price.child ? `, 어린이 ${coin(x.price.child)}` : ""}` : "무료"}${x.price.note ? `. ${x.price.note}` : ""}`;
   const has = Object.keys(HAS).filter((k) => x.needs[k]).map((k) => HAS[k]).join(", ");
-  const later = [!time && "여는 시간", !x.closed && "쉬는 날", !price && "요금", !has && "화장실과 주차장", "버스 시간"].filter(Boolean).join(", ");
+  const later = [!time && "여는 시간", !x.closed && "쉬는 날", !price && "요금", !x.needs.toilet && "화장실", !x.needs.parking && "주차장", "버스 시간"].filter(Boolean).join(", ");
   const rows = [["분위기", o.moods.join(", ")], ["비 오는 날", `${o.rainOk ? "" : "권하지 않아요. "}${o.rainWhy}`], ["시간", time], ["쉬는 날", x.closed && offDays(x.closed)], ["요금", price], ["있는 것", has], ["확인 중", later]];
-  const but = x.but === BUS_LATER ? "" : x.but.replace(` ${BUS_LATER}`, "");
+  const but = x.but === BUS_LATER ? "" : x.but.replace(`. ${BUS_LATER}`, ".");
   const story = OREUMS.some((y) => y.id === x.id);
   return `<li><h3>${x.name}</h3><p class="meta">${x.region.replace(/^(제주시|서귀포시) /, "")} · ${o.level}${x.area === myTown()?.area ? " · 내 동네 쪽" : ""}</p>
     <p class="cost">${o.timeOf} ${walk(x)}${mark("걷는 시간")}</p>${x.closed && closedOn(x, 0) ? "<p><b>오늘은 쉬는 날이에요.</b></p>" : ""}
