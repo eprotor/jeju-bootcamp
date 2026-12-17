@@ -185,6 +185,18 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .step fieldset { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: 10px; }
 .step legend { padding: 0 0 10px; font-weight: 600; }
 .step .pair { margin-top: 6px; }
+/* 한 화면에 하나씩 묻는 화면: 큰 버튼으로 골라요 */
+.far-along { display: grid; gap: 8px; }
+.bars { display: grid; grid-auto-flow: column; gap: 6px; }
+.bars i { height: 6px; border-radius: 3px; background: #cfe0dd; }
+.bars .on { background: var(--sea); }
+.opts { display: grid; gap: 10px; }
+.opts button { min-height: 58px; padding: 12px 20px; border: 1px solid #a9c4c1; border-radius: 18px; background: var(--paper); color: var(--ink); font-size: 17px; font-weight: 600; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 12px; transition: background .18s, color .18s; }
+.opts button[aria-pressed="true"] { background: var(--sea); border-color: var(--sea); color: var(--paper); }
+.opts button[aria-pressed="true"]::after { content: "✓" / ""; }
+.one .pair { grid-template-columns: 1fr 1.3fr; margin-top: 0; }
+#ask-note:empty { display: none; }
+.mine div { display: flex; justify-content: space-between; gap: 16px; min-height: 48px; padding: 11px 0; border-top: 1px solid var(--line); }
 .mine { border-bottom: 1px solid var(--line); }
 .mine a { display: flex; justify-content: space-between; gap: 16px; min-height: 48px; padding: 11px 0; border-top: 1px solid var(--line); text-decoration: none; }
 .mine span { flex: none; color: var(--soft); }
@@ -329,7 +341,7 @@ nav a[aria-current] svg { background: var(--sea-light); }
   .btn.main:hover { background: var(--sea-deep); }
   .panel .btn:hover, .night .btn:hover { background: rgb(207 224 221 / .26); }
   .panel .btn.main:hover { background: #fff; }
-  .chip:hover, .pickers select:hover, .money input:hover { border-color: var(--sea); }
+  .opts button:hover, .chip:hover, .pickers select:hover, .money input:hover { border-color: var(--sea); }
   .go:hover, .back:hover, .live:hover, .bar a:hover { text-decoration: underline; text-underline-offset: 4px; }
   .card:hover .peak { translate: -50% -8px; }
   .card:hover h2 { color: var(--sea-deep); }
@@ -409,6 +421,7 @@ nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-ser
   .step .chip { background: var(--sand); }
   .step .chip[aria-pressed="true"] { background: var(--sea); }
   .step .pair { max-width: 440px; }
+  .opts { grid-template-columns: 1fr 1fr; }
   .page { padding: 48px var(--side) 72px; gap: 28px; }
   .more { padding: 8px var(--side) 56px; }
   .more > * { max-width: 720px; }
@@ -863,7 +876,7 @@ function intro() {
       <p>주황 점이 터미널에서 집에 오는 막차예요. 집 종류별 월세도 같이 비교할 수 있어요.</p>${go("#/compare", "동네 골라서 비교할래요")}</div>
       <div class="evening">${HOURS}<ul>${show.map((t) => `<li class="town">${night(t)}</li>`).join("")}</ul></div></section>
     <section class="moment flip"><div class="col"><p class="when">제주에서 맞은 아침에</p><h2>오늘 갈 곳을 하나만 권해요</h2>
-      <p>별점도 순위도 없어요. 이름에 담긴 이야기를 읽고 마음이 가면 나서요.</p>${go("#/places", "다른 오름도 볼래요")}${go("#/learn", "제주에서 배울 수 있는 것도 볼래요")}</div>${link(o)}</section>
+      <p>별점도 순위도 없어요. 이름에 담긴 이야기를 읽고 마음이 가면 나서요.</p>${go("#/places", "다른 오름도 볼래요")}${go("#/ask/1", "비가 오거나 바람이 센 날 갈 곳 찾아볼래요")}${go("#/learn", "제주에서 배울 수 있는 것도 볼래요")}</div>${link(o)}</section>
     <section class="closing dusk night">${scene("abu-oreum")}<p class="when">해가 진 뒤에</p><h2>집에 가는 막차를 크게 보여 줘요</h2>
       <div><p>${town.name} 가는 막차</p><p class="time">${town.bus.last}</p><p>${town.bus.route}번, ${STOP}에서 타요</p></div></section>
     <section class="about"><h2>믿고 볼 수 있게 이렇게 적어요</h2>
@@ -907,7 +920,7 @@ function home() {
       ${facts([["정상까지", walk(o)], ["가기 좋은 때", months(o)], ["있는 곳", o.location.ko.split(" ").at(-1)]])}
       <div class="pair">${planned ? `<a class="btn main" href="#/trip/${o.id}">버스 다시 볼래요</a><a class="btn" href="#/place/${o.id}">어떤 곳이에요?</a>` : `<a class="btn main" href="#/place/${o.id}">어떤 곳인지 볼래요</a><a class="btn" href="#/places">다른 곳 볼래요</a>`}</div>
       ${go("#/trip", bus ? `집에 오는 막차 ${bus.last}` : `${town.name} 막차는 확인 중`)}</div>`)}
-    <div class="more">${go("#/rise", "놀러 나왔어요? 몇 시에 일어설지 볼래요")}${go("#/rain", "비가 오거나 바람이 세요? 갈 만한 곳 볼래요")}<section class="extra"><h2>제주에서만 해 볼 수 있는 것</h2>${go("#/learn", "서핑, 승마, 해녀 물질 배워 볼래요")}${go("#/taste", "감귤, 떡, 전통술 맛볼래요")}</section>${bus ? busNote([bus.route]) : ""}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}${demoBar}</div>` };
+    <div class="more">${go("#/rise", "놀러 나왔어요? 몇 시에 일어설지 볼래요")}${go("#/ask/1", "비가 오거나 바람이 세요? 갈 만한 곳 볼래요")}<section class="extra"><h2>제주에서만 해 볼 수 있는 것</h2>${go("#/learn", "서핑, 승마, 해녀 물질 배워 볼래요")}${go("#/taste", "감귤, 떡, 전통술 맛볼래요")}</section>${bus ? busNote([bus.route]) : ""}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}${demoBar}</div>` };
 }
 
 // 제주에 오기 전의 홈: 오늘 갈 곳 대신 살아 볼 동네를 크게 보여 줘요.
@@ -1110,7 +1123,7 @@ function places(areaParam) {
     <h1>천천히 걸어 볼 오름이에요</h1>
     ${areaChips(area, "places")}
     ${list.length ? say("순위는 없어요. 이름에 담긴 이야기를 읽고 마음 가는 곳을 골라요.") : say("이쪽은 아직 추천을 모으고 있어요. 옆 동네부터 가 볼까요?")}
-    ${go("#/rain", "비가 오거나 바람이 세요? 갈 만한 곳 볼래요")}
+    ${go("#/ask/1", "비가 오거나 바람이 세요? 갈 만한 곳 볼래요")}
     ${list.length ? `<div class="cards">${list.map((o) => `<a class="card" href="#/place/${o.id}"><div class="pic">${sceneOf(o)}<h2>${o.name.ko}</h2></div>
       <p class="meta">${o.location.ko.split(" ").at(-1)} · 정상까지 ${walk(o)}</p><p>${o.story.ko}</p></a>`).join("")}</div>` : ""}
     ${area === "all" ? "" : `<button class="btn ${list.length ? "" : "main"}" data-act="area" data-id="all" data-plus="places">다른 동네도 볼래요</button>`}</div>${list.length ? "" : FOOT}` };
@@ -1547,9 +1560,15 @@ function rainResult() {
 }
 // 휴대폰에서는 결과가 아래에 있어서, 몇 곳인지 먼저 알려 주고 내려가게 해요.
 const rainDown = () => { const n = ROOMS ? rooms(sky()).length : 0; return n ? `찾은 곳 ${n}곳 볼래요` : "결과 볼래요"; };
-function rain() {
+// 입력 화면에서 온 결과: 고른 답을 짧게 적고 결과를 바로 보여 줘요.
+const rainMine = (q) => [RAIN.day[q.day], RAIN.w[q.w], q.area === "all" ? "어디든" : RAIN.area[q.area], RAIN.who[q.who], ...q.need.map((n) => RAIN.need[n])].join(" · ");
+function rain(param) {
   if (!ROOMS && !roomsFail) loadRooms();
   const q = sky();
+  if (param === "found") return { tab: "places", title: "찾은 곳", html: `<div class="page"><div class="cols wide"><div class="col">${back}<h1>이런 곳은 어때요?</h1>
+    ${say("고른 조건에 맞고, 문을 여는 곳만 남겼어요.")}<p><b>고른 조건</b><br><span id="rain-mine">${rainMine(q)}</span></p>
+    <div class="stack">${go("#/ask/1", "처음부터 다시 고를래요")}${go("#/rain", "가는 날과 조건을 한눈에 바꿀래요")}</div></div>
+    <div id="rain" role="status">${rainHtml = rainResult()}</div></div></div>` };
   const group = (key, label) => `<div class="stack" role="group" aria-label="${label}"><b>${label}</b><div class="chips">${Object.entries(RAIN[key]).map(([id, name]) => `<button class="chip" data-act="rain" data-id="${key}:${id}" aria-pressed="${[q[key]].flat().map(String).includes(id)}">${name}</button>`).join("")}</div></div>`;
   return { tab: "places", title: "비 오는데 어디 갈까요?", html: `<div class="page"><div class="cols wide"><div class="col">${back}<h1>비 오는데 어디 갈까요?</h1>
     <p>비가 오거나 바람이 센 날에 갈 만한 곳을 찾아 줘요.</p>
@@ -1562,11 +1581,47 @@ function rainAgain() {
   if (!box) return;
   const inside = box.contains(document.activeElement);
   if (rainHtml !== html) { box.innerHTML = rainHtml = html; if (inside) document.getElementById("rain-top")?.focus({ preventScroll: true }); }
-  document.getElementById("rain-down").textContent = rainDown();
+  const down = document.getElementById("rain-down"), mine = document.getElementById("rain-mine");
+  if (down) down.textContent = rainDown();
+  if (mine) mine.textContent = rainMine(q);
   view.querySelectorAll('.pickers [data-act="rain"]').forEach((b) => { const [key, id] = b.dataset.id.split(":"); b.setAttribute("aria-pressed", [q[key]].flat().map(String).includes(id)); });
   shown = "";
 }
 const onRain = () => /^#\/?rain/.test(location.hash);
+
+// ---------- 9. 하나씩 묻는 입력 화면 ----------
+// 한 화면에 질문 하나. 고른 답은 오늘 하루만 기억하고, 마지막에 결과 화면(#/rain/found)으로 넘겨요.
+const ASK = [
+  { key: "w", name: "날씨", title: "지금 날씨가 어때요?", hint: "날씨에 맞는 곳만 남길게요.", options: RAIN.w },
+  { key: "area", name: "지역", title: "어느 쪽에서 찾을까요?", hint: "지금 있는 곳과 가까운 쪽이 편해요.", options: { city: "제주시내", east: "동쪽", west: "서쪽", south: "남쪽", all: "어디든 좋아요" } },
+  { key: "who", name: "함께", title: "누구와 함께 가요?", hint: "함께 가는 사람에게 맞는 까닭도 알려 줄게요.", options: RAIN.who },
+  { key: "need", name: "꼭 필요한 것", title: "꼭 필요한 것이 있어요?", hint: "여러 개 골라도 되고, 없으면 그냥 넘어가도 돼요.", options: RAIN.need, many: true },
+];
+function asked() {
+  const v = load("ask"), now = v?.day === dayKey() ? v : {}, a = { need: [] };
+  for (const s of ASK) {
+    if (s.many) a[s.key] = [now[s.key]].flat().filter((x) => typeof x === "string" && Object.hasOwn(s.options, x));
+    else if (typeof now[s.key] === "string" && Object.hasOwn(s.options, now[s.key])) a[s.key] = now[s.key];
+  }
+  return a;
+}
+const askText = (s, a) => [a[s.key]].flat().filter(Boolean).map((v) => s.options[v]).join(", ");
+const askOpen = (a) => { const i = ASK.findIndex((s) => !s.many && !a[s.key]); return i < 0 ? ASK.length - 1 : i; }; // 아직 답하지 않은 첫 질문
+function ask(param) {
+  const a = asked(), want = Number(param || 1) - 1;
+  if (!ASK[want]) return missing();
+  const n = Math.min(want, askOpen(a)), s = ASK[n], last = n === ASK.length - 1;
+  if (n < want) location.replace(`#/ask/${n + 1}`); // 앞 질문을 건너뛰고 열면 그 질문부터 물어요
+  const list = `<ul class="mine web">${ASK.map((x, i) => { const t = askText(x, a); const row = `<span>${x.name}</span>${t ? `<b>${t}</b>` : `<b class="none">아직 안 골랐어요</b>`}`; return `<li>${i <= askOpen(a) ? `<a href="#/ask/${i + 1}" ${i === n ? 'aria-current="step"' : ""}>${row}</a>` : `<div>${row}</div>`}</li>`; }).join("")}</ul>`;
+  return { tab: "places", title: `${s.title} (${n + 1}/${ASK.length})`, html: `<div class="page"><div class="cols wide">
+    <div class="col web"><div class="col"><h2>비 오는데 어디 갈까요?</h2>${list}</div></div>
+    <section class="step one"><div class="far-along"><p class="count">${ASK.length}개 중 ${n + 1}번째</p><div class="bars" aria-hidden="true">${ASK.map((_, i) => `<i${i <= n ? ' class="on"' : ""}></i>`).join("")}</div></div>
+      <h1 id="ask-title">${s.title}</h1><p class="soft">${s.hint}</p>
+      <div class="opts" role="group" aria-labelledby="ask-title">${Object.entries(s.options).map(([v, name]) => `<button data-act="ask" data-id="${s.key}:${v}" aria-pressed="${[a[s.key]].flat().includes(v)}">${name}</button>`).join("")}</div>
+      <p class="small" id="ask-note" role="status"></p>
+      <div class="pair">${n ? `<a class="btn" href="#/ask/${n}">이전</a>` : `<a class="btn" href="#/">그만할래요</a>`}<button class="btn ${s.many || a[s.key] ? "main" : ""}" data-act="askNext" data-id="${n}">${last ? "결과 받기" : "다음"}</button></div>
+    </section></div></div>` };
+}
 
 // 짧은 화면 아래에 까는 풍경
 const FOOT = scene("yongnuni-oreum", "foot");
@@ -1578,7 +1633,7 @@ addEventListener("scroll", () => menu.classList.toggle("moved", scrollY > 20), {
 // 화면을 옮길 때만 풍경이 한 번 움직여요. 1분마다 시간이 바뀔 때는 움직이지 않아요.
 let enterTimer;
 const enter = () => { view.classList.add("enter"); clearTimeout(enterTimer); enterTimer = setTimeout(() => view.classList.remove("enter"), 1100); };
-const SCREENS = { "": home, about: intro, my, compare, places, learn: doList("learn"), taste: doList("taste"), do: doOne, place, trip, rise, cost, rain };
+const SCREENS = { "": home, about: intro, my, compare, places, learn: doList("learn"), taste: doList("taste"), do: doOne, place, trip, rise, cost, rain, ask };
 let shown = "", moved = false;
 const toTop = () => { view.scrollTop = 0; scrollTo(0, 0); }; // 모바일 앱은 안쪽이, 웹사이트는 페이지가 움직여요
 // 새로 그려도 키보드로 고른 곳을 잃지 않게 기억해요.
@@ -1660,6 +1715,18 @@ const ACTS = {
     if (key === "day") rainDay = Number(value);
     else save("rain", { ...load("rain"), [key]: key !== "need" ? value : q.need.includes(value) ? q.need.filter((x) => x !== value) : [...q.need, value] });
     rainAgain();
+  },
+  ask(id) {
+    const [key, value] = id.split(":"), a = asked(), s = ASK.find((x) => x.key === key);
+    a[key] = !s.many ? value : a[key].includes(value) ? a[key].filter((x) => x !== value) : [...a[key], value];
+    save("ask", { ...a, day: dayKey() }); render();
+  },
+  askNext(id) {
+    const n = Number(id), a = asked(), s = ASK[n];
+    if (!s.many && !a[s.key]) { document.getElementById("ask-note").textContent = "하나를 골라 주세요."; shown = ""; return; }
+    if (n < ASK.length - 1) { location.hash = `#/ask/${n + 2}`; return; }
+    save("rain", { w: a.w, area: a.area, who: a.who, need: a.need }); rainDay = rainFrom = 0;
+    location.hash = "#/rain/found";
   },
   rainMore(id) { rainFrom = Number(id); rainAgain(); document.getElementById("rain-top").scrollIntoView(); },
   rainLoad() { roomsFail = false; rainAgain(); loadRooms(); },
