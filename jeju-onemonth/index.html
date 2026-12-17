@@ -1674,9 +1674,11 @@ function peaks(q) {
 // ---------- 추천 3곳 ----------
 // 고른 답과 맞을 때마다 점수를 더해요. 규칙을 바꾸면 docs/추천규칙.md의 표도 함께 고쳐요.
 // 점수는 순서를 정할 때만 쓰고 화면에는 보여 주지 않아요.
-const POINT = { who: 3, walk: 3, walkNear: 1, time: 3, moodAll: 3, moodHalf: 2, moodSome: 1 };
+const POINT = { who: 3, walk: 3, walkNear: 1, time: 3, timeShort: 2, moodAll: 3, moodHalf: 2, moodSome: 1 };
 const WITH = { alone: "혼자", couple: "커플이", family: "가족과", friends: "친구와" };
 const LIMIT = { 30: "30분", 60: "1시간", 120: "2시간" };
+// 걸을 수 있는 만큼(체력의 두 배와 있는 시간 가운데 짧은 쪽)의 절반도 안 걸리는 곳은 너무 짧은 곳이에요. "오래 걸어도 좋아요"는 1시간, "반나절 넘게"는 2시간으로 봐요.
+const tooShort = (back, q) => back * 2 < Math.min(...[q.walk && (q.walk === "any" ? 60 : Number(q.walk)) * 2, q.time && (q.time === "any" ? 120 : Number(q.time))].filter(Boolean));
 const eul = (w) => w + ((w.charCodeAt(w.length - 1) - 44032) % 28 ? "을" : "를");
 function peakScore(x, q) {
   const o = x.oreum, far = x.walkMinutes.max, back = thereBack(x), good = [], miss = []; // good: [이어질 때, 끝날 때]
@@ -1688,7 +1690,7 @@ function peakScore(x, q) {
   const fit = !!q.walk && within(far, q.walk), inTime = !!q.time && within(back, q.time);
   if (fit) { score += POINT.walk; good.push([`${o.timeOf} ${walk(x)}이고`, `${o.timeOf} ${walk(x)}이에요`]); }
   else if (q.walk) { if (far - Number(q.walk) <= 10) score += POINT.walkNear; miss.push(`고른 것보다 ${far - Number(q.walk)}분쯤 더 걸어요`); }
-  if (inTime) { score += POINT.time; good.push(q.time === "any" ? ["반나절이면 넉넉하고", "반나절이면 넉넉해요"] : [`${LIMIT[q.time]} 안에 다녀오고`, `${LIMIT[q.time]} 안에 다녀와요`]); }
+  if (inTime) { const short = tooShort(back, q); score += short ? POINT.timeShort : POINT.time; if (short) miss.push(`다녀오는 데 ${back}분쯤이라 금방 끝나요`); good.push(q.time === "any" ? ["반나절이면 넉넉하고", "반나절이면 넉넉해요"] : [`${LIMIT[q.time]} 안에 다녀오고`, `${LIMIT[q.time]} 안에 다녀와요`]); }
   else if (q.time) miss.push(`다녀오는 데 ${back}분쯤이라 고른 시간보다 길어요`);
   const see = q.mood.map((k) => PEAK.mood[k]).filter((m) => o.moods.includes(m)), not = q.mood.map((k) => PEAK.mood[k]).filter((m) => !o.moods.includes(m));
   if (see.length) {
@@ -1699,9 +1701,18 @@ function peakScore(x, q) {
   return { x, score, safe: fit + inTime, see: see.length, near: x.area === myTown()?.area ? 1 : 0, back, miss,
     why: good.map((g, i) => g[i === good.length - 1 ? 1 : 0]).join(", ") + "." };
 }
-// 점수가 같으면: 체력과 시간이 맞는 곳 → 고른 풍경이 많은 곳 → 내 동네 쪽 → 짧게 다녀오는 곳(오래 걸어도 좋다면 긴 곳) → 이름순
-const picks = (q) => PEAKS.map((x) => peakScore(x, q)).sort((a, b) => b.score - a.score || b.safe - a.safe || b.see - a.see || b.near - a.near
-  || (q.walk === "any" ? b.back - a.back : a.back - b.back) || a.x.name.localeCompare(b.x.name, "ko")).slice(0, 3);
+// 점수가 같으면: 체력과 시간이 맞는 곳 → 고른 풍경이 많은 곳 → 내 동네 쪽 → 어렵지 않은 곳 → 날마다 돌아가며
+// 내 동네를 안 정했으면, 여기까지 같은 곳끼리는 서로 다른 쪽(동서남북)에서 골라요.
+function picks(q) {
+  const hard = (p) => p.x.oreum.level === "어려움" ? 1 : 0;
+  const order = (a, b) => b.score - a.score || b.safe - a.safe || b.see - a.see || b.near - a.near || hard(a) - hard(b);
+  const left = turn(PEAKS).map((x) => peakScore(x, q)).sort(order), out = [];
+  while (out.length < 3 && left.length) {
+    const i = myTown() ? 0 : left.findIndex((p) => !order(p, left[0]) && !out.some((o) => o.x.area === p.x.area));
+    out.push(...left.splice(Math.max(i, 0), 1));
+  }
+  return out;
+}
 function pickResult() {
   if (roomsFail) return loadFail();
   if (!PEAKS) return say("오름을 찾고 있어요.");
@@ -1709,7 +1720,7 @@ function pickResult() {
   if (!q.walk && !q.time && !q.mood.length) return `<h2 id="peaks-top" tabindex="-1">아직 고른 답이 없어요</h2>${say("네 가지만 물어볼게요. 천천히 골라도 괜찮아요.")}<a class="btn main" href="#/want/1">취향 고를래요</a>`;
   return `<h2 id="peaks-top" tabindex="-1">고른 답과 잘 맞는 오름 3곳이에요</h2>${peakDark(q)}
     <ul class="spots rooms picks">${picks(q).map((p) => peakCard(p.x, p)).join("")}</ul>
-    ${peakNote("고른 답과 많이 맞는 곳부터 보여 줘요. 똑같이 맞으면 내 동네 쪽을 먼저 보여 줘요.")}`;
+    ${peakNote("고른 답과 많이 맞는 곳부터 보여 줘요. 똑같이 맞으면 내 동네 쪽과 어렵지 않은 곳을 먼저 보여 주고, 나머지는 날마다 돌아가며 보여 줘요.")}`;
 }
 const onFound = () => /^#\/?oreum\/found/.test(location.hash);
 const peakBox = () => onFound() ? pickResult() : peakResult();
