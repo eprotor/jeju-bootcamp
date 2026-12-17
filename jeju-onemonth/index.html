@@ -283,6 +283,10 @@ summary { min-height: 44px; padding: 9px 0; color: var(--sea); font-weight: 600;
 #rain { display: grid; gap: 18px; min-width: 0; }
 #rain-top { scroll-margin-top: 96px; }
 #rain-top:focus { outline: 0; }
+.check { display: inline-block; padding: 1px 8px; border: 1px solid var(--sea); border-radius: 999px; color: var(--sea-deep); font: 600 14px/1.5 "IBM Plex Sans KR", "Malgun Gothic", sans-serif; white-space: nowrap; }
+.why { padding: 12px 14px; border-radius: 12px; background: var(--sea-light); }
+.why ul { margin: 6px 0 0; padding-left: 18px; list-style: disc; }
+.spots .why li { display: list-item; padding: 0; border-radius: 0; background: none; }
 #rise { display: grid; gap: 18px; min-width: 0; scroll-margin-top: 110px; }
 .up { --focus: var(--sand); position: relative; overflow: hidden; display: grid; padding: 24px 22px 92px; border-radius: 28px; background: var(--night); color: var(--mist); }
 .up > .scene { position: absolute; inset: 0; }
@@ -1502,7 +1506,12 @@ function offDays({ weekly, monthly, holidays: h, note }) {
   const list = [...weekly.map((d) => `매주 ${D[d]}요일`), ...monthly.map((m) => `매달 ${W[m.week]} ${D[m.day]}요일`), ...h].join(", ");
   return `${list || (note ? "" : "정해진 쉬는 날 없음")}${list && note ? ". " : ""}${note || ""}`;
 }
+// data.json의 verify: 값은 있지만 사실과 다를 수 있는 것. 화면에 보이는 값만 알려 줘요. (좌표와 주소는 카드에 없어요)
+const CHECK = { "hours": "시간", "hours.lastEntry": "들어가는 시간", "closed": "쉬는 날", "closed.holidays": "쉬는 날", "price": "요금", "price.adult": "요금", "needs": "있는 것", "good": "소개" };
+const CHECK_TAG = ` <span class="check">확인 필요</span>`;
+const checks = (x) => (x.verify || []).map(({ field, why }) => [field.split(", ").map((f) => CHECK[f]).filter(Boolean), why]).filter(([names]) => names.length);
 function roomCard(x, q) {
+  const doubt = checks(x), names = doubt.flatMap(([n]) => n);
   const { open, close, lastEntry, note } = x.hours, d = dayAfter(0), now = d.getHours() * 60 + d.getMinutes();
   const time = !close ? "여는 시간 확인 중" : `${q.day ? `내일 ${open}~${close}` : now < mins(open) ? `오늘 ${open}에 열어요` : `오늘 ${close}까지`}`;
   const has = Object.keys(HAS).filter((k) => x.needs[k]).map((k) => HAS[k]);
@@ -1510,9 +1519,10 @@ function roomCard(x, q) {
   const bus = [x.bus.routes.length && `${x.bus.routes.join("번, ")}번`, x.bus.stop && `${x.bus.stop}에서 내려요${x.bus.walkMinutes ? `. ${x.bus.walkMinutes}분쯤 걸어요` : ""}`].filter(Boolean).join(" · ");
   const rows = [["들어가는 시간", lastEntry ? `${lastEntry}까지${note ? `. ${note}` : ""}` : note || (close ? "" : "확인 중")], ["쉬는 날", offDays(x.closed)], ["요금", price],
     ["버스", bus ? `${bus}${x.bus.note ? `. ${x.bus.note}` : ""}` : "확인 중"], ["있는 것", has.join(", ") || "확인 중"], ...q.need.filter(unknown).map((n) => [RAIN.need[n], "확인 중. 전화로 물어봐요"])];
-  return `<li><h3>${x.name}</h3><p class="meta">${x.region}${myTown()?.id === x.town ? " · 내 동네 쪽" : ""} · ${x.place === "indoor" ? "실내" : "실내와 바깥"}</p><p class="cost">${time}</p>
+  return `<li><h3>${x.name}</h3><p class="meta">${x.region}${myTown()?.id === x.town ? " · 내 동네 쪽" : ""} · ${x.place === "indoor" ? "실내" : "실내와 바깥"}</p><p class="cost">${time}${close && names.includes("시간") ? CHECK_TAG : ""}</p>
     <p>${x.good}${["kids", "parents"].includes(q.who) ? ` ${x.who[q.who]}.` : ""}</p><p><b>아쉬운 점</b> ${x.but}</p>
-    <dl class="table">${rows.filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+    <dl class="table">${rows.filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}${names.includes(k) ? CHECK_TAG : ""}</dd></div>`).join("")}</dl>
+    ${doubt.length ? `<div class="why small"><b>확인 필요: 사실과 다를 수 있어요</b><ul>${doubt.map(([n, why]) => `<li><b>${n.join(", ")}</b> ${why}</li>`).join("")}</ul></div>` : ""}
     <div class="links">${x.phone ? `<a href="tel:${x.phone}" aria-label="${x.name}에 전화하기">${x.phone}</a>` : ""}<a href="${x.source}" target="_blank" rel="noopener" aria-label="${x.name} 안내 볼래요 (새 창)">안내 볼래요 ↗</a></div></li>`;
 }
 function rainResult() {
