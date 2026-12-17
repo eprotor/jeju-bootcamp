@@ -4,8 +4,21 @@
     {
       "name": "salamsimin",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["salamsimin/server.py"],
+      "runtimeArgs": [
+        "salamsimin/server.py"
+      ],
       "port": 5173
+    },
+    {
+      "name": "ai-test",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-X",
+        "utf8",
+        "tools/ai-test.py",
+        "serve"
+      ],
+      "port": 8127
     }
   ]
 }

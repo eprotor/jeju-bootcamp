@@ -4,8 +4,21 @@
     {
       "name": "salamsimin",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["jeju-onemonth/salamsimin/server.py"],
+      "runtimeArgs": [
+        "jeju-onemonth/salamsimin/server.py"
+      ],
       "port": 5173
+    },
+    {
+      "name": "ai-test",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-X",
+        "utf8",
+        "jeju-onemonth/tools/ai-test.py",
+        "serve"
+      ],
+      "port": 8127
     }
   ]
 }

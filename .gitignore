@@ -22,6 +22,8 @@ service-account*.json
 config.local.js
 config.secret.js
 *.local.json
+# AI 추천 테스트 서버가 요청과 답을 잠깐 두는 곳
+.ai-test/
 # 중간 서버를 만들 때 생기는 비밀 파일 (Cloudflare, Vercel)
 .dev.vars
 .vercel/

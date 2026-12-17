@@ -1761,7 +1761,7 @@ async function aiAsk(q) {
 function aiBox(q) {
   const state = ai.key === aiKey(q) ? ai.state : "idle";
   const body = !aiOn() ? `<p class="small">아직 AI와 연결하지 않았어요. 지금은 살암시민이 규칙으로 고른 결과를 보여 줘요.</p>`
-    : state === "loading" ? `<p class="small">AI가 고르고 있어요. 잠깐이면 돼요.</p>`
+    : state === "loading" ? `<p><b>추천을 고르는 중…</b></p><p class="small">AI가 오름 자료를 읽고 있어요. 조금 걸릴 수 있어요. 기다리는 동안 위의 규칙 추천을 먼저 봐도 좋아요.</p>`
     : state === "done" ? `<p class="small">AI가 고른 결과예요. 추천한 까닭과 다녀오는 방법은 AI가 썼고, 틀릴 수 있어요. 걷는 시간과 요금은 살암시민 자료 그대로예요.</p><button class="btn" data-act="aiShow" data-id="rule">규칙으로 고른 결과 볼래요</button>`
     : state === "rule" ? `<p class="small">지금은 규칙으로 고른 결과예요.</p><button class="btn" data-act="aiShow" data-id="done">AI가 고른 결과 다시 볼래요</button>`
     : `${state === "fail" ? `<p class="small"><b>AI가 답하지 못했어요.</b> 규칙으로 고른 결과를 대신 보여 드려요.</p>` : ""}
