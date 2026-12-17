@@ -1726,13 +1726,15 @@ let ai = { key: "", state: "idle", picks: [] }; // state: idle(아직 안 물음
 const aiKey = (q) => JSON.stringify([q, myTown()?.id]);
 // AI에게 보내는 요청
 function aiRequest(q) {
-  const t = myTown(), limit = (v) => v && v !== "any" ? Number(v) : null;
+  const t = myTown(), limit = (v) => v && v !== "any" ? Number(v) : null, d = dayAfter(0);
   return {
-    version: 1,
+    version: 2,
+    today: { date: dayKey(), day: `${"일월화수목금토"[d.getDay()]}요일` },
     taste: { who: PEAK.who[q.who] || null, walk: PEAK.walk[q.walk] || null, walkMaxMinutes: limit(q.walk), time: PEAK.time[q.time] || null, timeMaxMinutes: limit(q.time), moods: q.mood.map((k) => PEAK.mood[k]) },
     town: t ? { name: t.name, area: t.area, lastBus: t.bus ? { route: t.bus.route, time: t.bus.last, from: STOP } : null } : null,
     oreums: PEAKS.map((x) => ({ id: x.id, name: x.name, region: x.region, area: x.area, level: x.oreum.level, with: x.oreum.with, moods: x.oreum.moods,
       walkLabel: `${x.oreum.timeOf} ${walk(x)}`, walkMinutes: x.walkMinutes.max, roundTripMinutes: thereBack(x), rainOk: x.oreum.rainOk, intro: x.oreum.intro, good: x.good, but: x.but,
+      hours: peakTime(x) || null, closed: x.closed ? offDays(x.closed) : null, closedToday: x.closed ? closedOn(x, 0) : null, price: peakPrice(x) || null, // null은 "아직 몰라요"
       unsure: checks(x, PEAK_CHECK).flatMap(([n]) => n) })),
     ruleBased: picks(q).map((p) => p.x.id),
   };
@@ -1742,7 +1744,7 @@ function aiRead(answer) {
   const list = answer?.picks, text = (v, max) => typeof v === "string" && v.trim().length >= 5 && v.length <= max;
   if (!Array.isArray(list) || list.length !== 3) throw new Error("3곳이 아니에요");
   const out = list.map((a) => ({ x: PEAKS.find((x) => x.id === a?.id), reason: a?.reason, course: a?.course }));
-  if (out.some((p) => !p.x || !text(p.reason, 160) || !text(p.course, 400)) || new Set(out.map((p) => p.x.id)).size !== 3) throw new Error("형식이 달라요");
+  if (out.some((p) => !p.x || !text(p.reason, 160) || !text(p.course, 400)) || new Set(out.map((p) => p.x.id)).size !== 3 || new Set(out.map((p) => p.reason.trim())).size !== 3) throw new Error("형식이 달라요");
   return out;
 }
 async function aiAsk(q) {
@@ -1780,10 +1782,12 @@ function pickResult() {
 const onFound = () => /^#\/?oreum\/found/.test(location.hash);
 const peakBox = () => onFound() ? pickResult() : peakResult();
 
+// 카드와 AI 요청이 같은 글을 써요. 모르면 빈 글이에요.
+const peakTime = ({ hours: h }) => h ? (h.close ? `${h.open}~${h.close}${h.lastEntry ? ` (${h.lastEntry}까지 들어가요)` : ""}. ${h.note}` : `${h.open}~${h.lastEntry}에 출발해요. ${h.note}`) : "";
+const peakPrice = (x) => x.price.adult === null ? "" : `${x.price.adult ? `어른 ${coin(x.price.adult)}${x.price.child ? `, 어린이 ${coin(x.price.child)}` : ""}` : "무료"}${x.price.note ? `. ${x.price.note}` : ""}`;
 function peakCard(x, p) {
   const o = x.oreum, doubt = checks(x, PEAK_CHECK), names = doubt.flatMap(([n]) => n), mark = (k) => names.includes(k) ? CHECK_TAG : "";
-  const h = x.hours, time = h && (h.close ? `${h.open}~${h.close}${h.lastEntry ? ` (${h.lastEntry}까지 들어가요)` : ""}. ${h.note}` : `${h.open}~${h.lastEntry}에 출발해요. ${h.note}`);
-  const price = x.price.adult === null ? "" : `${x.price.adult ? `어른 ${coin(x.price.adult)}${x.price.child ? `, 어린이 ${coin(x.price.child)}` : ""}` : "무료"}${x.price.note ? `. ${x.price.note}` : ""}`;
+  const time = peakTime(x), price = peakPrice(x);
   const has = Object.keys(HAS).filter((k) => x.needs[k]).map((k) => HAS[k]).join(", ");
   const later = [!time && "여는 시간", !x.closed && "쉬는 날", !price && "요금", x.needs.toilet === null && "화장실", x.needs.parking === null && "주차장", "버스 시간"].filter(Boolean).join(", ");
   const rows = [["분위기", o.moods.join(", ")], ["비 오는 날", `${o.rainOk ? "" : "권하지 않아요. "}${o.rainWhy}`], ["시간", time], ["쉬는 날", x.closed && offDays(x.closed)], ["요금", price], ["있는 것", has], ["확인 중", later]];
