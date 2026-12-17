@@ -16,6 +16,16 @@ credentials.json
 service-account*.json
 *secret*.json
 
+# AI 연결에 쓰는 비밀 설정
+# config.js는 화면이 읽는 공개 설정이라 올려요. 키는 거기에 적지 않아요.
+# 키가 든 설정은 아래 이름으로 따로 만들어요.
+config.local.js
+config.secret.js
+*.local.json
+# 중간 서버를 만들 때 생기는 비밀 파일 (Cloudflare, Vercel)
+.dev.vars
+.vercel/
+
 # Claude Code 개인 설정 (내 컴퓨터에서만 쓰는 권한 설정)
 **/.claude/settings.local.json
 
