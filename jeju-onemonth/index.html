@@ -265,6 +265,10 @@ summary { min-height: 44px; padding: 9px 0; color: var(--sea); font-weight: 600;
 @media (min-width: 600px) and (max-width: 899px) {
   .today > .scene > img { left: auto; right: 0; width: 60%; object-position: 50% 70%; mask-image: linear-gradient(90deg, transparent, #000 40%); }
 }
+@media (min-width: 560px) and (max-width: 899px) {
+  .cards { grid-template-columns: 1fr 1fr; gap: 32px 20px; }
+  .moment .card .pic { height: 300px; }
+}
 .card .scene .sun { width: 36px; right: 14%; }
 .card .scene .peak { width: 96%; transition: translate .5s var(--ease); }
 .card h2 { position: absolute; left: 18px; top: 14px; font-size: 26px; }
