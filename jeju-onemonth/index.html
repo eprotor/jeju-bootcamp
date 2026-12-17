@@ -134,6 +134,12 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .pair .btn { padding-inline: 8px; }
 .pair.one { grid-template-columns: 1fr; }
 .links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.pick-title { font-size: 18px; font-weight: 600; }
+.course { margin: 0 0 12px; padding: 0; list-style: none; }
+.spots .course li { display: block; position: relative; padding: 0 0 10px 18px; border-radius: 0; background: none; border-left: 2px solid var(--sea-light); margin-left: 6px; }
+.spots .course li::before { content: ""; position: absolute; left: -6px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--sea); }
+.spots .course li b { display: block; }
+.spots .course li:last-child { border-left-color: transparent; padding-bottom: 0; }
 .next { margin: 12px 0; padding: 10px 14px 4px; border-left: 3px solid var(--sea); } /* 추천 글 바로 아래, 다음에 할 일 */
 .links > * { display: flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--sea); font: inherit; font-size: 15px; text-decoration: underline; text-decoration-color: #9dbfbb; text-underline-offset: 5px; cursor: pointer; }
 .ask .pair { grid-template-columns: 1fr 1fr; }
@@ -1665,7 +1671,7 @@ let peakFrom = 0, peakHtml = "";
 const onPeaks = () => /^#\/?oreum/.test(location.hash);
 function peakPick() {
   const v = load("oreum") || {}, mine = { alone: "alone", pair: "couple", kids: "family", parents: "family" }[month().who] || "";
-  return { who: v.who === "" || Object.hasOwn(PEAK.who, v.who) ? v.who : mine, walk: Object.hasOwn(PEAK.walk, v.walk) ? v.walk : "", time: Object.hasOwn(PEAK.time, v.time) ? v.time : "", mood: [v.mood].flat().filter((x) => typeof x === "string" && Object.hasOwn(PEAK.mood, x)) };
+  return { who: v.who === "" || Object.hasOwn(PEAK.who, v.who) ? v.who : mine, walk: Object.hasOwn(PEAK.walk, v.walk) ? v.walk : "", time: Object.hasOwn(PEAK.time, v.time) ? v.time : "", mood: [v.mood].flat().filter((x) => typeof x === "string" && Object.hasOwn(PEAK.mood, x)), rain: v.rain === true };
 }
 // 다녀오는 시간: 정상까지만 적힌 곳은 내려오는 시간까지 두 배로 어림잡아요.
 const thereBack = (x) => x.walkMinutes.max * (/까지$/.test(x.oreum.timeOf) ? 2 : 1);
@@ -1710,7 +1716,7 @@ function peakScore(x, q) {
 function picks(q) {
   const hard = (p) => p.x.oreum.level === "어려움" ? 1 : 0;
   const order = (a, b) => b.score - a.score || b.safe - a.safe || b.see - a.see || b.near - a.near || hard(a) - hard(b);
-  const left = turn(PEAKS).map((x) => peakScore(x, q)).sort(order), out = [];
+  const left = turn(q.rain ? PEAKS.filter((x) => x.oreum.rainOk) : PEAKS).map((x) => peakScore(x, q)).sort(order), out = []; // 비가 오면 비 오는 날에도 갈 수 있는 오름만
   while (out.length < 3 && left.length) {
     const i = myTown() ? 0 : left.findIndex((p) => !order(p, left[0]) && !out.some((o) => o.x.area === p.x.area));
     out.push(...left.splice(Math.max(i, 0), 1));
@@ -1726,26 +1732,44 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 let ai = { key: "", state: "idle", picks: [] }; // state: idle(아직 안 물음), loading, done, fail, rule(AI 답을 받았지만 규칙 결과를 보는 중)
 const aiKey = (q) => JSON.stringify([q, myTown()?.id]);
 // AI에게 보내는 요청
+// 오름에서 곧은 거리로 8km 안에 있는 갈 곳을 가까운 순서로 2곳까지. 위치가 "확인 필요"인 곳은 빼요.
+const NEAR_KM = 8;
+function nearby(x) {
+  const rad = (d) => d * Math.PI / 180, km = (a, b) => 2 * 6371 * Math.asin(Math.sqrt(Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2));
+  const doubt = (y, f) => (y.verify || []).some((v) => v.field.split(", ").includes(f));
+  return (ROOMS || []).filter((y) => y.lat && y.lng && !doubt(y, "lat") && !doubt(y, "lng")).map((y) => ({ y, d: km(x, y) })).filter((n) => n.d <= NEAR_KM).sort((a, b) => a.d - b.d).slice(0, 2)
+    .map(({ y, d }) => ({ name: y.name, kind: y.tags.slice(0, 2).join(", "), about: doubt(y, "good") ? null : y.good, km: Math.max(1, Math.round(d)) }));
+}
 function aiRequest(q) {
   const t = myTown(), limit = (v) => v && v !== "any" ? Number(v) : null, d = dayAfter(0);
   return {
-    version: 2,
+    version: 3,
     today: { date: dayKey(), day: `${"일월화수목금토"[d.getDay()]}요일` },
-    taste: { who: PEAK.who[q.who] || null, walk: PEAK.walk[q.walk] || null, walkMaxMinutes: limit(q.walk), time: PEAK.time[q.time] || null, timeMaxMinutes: limit(q.time), moods: q.mood.map((k) => PEAK.mood[k]) },
+    taste: { who: PEAK.who[q.who] || null, walk: PEAK.walk[q.walk] || null, walkMaxMinutes: limit(q.walk), time: PEAK.time[q.time] || null, timeMaxMinutes: limit(q.time), moods: q.mood.map((k) => PEAK.mood[k]), rain: q.rain },
     town: t ? { name: t.name, area: t.area, lastBus: t.bus ? { route: t.bus.route, time: t.bus.last, from: STOP } : null } : null,
     oreums: PEAKS.map((x) => ({ id: x.id, name: x.name, region: x.region, area: x.area, level: x.oreum.level, with: x.oreum.with, moods: x.oreum.moods,
       walkLabel: `${x.oreum.timeOf} ${walk(x)}`, walkMinutes: x.walkMinutes.max, roundTripMinutes: thereBack(x), rainOk: x.oreum.rainOk, intro: x.oreum.intro, good: x.good, but: x.but,
       hours: peakTime(x) || null, closed: x.closed ? offDays(x.closed) : null, closedToday: x.closed ? closedOn(x, 0) : null, price: peakPrice(x) || null, // null은 "아직 몰라요"
-      unsure: checks(x, PEAK_CHECK).flatMap(([n]) => n) })),
+      unsure: checks(x, PEAK_CHECK).flatMap(([n]) => n), nearby: nearby(x) })),
     ruleBased: picks(q).map((p) => p.x.id),
   };
 }
 // AI에게 받은 답: 형식이 맞지 않으면 쓰지 않아요.
-function aiRead(answer) {
-  const list = answer?.picks, text = (v, max) => typeof v === "string" && v.trim().length >= 5 && v.length <= max;
+// 답의 형식: 제목 한 줄, 이유 두 문장, 꿀팁 한 줄, 코스(출발 → 오름 → 근처 들를 곳)
+function aiRead(answer, q) {
+  const list = answer?.picks, text = (v, min, max) => typeof v === "string" && v.trim().length >= min && v.length <= max;
   if (!Array.isArray(list) || list.length !== 3) throw new Error("3곳이 아니에요");
-  const out = list.map((a) => ({ x: PEAKS.find((x) => x.id === a?.id), reason: a?.reason, course: a?.course }));
-  if (out.some((p) => !p.x || !text(p.reason, 160) || !text(p.course, 400)) || new Set(out.map((p) => p.x.id)).size !== 3 || new Set(out.map((p) => p.reason.trim())).size !== 3) throw new Error("형식이 달라요");
+  const out = list.map((a) => ({ x: PEAKS.find((x) => x.id === a?.id), title: a?.title, reason: a?.reason, tip: a?.tip, start: a?.course?.start, oreum: a?.course?.oreum, near: a?.course?.nearby ?? null }));
+  const ok = (p) => p.x && text(p.title, 2, 40) && !/\n/.test(p.title) && text(p.reason, 10, 200) && text(p.tip, 5, 100) && !/\n/.test(p.tip) && text(p.start, 5, 200) && text(p.oreum, 5, 200) && (p.near === null || text(p.near, 5, 200));
+  if (!out.every(ok) || new Set(out.map((p) => p.x.id)).size !== 3 || new Set(out.map((p) => p.reason.trim())).size !== 3) throw new Error("형식이 달라요");
+  if (q?.rain && out.some((p) => !p.x.oreum.rainOk)) throw new Error("비 오는 날에 갈 수 없는 곳이 있어요");
+  for (const p of out) {
+    const all = [p.title, p.reason, p.tip, p.start, p.oreum, p.near || ""].join(" "), unsure = checks(p.x, PEAK_CHECK).flatMap(([n]) => n), places = nearby(p.x).map((n) => n.name);
+    if (p.near !== null && !places.some((n) => p.near.includes(n))) throw new Error("근처 장소가 자료에 없어요");
+    // "확인 필요"가 붙은 걷는 시간과 요금은 AI가 말하지 않아요. 카드가 표시와 함께 보여 줘요.
+    if (unsure.includes("걷는 시간") && new RegExp(`(^|\\D)(${[p.x.walkMinutes.min, p.x.walkMinutes.max, thereBack(p.x)].filter(Boolean).join("|")})\\s*분`).test(all)) throw new Error("확인 필요인 걷는 시간을 말했어요");
+    if (unsure.includes("요금") && /\d\s*원/.test(all)) throw new Error("확인 필요인 요금을 말했어요");
+  }
   return out;
 }
 async function aiAsk(q) {
@@ -1756,17 +1780,17 @@ async function aiAsk(q) {
     const res = await fetch(c.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, signal: stop.signal,
       body: JSON.stringify({ model: c.model, system: await prompt.text(), request: aiRequest(q) }) });
     if (!res.ok) throw new Error(res.status);
-    return aiRead(await res.json());
+    return aiRead(await res.json(), q);
   } finally { clearTimeout(timer); }
 }
 function aiBox(q) {
   const state = ai.key === aiKey(q) ? ai.state : "idle";
   const body = !aiOn() ? `<p class="small">아직 AI와 연결하지 않았어요. 지금은 살암시민이 규칙으로 고른 결과를 보여 줘요.</p>`
     : state === "loading" ? `<p><b>추천을 고르는 중…</b></p><p class="small">AI가 오름 자료를 읽고 있어요. 조금 걸릴 수 있어요. 기다리는 동안 위의 규칙 추천을 먼저 봐도 좋아요.</p>`
-    : state === "done" ? `<p class="small">AI가 고른 결과예요. 추천한 까닭과 다녀오는 방법은 AI가 썼고, 틀릴 수 있어요. 걷는 시간과 요금은 살암시민 자료 그대로예요.</p><button class="btn" data-act="aiShow" data-id="rule">규칙으로 고른 결과 볼래요</button>`
+    : state === "done" ? `<p class="small">AI가 고른 결과예요. 제목, 까닭, 꿀팁, 다녀오는 순서는 AI가 썼고, 틀릴 수 있어요. 걷는 시간과 요금은 살암시민 자료 그대로예요.</p><button class="btn" data-act="aiShow" data-id="rule">규칙으로 고른 결과 볼래요</button>`
     : state === "rule" ? `<p class="small">지금은 규칙으로 고른 결과예요.</p><button class="btn" data-act="aiShow" data-id="done">AI가 고른 결과 다시 볼래요</button>`
     : `${state === "fail" ? `<p class="small"><b>AI가 답하지 못했어요.</b> 규칙으로 고른 결과를 대신 보여 드려요.</p>` : ""}
-      <p class="small">고른 답 4개와 내 동네 이름, 오름 자료를 AI에게 보내요. 이름이나 연락처는 보내지 않아요.</p><button class="btn" data-act="aiAsk">${state === "fail" ? "AI에게 다시 물어볼래요" : "AI에게도 물어볼래요"}</button>`;
+      <p class="small">고른 답과 내 동네 이름, 오름과 근처 장소 자료를 AI에게 보내요. 이름이나 연락처는 보내지 않아요.</p><button class="btn" data-act="aiAsk">${state === "fail" ? "AI에게 다시 물어볼래요" : "AI에게도 물어볼래요"}</button>`;
   return `<section class="ai" aria-label="AI 추천"><h3>AI 추천</h3>${body}</section>`;
 }
 function pickResult() {
@@ -1775,7 +1799,7 @@ function pickResult() {
   const q = peakPick();
   if (!q.walk && !q.time && !q.mood.length) return `<h2 id="peaks-top" tabindex="-1">아직 고른 답이 없어요</h2>${say("네 가지만 물어볼게요. 천천히 골라도 괜찮아요.")}<a class="btn main" href="#/want/1">취향 고를래요</a>`;
   const byAi = aiOn() && ai.key === aiKey(q) && ai.state === "done";
-  const list = byAi ? ai.picks.map((p) => ({ x: p.x, ai: true, why: esc(p.reason), course: esc(p.course), miss: peakScore(p.x, q).miss })) : picks(q);
+  const list = byAi ? ai.picks.map((p) => ({ x: p.x, ai: true, title: esc(p.title), why: esc(p.reason), tip: esc(p.tip), steps: [["출발", p.start], ["오름", p.oreum], ["근처 들를 곳", p.near]].filter(([, v]) => v).map(([k, v]) => [k, esc(v)]), miss: peakScore(p.x, q).miss })) : picks(q);
   return `<h2 id="peaks-top" tabindex="-1">${byAi ? "AI가 고른 오름 3곳이에요" : "고른 답과 잘 맞는 오름 3곳이에요"}</h2>${peakDark(q)}
     <ul class="spots rooms picks">${list.map((p) => peakCard(p.x, p)).join("")}</ul>${aiBox(q)}
     ${peakNote(byAi ? "세 곳은 AI가 골랐어요. 순서는 순위가 아니에요." : "고른 답과 많이 맞는 곳부터 보여 줘요. 똑같이 맞으면 내 동네 쪽과 어렵지 않은 곳을 먼저 보여 주고, 나머지는 날마다 돌아가며 보여 줘요.")}`;
@@ -1799,7 +1823,7 @@ function peakCard(x, p) {
   const next = !p ? "" : `<div class="next"><b>다음에 할 일</b><div class="links">${book ? `<a href="tel:${x.phone}" aria-label="${x.name} 예약을 전화로 물어보기 ${x.phone}">예약을 전화로 물어볼래요</a>` : ""}<a href="${x.source}" target="_blank" rel="noopener" aria-label="${x.name} 여는 시간과 가는 길 안내 볼래요 (새 창)">여는 시간과 가는 길 안내 볼래요 ↗</a>${onlyCar() ? "" : `<a href="#/rise" aria-label="${x.name}에서 집에 오는 막차에 맞춰 몇 시에 일어설지 볼래요">막차에 맞춰 몇 시에 일어설지 볼래요</a>`}</div></div>`;
   return `<li><h3>${x.name}</h3><p class="meta">${x.region.replace(/^(제주시|서귀포시) /, "")} · ${o.level}${x.area === myTown()?.area ? " · 내 동네 쪽" : ""}</p>
     <p class="cost">${o.timeOf} ${walk(x)}${mark("걷는 시간")}</p>${x.closed && closedOn(x, 0) ? "<p><b>오늘은 쉬는 날이에요.</b></p>" : ""}
-    ${p ? `<p class="why"><b>${p.ai ? "AI가 추천한 까닭" : "왜 추천했어요?"}</b><br>${p.why}</p>${p.course ? `<p><b>이렇게 다녀와요</b> ${p.course}</p>` : ""}${p.miss.length ? `<p><b>맞지 않는 점</b> ${p.miss.join(". ")}.</p>` : ""}${next}` : ""}<p>${p ? o.intro : `${o.intro} ${x.good}`}</p>${but ? `<p><b>아쉬운 점</b> ${but}${mark("아쉬운 점")}</p>` : ""}
+    ${p ? `${p.title ? `<p class="pick-title">${p.title}</p>` : ""}<p class="why"><b>${p.ai ? "AI가 추천한 까닭" : "왜 추천했어요?"}</b><br>${p.why}</p>${p.tip ? `<p><b>꿀팁</b> ${p.tip}</p>` : ""}${p.steps ? `<p><b>이렇게 다녀와요</b></p><ol class="course">${p.steps.map(([k, v]) => `<li><b>${k}</b> ${v}</li>`).join("")}</ol>` : ""}${p.miss.length ? `<p><b>맞지 않는 점</b> ${p.miss.join(". ")}.</p>` : ""}${next}` : ""}<p>${p ? o.intro : `${o.intro} ${x.good}`}</p>${but ? `<p><b>아쉬운 점</b> ${but}${mark("아쉬운 점")}</p>` : ""}
     ${p ? `<details><summary aria-label="${x.name} 자세히 볼래요">자세히 볼래요</summary><p>${x.good}</p>` : ""}<dl class="table">${rows.filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}${mark(k)}</dd></div>`).join("")}</dl>${whyBox(doubt)}${p ? "</details>" : ""}
     <div class="links">${story ? `<a href="#/place/${x.id}" aria-label="${x.name} 이름 이야기 볼래요">이름 이야기 볼래요</a>` : ""}${x.phone && !book ? `<a href="tel:${x.phone}" aria-label="${x.phone === TOUR_CALL ? "제주관광정보센터" : x.name}에 전화하기">${x.phone === TOUR_CALL ? "제주관광정보센터 " : ""}${x.phone}</a>` : ""}${p ? "" : `<a href="${x.source}" target="_blank" rel="noopener" aria-label="${x.name} 안내 볼래요 (새 창)">안내 볼래요 ↗</a>`}</div></li>`;
 }
@@ -1824,12 +1848,13 @@ function peakResult() {
     ${onlyCar() ? "" : go("#/trip", "집에 오는 막차 먼저 볼래요")}`;
 }
 const peakDown = () => { const n = PEAKS ? peaks(peakPick()).length : 0; return n ? `맞는 오름 ${n}곳 볼래요` : "결과 볼래요"; };
-const peakMine = (q) => [q.who && PEAK.who[q.who], q.walk && `걷기 ${PEAK.walk[q.walk]}`, q.time && `시간 ${PEAK.time[q.time]}`, ...q.mood.map((k) => PEAK.mood[k])].filter(Boolean).join(" · ") || "아직 없어요";
+const peakMine = (q) => [q.who && PEAK.who[q.who], q.walk && `걷기 ${PEAK.walk[q.walk]}`, q.time && `시간 ${PEAK.time[q.time]}`, ...q.mood.map((k) => PEAK.mood[k]), q.rain && "비 오는 날"].filter(Boolean).join(" · ") || "아직 없어요";
 function oreum(param) {
   if (!PEAKS && !roomsFail) loadRooms();
   const q = peakPick();
   if (param === "found") return { tab: "places", title: "추천 오름 3곳", html: `<div class="page"><div class="cols wide"><div class="col">${back}<h1>이런 오름은 어때요?</h1>
     ${say("고른 답과 많이 맞는 곳부터 세 곳을 골랐어요. 아쉬운 점도 같이 봐요.")}<p><b>고른 답</b><br><span id="peaks-mine">${peakMine(q)}</span></p>
+    <div class="chips"><button class="chip" id="peaks-rain" data-act="peakRain" aria-pressed="${q.rain}">오늘 비가 와요</button></div><p class="small">누르면 비 오는 날에도 갈 수 있는 오름만 골라요.</p>
     <div class="stack">${go("#/want/1", "처음부터 다시 고를래요")}${go("#/oreum", "조건에 모두 맞는 오름 볼래요")}</div></div>
     <div id="peaks" role="status">${peakHtml = pickResult()}</div></div></div>` };
   const group = (key, label) => `<div class="stack" role="group" aria-label="${label}"><b>${label}</b><div class="chips">${Object.entries(PEAK[key]).map(([id, name]) => `<button class="chip" data-act="peak" data-id="${key}:${id}" aria-pressed="${[q[key]].flat().includes(id)}">${name}</button>`).join("")}</div></div>`;
@@ -1847,6 +1872,7 @@ function peakAgain() {
   const down = document.getElementById("peaks-down"), mine = document.getElementById("peaks-mine");
   if (down) down.textContent = peakDown();
   if (mine) mine.textContent = peakMine(q);
+  document.getElementById("peaks-rain")?.setAttribute("aria-pressed", q.rain);
   view.querySelectorAll('.pickers [data-act="peak"]').forEach((b) => { const [key, id] = b.dataset.id.split(":"); b.setAttribute("aria-pressed", [q[key]].flat().includes(id)); });
   shown = "";
 }
@@ -1968,6 +1994,7 @@ const ACTS = {
   aiShow(id) { ai = { ...ai, state: id }; peakAgain(); document.getElementById("peaks-top")?.scrollIntoView(); },
   rainMore(id) { rainFrom = Number(id); rainAgain(); document.getElementById("rain-top").scrollIntoView(); },
   rainLoad() { roomsFail = false; rainAgain(); peakAgain(); loadRooms(); },
+  peakRain() { const q = peakPick(); save("oreum", { ...q, rain: !q.rain }); peakAgain(); },
   peak(id) {
     const [key, value] = id.split(":"), q = peakPick();
     peakFrom = 0;
