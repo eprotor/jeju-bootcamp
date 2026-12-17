@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf6ef">
+<title>추천 데이터 한눈에 보기 · 살암시민</title>
+<meta name="description" content="살암시민이 추천에 쓰는 오름, 장소, 체험 자료를 표로 정리했어요.">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root { --sand: #faf6ef; --paper: #fffdf9; --sea: #0b7476; --sea-light: #e3f1ef; --sea-deep: #095f61; --ink: #2f3437; --soft: #5a6265; --line: #e6e0d4; --display: "Gowun Batang", "Batang", serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--sand); color: var(--ink); font: 16px/1.6 "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; word-break: keep-all; overflow-wrap: break-word; }
+h1, p, dl, dd, ul { margin: 0; } ul { padding: 0; list-style: none; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--sea-deep); outline-offset: 2px; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top)) 20px 56px; }
+.logo { display: inline-block; padding: 8px 0; font: 700 20px/1.4 var(--display); color: var(--sea-deep); text-decoration: none; }
+h1 { margin: 10px 0 8px; font: 700 30px/1.35 var(--display); color: var(--sea-deep); }
+.how { margin-top: 12px; display: grid; gap: 6px; color: var(--soft); font-size: 15px; }
+.tabs { margin: 26px 0 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+.tabs button { min-height: 46px; padding: 0 20px; border: 1px solid var(--line); border-radius: 23px; background: var(--paper); cursor: pointer; }
+.tabs button[aria-pressed="true"] { background: var(--sea); border-color: var(--sea); color: #fff; font-weight: 600; }
+.tools { display: flex; gap: 12px 18px; flex-wrap: wrap; align-items: end; }
+.tools label { display: grid; gap: 4px; font-size: 15px; color: var(--soft); }
+.tools input[type="search"], .tools select { min-height: 46px; padding: 0 14px; border: 1px solid #8b9496; border-radius: 12px; background: var(--paper); color: var(--ink); font-size: 16px; }
+.tools input[type="search"] { width: 280px; max-width: 100%; }
+.tools .only { display: flex; align-items: center; gap: 8px; min-height: 46px; color: var(--ink); }
+.only input { width: 20px; height: 20px; accent-color: var(--sea); }
+.count { margin: 18px 0 10px; font-weight: 600; }
+table { width: 100%; border-collapse: collapse; background: var(--paper); border-radius: 18px; }
+th, td { padding: 14px 12px; text-align: left; vertical-align: top; }
+thead th { position: sticky; top: 0; z-index: 1; background: var(--sea-light); color: var(--sea-deep); font-size: 15px; font-weight: 600; white-space: nowrap; }
+thead th:first-child { border-top-left-radius: 18px; } thead th:last-child { border-top-right-radius: 18px; }
+tbody tr { border-top: 1px solid var(--line); }
+tbody th { width: 25%; font-weight: 400; }
+tbody th b { display: block; font-size: 17px; }
+tbody th span { color: var(--soft); font-size: 15px; }
+td { font-size: 15px; }
+.tag { display: inline-block; padding: 0 8px; border: 1px solid var(--sea); border-radius: 999px; color: var(--sea-deep); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.none { color: var(--soft); }
+.more { min-height: 44px; padding: 0 14px; border: 1px solid var(--sea); border-radius: 22px; background: none; color: var(--sea-deep); white-space: nowrap; cursor: pointer; }
+tr.detail { border-top: 0; } tr.detail > td { padding: 0 12px 18px; }
+.box { padding: 18px 20px; border-radius: 14px; background: var(--sand); }
+.box dl { display: grid; gap: 10px 32px; grid-template-columns: 1fr 1fr; }
+.box dl > div { display: grid; grid-template-columns: 84px 1fr; gap: 10px; }
+.box dl > .full { grid-column: 1 / -1; }
+.box dt { color: var(--soft); } .box li + li { margin-top: 4px; }
+.why { margin-top: 14px; padding: 12px 16px; border-radius: 12px; background: var(--sea-light); }
+.box > p { margin-top: 10px; }
+.box .tel { white-space: nowrap; }
+.box a { color: var(--sea-deep); display: inline-block; padding: 4px 0; }
+.say { padding: 22px; border-radius: 16px; background: var(--paper); }
+.foot { margin-top: 24px; color: var(--soft); font-size: 15px; }
+[hidden] { display: none !important; }
+@media (max-width: 899px) {
+  .tools label:not(.only), .tools input[type="search"], .tools select { width: 100%; }
+  table, tbody, tr, td, tbody th { display: block; width: 100%; }
+  table { background: none; border-radius: 0; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tbody tr { border: 0; }
+  tr.row { margin-top: 14px; padding: 18px 18px 14px; border-radius: 18px; background: var(--paper); }
+  tr.row.open { border-radius: 18px 18px 0 0; }
+  tr.detail { padding: 0 12px 14px; border-radius: 0 0 18px 18px; background: var(--paper); } tr.detail > td { padding: 0; }
+  tbody th { padding: 0 0 8px; }
+  tr.row td { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); }
+  tr.row td::before { content: attr(data-label); color: var(--soft); }
+  tr.row td.act { display: block; padding-top: 12px; } tr.row td.act::before { content: none; }
+  .more { width: 100%; }
+  .box { padding: 16px; } .box dl { grid-template-columns: 1fr; }
+}
+@media print { .tabs, .tools, .more { display: none; } body { background: #fff; } thead th { position: static; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="logo" href="index.html">살암시민</a>
+  <main>
+    <h1>추천 데이터 한눈에 보기</h1>
+    <p>살암시민이 추천에 쓰는 오름, 장소, 체험을 표로 정리했어요.</p>
+    <ul class="how">
+      <li><span class="tag">확인 필요</span> 값은 있지만 사실과 다를 수 있어요. "자세히"를 누르면 까닭이 나와요.</li>
+      <li><b>확인 중</b> 아직 모르는 값이에요. "없다"는 뜻이 아니에요.</li>
+    </ul>
+    <div class="tabs" role="group" aria-label="종류 고르기"></div>
+    <div class="tools" hidden>
+      <label>찾기<input type="search" id="q" placeholder="이름, 동네, 분위기"></label>
+      <label>지역<select id="area"></select></label>
+      <label class="only"><input type="checkbox" id="only">"확인 필요"가 있는 곳만</label>
+    </div>
+    <p class="count" role="status"></p>
+    <div id="out"><p class="say">자료를 불러오고 있어요.</p></div>
+    <p class="foot"></p>
+  </main>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const TAG = ' <span class="tag">확인 필요</span>', NONE = '<span class="none">확인 중</span>';
+const TYPES = { oreum: "오름", place: "장소", experience: "체험" };
+const AREA = { city: "제주시내", east: "동쪽", west: "서쪽", south: "남쪽", southeast: "남동쪽" };
+const INDOOR = { indoor: "실내", mixed: "실내와 바깥", outdoor: "바깥", ask: "곳마다 달라요" };
+const HAS = { toilet: "화장실", accessibleToilet: "장애인 화장실", parking: "주차장", nursing: "수유실", motherRoom: "임산부 휴게시설", highchair: "아기 의자", stepFree: "턱 없음", elevator: "승강기", wheelchair: "휠체어 빌리기" };
+const FIELD = { walkMinutes: "걷는 시간", price: "요금", spots: "하는 곳", hours: "여는 시간", closed: "쉬는 날", needs: "시설", good: "소개", but: "아쉬운 점", address: "주소", lat: "위치", lng: "위치", months: "좋은 때", "oreum.moods": "분위기", "oreum.rainOk": "비 오는 날" };
+const fieldName = (f) => FIELD[f] || FIELD[f.split(".")[0]] || f;
+const fieldsOf = (v) => [...new Set(v.field.split(", ").map(fieldName))];
+const won = (n) => n === 0 ? "무료" : `${n.toLocaleString("ko-KR")}원`;
+const areasOf = (x) => x.area ? [x.area] : [...new Set((x.spots || []).map((s) => s.area))];
+
+function price(x) {
+  const p = x.price;
+  if (p.adult === null) return "";
+  if (x.type === "experience") return p.adultMax ? `${won(p.adult)}~${won(p.adultMax)}` : `${won(p.adult)}부터`;
+  return won(p.adult);
+}
+function hours({ hours: h }) {
+  if (!h) return "";
+  if (h.open && h.close) return `${h.open}~${h.close}`;
+  return h.open && h.lastEntry ? `${h.open}~${h.lastEntry} 출발` : "";
+}
+function closed({ closed: c }) {
+  if (!c) return "";
+  const D = "일월화수목금토", W = ["", "첫째", "둘째", "셋째", "넷째", "다섯째"];
+  return [...c.weekly.map((d) => `매주 ${D[d]}요일`), ...c.monthly.map((m) => `매달 ${W[m.week]} ${D[m.day]}요일`), ...c.holidays].join(", ") || c.note || "정해진 쉬는 날 없음";
+}
+const walk = ({ walkMinutes: w, oreum: o }) => w ? `${o.timeOf} ${w.min === w.max ? w.min : `${w.min}~${w.max}`}분` : "";
+const rain = (x) => x.oreum ? (x.oreum.rainOk ? "가벼운 비만" : "권하지 않아요") : { good: "가도 좋아요", partly: "일부만 좋아요", bad: "권하지 않아요", ask: "먼저 전화해요" }[x.weather.rain];
+const region = (x) => x.type === "experience" ? areasOf(x).map((a) => AREA[a]).join(", ") : x.region.replace(/^(제주시|서귀포시) /, "");
+
+// 표의 칸: [이름, 보여 줄 값]. 이름은 FIELD와 같아야 "확인 필요"가 그 칸에 붙어요.
+const COLS = {
+  oreum: [["지역", (x) => `${region(x)} (${x.oreum.zone})`], ["걷는 시간", walk], ["난이도", (x) => x.oreum.level], ["동행", (x) => x.oreum.with.join(", ")], ["분위기", (x) => x.oreum.moods.join(", ")], ["비 오는 날", rain], ["요금", price]],
+  place: [["지역", region], ["실내·바깥", (x) => INDOOR[x.place]], ["비 오는 날", rain], ["여는 시간", hours], ["쉬는 날", closed], ["요금", price]],
+  experience: [["하는 곳", region], ["실내·바깥", (x) => INDOOR[x.place]], ["비 오는 날", rain], ["요금", price]],
+};
+
+let DATA, type = "oreum";
+const marks = (x) => new Set(x.verify.flatMap(fieldsOf));
+const searchable = (x) => [x.name, x.region, x.address, x.good, x.but, AREA[x.area], ...x.tags, ...(x.oreum ? [x.oreum.intro, x.oreum.zone, x.oreum.level, ...x.oreum.moods, ...x.oreum.with] : []), ...(x.spots || []).flatMap((s) => [s.name, s.where])].join(" ").toLowerCase();
+
+function detail(x) {
+  const p = x.price, m = marks(x), has = Object.keys(HAS).filter((k) => x.needs[k]).map((k) => HAS[k]), not = Object.keys(HAS).filter((k) => x.needs[k] === false).map((k) => HAS[k]);
+  const pay = p.adult === 0 && p.youth === 0 && p.child === 0 ? "무료" : [p.adult !== null && `어른 ${price(x)}`, p.youth !== null && `청소년 ${won(p.youth)}`, p.child !== null && `어린이 ${won(p.child)}`].filter(Boolean).join(", ");
+  const note = x.type === "experience" ? "곳마다 달라요." : p.note || "";
+  const late = x.hours && [x.hours.lastEntry && x.hours.close && `${x.hours.lastEntry}까지 들어가요.`, x.hours.note].filter(Boolean).join(" ");
+  const bus = x.bus.routes.length ? `${x.bus.routes.join(", ")}번${x.bus.stop ? `, ${x.bus.stop}` : ""}` : "";
+  const rows = [
+    ["소개", x.good], ["아쉬운 점", x.but],
+    ["주소", x.type !== "experience" && (x.address || null)], ["전화", x.phone && `<a href="tel:${esc(x.phone)}">${x.phone === "064-740-6000" ? "제주관광정보센터 " : ""}<span class="tel">${esc(x.phone)}</span></a>`, true],
+    ["요금", [pay, note].filter(Boolean).join(". ")], ["여는 시간", [hours(x), late].filter(Boolean).join(". ")],
+    ["쉬는 날", [closed(x), x.closed?.note].filter((v, i, a) => v && a.indexOf(v) === i).join(". ")], ["시설", [has.join(", "), not.length && `없는 것: ${not.join(", ")}`].filter(Boolean).join(". ")],
+    ["버스", bus], x.oreum && ["비 오는 날", x.oreum.rainWhy],
+    x.months?.length && ["좋은 때", x.months.map((n) => `${n}월`).join(", ")],
+  ].filter((r) => r && r[1] !== false && !(x.type === "experience" && !r[1]));
+  const spots = (x.spots || []).map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)} ↗</a> ${esc([s.where, s.price, s.who, s.until && `${s.until}까지`].filter(Boolean).join(" · "))}</li>`).join("");
+  return `<div class="box"><dl>${rows.map(([k, v, raw]) => `<div><dt>${k}</dt><dd>${v ? (raw ? v : esc(v)) : NONE}${m.has(k) ? TAG : ""}</dd></div>`).join("")}
+    ${spots ? `<div class="full"><dt>하는 곳</dt><dd><ul>${spots}</ul></dd></div>` : ""}<div class="full"><dt>태그</dt><dd>${esc(x.tags.join(", "))}</dd></div></dl>
+    ${x.verify.length ? `<div class="why"><b>확인 필요: 사실과 다를 수 있어요</b><ul>${x.verify.map((v) => `<li><b>${fieldsOf(v).join(", ")}</b> ${esc(v.why)}</li>`).join("")}</ul></div>` : ""}
+    <p><a href="${esc(x.source)}" target="_blank" rel="noopener">안내 볼래요 ↗</a> <span class="none">${esc(x.checked)}에 확인했어요.</span></p></div>`;
+}
+function row(x) {
+  const m = marks(x), cols = COLS[type];
+  return `<tr class="row"><th scope="row"><b>${esc(x.name)}</b><span>${esc(x.oreum ? x.oreum.intro : x.good)}</span></th>
+    ${cols.map(([k, f]) => { const v = f(x); return `<td data-label="${k}"><span>${v ? esc(v) : NONE}${m.has(k) ? TAG : ""}</span></td>`; }).join("")}
+    <td class="act"><button class="more" aria-expanded="false" aria-controls="d-${esc(x.id)}" aria-label="${esc(x.name)} 자세히">자세히</button></td></tr>
+    <tr class="detail" id="d-${esc(x.id)}" hidden><td colspan="${cols.length + 2}">${detail(x)}</td></tr>`;
+}
+function draw() {
+  const q = $("#q").value.trim().toLowerCase().split(/\s+/).filter(Boolean), area = $("#area").value, only = $("#only").checked;
+  const all = DATA.items.filter((x) => x.type === type);
+  const list = all.filter((x) => (!area || areasOf(x).includes(area)) && (!only || x.verify.length) && q.every((w) => searchable(x).includes(w)));
+  $(".count").textContent = `${TYPES[type]} ${all.length}곳${list.length < all.length ? ` 가운데 ${list.length}곳` : ""}`.replaceAll("곳", type === "experience" ? "가지" : "곳");
+  $("#out").innerHTML = list.length ? `<table><thead><tr><th scope="col">이름</th>${COLS[type].map(([k]) => `<th scope="col">${k}</th>`).join("")}<th scope="col">더 보기</th></tr></thead><tbody>${list.map(row).join("")}</tbody></table>` : '<p class="say">맞는 곳이 없어요. 찾는 말이나 지역을 바꿔 보세요.</p>';
+}
+function pick(t) {
+  type = t;
+  const old = $("#area").value, have = new Set(DATA.items.filter((x) => x.type === t).flatMap(areasOf));
+  $(".tabs").innerHTML = Object.entries(TYPES).map(([k, n]) => `<button data-type="${k}" aria-pressed="${k === t}">${n} ${DATA.items.filter((x) => x.type === k).length}</button>`).join("");
+  $("#area").innerHTML = `<option value="">모든 지역</option>${Object.entries(AREA).filter(([k]) => have.has(k)).map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}`;
+  $("#area").value = have.has(old) ? old : "";
+  draw();
+}
+$(".tabs").addEventListener("click", (e) => { const t = e.target.closest("button")?.dataset.type; if (t) { pick(t); $(`[data-type="${t}"]`).focus(); } });
+$("#q").addEventListener("input", draw); $("#area").addEventListener("change", draw); $("#only").addEventListener("change", draw);
+$("#out").addEventListener("click", (e) => {
+  const b = e.target.closest(".more"); if (!b) return;
+  const open = b.getAttribute("aria-expanded") !== "true";
+  b.setAttribute("aria-expanded", open); b.textContent = open ? "닫기" : "자세히";
+  b.setAttribute("aria-label", b.getAttribute("aria-label").replace(/(자세히|닫기)$/, b.textContent));
+  b.closest("tr").classList.toggle("open", open); document.getElementById(b.getAttribute("aria-controls")).hidden = !open;
+});
+fetch("data.json").then((r) => r.ok ? r.json() : Promise.reject()).then((d) => {
+  DATA = d; $(".tools").hidden = false; pick("oreum");
+  $(".foot").textContent = `자료를 고친 날: ${d.meta.updated}. 난이도, 동행, 분위기, 비 오는 날은 안내를 보고 살암시민이 정했어요. 가서 걸어 본 것은 아니에요.`;
+}).catch(() => {
+  // 파일을 두 번 눌러 열면 브라우저가 data.json을 막아요.
+  $("#out").innerHTML = '<p class="say">자료를 불러오지 못했어요. <a href="https://eprotor.github.io/jeju-bootcamp/jeju-onemonth/data.html">인터넷 주소로 열어 보세요.</a></p>';
+});
+</script>
+</body>
+</html>
