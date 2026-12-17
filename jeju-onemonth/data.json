@@ -1,0 +1,2993 @@
+{
+  "meta": {
+    "title": "살암시민 추천 데이터",
+    "version": 1,
+    "updated": "2026-12-17",
+    "spec": "docs/추천기능.md",
+    "use": "3번 '비 오는데 어디 갈까요?'에 쓰려고 만들었어요. 체험 값은 2번 '한 달에 얼마 들까요?'에도 쓸 수 있어요. 1번의 막차는 docs/막차표.csv에 있어요.",
+    "rules": [
+      "조건에 맞는 곳만 남겨요. 순위와 별점은 쓰지 않고 세 곳까지만 보여 줘요.",
+      "null은 '없다'가 아니라 '아직 모른다'는 뜻이에요. 꼭 필요한 조건이 null이면 추천하지 않거나 '확인 중'이라고 적어요.",
+      "good과 but을 늘 함께 보여 줘요. 쉬는 날과 확인한 날짜(checked), 안내 링크(source)도 같이 적어요."
+    ],
+    "fields": {
+      "type": {
+        "place": "장소",
+        "experience": "체험",
+        "oreum": "오름"
+      },
+      "place": {
+        "indoor": "실내",
+        "mixed": "실내와 바깥이 섞임",
+        "outdoor": "바깥",
+        "ask": "하는 곳마다 다름"
+      },
+      "area": {
+        "city": "제주시내",
+        "east": "동쪽",
+        "west": "서쪽",
+        "south": "남쪽",
+        "southeast": "남동쪽(표선, 남원)"
+      },
+      "spots": "체험을 하는 곳. 지역으로 고를 때는 spots의 area를 봐요. who는 인원 조건, until은 끝나는 날",
+      "adultOnly": "true면 성인만",
+      "town": "앱의 동네 id. 가까운 동네를 정하지 못하면 null",
+      "weather": {
+        "good": "가도 좋아요",
+        "partly": "일부만 좋아요",
+        "bad": "권하지 않아요",
+        "ask": "먼저 전화해요"
+      },
+      "who": {
+        "kids": "아이와 가기 좋은 까닭",
+        "parents": "부모님과 가기 좋은 까닭"
+      },
+      "needs": {
+        "toilet": "화장실",
+        "parking": "주차",
+        "nursing": "수유실",
+        "motherRoom": "임산부 휴게시설",
+        "highchair": "아기 의자",
+        "stepFree": "턱 없음",
+        "elevator": "승강기",
+        "wheelchair": "휠체어 빌리기",
+        "accessibleToilet": "장애인 화장실"
+      },
+      "closed": "weekly는 쉬는 요일(0 일요일~6 토요일), monthly는 몇째 주 무슨 요일, holidays는 쉬는 명절",
+      "months": "체험은 할 수 있는 달, 오름은 가장 좋은 달. null이면 정해지지 않음",
+      "price": "원. 0은 무료, null은 확인 중. 체험은 adult부터 adultMax까지",
+      "bus": "status가 '확인 중'이면 버스로 가는 길을 아직 몰라요. 노선은 안내에 적힌 것이고 시간은 들어 있지 않아요."
+    },
+    "basis": {
+      "공식": "시간, 쉬는 날, 요금, 버스는 각 시설의 공식 안내(source), 주소와 시설은 비짓제주",
+      "팀": "weather, good, but, tags는 확인한 내용을 보고 팀이 정했어요. 오름과 체험의 날씨도 팀의 판단이에요. 오름은 앱에 있던 자료를 옮겼고 이번에 다시 확인하지 않아 checked가 null이에요. 체험 가격은 예약 사이트와 블로그에서 본 값도 있어요."
+    },
+    "missing": [
+      "아기 의자가 있는 곳",
+      "수유실 (민속자연사박물관만 확인)",
+      "일부 장소의 요금, 시간, 버스로 가는 길",
+      "표선·남원의 실내 장소"
+    ],
+    "sources": [
+      "https://www.visitjeju.net"
+    ]
+  },
+  "count": 37,
+  "items": [
+    {
+      "id": "national-museum",
+      "name": "국립제주박물관",
+      "type": "place",
+      "place": "indoor",
+      "region": "제주시내",
+      "area": "city",
+      "town": "old-jeju",
+      "address": "제주특별자치도 제주시 일주동로 17",
+      "lat": 33.514,
+      "lng": 126.54897,
+      "weather": {
+        "rain": "good",
+        "wind": "good"
+      },
+      "who": {
+        "kids": "어린이박물관이 있어요",
+        "parents": "턱이 없고 휠체어를 빌릴 수 있어요"
+      },
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": true,
+        "elevator": true,
+        "wheelchair": true,
+        "accessibleToilet": true
+      },
+      "hours": {
+        "open": "09:00",
+        "close": "18:00",
+        "lastEntry": "17:30",
+        "note": "어린이박물관은 09:30, 실감영상실은 10:00에 열어요."
+      },
+      "closed": {
+        "weekly": [
+          1
+        ],
+        "monthly": [],
+        "holidays": [
+          "1월 1일",
+          "설날",
+          "추석"
+        ],
+        "note": "월요일이 공휴일이면 그다음 평일에 쉬어요."
+      },
+      "months": null,
+      "price": {
+        "adult": 0,
+        "youth": 0,
+        "child": 0,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "제주의 역사를 무료로 볼 수 있고 어린이박물관이 따로 있어요.",
+      "but": "월요일에 쉬어요.",
+      "phone": "064-720-8000",
+      "source": "https://jeju.museum.go.kr/html/kr/sub01/sub01_010201.html",
+      "checked": "2026-12-17",
+      "tags": [
+        "전시",
+        "역사",
+        "실내",
+        "비 오는 날",
+        "바람 센 날",
+        "아이와",
+        "부모님과",
+        "무료",
+        "화장실",
+        "주차",
+        "승강기",
+        "휠체어"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "folklore-museum",
+      "name": "제주민속자연사박물관",
+      "type": "place",
+      "place": "indoor",
+      "region": "제주시내",
+      "area": "city",
+      "town": "old-jeju",
+      "address": "제주특별자치도 제주시 삼성로 40",
+      "lat": 33.50614,
+      "lng": 126.53165,
+      "weather": {
+        "rain": "good",
+        "wind": "good"
+      },
+      "who": {
+        "kids": "비짓제주가 \"아이\"로 나눈 곳이에요",
+        "parents": "턱이 없고 휠체어를 빌릴 수 있어요"
+      },
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": true,
+        "motherRoom": true,
+        "highchair": null,
+        "stepFree": true,
+        "elevator": null,
+        "wheelchair": true,
+        "accessibleToilet": true
+      },
+      "hours": {
+        "open": "09:00",
+        "close": "18:00",
+        "lastEntry": "17:30",
+        "note": null
+      },
+      "closed": {
+        "weekly": [
+          1
+        ],
+        "monthly": [],
+        "holidays": [
+          "1월 1일",
+          "설날",
+          "추석",
+          "설날 다음 날",
+          "추석 다음 날"
+        ],
+        "note": "소독하는 날에는 따로 쉬어요."
+      },
+      "months": null,
+      "price": {
+        "adult": 2000,
+        "youth": 1000,
+        "child": null,
+        "note": null
+      },
+      "bus": {
+        "status": "확인함",
+        "routes": [
+          "201",
+          "315",
+          "415",
+          "440"
+        ],
+        "stop": "동광양(북) 또는 삼성초등학교",
+        "walkMinutes": null,
+        "note": "201번은 동광양(북)에 서요. 나머지 노선은 정류장마다 달라요."
+      },
+      "walkMinutes": null,
+      "good": "제주의 자연과 옛 생활을 한곳에서 봐요. 수유실이 있어요.",
+      "but": "주차 요금이 있어요. 월요일에 쉬어요.",
+      "phone": "064-710-7708",
+      "source": "http://www.jeju.go.kr/museum/guidance/view.htm",
+      "checked": "2026-12-17",
+      "tags": [
+        "전시",
+        "역사",
+        "자연",
+        "실내",
+        "비 오는 날",
+        "바람 센 날",
+        "아이와",
+        "부모님과",
+        "화장실",
+        "주차",
+        "수유실",
+        "휠체어",
+        "버스 번호 확인"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "jeju-art-museum",
+      "name": "제주도립미술관",
+      "type": "place",
+      "place": "indoor",
+      "region": "제주시내",
+      "area": "city",
+      "town": "nohyeong",
+      "address": "제주특별자치도 제주시 1100로 2894-78",
+      "lat": 33.4526,
+      "lng": 126.48963,
+      "weather": {
+        "rain": "good",
+        "wind": "good"
+      },
+      "who": {
+        "parents": "턱이 없고 휠체어를 빌릴 수 있어요"
+      },
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": true,
+        "highchair": null,
+        "stepFree": true,
+        "elevator": true,
+        "wheelchair": true,
+        "accessibleToilet": true
+      },
+      "hours": {
+        "open": "09:00",
+        "close": "18:00",
+        "lastEntry": "17:30",
+        "note": "7~9월에는 20:00까지 열어요."
+      },
+      "closed": {
+        "weekly": [
+          1
+        ],
+        "monthly": [],
+        "holidays": [
+          "1월 1일",
+          "설날",
+          "추석"
+        ],
+        "note": "월요일이 공휴일이면 그다음 평일에 쉬어요."
+      },
+      "months": null,
+      "price": {
+        "adult": 2000,
+        "youth": 1000,
+        "child": 500,
+        "note": null
+      },
+      "bus": {
+        "status": "확인함",
+        "routes": [
+          "240",
+          "465",
+          "466"
+        ],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "여러 전시실에서 그림을 봐요. 어른도 2,000원이에요.",
+      "but": "시내에서 떨어져 있어 돌아오는 버스를 먼저 봐야 해요.",
+      "phone": "064-710-4300",
+      "source": "https://www.jeju.go.kr/jmoa/guide/viewing.htm",
+      "checked": "2026-12-17",
+      "tags": [
+        "전시",
+        "미술",
+        "실내",
+        "비 오는 날",
+        "바람 센 날",
+        "부모님과",
+        "화장실",
+        "주차",
+        "승강기",
+        "휠체어",
+        "버스 번호 확인"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "peace-park",
+      "name": "제주4·3평화공원",
+      "type": "place",
+      "place": "indoor",
+      "region": "제주시내",
+      "area": "city",
+      "town": null,
+      "address": "제주특별자치도 제주시 명림로 430",
+      "lat": 33.45058,
+      "lng": 126.61812,
+      "weather": {
+        "rain": "good",
+        "wind": "good"
+      },
+      "who": {
+        "parents": "턱이 없고 휠체어를 빌릴 수 있어요"
+      },
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": true,
+        "highchair": null,
+        "stepFree": true,
+        "elevator": true,
+        "wheelchair": true,
+        "accessibleToilet": true
+      },
+      "hours": {
+        "open": "09:00",
+        "close": "18:00",
+        "lastEntry": "17:00",
+        "note": null
+      },
+      "closed": {
+        "weekly": [],
+        "monthly": [
+          {
+            "week": 1,
+            "day": 1
+          },
+          {
+            "week": 3,
+            "day": 1
+          }
+        ],
+        "holidays": [],
+        "note": "쉬는 월요일이 공휴일이면 그다음 평일에 쉬어요."
+      },
+      "months": null,
+      "price": {
+        "adult": null,
+        "youth": null,
+        "child": null,
+        "note": "요금은 확인 중이에요."
+      },
+      "bus": {
+        "status": "확인함",
+        "routes": [
+          "43-1",
+          "43-2"
+        ],
+        "stop": "제주4·3평화공원",
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "기념관에서 제주 4·3을 차분히 배워요.",
+      "but": "무거운 내용이라 어린아이에게는 어려울 수 있어요.",
+      "phone": "064-723-4344",
+      "source": "https://jeju43peace.or.kr/",
+      "checked": "2026-12-17",
+      "tags": [
+        "전시",
+        "역사",
+        "실내",
+        "비 오는 날",
+        "바람 센 날",
+        "부모님과",
+        "화장실",
+        "주차",
+        "승강기",
+        "휠체어",
+        "버스 번호 확인"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "nexon-museum",
+      "name": "넥슨뮤지엄",
+      "type": "place",
+      "place": "indoor",
+      "region": "제주시내",
+      "area": "city",
+      "town": "nohyeong",
+      "address": "제주특별자치도 제주시 1100로 3198-8",
+      "lat": 33.48629,
+      "lng": 126.42858,
+      "weather": {
+        "rain": "good",
+        "wind": "good"
+      },
+      "who": {
+        "kids": "비짓제주가 \"아이\"로 나눈 곳이에요",
+        "parents": "턱이 없고 휠체어를 빌릴 수 있어요"
+      },
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": true,
+        "highchair": null,
+        "stepFree": true,
+        "elevator": true,
+        "wheelchair": true,
+        "accessibleToilet": true
+      },
+      "hours": {
+        "open": "10:00",
+        "close": "18:00",
+        "lastEntry": null,
+        "note": "시간은 비짓제주에서 본 값이에요."
+      },
+      "closed": {
+        "weekly": [
+          1
+        ],
+        "monthly": [],
+        "holidays": [],
+        "note": null
+      },
+      "months": null,
+      "price": {
+        "adult": null,
+        "youth": null,
+        "child": null,
+        "note": "2026년 5월에 새로 열어 요금은 확인 중이에요."
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "게임의 역사를 보고 직접 즐겨요.",
+      "but": "월요일에 쉬어요. 요금은 가기 전에 확인해요.",
+      "phone": "064-745-1994",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500099",
+      "checked": "2026-12-17",
+      "tags": [
+        "전시",
+        "놀이",
+        "실내",
+        "비 오는 날",
+        "바람 센 날",
+        "아이와",
+        "부모님과",
+        "화장실",
+        "주차",
+        "승강기",
+        "휠체어"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "dongmun-market",
+      "name": "동문재래시장",
+      "type": "place",
+      "place": "mixed",
+      "region": "제주시내",
+      "area": "city",
+      "town": "old-jeju",
+      "address": "제주특별자치도 제주시 관덕로14길 20",
+      "lat": 33.5116,
+      "lng": 126.52602,
+      "weather": {
+        "rain": "partly",
+        "wind": "partly"
+      },
+      "who": {},
+      "needs": {
+        "toilet": null,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": {
+        "open": "07:00",
+        "close": "21:00",
+        "lastEntry": null,
+        "note": "가게마다 달라요. 야시장은 겨울(11~4월) 18:00~24:00, 여름(5~10월) 19:00~24:00이에요."
+      },
+      "closed": {
+        "weekly": [],
+        "monthly": [],
+        "holidays": [],
+        "note": null
+      },
+      "months": null,
+      "price": {
+        "adult": 0,
+        "youth": 0,
+        "child": 0,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "저녁 늦게까지 열고 쉬는 날이 없어요.",
+      "but": "가게 사이를 걸어야 해서 우산이 필요할 수 있어요.",
+      "phone": "064-752-3001",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500745",
+      "checked": "2026-12-17",
+      "tags": [
+        "시장",
+        "먹거리",
+        "비 오는 날",
+        "무료",
+        "주차",
+        "월요일에 열어요"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "arte-museum",
+      "name": "아르떼뮤지엄 제주",
+      "type": "place",
+      "place": "indoor",
+      "region": "애월",
+      "area": "west",
+      "town": "aewol",
+      "address": "제주특별자치도 제주시 애월읍 어림비로 478",
+      "lat": 33.39738,
+      "lng": 126.34572,
+      "weather": {
+        "rain": "good",
+        "wind": "good"
+      },
+      "who": {},
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": {
+        "open": "10:00",
+        "close": "20:00",
+        "lastEntry": "19:00",
+        "note": null
+      },
+      "closed": {
+        "weekly": [],
+        "monthly": [],
+        "holidays": [],
+        "note": null
+      },
+      "months": null,
+      "price": {
+        "adult": 18000,
+        "youth": 14000,
+        "child": 11000,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "빛과 영상이 가득한 전시예요. 저녁 8시까지 열어요.",
+      "but": "안이 어둡고 요금이 높은 편이에요.",
+      "phone": "1899-5008",
+      "source": "https://kr.artemuseum.com/JEJU",
+      "checked": "2026-12-17",
+      "tags": [
+        "전시",
+        "미디어아트",
+        "실내",
+        "비 오는 날",
+        "바람 센 날",
+        "화장실",
+        "주차",
+        "월요일에 열어요"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "hallim-market",
+      "name": "한림매일시장",
+      "type": "place",
+      "place": "mixed",
+      "region": "한림",
+      "area": "west",
+      "town": "hallim",
+      "address": "제주특별자치도 제주시 한림읍 한림로 687",
+      "lat": 33.41609,
+      "lng": 126.26494,
+      "weather": {
+        "rain": "partly",
+        "wind": "partly"
+      },
+      "who": {},
+      "needs": {
+        "toilet": null,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": {
+        "open": "08:00",
+        "close": "20:00",
+        "lastEntry": null,
+        "note": "가게마다 달라요."
+      },
+      "closed": {
+        "weekly": [],
+        "monthly": [],
+        "holidays": [],
+        "note": "가게마다 쉬는 날이 달라요."
+      },
+      "months": null,
+      "price": {
+        "adult": 0,
+        "youth": 0,
+        "child": 0,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "지붕이 있어 비가 와도 둘러볼 수 있어요.",
+      "but": "가게마다 문 여는 시간이 달라요.",
+      "phone": "064-796-5209",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500758",
+      "checked": "2026-12-17",
+      "tags": [
+        "시장",
+        "먹거리",
+        "비 오는 날",
+        "무료",
+        "주차"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "contemporary-art",
+      "name": "제주현대미술관",
+      "type": "place",
+      "place": "indoor",
+      "region": "한경",
+      "area": "west",
+      "town": null,
+      "address": "제주특별자치도 제주시 한경면 저지14길 35",
+      "lat": 33.34026,
+      "lng": 126.2663,
+      "weather": {
+        "rain": "good",
+        "wind": "good"
+      },
+      "who": {
+        "parents": "턱이 없고 휠체어를 빌릴 수 있어요"
+      },
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": true,
+        "elevator": null,
+        "wheelchair": true,
+        "accessibleToilet": true
+      },
+      "hours": {
+        "open": "09:00",
+        "close": "18:00",
+        "lastEntry": null,
+        "note": null
+      },
+      "closed": {
+        "weekly": [
+          1
+        ],
+        "monthly": [],
+        "holidays": [
+          "1월 1일",
+          "설날",
+          "추석"
+        ],
+        "note": null
+      },
+      "months": null,
+      "price": {
+        "adult": 2000,
+        "youth": 1000,
+        "child": 500,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "한경면 저지리에서 현대미술을 봐요.",
+      "but": "월요일에 쉬고, 전시를 바꿀 때 잠시 닫아요.",
+      "phone": "064-710-7801",
+      "source": "https://www.jeju.go.kr/jejumuseum/guide/viewing.htm",
+      "checked": "2026-12-17",
+      "tags": [
+        "전시",
+        "미술",
+        "실내",
+        "비 오는 날",
+        "바람 센 날",
+        "부모님과",
+        "화장실",
+        "주차",
+        "휠체어"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "kim-tschang-yeul",
+      "name": "제주도립김창열미술관",
+      "type": "place",
+      "place": "indoor",
+      "region": "한경",
+      "area": "west",
+      "town": null,
+      "address": "제주특별자치도 제주시 한경면 용금로 883-5",
+      "lat": 33.3389,
+      "lng": 126.26824,
+      "weather": {
+        "rain": "good",
+        "wind": "good"
+      },
+      "who": {},
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": {
+        "open": null,
+        "close": null,
+        "lastEntry": null,
+        "note": "시간은 확인 중이에요. 닫기 30분 전까지 표를 팔아요."
+      },
+      "closed": {
+        "weekly": [
+          1
+        ],
+        "monthly": [],
+        "holidays": [
+          "1월 1일",
+          "설날",
+          "추석"
+        ],
+        "note": null
+      },
+      "months": null,
+      "price": {
+        "adult": null,
+        "youth": null,
+        "child": null,
+        "note": "요금은 확인 중이에요."
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "물방울 그림으로 알려진 김창열의 작품을 봐요.",
+      "but": "월요일에 쉬어요.",
+      "phone": "064-710-4150",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000020631",
+      "checked": "2026-12-17",
+      "tags": [
+        "전시",
+        "미술",
+        "실내",
+        "비 오는 날",
+        "바람 센 날",
+        "화장실",
+        "주차"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "bonte-museum",
+      "name": "본태박물관",
+      "type": "place",
+      "place": "indoor",
+      "region": "안덕",
+      "area": "west",
+      "town": null,
+      "address": "제주특별자치도 서귀포시 안덕면 산록남로762번길 69",
+      "lat": 33.30383,
+      "lng": 126.3925,
+      "weather": {
+        "rain": "good",
+        "wind": "good"
+      },
+      "who": {
+        "parents": "턱이 없고 휠체어를 빌릴 수 있어요"
+      },
+      "needs": {
+        "toilet": null,
+        "parking": null,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": true,
+        "elevator": null,
+        "wheelchair": true,
+        "accessibleToilet": null
+      },
+      "hours": {
+        "open": "10:00",
+        "close": "18:00",
+        "lastEntry": "17:00",
+        "note": null
+      },
+      "closed": {
+        "weekly": [],
+        "monthly": [],
+        "holidays": [],
+        "note": null
+      },
+      "months": null,
+      "price": {
+        "adult": 30000,
+        "youth": 20000,
+        "child": 10000,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "안도 다다오가 설계한 건물에서 현대미술과 옛 공예를 봐요.",
+      "but": "요금이 높은 편이에요.",
+      "phone": "064-792-8108",
+      "source": "http://bontemuseum.com",
+      "checked": "2026-12-17",
+      "tags": [
+        "전시",
+        "미술",
+        "실내",
+        "비 오는 날",
+        "바람 센 날",
+        "부모님과",
+        "휠체어",
+        "월요일에 열어요"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "figure-museum",
+      "name": "피규어뮤지엄제주",
+      "type": "place",
+      "place": "indoor",
+      "region": "안덕",
+      "area": "west",
+      "town": null,
+      "address": "제주특별자치도 서귀포시 안덕면 한창로 243",
+      "lat": 33.28192,
+      "lng": 126.35555,
+      "weather": {
+        "rain": "good",
+        "wind": "good"
+      },
+      "who": {
+        "kids": "비짓제주가 \"아이\"로 나눈 곳이에요"
+      },
+      "needs": {
+        "toilet": null,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": {
+        "open": "09:30",
+        "close": "18:00",
+        "lastEntry": "17:30",
+        "note": null
+      },
+      "closed": {
+        "weekly": [],
+        "monthly": [],
+        "holidays": [],
+        "note": null
+      },
+      "months": null,
+      "price": {
+        "adult": 14000,
+        "youth": 13000,
+        "child": 11000,
+        "note": null
+      },
+      "bus": {
+        "status": "확인함",
+        "routes": [
+          "282"
+        ],
+        "stop": "숨비나리[남]",
+        "walkMinutes": 3,
+        "note": "숨비나리[북]에 내리면 12분쯤 걸어요."
+      },
+      "walkMinutes": null,
+      "good": "영화와 만화 속 피규어를 구경해요. 쉬는 날이 없어요.",
+      "but": "어른 요금이 14,000원이에요.",
+      "phone": "064-792-2244",
+      "source": "https://www.figurejeju.com/fee",
+      "checked": "2026-12-17",
+      "tags": [
+        "전시",
+        "놀이",
+        "실내",
+        "비 오는 날",
+        "바람 센 날",
+        "아이와",
+        "주차",
+        "버스 번호 확인",
+        "월요일에 열어요"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "osulloc",
+      "name": "오설록 티뮤지엄",
+      "type": "place",
+      "place": "indoor",
+      "region": "안덕",
+      "area": "west",
+      "town": null,
+      "address": "제주특별자치도 서귀포시 안덕면 신화역사로 15",
+      "lat": 33.30601,
+      "lng": 126.29013,
+      "weather": {
+        "rain": "good",
+        "wind": "good"
+      },
+      "who": {
+        "parents": "턱이 없고 휠체어를 빌릴 수 있어요"
+      },
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": true,
+        "elevator": true,
+        "wheelchair": true,
+        "accessibleToilet": true
+      },
+      "hours": {
+        "open": "09:00",
+        "close": "18:00",
+        "lastEntry": null,
+        "note": "여름에는 19:00까지 열어요."
+      },
+      "closed": {
+        "weekly": [],
+        "monthly": [],
+        "holidays": [],
+        "note": null
+      },
+      "months": null,
+      "price": {
+        "adult": null,
+        "youth": null,
+        "child": null,
+        "note": "요금은 확인 중이에요."
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "차 이야기를 보고 녹차 간식을 맛봐요.",
+      "but": "차밭은 바깥이라 비가 오면 보기 어려워요.",
+      "phone": "0507-1418-5312",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500457",
+      "checked": "2026-12-17",
+      "tags": [
+        "차",
+        "먹거리",
+        "전시",
+        "실내",
+        "비 오는 날",
+        "바람 센 날",
+        "부모님과",
+        "화장실",
+        "주차",
+        "승강기",
+        "휠체어",
+        "월요일에 열어요"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "chusa-museum",
+      "name": "제주추사관",
+      "type": "place",
+      "place": "indoor",
+      "region": "대정",
+      "area": "west",
+      "town": "daejeong",
+      "address": "제주특별자치도 서귀포시 대정읍 추사로 44",
+      "lat": 33.25022,
+      "lng": 126.27838,
+      "weather": {
+        "rain": "good",
+        "wind": "good"
+      },
+      "who": {},
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": true,
+        "wheelchair": true,
+        "accessibleToilet": true
+      },
+      "hours": {
+        "open": "09:00",
+        "close": "18:00",
+        "lastEntry": null,
+        "note": null
+      },
+      "closed": {
+        "weekly": [
+          1
+        ],
+        "monthly": [],
+        "holidays": [
+          "1월 1일",
+          "설날",
+          "추석"
+        ],
+        "note": null
+      },
+      "months": null,
+      "price": {
+        "adult": 0,
+        "youth": 0,
+        "child": 0,
+        "note": null
+      },
+      "bus": {
+        "status": "확인함",
+        "routes": [
+          "151",
+          "202"
+        ],
+        "stop": "보성초등학교(151번), 인성리 남문지앞사거리(202번)",
+        "walkMinutes": 5,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "추사 김정희의 글씨를 무료로 봐요. 202번에서 내려 5분 걸어요.",
+      "but": "월요일에 쉬어요.",
+      "phone": "064-710-6803",
+      "source": "http://www.jeju.go.kr/chusa/intro/map.htm",
+      "checked": "2026-12-17",
+      "tags": [
+        "전시",
+        "역사",
+        "실내",
+        "비 오는 날",
+        "바람 센 날",
+        "무료",
+        "화장실",
+        "주차",
+        "승강기",
+        "휠체어",
+        "버스 번호 확인"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "yeomiji",
+      "name": "여미지식물원",
+      "type": "place",
+      "place": "indoor",
+      "region": "중문",
+      "area": "south",
+      "town": "jungmun",
+      "address": "제주특별자치도 서귀포시 중문관광로 93",
+      "lat": 33.25318,
+      "lng": 126.415,
+      "weather": {
+        "rain": "good",
+        "wind": "good"
+      },
+      "who": {},
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": true,
+        "highchair": null,
+        "stepFree": true,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": true
+      },
+      "hours": {
+        "open": "09:00",
+        "close": "18:00",
+        "lastEntry": "17:30",
+        "note": null
+      },
+      "closed": {
+        "weekly": [],
+        "monthly": [],
+        "holidays": [],
+        "note": null
+      },
+      "months": null,
+      "price": {
+        "adult": 12000,
+        "youth": 8000,
+        "child": 7000,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "큰 온실 안에서 여러 나라 식물을 봐요. 쉬는 날이 없어요.",
+      "but": "바깥 정원은 비가 오면 보기 어려워요.",
+      "phone": "064-735-1100",
+      "source": "https://www.yeomiji.or.kr/center/news/news_view.jsp?no=1525&plant_category=0",
+      "checked": "2026-12-17",
+      "tags": [
+        "식물",
+        "자연",
+        "실내",
+        "비 오는 날",
+        "바람 센 날",
+        "화장실",
+        "주차",
+        "월요일에 열어요"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "gidang-museum",
+      "name": "기당미술관",
+      "type": "place",
+      "place": "indoor",
+      "region": "서귀포시내",
+      "area": "south",
+      "town": "seogwipo",
+      "address": "제주특별자치도 서귀포시 남성중로153번길 15",
+      "lat": 33.24466,
+      "lng": 126.5518,
+      "weather": {
+        "rain": "good",
+        "wind": "good"
+      },
+      "who": {},
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": true,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": true
+      },
+      "hours": {
+        "open": "09:00",
+        "close": "18:00",
+        "lastEntry": "17:30",
+        "note": null
+      },
+      "closed": {
+        "weekly": [
+          1
+        ],
+        "monthly": [],
+        "holidays": [
+          "1월 1일",
+          "설날",
+          "추석"
+        ],
+        "note": null
+      },
+      "months": null,
+      "price": {
+        "adult": 1000,
+        "youth": 500,
+        "child": 300,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "제주 풍경을 그린 변시지의 그림을 봐요.",
+      "but": "월요일에 쉬어요.",
+      "phone": "064-733-1586",
+      "source": "https://culture.seogwipo.go.kr/gidang/guide/guide.htm",
+      "checked": "2026-12-17",
+      "tags": [
+        "전시",
+        "미술",
+        "실내",
+        "비 오는 날",
+        "바람 센 날",
+        "화장실",
+        "주차"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "soam-museum",
+      "name": "소암기념관",
+      "type": "place",
+      "place": "indoor",
+      "region": "서귀포시내",
+      "area": "south",
+      "town": "seogwipo",
+      "address": "제주특별자치도 서귀포시 소암로 15",
+      "lat": 33.24504,
+      "lng": 126.56752,
+      "weather": {
+        "rain": "good",
+        "wind": "good"
+      },
+      "who": {},
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": true,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": true
+      },
+      "hours": {
+        "open": null,
+        "close": null,
+        "lastEntry": "17:30",
+        "note": "여는 시간과 닫는 시간은 확인 중이에요."
+      },
+      "closed": {
+        "weekly": [
+          1
+        ],
+        "monthly": [],
+        "holidays": [
+          "1월 1일",
+          "설날",
+          "추석"
+        ],
+        "note": null
+      },
+      "months": null,
+      "price": {
+        "adult": null,
+        "youth": null,
+        "child": null,
+        "note": "요금은 확인 중이에요."
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "서예가 소암 현중화의 글씨를 봐요.",
+      "but": "월요일에 쉬어요.",
+      "phone": "064-760-3511",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500370",
+      "checked": "2026-12-17",
+      "tags": [
+        "전시",
+        "미술",
+        "실내",
+        "비 오는 날",
+        "바람 센 날",
+        "화장실",
+        "주차"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "citrus-museum",
+      "name": "서귀포감귤박물관",
+      "type": "place",
+      "place": "indoor",
+      "region": "서귀포시내",
+      "area": "south",
+      "town": "seogwipo",
+      "address": "제주특별자치도 서귀포시 효돈순환로 441",
+      "lat": 33.27128,
+      "lng": 126.60767,
+      "weather": {
+        "rain": "good",
+        "wind": "good"
+      },
+      "who": {
+        "kids": "비짓제주가 \"아이\"로 나눈 곳이에요"
+      },
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": true,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": {
+        "open": "09:00",
+        "close": "18:00",
+        "lastEntry": "17:30",
+        "note": null
+      },
+      "closed": {
+        "weekly": [],
+        "monthly": [],
+        "holidays": [
+          "1월 1일",
+          "설날",
+          "추석"
+        ],
+        "note": "비짓제주에는 해설이 월요일에 쉰다고 적혀 있어요. 월요일에는 먼저 전화해요."
+      },
+      "months": null,
+      "price": {
+        "adult": 1500,
+        "youth": null,
+        "child": null,
+        "note": "어른 요금은 앱의 \"감귤 따기\"에 적은 값이에요."
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "감귤의 역사를 한 시간쯤 둘러봐요.",
+      "but": "월요일에 여는지 먼저 물어봐요.",
+      "phone": "064-760-6398",
+      "source": "https://culture.seogwipo.go.kr/citrus/museum/preview.htm",
+      "checked": "2026-12-17",
+      "tags": [
+        "전시",
+        "감귤",
+        "실내",
+        "비 오는 날",
+        "바람 센 날",
+        "아이와",
+        "화장실",
+        "주차"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "olle-market",
+      "name": "서귀포매일올레시장",
+      "type": "place",
+      "place": "mixed",
+      "region": "서귀포시내",
+      "area": "south",
+      "town": "seogwipo",
+      "address": "서귀포시 중앙로 62번길 18",
+      "lat": 33.24828,
+      "lng": 126.56415,
+      "weather": {
+        "rain": "partly",
+        "wind": "partly"
+      },
+      "who": {},
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": true,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": true
+      },
+      "hours": {
+        "open": "07:00",
+        "close": "20:00",
+        "lastEntry": null,
+        "note": "겨울 시간이에요. 가게마다 달라요."
+      },
+      "closed": {
+        "weekly": [],
+        "monthly": [],
+        "holidays": [],
+        "note": null
+      },
+      "months": null,
+      "price": {
+        "adult": 0,
+        "youth": 0,
+        "child": 0,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "쉬는 날 없이 여는 서귀포의 큰 시장이에요.",
+      "but": "가게마다 닫는 시간이 달라요.",
+      "phone": "0507-1353-1949",
+      "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500731",
+      "checked": "2026-12-17",
+      "tags": [
+        "시장",
+        "먹거리",
+        "비 오는 날",
+        "무료",
+        "화장실",
+        "주차",
+        "월요일에 열어요"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "bunker",
+      "name": "빛의 벙커",
+      "type": "place",
+      "place": "indoor",
+      "region": "성산",
+      "area": "east",
+      "town": "seongsan",
+      "address": "제주특별자치도 서귀포시 성산읍 서성일로1168번길 89-17",
+      "lat": 33.43985,
+      "lng": 126.899,
+      "weather": {
+        "rain": "good",
+        "wind": "good"
+      },
+      "who": {
+        "kids": "비짓제주가 \"아이\"로 나눈 곳이에요",
+        "parents": "턱이 없고 휠체어를 빌릴 수 있어요"
+      },
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": true,
+        "elevator": null,
+        "wheelchair": true,
+        "accessibleToilet": true
+      },
+      "hours": {
+        "open": "10:00",
+        "close": "18:00",
+        "lastEntry": "17:30",
+        "note": null
+      },
+      "closed": {
+        "weekly": [],
+        "monthly": [],
+        "holidays": [],
+        "note": null
+      },
+      "months": null,
+      "price": {
+        "adult": 19000,
+        "youth": 14000,
+        "child": 11000,
+        "note": null
+      },
+      "bus": {
+        "status": "확인함",
+        "routes": [],
+        "stop": "고성리 장만이동산",
+        "walkMinutes": 15,
+        "note": "노선은 확인 중이에요."
+      },
+      "walkMinutes": null,
+      "good": "옛 통신 벙커 안에서 그림 영상을 봐요.",
+      "but": "정류장에서 15분 걸어야 해서 비가 많이 오면 힘들어요.",
+      "phone": "1522-2653",
+      "source": "https://www.deslumieres.co.kr/bunker",
+      "checked": "2026-12-17",
+      "tags": [
+        "전시",
+        "미디어아트",
+        "실내",
+        "비 오는 날",
+        "바람 센 날",
+        "아이와",
+        "부모님과",
+        "화장실",
+        "주차",
+        "휠체어",
+        "월요일에 열어요"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "aqua-planet",
+      "name": "아쿠아플라넷 제주",
+      "type": "place",
+      "place": "indoor",
+      "region": "성산",
+      "area": "east",
+      "town": "seongsan",
+      "address": "제주특별자치도 서귀포시 성산읍 섭지코지로 95",
+      "lat": 33.43253,
+      "lng": 126.92721,
+      "weather": {
+        "rain": "good",
+        "wind": "good"
+      },
+      "who": {
+        "kids": "유모차를 무료로 빌려줘요",
+        "parents": "턱이 없고 휠체어를 빌릴 수 있어요"
+      },
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": true,
+        "elevator": true,
+        "wheelchair": true,
+        "accessibleToilet": true
+      },
+      "hours": {
+        "open": "09:30",
+        "close": "18:00",
+        "lastEntry": "17:30",
+        "note": "표는 17:00까지 팔아요."
+      },
+      "closed": {
+        "weekly": [],
+        "monthly": [],
+        "holidays": [],
+        "note": null
+      },
+      "months": null,
+      "price": {
+        "adult": 45500,
+        "youth": 43600,
+        "child": 41400,
+        "note": null
+      },
+      "bus": {
+        "status": "확인함",
+        "routes": [
+          "295"
+        ],
+        "stop": null,
+        "walkMinutes": null,
+        "note": "성산환승정류장에서 갈아타요."
+      },
+      "walkMinutes": null,
+      "good": "큰 수족관과 공연을 봐요. 유모차를 빌려줘요.",
+      "but": "요금이 높은 편이에요.",
+      "phone": "1833-7001",
+      "source": "http://www.aquaplanet.co.kr/jeju/information/use_price.do",
+      "checked": "2026-12-17",
+      "tags": [
+        "바다",
+        "놀이",
+        "실내",
+        "비 오는 날",
+        "바람 센 날",
+        "아이와",
+        "부모님과",
+        "화장실",
+        "주차",
+        "승강기",
+        "휠체어",
+        "버스 번호 확인",
+        "월요일에 열어요"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "haenyeo-museum",
+      "name": "제주해녀박물관",
+      "type": "place",
+      "place": "indoor",
+      "region": "구좌",
+      "area": "east",
+      "town": "sehwa",
+      "address": "제주특별자치도 제주시 구좌읍 해녀박물관길 26",
+      "lat": 33.52428,
+      "lng": 126.86291,
+      "weather": {
+        "rain": "good",
+        "wind": "good"
+      },
+      "who": {
+        "kids": "비짓제주가 \"아이\"로 나눈 곳이에요",
+        "parents": "턱이 없고 휠체어를 빌릴 수 있어요"
+      },
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": true,
+        "highchair": null,
+        "stepFree": true,
+        "elevator": true,
+        "wheelchair": true,
+        "accessibleToilet": true
+      },
+      "hours": {
+        "open": "09:00",
+        "close": "18:00",
+        "lastEntry": "17:00",
+        "note": null
+      },
+      "closed": {
+        "weekly": [
+          1
+        ],
+        "monthly": [],
+        "holidays": [
+          "1월 1일",
+          "설날",
+          "추석"
+        ],
+        "note": "월요일이 공휴일이면 그다음 평일에 쉬어요."
+      },
+      "months": null,
+      "price": {
+        "adult": 1100,
+        "youth": 500,
+        "child": 0,
+        "note": "12세까지 무료예요."
+      },
+      "bus": {
+        "status": "확인함",
+        "routes": [
+          "201",
+          "260",
+          "101"
+        ],
+        "stop": "해녀박물관 입구(201번)",
+        "walkMinutes": 5,
+        "note": "101번은 세화환승정류장에서 10분 걸어요."
+      },
+      "walkMinutes": null,
+      "good": "201번에서 내려 5분이면 닿아요. 어린이는 무료예요.",
+      "but": "월요일에 쉬어요.",
+      "phone": "064-782-9898",
+      "source": "https://www.jeju.go.kr/haenyeo/exhibit/guide.htm",
+      "checked": "2026-12-17",
+      "tags": [
+        "전시",
+        "역사",
+        "바다",
+        "실내",
+        "비 오는 날",
+        "바람 센 날",
+        "아이와",
+        "부모님과",
+        "화장실",
+        "주차",
+        "승강기",
+        "휠체어",
+        "버스 번호 확인"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "heritage-center",
+      "name": "제주세계자연유산센터",
+      "type": "place",
+      "place": "indoor",
+      "region": "조천",
+      "area": "east",
+      "town": null,
+      "address": "제주특별자치도 제주시 조천읍 선흘리 478",
+      "lat": 33.50061,
+      "lng": 126.65108,
+      "weather": {
+        "rain": "good",
+        "wind": "good"
+      },
+      "who": {},
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": true,
+        "highchair": null,
+        "stepFree": true,
+        "elevator": true,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": {
+        "open": "09:00",
+        "close": "17:50",
+        "lastEntry": "17:20",
+        "note": null
+      },
+      "closed": {
+        "weekly": [],
+        "monthly": [
+          {
+            "week": 1,
+            "day": 2
+          }
+        ],
+        "holidays": [
+          "설날",
+          "추석"
+        ],
+        "note": null
+      },
+      "months": null,
+      "price": {
+        "adult": 3000,
+        "youth": 2000,
+        "child": 0,
+        "note": null
+      },
+      "bus": {
+        "status": "확인함",
+        "routes": [],
+        "stop": "거문오름 입구",
+        "walkMinutes": 10,
+        "note": "번영로로 가는 버스예요. 노선 번호는 확인 중이에요."
+      },
+      "walkMinutes": null,
+      "good": "용암동굴과 화산섬 이야기를 실내에서 봐요. 월요일에도 열어요.",
+      "but": "중산간에 있어 돌아오는 버스를 먼저 봐야 해요.",
+      "phone": "064-710-8980",
+      "source": "http://www.jeju.go.kr/wnhcenter/center/use.htm",
+      "checked": "2026-12-17",
+      "tags": [
+        "전시",
+        "자연",
+        "실내",
+        "비 오는 날",
+        "바람 센 날",
+        "화장실",
+        "주차",
+        "승강기",
+        "월요일에 열어요"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "hangil-memorial",
+      "name": "제주항일기념관",
+      "type": "place",
+      "place": "indoor",
+      "region": "조천",
+      "area": "east",
+      "town": "hamdeok",
+      "address": "제주특별자치도 제주시 조천읍 신북로 303",
+      "lat": 33.54152,
+      "lng": 126.64257,
+      "weather": {
+        "rain": "good",
+        "wind": "good"
+      },
+      "who": {},
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": true,
+        "elevator": true,
+        "wheelchair": null,
+        "accessibleToilet": true
+      },
+      "hours": {
+        "open": "09:00",
+        "close": "18:00",
+        "lastEntry": "17:30",
+        "note": null
+      },
+      "closed": {
+        "weekly": [],
+        "monthly": [],
+        "holidays": [
+          "1월 1일",
+          "설 연휴 3일",
+          "추석 연휴 3일"
+        ],
+        "note": null
+      },
+      "months": null,
+      "price": {
+        "adult": 0,
+        "youth": 0,
+        "child": 0,
+        "note": null
+      },
+      "bus": {
+        "status": "확인함",
+        "routes": [
+          "201",
+          "311",
+          "325",
+          "341"
+        ],
+        "stop": "조천만세동산 또는 조천체육관",
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "무료이고 월요일에도 열어요. 201번이 가까이 서요.",
+      "but": "독립운동 역사라 어린아이에게는 어려울 수 있어요.",
+      "phone": "064-783-2008",
+      "source": "http://www.jeju.go.kr/hangil/exhibit/guide.htm",
+      "checked": "2026-12-17",
+      "tags": [
+        "전시",
+        "역사",
+        "실내",
+        "비 오는 날",
+        "바람 센 날",
+        "무료",
+        "화장실",
+        "주차",
+        "승강기",
+        "버스 번호 확인",
+        "월요일에 열어요"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "stone-park",
+      "name": "제주돌문화공원",
+      "type": "place",
+      "place": "mixed",
+      "region": "조천",
+      "area": "east",
+      "town": null,
+      "address": "제주특별자치도 제주시 조천읍 남조로 2023",
+      "lat": 33.41806,
+      "lng": 126.65348,
+      "weather": {
+        "rain": "partly",
+        "wind": "partly"
+      },
+      "who": {
+        "kids": "어린이관이 있어요",
+        "parents": "턱이 없고 휠체어를 빌릴 수 있어요"
+      },
+      "needs": {
+        "toilet": true,
+        "parking": true,
+        "nursing": null,
+        "motherRoom": true,
+        "highchair": null,
+        "stepFree": true,
+        "elevator": null,
+        "wheelchair": true,
+        "accessibleToilet": true
+      },
+      "hours": {
+        "open": "09:00",
+        "close": "18:00",
+        "lastEntry": "17:00",
+        "note": null
+      },
+      "closed": {
+        "weekly": [
+          1
+        ],
+        "monthly": [],
+        "holidays": [
+          "1월 1일",
+          "설날",
+          "추석"
+        ],
+        "note": "월요일이 공휴일이면 그다음 평일에 쉬어요. 날씨가 나쁘면 쉴 수 있어요."
+      },
+      "months": null,
+      "price": {
+        "adult": 5000,
+        "youth": 4000,
+        "child": 3000,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "실내 전시관이 크고 아이들이 노는 공간도 있어요.",
+      "but": "바깥 길이 넓어요. 날씨가 나쁘면 문을 닫을 수 있으니 먼저 전화해요.",
+      "phone": "064-710-7732~3",
+      "source": "https://www.jeju.go.kr/jejustonepark/intro/guide.htm",
+      "checked": "2026-12-17",
+      "tags": [
+        "전시",
+        "자연",
+        "역사",
+        "비 오는 날",
+        "아이와",
+        "부모님과",
+        "화장실",
+        "주차",
+        "휠체어"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "surf",
+      "name": "서핑",
+      "type": "experience",
+      "place": "outdoor",
+      "region": null,
+      "area": null,
+      "town": null,
+      "address": null,
+      "lat": null,
+      "lng": null,
+      "weather": {
+        "rain": "bad",
+        "wind": "bad"
+      },
+      "who": {},
+      "needs": {
+        "toilet": null,
+        "parking": null,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "adultOnly": false,
+      "spots": [
+        {
+          "name": "월정바즐서핑앤패들보드",
+          "area": "east",
+          "where": "구좌읍 월정리",
+          "price": "3시간 6만 원",
+          "who": null,
+          "until": null,
+          "url": "https://www.jeju.com/blog/activity-jeju-surfing-paddleboard"
+        },
+        {
+          "name": "캐럿서프 제주월정",
+          "area": "east",
+          "where": "구좌읍 월정리",
+          "price": "3시간 6만 원",
+          "who": null,
+          "until": null,
+          "url": "https://www.jeju.com/blog/activity-jeju-surfing-paddleboard"
+        },
+        {
+          "name": "이호서프",
+          "area": "city",
+          "where": "제주시 이호동",
+          "price": "2시간 5만 원",
+          "who": null,
+          "until": null,
+          "url": "https://www.jeju.com/blog/activity-jeju-surfing-paddleboard"
+        },
+        {
+          "name": "중문서핑스쿨",
+          "area": "south",
+          "where": "서귀포시 중문",
+          "price": "3시간 6만 원",
+          "who": null,
+          "until": null,
+          "url": "https://www.jeju.com/blog/activity-jeju-surfing-paddleboard"
+        }
+      ],
+      "months": null,
+      "price": {
+        "adult": 50000,
+        "adultMax": 60000,
+        "youth": null,
+        "child": null,
+        "note": "곳마다 달라요. adultMax가 null이면 \"부터\" 가격이에요."
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "한 달 동안 여러 번 배우면 늘어요.",
+      "but": "바람과 파도가 세면 할 수 없어요.",
+      "phone": null,
+      "source": "https://eprotor.github.io/jeju-bootcamp/jeju-onemonth/#/do/surf",
+      "checked": "2026-12-17",
+      "tags": [
+        "바다",
+        "배우기",
+        "체험",
+        "바깥",
+        "맑은 날"
+      ]
+    },
+    {
+      "id": "horse",
+      "name": "승마",
+      "type": "experience",
+      "place": "outdoor",
+      "region": null,
+      "area": null,
+      "town": null,
+      "address": null,
+      "lat": null,
+      "lng": null,
+      "weather": {
+        "rain": "bad",
+        "wind": "ask"
+      },
+      "who": {},
+      "needs": {
+        "toilet": null,
+        "parking": null,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "adultOnly": false,
+      "spots": [
+        {
+          "name": "졸띠해변승마",
+          "area": "east",
+          "where": "성산읍 고성리",
+          "price": "1만~4만 원",
+          "who": null,
+          "until": null,
+          "url": "https://mom-mom.net/travel/places/65dec6f69cba3b1ec3178ab2"
+        },
+        {
+          "name": "삼다수목장",
+          "area": "east",
+          "where": "조천읍 교래리",
+          "price": "2만~7만 원",
+          "who": null,
+          "until": null,
+          "url": "https://www.koreaing.com/2026/10/blog-post_681.html"
+        },
+        {
+          "name": "마로 승마체험",
+          "area": "southeast",
+          "where": "남원읍 머체왓숲길 근처",
+          "price": "10분 2만 5천 원~1시간 9만 원",
+          "who": "2명부터",
+          "until": null,
+          "url": "https://experiences.myrealtrip.com/products/3828477"
+        }
+      ],
+      "months": null,
+      "price": {
+        "adult": 10000,
+        "adultMax": 90000,
+        "youth": null,
+        "child": null,
+        "note": "곳마다 달라요. adultMax가 null이면 \"부터\" 가격이에요."
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "짧은 트랙부터 조금씩 늘려 봐요.",
+      "but": "비가 오거나 땅이 젖으면 쉴 수 있어요.",
+      "phone": null,
+      "source": "https://eprotor.github.io/jeju-bootcamp/jeju-onemonth/#/do/horse",
+      "checked": "2026-12-17",
+      "tags": [
+        "자연",
+        "배우기",
+        "체험",
+        "인원 확인",
+        "바깥",
+        "맑은 날"
+      ]
+    },
+    {
+      "id": "haenyeo",
+      "name": "해녀 물질",
+      "type": "experience",
+      "place": "ask",
+      "region": null,
+      "area": null,
+      "town": null,
+      "address": null,
+      "lat": null,
+      "lng": null,
+      "weather": {
+        "rain": "ask",
+        "wind": "bad"
+      },
+      "who": {},
+      "needs": {
+        "toilet": null,
+        "parking": null,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "adultOnly": false,
+      "spots": [
+        {
+          "name": "사계 어촌체험마을",
+          "area": "west",
+          "where": "안덕면 사계리",
+          "price": "3만 원부터",
+          "who": null,
+          "until": null,
+          "url": "https://experiences.myrealtrip.com/products/3827739"
+        }
+      ],
+      "months": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "price": {
+        "adult": 30000,
+        "adultMax": null,
+        "youth": null,
+        "child": null,
+        "note": "곳마다 달라요. adultMax가 null이면 \"부터\" 가격이에요."
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "해녀 삼춘에게 물질을 배워요.",
+      "but": "물때와 날씨에 따라 바뀌어요.",
+      "phone": null,
+      "source": "https://eprotor.github.io/jeju-bootcamp/jeju-onemonth/#/do/haenyeo",
+      "checked": "2026-12-17",
+      "tags": [
+        "바다",
+        "배우기",
+        "체험",
+        "날씨 먼저 확인",
+        "하는 때가 정해짐"
+      ]
+    },
+    {
+      "id": "tangerine",
+      "name": "감귤 따기",
+      "type": "experience",
+      "place": "ask",
+      "region": null,
+      "area": null,
+      "town": null,
+      "address": null,
+      "lat": null,
+      "lng": null,
+      "weather": {
+        "rain": "ask",
+        "wind": "ask"
+      },
+      "who": {},
+      "needs": {
+        "toilet": null,
+        "parking": null,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "adultOnly": false,
+      "spots": [
+        {
+          "name": "제주송정농원",
+          "area": "city",
+          "where": "제주시 영평동",
+          "price": "1만 1천 원",
+          "who": null,
+          "until": null,
+          "url": "https://www.jeju.com/blog/jeju-tangerine-picking"
+        },
+        {
+          "name": "제주농원901",
+          "area": "east",
+          "where": "성산읍",
+          "price": "7천 원",
+          "who": null,
+          "until": null,
+          "url": "https://www.jeju.com/blog/jeju-tangerine-picking"
+        },
+        {
+          "name": "은하감귤체험농장",
+          "area": "west",
+          "where": "안덕면 덕수리",
+          "price": "1만 원",
+          "who": "혼자도 예약 없이",
+          "until": null,
+          "url": "https://mom-mom.net/travel/places/6944e433183fe4adf9365bca"
+        },
+        {
+          "name": "하례감귤체험농장",
+          "area": "southeast",
+          "where": "남원읍 하례리",
+          "price": "2만 원",
+          "who": null,
+          "until": null,
+          "url": "https://www.jeju.com/blog/jeju-tangerine-picking"
+        },
+        {
+          "name": "감귤박물관",
+          "area": "south",
+          "where": "서귀포시 효돈",
+          "price": "6,500원",
+          "who": null,
+          "until": "2026-12-23",
+          "url": "https://www.jeju.com/blog/jeju-tangerine-picking"
+        }
+      ],
+      "months": [
+        10,
+        11,
+        12,
+        1
+      ],
+      "price": {
+        "adult": 6500,
+        "adultMax": 20000,
+        "youth": null,
+        "child": null,
+        "note": "곳마다 달라요. adultMax가 null이면 \"부터\" 가격이에요."
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "딴 귤을 맛보고 집에 가져와요.",
+      "but": "밭에서 하니 비가 오면 먼저 전화해요.",
+      "phone": null,
+      "source": "https://eprotor.github.io/jeju-bootcamp/jeju-onemonth/#/do/tangerine",
+      "checked": "2026-12-17",
+      "tags": [
+        "감귤",
+        "먹거리",
+        "체험",
+        "날씨 먼저 확인",
+        "하는 때가 정해짐"
+      ]
+    },
+    {
+      "id": "tteok",
+      "name": "오메기떡과 빙떡",
+      "type": "experience",
+      "place": "ask",
+      "region": null,
+      "area": null,
+      "town": null,
+      "address": null,
+      "lat": null,
+      "lng": null,
+      "weather": {
+        "rain": "ask",
+        "wind": "ask"
+      },
+      "who": {},
+      "needs": {
+        "toilet": null,
+        "parking": null,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "adultOnly": false,
+      "spots": [
+        {
+          "name": "알제이 체험스튜디오",
+          "area": "west",
+          "where": "애월읍 평화로",
+          "price": "3만 원부터",
+          "who": null,
+          "until": null,
+          "url": "https://experiences.myrealtrip.com/products/3884020"
+        },
+        {
+          "name": "제주샘주",
+          "area": "west",
+          "where": "애월읍 상가리",
+          "price": "3만 원",
+          "who": "10명부터",
+          "until": null,
+          "url": "https://jejusaemju.co.kr/reservation"
+        },
+        {
+          "name": "신풍리마을",
+          "area": "east",
+          "where": "성산읍 신풍리",
+          "price": "1만 2천 원",
+          "who": "15명부터",
+          "until": null,
+          "url": "https://mom-mom.net/travel/places/6acede1d902981c5b17aa83c"
+        }
+      ],
+      "months": null,
+      "price": {
+        "adult": 12000,
+        "adultMax": 30000,
+        "youth": null,
+        "child": null,
+        "note": "곳마다 달라요. adultMax가 null이면 \"부터\" 가격이에요."
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "제주 떡을 손으로 빚어 맛봐요.",
+      "but": "여럿이 모여야 하는 곳이 많아요.",
+      "phone": null,
+      "source": "https://eprotor.github.io/jeju-bootcamp/jeju-onemonth/#/do/tteok",
+      "checked": "2026-12-17",
+      "tags": [
+        "먹거리",
+        "만들기",
+        "체험",
+        "인원 확인",
+        "날씨 먼저 확인"
+      ]
+    },
+    {
+      "id": "sul",
+      "name": "오메기술과 고소리술",
+      "type": "experience",
+      "place": "ask",
+      "region": null,
+      "area": null,
+      "town": null,
+      "address": null,
+      "lat": null,
+      "lng": null,
+      "weather": {
+        "rain": "ask",
+        "wind": "ask"
+      },
+      "who": {},
+      "needs": {
+        "toilet": null,
+        "parking": null,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "adultOnly": true,
+      "spots": [
+        {
+          "name": "술다끄는집",
+          "area": "southeast",
+          "where": "표선면 성읍리",
+          "price": "5만 원",
+          "who": "2~8명",
+          "until": null,
+          "url": "https://eataround.co.kr/trip-jeju/?idx=28"
+        },
+        {
+          "name": "제주샘주",
+          "area": "west",
+          "where": "애월읍 상가리",
+          "price": "3만 원",
+          "who": "10명부터",
+          "until": null,
+          "url": "https://jejusaemju.co.kr/reservation"
+        }
+      ],
+      "months": null,
+      "price": {
+        "adult": 30000,
+        "adultMax": 50000,
+        "youth": null,
+        "child": null,
+        "note": "곳마다 달라요. adultMax가 null이면 \"부터\" 가격이에요."
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": null,
+      "good": "제주 술을 빚거나 맛봐요.",
+      "but": "성인만 할 수 있어요.",
+      "phone": null,
+      "source": "https://eprotor.github.io/jeju-bootcamp/jeju-onemonth/#/do/sul",
+      "checked": "2026-12-17",
+      "tags": [
+        "먹거리",
+        "만들기",
+        "체험",
+        "성인만",
+        "인원 확인",
+        "날씨 먼저 확인"
+      ]
+    },
+    {
+      "id": "seongsan-ilchulbong",
+      "name": "성산일출봉",
+      "type": "oreum",
+      "place": "outdoor",
+      "region": "서귀포시 성산읍",
+      "area": "east",
+      "town": null,
+      "address": null,
+      "lat": null,
+      "lng": null,
+      "weather": {
+        "rain": "bad",
+        "wind": "bad"
+      },
+      "who": {},
+      "needs": {
+        "toilet": null,
+        "parking": null,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "months": [
+        3,
+        4
+      ],
+      "price": {
+        "adult": null,
+        "youth": null,
+        "child": null,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": {
+        "min": 25,
+        "max": 25
+      },
+      "good": "분화구 둘레의 봉우리들이 성벽처럼 둘러서 있어 '성산'이라 불려요.",
+      "but": "입장료가 있고 쉬는 날이 있어요. 가기 전에 확인해 주세요.",
+      "phone": null,
+      "source": "https://eprotor.github.io/jeju-bootcamp/jeju-onemonth/#/place/seongsan-ilchulbong",
+      "checked": null,
+      "tags": [
+        "오름",
+        "자연",
+        "바깥",
+        "맑은 날"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "saebyeol-oreum",
+      "name": "새별오름",
+      "type": "oreum",
+      "place": "outdoor",
+      "region": "제주시 애월읍",
+      "area": "west",
+      "town": null,
+      "address": null,
+      "lat": null,
+      "lng": null,
+      "weather": {
+        "rain": "bad",
+        "wind": "bad"
+      },
+      "who": {},
+      "needs": {
+        "toilet": null,
+        "parking": null,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "months": [
+        10,
+        11
+      ],
+      "price": {
+        "adult": null,
+        "youth": null,
+        "child": null,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": {
+        "min": 20,
+        "max": 30
+      },
+      "good": "초저녁 하늘에 홀로 뜬 샛별처럼 외롭게 서 있다고 해서 '새별오름'이라 불려요.",
+      "but": "돌아오는 버스 시간은 확인 중이에요.",
+      "phone": null,
+      "source": "https://eprotor.github.io/jeju-bootcamp/jeju-onemonth/#/place/saebyeol-oreum",
+      "checked": null,
+      "tags": [
+        "오름",
+        "자연",
+        "바깥",
+        "맑은 날"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "darangswi-oreum",
+      "name": "다랑쉬오름",
+      "type": "oreum",
+      "place": "outdoor",
+      "region": "제주시 구좌읍",
+      "area": "east",
+      "town": null,
+      "address": null,
+      "lat": null,
+      "lng": null,
+      "weather": {
+        "rain": "bad",
+        "wind": "bad"
+      },
+      "who": {},
+      "needs": {
+        "toilet": null,
+        "parking": null,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "months": [],
+      "price": {
+        "adult": null,
+        "youth": null,
+        "child": null,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": {
+        "min": 30,
+        "max": 30
+      },
+      "good": "분화구가 보름달처럼 둥글다고 해서 '달'을 뜻하는 다랑쉬라 불려요.",
+      "but": "돌아오는 버스 시간은 확인 중이에요.",
+      "phone": null,
+      "source": "https://eprotor.github.io/jeju-bootcamp/jeju-onemonth/#/place/darangswi-oreum",
+      "checked": null,
+      "tags": [
+        "오름",
+        "자연",
+        "바깥",
+        "맑은 날"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "yongnuni-oreum",
+      "name": "용눈이오름",
+      "type": "oreum",
+      "place": "outdoor",
+      "region": "제주시 구좌읍",
+      "area": "east",
+      "town": null,
+      "address": null,
+      "lat": null,
+      "lng": null,
+      "weather": {
+        "rain": "bad",
+        "wind": "bad"
+      },
+      "who": {
+        "kids": "20분 안에 걸어요",
+        "parents": "20분 안에 걸어요"
+      },
+      "needs": {
+        "toilet": null,
+        "parking": null,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "months": [],
+      "price": {
+        "adult": null,
+        "youth": null,
+        "child": null,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": {
+        "min": 20,
+        "max": 20
+      },
+      "good": "가운데가 움푹 파인 모습이 용이 누워 있던 자리 같다고 해서 '용눈이'라 불려요.",
+      "but": "자연 회복을 위해 한동안 출입을 막았던 곳이에요. 탐방할 수 있는지 먼저 확인하고 정해진 탐방로로만 걸어 주세요.",
+      "phone": null,
+      "source": "https://eprotor.github.io/jeju-bootcamp/jeju-onemonth/#/place/yongnuni-oreum",
+      "checked": null,
+      "tags": [
+        "오름",
+        "자연",
+        "아이와",
+        "부모님과",
+        "바깥",
+        "맑은 날",
+        "짧게 걷기"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "ttarabi-oreum",
+      "name": "따라비오름",
+      "type": "oreum",
+      "place": "outdoor",
+      "region": "서귀포시 표선면",
+      "area": "southeast",
+      "town": null,
+      "address": null,
+      "lat": null,
+      "lng": null,
+      "weather": {
+        "rain": "bad",
+        "wind": "bad"
+      },
+      "who": {},
+      "needs": {
+        "toilet": null,
+        "parking": null,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "months": [
+        10,
+        11
+      ],
+      "price": {
+        "adult": null,
+        "youth": null,
+        "child": null,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": {
+        "min": 20,
+        "max": 30
+      },
+      "good": "주변 오름들 가운데 어른인 '땅할아버지' 같다고 해서 '따라비'라는 이름이 붙었다고 해요.",
+      "but": "돌아오는 버스 시간은 확인 중이에요.",
+      "phone": null,
+      "source": "https://eprotor.github.io/jeju-bootcamp/jeju-onemonth/#/place/ttarabi-oreum",
+      "checked": null,
+      "tags": [
+        "오름",
+        "자연",
+        "바깥",
+        "맑은 날"
+      ],
+      "adultOnly": false,
+      "spots": null
+    },
+    {
+      "id": "abu-oreum",
+      "name": "아부오름",
+      "type": "oreum",
+      "place": "outdoor",
+      "region": "제주시 구좌읍",
+      "area": "east",
+      "town": null,
+      "address": null,
+      "lat": null,
+      "lng": null,
+      "weather": {
+        "rain": "bad",
+        "wind": "bad"
+      },
+      "who": {
+        "kids": "20분 안에 걸어요",
+        "parents": "20분 안에 걸어요"
+      },
+      "needs": {
+        "toilet": null,
+        "parking": null,
+        "nursing": null,
+        "motherRoom": null,
+        "highchair": null,
+        "stepFree": null,
+        "elevator": null,
+        "wheelchair": null,
+        "accessibleToilet": null
+      },
+      "hours": null,
+      "closed": null,
+      "months": [],
+      "price": {
+        "adult": null,
+        "youth": null,
+        "child": null,
+        "note": null
+      },
+      "bus": {
+        "status": "확인 중",
+        "routes": [],
+        "stop": null,
+        "walkMinutes": null,
+        "note": null
+      },
+      "walkMinutes": {
+        "min": 10,
+        "max": 10
+      },
+      "good": "아버지처럼 낮고 듬직하게 앉아 있다고 해서 '아부(아버지)'라 불려요.",
+      "but": "돌아오는 버스 시간은 확인 중이에요.",
+      "phone": null,
+      "source": "https://eprotor.github.io/jeju-bootcamp/jeju-onemonth/#/place/abu-oreum",
+      "checked": null,
+      "tags": [
+        "오름",
+        "자연",
+        "아이와",
+        "부모님과",
+        "바깥",
+        "맑은 날",
+        "짧게 걷기"
+      ],
+      "adultOnly": false,
+      "spots": null
+    }
+  ]
+}
