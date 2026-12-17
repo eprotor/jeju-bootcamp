@@ -148,6 +148,7 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .climb dd { font: 700 20px/1.4 var(--display); color: var(--sea-deep); }
 .pick { display: grid; gap: 4px; align-content: start; min-width: 0; }
 .picks .pick h3 { font-size: 21px; }
+.pick > .table { margin-top: 8px; }
 .again { margin-top: 20px; }
 .later { display: grid; gap: 14px; }
 #peaks-page:not([data-state="ok"]) .later { display: none; }
@@ -603,7 +604,7 @@ nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-ser
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media (min-width: 1200px) {
-  /* 추천 카드: 넓은 화면에서는 그림을 왼쪽, 글을 오른쪽에 둬요 */
+  /* 추천 카드와 오름 목록: 넓은 화면에서는 그림을 왼쪽, 글을 오른쪽에 둬요 */
   .picks > li:has(> .peak-pic) { grid-template-columns: 260px minmax(0, 1fr); column-gap: 24px; }
   .picks > li > .peak-pic { margin: 0 0 10px; }
   .peak-pic img { aspect-ratio: 1; }
@@ -1939,8 +1940,8 @@ function peakCard(x, p) {
   const book = p && x.phone && /예약/.test(`${x.hours?.note || ""}${x.but}`);
   const call = x.phone && !book ? `<a href="tel:${x.phone}" aria-label="${x.phone === TOUR_CALL ? "제주관광정보센터" : x.name}에 전화하기">${x.phone === TOUR_CALL ? "제주관광정보센터 " : ""}${x.phone}</a>` : "";
   const next = !p ? "" : `<div class="next"><b>다음에 할 일</b>${onlyCar() ? "" : `<p>${BUS_LATER} 나서기 전에 꼭 찾아봐요.</p>`}<div class="links">${book ? `<a href="tel:${x.phone}" aria-label="${x.name} 예약을 전화로 물어보기 ${x.phone}">예약을 전화로 물어볼래요</a>` : ""}<a href="${x.source}" target="_blank" rel="noopener" aria-label="${x.name} 여는 시간과 가는 길 안내 볼래요 (새 창)">여는 시간과 가는 길 안내 볼래요 ↗</a>${onlyCar() ? "" : `<a href="${BUS_SITE}" target="_blank" rel="noopener" aria-label="${x.name}에서 돌아오는 버스 찾아볼래요 (새 창)">돌아오는 버스 찾아볼래요 ↗</a>`}</div></div>`;
-  // 추천 카드에만 그림을 넣어요. 그림을 못 받으면 그림 자리를 없애고 글만 보여 줘요.
-  const pic = p ? `<figure class="peak-pic"><img src="images/oreum/${x.id}.webp" width="502" height="502" loading="lazy" decoding="async" alt="${x.name} 그림" onerror="this.parentNode.remove()"><figcaption>상상해서 그린 그림이에요.</figcaption></figure>` : "";
+  // 추천 카드와 목록 카드에 모두 그림을 넣어요. 그림을 못 받으면 그림 자리를 없애고 글만 보여 줘요.
+  const pic = `<figure class="peak-pic"><img src="images/oreum/${x.id}.webp" width="502" height="502" loading="lazy" decoding="async" alt="${x.name} 그림" onerror="this.parentNode.remove()"><figcaption>상상해서 그린 그림이에요.</figcaption></figure>`;
   const shut = x.closed && closedOn(x, 0) ? "<p><b>오늘은 쉬는 날이에요.</b></p>" : "", table = `<dl class="table">${rows.filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}${mark(k)}</dd></div>`).join("")}</dl>${whyBox(doubt)}`;
   const q = peakPick(), place = `${sideName(x)} · ${x.region.replace(/^(제주시|서귀포시) /, "")}`, mine = sided(q) && sameSide(x, q) ? " · 지금 있는 쪽" : "", bad = but ? `<p><b>아쉬운 점</b> ${but}${mark("아쉬운 점")}</p>` : "";
   // 추천 카드: 그림, 이름, 추천 이유, 오르는 시간, 난이도를 먼저 보여 주고 나머지는 "자세히 볼래요"에 넣어요.
@@ -1949,10 +1950,10 @@ function peakCard(x, p) {
     <dl class="climb"><div><dt>오르는 시간</dt><dd>${o.timeOf} ${walk(x)}${mark("걷는 시간")}</dd></div><div><dt>난이도</dt><dd>${o.level}${mark("난이도")}</dd></div></dl>
     ${p.tip ? `<p><b>꿀팁</b> ${p.tip}</p>` : ""}${p.steps ? `<p><b>이렇게 다녀와요</b></p><ol class="course">${p.steps.map(([k, v]) => `<li><b>${k}</b> ${v}</li>`).join("")}</ol>` : ""}${p.miss.length ? `<p><b>맞지 않는 점</b> ${p.miss.join(". ")}.</p>` : ""}${bad}${next}
     <details><summary aria-label="${x.name} 자세히 볼래요">자세히 볼래요</summary><p>${o.intro} ${x.good}</p>${table}<div class="links">${story}${call}</div></details></div></li>`;
-  return `<li><h3>${x.name}</h3><p class="meta">${place} · ${o.level}${mine}</p>
+  return `<li>${pic}<div class="pick"><h3>${x.name}</h3><p class="meta">${place} · ${o.level}${mine}</p>
     <p class="cost">${o.timeOf} ${walk(x)}${mark("걷는 시간")}</p>${shut}<p>${o.intro} ${x.good}</p>${bad}
     ${table}
-    <div class="links">${story}${call}<a href="${x.source}" target="_blank" rel="noopener" aria-label="${x.name} 안내 볼래요 (새 창)">안내 볼래요 ↗</a></div></li>`;
+    <div class="links">${story}${call}<a href="${x.source}" target="_blank" rel="noopener" aria-label="${x.name} 안내 볼래요 (새 창)">안내 볼래요 ↗</a></div></div></li>`;
 }
 const peakDark = (q) => { const t = [q.mood.includes("sunrise") && "해 뜨기 전에는 버스가 없을 수 있어요. 첫차 시간부터 봐요.", q.mood.includes("sunset") && "노을을 보고 내려오면 어두워요. 손전등을 챙기고, 막차 시간부터 봐요."].filter(Boolean).join(" "); return t ? say(t) : ""; };
 const peakNote = (order) => `<p class="note"><b>나서기 전에 오를 수 있는지 안내나 전화로 확인해요.</b> ${DO_CHECKED}에 비짓제주에서 본 내용이에요. 산불조심기간이나 날씨 때문에 길을 막을 수 있고, 땅 주인이 막는 곳도 있어요.</p>
@@ -1968,7 +1969,7 @@ function peakResult() {
   ].filter(Boolean).map(([id, text, change]) => [id, text, peaks({ ...q, ...change }).length]).filter(([, , n]) => n > list.length).slice(0, 3);
   return `<h2 id="peaks-top" tabindex="-1">${list.length ? `맞는 오름 ${list.length}곳${list.length > 3 ? ` 가운데 ${now.length}곳` : ""}이에요` : "조건에 모두 맞는 오름을 못 찾았어요"}</h2>
     ${list.length ? peakDark(q) : ""}${!list.length && !ways.length ? say("괜찮아요. 풍경이나 걷는 시간을 하나씩 바꿔 보면 더 나와요.") : ""}
-    ${now.length ? `<ul class="spots rooms">${now.map((x) => peakCard(x)).join("")}</ul>` : ""}
+    ${now.length ? `<ul class="spots rooms picks">${now.map((x) => peakCard(x)).join("")}</ul>` : ""}
     ${list.length > 3 ? `<button class="btn" data-act="peakMore" data-id="${from + 3 < list.length ? from + 3 : 0}">${from + 3 < list.length ? `다른 오름도 볼래요 (${list.length - from - 3}곳 더)` : "처음 본 오름으로 돌아갈래요"}</button>` : ""}
     ${ways.length ? `<div class="stack"><b>조건을 바꾸면 더 볼 수 있어요</b><div class="chips">${ways.map(([id, text, n]) => `<button class="chip" data-act="peak" data-id="${id}">${text} ${n}곳</button>`).join("")}</div></div>` : ""}
     ${now.length ? peakNote("순서는 순위가 아니에요. 지금 있는 쪽부터 보여 줘요.") : ""}
