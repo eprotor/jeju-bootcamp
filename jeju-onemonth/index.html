@@ -1856,6 +1856,11 @@ function nearby(x) {
   return (ROOMS || []).filter((y) => y.lat && y.lng && !doubt(y, "lat") && !doubt(y, "lng")).map((y) => ({ y, d: km(x, y) })).filter((n) => n.d <= NEAR_KM).sort((a, b) => a.d - b.d).slice(0, 2)
     .map(({ y, d }) => ({ name: y.name, kind: y.tags.slice(0, 2).join(", "), about: doubt(y, "good") ? null : y.good, km: Math.max(1, Math.round(d)) }));
 }
+// 오름 하나를 AI에게 보내는 모양. 결과 화면의 AI 추천과 대화창이 함께 써요.
+const aiOreum = (x) => ({ id: x.id, name: x.name, region: x.region, area: x.area, level: x.oreum.level, with: x.oreum.with, moods: moodsOf(x),
+      walkLabel: `${x.oreum.timeOf} ${walk(x)}`, walkMinutes: x.walkMinutes.max, roundTripMinutes: thereBack(x), rainOk: x.oreum.rainOk, intro: x.oreum.intro, good: x.good, but: x.but,
+      hours: peakTime(x) || null, closed: x.closed ? offDays(x.closed) : null, closedToday: x.closed ? closedOn(x, 0) : null, price: peakPrice(x) || null, // null은 "아직 몰라요"
+      unsure: checks(x, PEAK_CHECK).flatMap(([n]) => n), nearby: nearby(x) });
 function aiRequest(q) {
   const t = myTown(), limit = (v) => v && v !== "any" ? Number(v) : null, d = dayAfter(0);
   return {
@@ -1863,10 +1868,7 @@ function aiRequest(q) {
     today: { date: dayKey(), day: `${"일월화수목금토"[d.getDay()]}요일` },
     taste: { area: sided(q) ? q.area : null, who: PEAK.who[q.who] || null, walk: PEAK.walk[q.walk] || null, walkMaxMinutes: limit(q.walk), time: PEAK.time[q.time] || null, timeMaxMinutes: limit(q.time), moods: q.mood.map((k) => PEAK.mood[k]), rain: q.rain },
     town: t ? { name: t.name, area: t.area, lastBus: t.bus ? { route: t.bus.route, time: t.bus.last, from: STOP } : null } : null,
-    oreums: PEAKS.filter((x) => !peakPool(q).includes(x) || peakLeft(q).includes(x)).map((x) => ({ id: x.id, name: x.name, region: x.region, area: x.area, level: x.oreum.level, with: x.oreum.with, moods: moodsOf(x),
-      walkLabel: `${x.oreum.timeOf} ${walk(x)}`, walkMinutes: x.walkMinutes.max, roundTripMinutes: thereBack(x), rainOk: x.oreum.rainOk, intro: x.oreum.intro, good: x.good, but: x.but,
-      hours: peakTime(x) || null, closed: x.closed ? offDays(x.closed) : null, closedToday: x.closed ? closedOn(x, 0) : null, price: peakPrice(x) || null, // null은 "아직 몰라요"
-      unsure: checks(x, PEAK_CHECK).flatMap(([n]) => n), nearby: nearby(x) })),
+    oreums: PEAKS.filter((x) => !peakPool(q).includes(x) || peakLeft(q).includes(x)).map(aiOreum),
     ruleBased: picks(q).map((p) => p.x.id),
   };
 }
@@ -2149,10 +2151,10 @@ function talkOreum(t) {
   if (m && !/^(어떤|무슨|좋은|가까운|다른|쉬운|작은|아무|이|그|저)/.test(m[1])) return { unknown: m[1] };
   return null;
 }
-function talkText(raw) {
+function talkText(raw, quiet) {
   const t = raw.replace(/\s+/g, " ").trim().slice(0, 200), L = CHAT.lines;
   if (!t) return;
-  me(t);
+  if (!quiet) me(t);
   const has = (list) => list.find((w) => t.includes(w));
   // 1. 답하지 않는 질문: 날씨, 다침, 예약처럼 살암시민 자료로 답하면 안 되는 것
   const no = CHAT.refuse.find((r) => has(r.words));
@@ -2253,14 +2255,17 @@ function talkCard(p) {
     ${outLink(x.source, "안내 볼래요")}</div></li>`;
 }
 // 세 곳 고르기: "어떤 오름에 갈까요?"와 같은 규칙, 같은 저장 자리를 써요. 그래서 결과 화면에서도 같은 세 곳이 보여요.
+// 맞는 곳이 없을 때 조건 하나를 풀면 몇 곳이 맞는지. 규칙 대화와 AI가 같은 숫자를 써요.
+const LOOSE = (q) => ({ mood: q.mood.length && { mood: [] }, walk: q.walk && q.walk !== "any" && { walk: "any" }, time: q.time && q.time !== "any" && { time: "any" }, rain: q.rain && { rain: false } });
+const talkLoosen = (q) => CHAT.fixes.map((f) => [f, LOOSE(q)[f.key]]).filter(([, change]) => change)
+  .map(([f, change]) => ({ key: f.key, count: fitCount({ ...q, ...change }), fix: f })).filter((w) => w.count);
 function talkResult() {
   const { area, who, walk: w, time, mood, rain } = talk.q;
   save("oreum", { area, who, walk: w, time, mood, rain });
   const q = peakPick(), L = CHAT.lines;
   talk.wait = "";
   if (!fitCount(q) && !talk.near) {
-    const ways = CHAT.fixes.map((f) => [f, { mood: q.mood.length && { mood: [] }, walk: q.walk && q.walk !== "any" && { walk: "any" }, time: q.time && q.time !== "any" && { time: "any" }, rain: q.rain && { rain: false } }[f.key]])
-      .filter(([, change]) => change).map(([f, change]) => [f, fitCount({ ...q, ...change })]).filter(([, n]) => n);
+    const ways = talkLoosen(q).map((w) => [w.fix, w.count]);
     talk.shown = [];
     salam(`<p>${fill(L.none, { fix: "" }).trim()} 걷는 시간, 다녀올 시간, 풍경이 함께 맞는 곳이 ${q.rain ? "비 오는 날에도 갈 수 있는 오름" : "오름"} ${peakPool(q).length}곳 가운데 없어요. 지어내지 않을게요.</p>
       ${ways.length ? `<p>이렇게 바꾸면 갈 곳이 생겨요.</p><ul class="dots">${ways.map(([f, n]) => `<li>${f.say} (${n}곳)</li>`).join("")}</ul>` : ""}`);
@@ -2279,6 +2284,112 @@ function talkResult() {
   talk.chips = talkAfter();
 }
 
+// ---------- 대화창의 AI 차례 ----------
+// AI와 연결돼 있으면(config.js) 사용자의 말을 AI에게 보내요. 고정 지시는 prompts/system-prompt.md의 "대화창에서 일하는 순서"예요.
+// 연결이 없거나, 늦거나, 답의 모양이 틀리면 같은 말을 위의 규칙 대화로 답해요. 그래서 버튼 대화는 언제나 끝까지 갈 수 있어요.
+const TALK_TYPES = ["ask", "result", "none", "answer", "guide", "unknown"];
+const plain = (html) => new DOMParser().parseFromString(html, "text/html").body.textContent.replace(/\s+/g, " ").trim();
+function talkRequest() {
+  const { area, who, walk: w, time, mood, rain } = talk.q;
+  save("oreum", { area, who, walk: w, time, mood, rain });
+  const q = peakPick(), r = aiRequest(q);
+  r.version = 5;
+  r.taste = { area: area || null, who: who || null, walk: w || null, time: time || null, mood: [...mood], rain };
+  r.asked = [...talk.done];
+  r.talk = talk.log.slice(-20).map((m) => ({ who: m.who === "me" ? "user" : "salam", text: plain(m.html).slice(0, 600) }));
+  r.shown = [...talk.shown];
+  r.oreums = PEAKS.map((x) => ({ ...aiOreum(x), source: x.source, needs: x.needs, address: x.address }));
+  r.loosen = fitCount(q) ? [] : talkLoosen(q).map(({ key, count }) => ({ key, count }));
+  r.guides = CHAT.refuse.map((g) => ({ topic: g.words[0], say: g.say, link: g.link || null }));
+  return { r, q };
+}
+// 받은 답을 쓰기 전에 다시 봐요. 하나라도 어긋나면 버리고 규칙으로 답해요.
+function talkAiRead(a, r, q) {
+  if (!a || !TALK_TYPES.includes(a.type)) throw new Error("type이 달라요");
+  if (typeof a.say !== "string" || !a.say.trim() || a.say.length > 400) throw new Error("say가 없거나 길어요");
+  const t = a.taste || {}, val = (k, v) => v === null || v === undefined || Object.hasOwn(TALK_OPTS[k], String(v));
+  if (!["area", "who", "walk", "time"].every((k) => val(k, t[k]))) throw new Error("taste 값이 달라요");
+  if (t.mood !== undefined && (!Array.isArray(t.mood) || !t.mood.every((m) => Object.hasOwn(PEAK.mood, m)))) throw new Error("풍경 값이 달라요");
+  if (t.rain !== undefined && typeof t.rain !== "boolean") throw new Error("비 값이 달라요");
+  const links = new Set([BUS_SITE, VISIT_SITE, ...r.guides.map((g) => g.link), ...PEAKS.map((x) => x.source)].filter(Boolean));
+  if (a.link && !links.has(a.link)) throw new Error("보내지 않은 주소예요");
+  const out = { type: a.type, say: a.say.trim(), taste: t, heard: Array.isArray(a.heard) ? a.heard.filter((x) => TALK_KEYS.includes(x?.key)) : [], link: a.link || null };
+  if (a.type === "ask") {
+    if (!TALK_KEYS.includes(a.ask?.key)) throw new Error("묻는 조건이 달라요");
+    out.key = a.ask.key;
+    out.choices = (Array.isArray(a.ask.choices) ? a.ask.choices : []).map(String).filter((v) => Object.hasOwn(TALK_OPTS[out.key], v) || v === "skip" || (v === "done" && out.key === "mood"));
+  }
+  if (a.type === "result" || a.type === "none") {
+    out.picks = aiRead({ picks: a.picks }, { ...q, ...(t.rain !== undefined ? { rain: t.rain } : {}) });
+    const want = r.loosen.map((w) => `${w.key}:${w.count}`).sort().join(), got = (a.fix || []).map((w) => `${w?.key}:${w?.count}`).sort().join();
+    if (a.type === "none" && got !== want) throw new Error("바꿀 조건의 숫자가 달라요");
+    if (a.type === "result" && got) throw new Error("결과에 바꿀 조건이 있어요");
+  }
+  if (a.type === "answer") { out.x = PEAKS.find((x) => x.id === a.oreum); if (!out.x) throw new Error("목록에 없는 오름이에요"); }
+  return out;
+}
+async function talkAiAsk() {
+  const c = aiSet(), stop = new AbortController(), timer = setTimeout(() => stop.abort(), c.timeoutMs || 15000), { r, q } = talkRequest();
+  try {
+    const prompt = await fetch(c.systemPrompt, { signal: stop.signal });
+    if (!prompt.ok) throw new Error("고정 지시를 못 읽었어요");
+    const res = await fetch(c.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, signal: stop.signal,
+      body: JSON.stringify({ model: c.model, system: await prompt.text(), request: r }) });
+    if (!res.ok) throw new Error(res.status);
+    return talkAiRead(await res.json(), r, q);
+  } finally { clearTimeout(timer); }
+}
+// AI가 고른 카드: 제목, 까닭, 꿀팁, 다녀오는 순서는 AI 글이고 오르는 시간과 난이도는 살암시민 자료 그대로예요.
+function talkAiCard(p) {
+  const x = p.x, o = x.oreum, names = checks(x, PEAK_CHECK).flatMap(([n]) => n), mark = (k) => names.includes(k) ? CHECK_TAG : "";
+  return `<li class="talk-card"><figure><img src="images/oreum/${x.id}.webp" width="502" height="502" loading="lazy" decoding="async" alt="${x.name} 그림" onerror="this.parentNode.remove()"><figcaption>상상해서 그린 그림이에요.</figcaption></figure>
+    <div><h3>${x.name}</h3><p class="meta">${sideName(x)} · ${x.region.replace(/^(제주시|서귀포시) /, "")}${x.closed && closedOn(x, 0) ? " · <b>오늘은 쉬어요</b>" : ""}</p>
+    <p><b>${esc(p.title)}</b></p><p>${esc(p.reason)}</p><p class="small"><b>오르는 시간</b> ${o.timeOf} ${walk(x)}${mark("걷는 시간")} · <b>난이도</b> ${o.level}</p>
+    <p class="small"><b>꿀팁</b> ${esc(p.tip)}</p><ol class="small dots"><li><b>출발</b> ${esc(p.start)}</li><li><b>오름</b> ${esc(p.oreum)}</li>${p.near ? `<li><b>근처</b> ${esc(p.near)}</li>` : ""}</ol>
+    ${outLink(x.source, "안내 볼래요")}</div></li>`;
+}
+function talkFromAi(a) {
+  const t = a.taste;
+  for (const k of ["area", "who", "walk", "time"]) if (t[k] !== undefined && t[k] !== null) talkSet(k, String(t[k]));
+  if (Array.isArray(t.mood)) talk.q.mood = [...t.mood];
+  if (typeof t.rain === "boolean") talk.q.rain = t.rain;
+  for (const h of a.heard) if (!talk.done.includes(h.key)) talk.done.push(h.key);
+  const link = a.link ? outLink(a.link, a.type === "guide" ? "안내 볼래요" : "안내 볼래요") : "";
+  const by = `<p class="small soft talk-by">AI가 쓴 답이에요. 틀릴 수 있어요.</p>`;
+  if (a.type === "result" || a.type === "none") {
+    const { area, who, walk: w, time, mood, rain } = talk.q;
+    save("oreum", { area, who, walk: w, time, mood, rain });
+    talk.shown = a.picks.map((p) => p.x.id); talk.wait = "";
+    const doubt = a.picks.some((p) => checks(p.x, PEAK_CHECK).length);
+    salam(`<p>${esc(a.say)}</p><ul class="talk-cards">${a.picks.map(talkAiCard).join("")}</ul><p>${CHAT.lines.bus}</p>${outLink(BUS_SITE, "제주버스정보시스템 볼래요")}
+      ${doubt ? `<p class="small">${CHECK_TAG.trim()} 표시가 붙은 값은 사실과 다를 수 있어요. 나서기 전에 안내 링크에서 한 번 봐 주세요.</p>` : ""}
+      <p class="small soft talk-by">제목, 까닭, 꿀팁, 다녀오는 순서는 AI가 썼고 틀릴 수 있어요. 오르는 시간과 난이도는 살암시민 자료 그대로예요. 순서는 순위가 아니에요.</p>`);
+    const fixes = a.type === "none" ? talkLoosen(peakPick()) : [];
+    talk.chips = [...fixes.map((f) => ({ label: `${{ mood: "풍경 빼고", walk: "더 오래 걸어도 돼요", time: "시간을 더 낼래요", rain: "비 조건 빼고" }[f.key]} (${f.count}곳)`, act: "talkLoose", id: f.key })), ...talkAfter()];
+    return;
+  }
+  salam(`<p>${esc(a.say)}</p>${link}${by}`);
+  if (a.type === "ask") {
+    talk.wait = a.key;
+    const choices = a.choices.length ? a.choices : [...Object.keys(TALK_OPTS[a.key]), a.key === "mood" ? "done" : "skip"];
+    talk.chips = choices.map((v) => v === "skip" ? { label: "넘어갈래요", act: "talkPick", id: `${a.key}:skip` } : v === "done" ? { label: "다 골랐어요", act: "talkPick", id: "mood:done", main: true }
+      : { label: bare(TALK_OPTS[a.key][v]), act: "talkPick", id: `${a.key}:${v}` });
+  } else if (a.type === "unknown" && talk.wait) talkAsk();
+}
+// 한 차례: AI가 있으면 AI에게, 없거나 답하지 못하면 rule()로 답해요.
+async function talkTurn(rule) {
+  if (!aiOn()) { rule(); return chatAgain(); }
+  talk.busy = true; chatAgain();
+  try { talkFromAi(await talkAiAsk()); talk.by = "ai"; }
+  catch (err) {
+    const n = talk.log.length;
+    rule(); talk.by = "rule";
+    if (talk.log[n]) talk.log[n].html += `<p class="small soft talk-by">AI가 답하지 못해서 살암시민 규칙으로 답했어요.</p>`;
+  }
+  talk.busy = false;
+  if (onChat()) chatAgain();
+}
+
 const talkVal = (k) => {
   const q = talk.q;
   if (!talk.done.includes(k)) return "";
@@ -2287,9 +2398,11 @@ const talkVal = (k) => {
   return q[k] ? bare(TALK_OPTS[k][q[k]]) : "고르지 않음";
 };
 const talkSide = () => `<h2>지금까지 고른 것</h2><ul class="mine">${TALK_KEYS.map((k) => `<li><div><span>${TALK_NAME[k]}</span>${talkVal(k) ? `<b>${talkVal(k)}</b>` : `<b class="none">아직 안 정했어요</b>`}</div></li>`).join("")}</ul>
-  <button class="btn" data-act="talkReset">처음부터 다시 할래요</button><p class="small soft">고른 것은 이 기기에만 남아요. "어떤 오름에 갈까요?"와 같은 자리에 저장해요.</p>`;
-const talkLog = () => talk.log.map((m) => m.who === "me" ? `<li class="me"><p><span class="hide">나: </span>${m.html}</p></li>` : `<li class="salam">${FACE}<div class="bubble">${m.html}</div></li>`).join("");
-const talkChips = () => talk.chips.map((c) => c.href ? `<a class="chip" href="${c.href}">${c.label}</a>`
+  <button class="btn" data-act="talkReset">처음부터 다시 할래요</button><p class="small soft">고른 것은 이 기기에만 남아요. "어떤 오름에 갈까요?"와 같은 자리에 저장해요.</p>
+  <p class="small soft">${aiOn() ? "AI가 답해요. AI가 답하지 못하면 살암시민 규칙으로 답해요." : "AI와 연결하지 않아서 살암시민 규칙과 버튼으로 답해요."}</p>`;
+const talkLog = () => talk.log.map((m) => m.who === "me" ? `<li class="me"><p><span class="hide">나: </span>${m.html}</p></li>` : `<li class="salam">${FACE}<div class="bubble">${m.html}</div></li>`).join("")
+  + (talk.busy ? `<li class="salam">${FACE}<div class="bubble"><p>살암이가 오름 자료를 보고 있어요…</p></div></li>` : "");
+const talkChips = () => talk.busy ? "" : talk.chips.map((c) => c.href ? `<a class="chip" href="${c.href}">${c.label}</a>`
   : `<button class="chip${c.main ? " main" : ""}" data-act="${c.act}"${c.id ? ` data-id="${esc(c.id)}"` : ""}${/^mood:(?!done)/.test(c.id || "") ? ` aria-pressed="${talk.q.mood.includes(c.id.slice(5))}"` : ""}>${c.label}</button>`).join("");
 function chat() {
   if (!CHAT && !chatFail) loadChat();
@@ -2326,10 +2439,14 @@ const TALK_ACTS = {
       document.getElementById("talk-chips").innerHTML = talkChips(); document.getElementById("talk-side").innerHTML = talkSide();
       return;
     }
-    if (v === "skip") { me("넘어갈래요"); talkSkip(); return chatAgain(); }
-    if (key === "mood") { me(talk.q.mood.map((m) => PEAK.mood[m]).join(", ") || "넘어갈래요"); if (!talk.done.includes("mood")) talk.done.push("mood"); }
+    if (v === "skip") {
+      me("넘어갈래요");
+      if (!talk.done.includes(key)) talk.done.push(key);
+      if (key !== "mood" && key !== "rain") salam(`<p>${CHAT.lines.skip}</p>`);
+    } else if (key === "mood") { me(talk.q.mood.map((m) => PEAK.mood[m]).join(", ") || "넘어갈래요"); if (!talk.done.includes("mood")) talk.done.push("mood"); }
     else { talkSet(key, v); me(talkLabel(key, v)); }
-    talkAsk(); chatAgain();
+    if (TALK_KEYS.every((k) => talk.done.includes(k))) talkTurn(talkAsk); // 조건이 다 모이면 고르기는 AI에게
+    else { talkAsk(); chatAgain(); } // 다음 질문은 정해진 순서라 규칙으로 바로 물어요
   },
   talkNo() {
     me("아니요");
@@ -2337,27 +2454,29 @@ const TALK_ACTS = {
     else { salam("<p>알겠어요. 그대로 둘게요.</p>"); talk.chips = talkAfter(); }
     chatAgain();
   },
-  talkSay(id) { talkText(id); chatAgain(); },
+  talkSay(id) { me(id); talkTurn(() => talkText(id, true)); },
   talkNew() { // 방금 본 세 곳을 빼고 다시 골라요
     me("다시 추천 받을래요");
     const q = peakPick(), key = qKey(q), ids = [...(seen.key === key ? seen.ids : []), ...talk.shown];
     seen = { key, ids: peakPool(q).filter((x) => !ids.includes(x.id)).length < 3 ? [] : ids };
-    talkResult(); chatAgain();
+    talkTurn(talkResult);
   },
   talkRain() {
     talk.q.rain = !talk.q.rain; if (!talk.done.includes("rain")) talk.done.push("rain");
-    me(talk.q.rain ? "오늘 비가 와요" : "비는 안 와요"); talkResult(); chatAgain();
+    me(talk.q.rain ? "오늘 비가 와요" : "비는 안 와요"); talkTurn(talkResult);
   },
   talkLoose(key) {
     me({ mood: "풍경은 빼고 볼래요", walk: "더 오래 걸어도 돼요", time: "시간을 더 낼래요", rain: "비 조건은 빼고 볼래요" }[key]);
     Object.assign(talk.q, { mood: { mood: [] }, walk: { walk: "any" }, time: { time: "any" }, rain: { rain: false } }[key]);
-    talkResult(); chatAgain();
+    talkTurn(talkResult);
   },
-  talkNear() { me("조금 달라도 볼래요"); talk.near = true; talkResult(); chatAgain(); },
+  talkNear() { me("조금 달라도 볼래요"); talk.near = true; talkTurn(talkResult); },
   talkRestart() { me("조건 바꿀래요"); talk.done = []; talk.q.mood = []; salam("<p>처음부터 다시 물어볼게요.</p>"); talkAsk(); chatAgain(); },
   talkReset() { seen = { key: "", ids: [] }; talkStart(); chatAgain(); toTop(); },
   talkLoad() { chatFail = false; roomsFail = false; CHAT = null; shown = ""; render(); },
 };
+// AI가 답하는 동안에는 버튼을 받지 않아요.
+for (const [k, f] of Object.entries(TALK_ACTS)) TALK_ACTS[k] = (id) => { if (!talk.busy || k === "talkLoad") f(id); };
 
 // 짧은 화면 아래에 까는 풍경
 const FOOT = scene("yongnuni-oreum", "foot");
@@ -2522,8 +2641,9 @@ view.addEventListener("submit", (e) => { // 살암이에게 보내기
   e.preventDefault();
   const input = document.getElementById("talk-in"), text = input.value;
   input.value = "";
-  if (!text.trim() || !CHAT || !PEAKS) return;
-  talkText(text); chatAgain();
+  if (!text.trim() || !CHAT || !PEAKS || talk.busy) return;
+  me(text.replace(/\s+/g, " ").trim().slice(0, 200));
+  talkTurn(() => talkText(text, true));
 });
 view.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]");
