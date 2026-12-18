@@ -223,6 +223,42 @@ try {
     check("Enter: 로그인됨", (await ev(`return acct.user`)) === "jeju_kim", await text());
   });
 
+  // ---------- 여정: 목적 고르기, 하루 여정, 오늘의 한 줄 ----------
+  await test("여정", async () => {
+    const bus = () => ev(`return document.getElementById('nav-bus').getClientRects().length`);
+    await fresh("", "#/");
+    check("여정: 첫 화면에 목적 네 가지", (await ev(`return document.querySelectorAll('[data-act="why"]').length`)) === 4, await text());
+    check("여정: 처음에는 버스 메뉴 없음", (await bus()) === 0, await bus());
+    await tap("일하며 틈틈이 쉴래요"); await z(500);
+    check("여정: 고르면 세 가지를 물음", (await ev(`return location.hash+document.querySelectorAll('#view fieldset').length`)) === "#/ready3", await text());
+    await tap("일주일 안쪽"); await tap("차로 다녀요"); await tap("나의 여정 볼래요"); await z(500);
+    check("여정: 일주일 안쪽이면 주차가 없음", (await text()).includes("일 마친 저녁") && !(await text()).includes("1주차"), await text());
+    await go("#/ready", 400); await tap("한 달"); await tap("차 없이 다녀요"); await go("#/journey", 500);
+    check("여정: 한 달이면 네 주", (await ev(`return document.querySelectorAll('.weeks li').length`)) === 4, await text());
+    check("여정: 차 없이 다니면 버스 메뉴", (await bus()) === 1, await bus());
+    for (const [k, n] of [["work", 2], ["play", 3], ["rest", 1], ["path", 2]]) {
+      await go("#/day/" + k, 1200);
+      check(`여정 ${k}: 들르는 곳과 자료`, (await ev(`return document.querySelectorAll('.stops > li').length+'/'+document.querySelectorAll('.stops details').length`)) === `${n}/${n}`, await text());
+    }
+    check("여정: 새로운 길은 수입을 약속하지 않음", (await text()).includes("수입을 약속하지 않아요"), await text());
+    await go("#/day/rest", 600);
+    await ev(`const t=document.getElementById('line-text');t.value='<b>바람</b> 좋음';t.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('line-form').requestSubmit()`); await z(300);
+    check("한 줄: 남음", (await ev(`return lines().length+lines()[0].text`)) === "1<b>바람</b> 좋음" && (await text()).includes("남겼어요"), await text());
+    await go("#/me", 900);
+    check("한 줄: 내 기록에 글자 그대로 보임", (await text()).includes("<b>바람</b> 좋음") && (await ev(`return document.querySelectorAll('.lines b').length`)) === 0, await text());
+    check("한 줄: 서버로 보내지 않음", !JSON.stringify(records()).includes("바람"), records());
+    await tap("지울래요"); await z(200); check("한 줄: 한 번 더 물음", (await ev(`return lines().length`)) === 1, "바로 지움");
+    await tap("한 번 더 누르면 지워요"); await z(200); check("한 줄: 지워짐", (await ev(`return lines().length`)) === 0, "남음");
+    await go("#/", 600);
+    check("여정: 홈에 오늘의 여정", (await text()).includes("오늘은 이런 하루 어때요?"), await text());
+    await go("#/day/none", 400); check("여정: 없는 주소", (await text()).includes("길을 잘못 들었어요"), await text());
+    for (const [w, h] of [[320, 640], [375, 812], [1280, 800]]) {
+      await size(w, h);
+      for (const hash of ["#/start", "#/ready", "#/journey", "#/day/play", "#/", "#/compare", "#/about"]) { await go(hash, 900); check(`여정 넘침 ${w} ${hash}`, (await over()) === "0", await over()); }
+    }
+    await size(375, 812);
+  });
+
   // ---------- 화면 넘침: 모바일 앱과 웹사이트 ----------
   await test("넘침", async () => {
     await fresh(`localStorage.setItem('story.mode','"account"')`, "#/me");
