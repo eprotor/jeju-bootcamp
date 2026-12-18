@@ -1,0 +1,9 @@
+{
+  "name": "salamsimin-relay",
+  "private": true,
+  "type": "module",
+  "description": "살암시민 화면과 Claude 사이의 중간 서버. API 키는 여기 환경 변수에만 둬요.",
+  "scripts": { "local": "node local.mjs" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "@anthropic-ai/sdk": "^1.22.0" }
+}
