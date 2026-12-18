@@ -2299,7 +2299,8 @@ function talkRequest() {
   r.talk = talk.log.slice(-20).map((m) => ({ who: m.who === "me" ? "user" : "salam", text: plain(m.html).slice(0, 600) }));
   r.shown = [...talk.shown];
   r.oreums = PEAKS.map((x) => ({ ...aiOreum(x), source: x.source, needs: x.needs, address: x.address }));
-  r.loosen = fitCount(q) ? [] : talkLoosen(q).map(({ key, count }) => ({ key, count }));
+  // 지금 조건에 맞는 곳이 있으면 null: AI가 이번 말에서 조건을 새로 알아듣고 '없음'이 되면, 그 숫자는 화면이 세서 붙여요.
+  r.loosen = fitCount(q) ? null : talkLoosen(q).map(({ key, count }) => ({ key, count }));
   r.guides = CHAT.refuse.map((g) => ({ topic: g.words[0], say: g.say, link: g.link || null }));
   return { r, q };
 }
@@ -2313,7 +2314,7 @@ function talkAiRead(a, r, q) {
   if (t.rain !== undefined && typeof t.rain !== "boolean") throw new Error("비 값이 달라요");
   const links = new Set([BUS_SITE, VISIT_SITE, ...r.guides.map((g) => g.link), ...PEAKS.map((x) => x.source)].filter(Boolean));
   if (a.link && !links.has(a.link)) throw new Error("보내지 않은 주소예요");
-  const out = { type: a.type, say: a.say.trim(), taste: t, heard: Array.isArray(a.heard) ? a.heard.filter((x) => TALK_KEYS.includes(x?.key)) : [], link: a.link || null };
+  const out = { type: a.type, say: a.say.trim(), counted: r.loosen !== null, taste: t, heard: Array.isArray(a.heard) ? a.heard.filter((x) => TALK_KEYS.includes(x?.key)) : [], link: a.link || null };
   if (a.type === "ask") {
     if (!TALK_KEYS.includes(a.ask?.key)) throw new Error("묻는 조건이 달라요");
     out.key = a.ask.key;
@@ -2321,7 +2322,7 @@ function talkAiRead(a, r, q) {
   }
   if (a.type === "result" || a.type === "none") {
     out.picks = aiRead({ picks: a.picks }, { ...q, ...(t.rain !== undefined ? { rain: t.rain } : {}) });
-    const want = r.loosen.map((w) => `${w.key}:${w.count}`).sort().join(), got = (a.fix || []).map((w) => `${w?.key}:${w?.count}`).sort().join();
+    const want = (r.loosen || []).map((w) => `${w.key}:${w.count}`).sort().join(), got = (a.fix || []).map((w) => `${w?.key}:${w?.count}`).sort().join();
     if (a.type === "none" && got !== want) throw new Error("바꿀 조건의 숫자가 달라요");
     if (a.type === "result" && got) throw new Error("결과에 바꿀 조건이 있어요");
   }
@@ -2365,6 +2366,8 @@ function talkFromAi(a) {
       ${doubt ? `<p class="small">${CHECK_TAG.trim()} 표시가 붙은 값은 사실과 다를 수 있어요. 나서기 전에 안내 링크에서 한 번 봐 주세요.</p>` : ""}
       <p class="small soft talk-by">제목, 까닭, 꿀팁, 다녀오는 순서는 AI가 썼고 틀릴 수 있어요. 오르는 시간과 난이도는 살암시민 자료 그대로예요. 순서는 순위가 아니에요.</p>`);
     const fixes = a.type === "none" ? talkLoosen(peakPick()) : [];
+    // AI가 숫자를 모르고 답했으면(loosen이 null) 바꿀 조건과 숫자는 살암시민이 세어 알려 줘요.
+    if (a.type === "none" && a.counted === false) salam(fixes.length ? `<p>이렇게 바꾸면 갈 곳이 생겨요.</p><ul class="dots">${fixes.map((f) => `<li>${f.fix.say} (${f.count}곳)</li>`).join("")}</ul>` : "<p>조건을 하나만 바꿔서는 맞는 곳이 생기지 않아요.</p>");
     talk.chips = [...fixes.map((f) => ({ label: `${{ mood: "풍경 빼고", walk: "더 오래 걸어도 돼요", time: "시간을 더 낼래요", rain: "비 조건 빼고" }[f.key]} (${f.count}곳)`, act: "talkLoose", id: f.key })), ...talkAfter()];
     return;
   }
