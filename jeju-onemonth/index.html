@@ -221,6 +221,7 @@ fieldset.a-box { margin: 0; min-width: 0; }
 .warn { display: grid; gap: 4px; }
 .first { display: grid; gap: 10px; padding: 22px 20px 20px; border: 2px solid var(--tangerine); border-radius: 24px; background: var(--paper); }
 .first .btn { margin-top: 6px; }
+.first > .time { font-size: 52px; line-height: 1.1; }
 
 /* ---------- 동네 비교: 저녁 띠 ---------- */
 .evening { display: grid; gap: 14px; padding: 20px 18px 8px; border-radius: 24px; background: var(--paper); }
@@ -591,6 +592,7 @@ nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-ser
   .links > * { font-size: 16px; }
   .sheet > .go { grid-area: 4 / 4; align-self: center; padding-left: 24px; }
   .sheet > .ask { grid-area: 1 / 3 / 4 / 5; position: relative; align-self: end; justify-self: end; width: 348px; margin-bottom: 72px; }
+  .sheet > .choose { grid-area: 4 / 2 / 5 / 5; max-width: 720px; margin-top: 36px; padding: 26px 30px; }
   .place .facts { grid-area: 4 / 2 / 5 / 5; padding: 26px 0; }
   .head .time { font-size: clamp(130px, 13.2vw, 190px); line-height: 1.03; }
   .head .left { font-size: 27px; }
@@ -872,6 +874,7 @@ nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-ser
   }
 }
 </script>
+<script type="application/json" id="back">{"seongsan-ilchulbong":{"stop":"성산일출봉입구","m":300,"at":"성산포항","to":"제주버스터미널","date":"2026년 2월","runs":[["12:20","13:40","212"],["12:50","14:05","211"],["13:35","14:58","212"],["14:15","15:27","211"],["14:55","16:18","212"],["15:25","16:40","211"],["16:00","17:20","212"],["16:35","17:50","211"],["17:10","18:33","212"],["17:45","18:57","211"],["18:20","19:43","212"],["18:50","20:05","211"],["19:25","20:45","212"],["19:55","21:10","211"],["20:30","21:53","212"],["21:05","22:20","211"],["21:40","22:55","212"]],"note":"201번도 서요."},"saebyeol-oreum":{"stop":"화전마을","m":1700,"at":"동광","to":"제주버스터미널","date":"2026년 3월","runs":[["12:05","12:55","253"],["12:48","13:35","282"],["13:25","14:15","253"],["14:00","14:47","282"],["14:20","15:10","252"],["14:54","15:41","282"],["15:15","16:05","253"],["15:48","16:35","282"],["16:10","17:00","253"],["16:42","17:29","282"],["17:30","18:20","252"],["17:54","18:41","282"],["18:14","18:50","254"],["18:48","19:35","282"],["18:55","19:45","253"],["19:50","20:40","252"],["19:54","20:41","282"],["20:51","21:38","282"],["21:04","21:40","254"],["21:46","22:33","282"],["21:55","22:35","253"],["22:43","23:28","282"]],"note":"가는 버스는 새별오름 정류장에 서지만, 제주시 쪽으로 돌아오는 버스는 화전마을에 서요. 이곳에 안 서는 버스도 많아요."},"darangswi-oreum":{"stop":"다랑쉬오름 입구(북)","m":1300,"at":null,"to":"제주버스터미널","date":null,"runs":[["17:40","18:40","810-2"]],"note":"17:40 버스만 터미널까지 가요. 810-1번은 18:20이 마지막이고 대천환승정류장까지만 가요."},"yongnuni-oreum":{"stop":"손지오름","m":900,"at":"수산1리","to":"제주버스터미널","date":"2026년 2월","runs":[["13:05","14:05","211"],["13:50","14:58","212"],["15:10","16:18","212"],["15:40","16:40","211"],["16:50","17:50","211"],["17:25","18:33","212"],["18:35","19:43","212"],["19:05","20:05","211"],["20:10","21:10","211"],["20:45","21:53","212"],["21:20","22:20","211"],["21:53","22:55","212"]],"note":"더 가까운 용눈이오름 정류장(400m쯤)에는 810번이 서요. 터미널까지 가는 810-2번은 17:46이 마지막이에요."},"abu-oreum":{"stop":"아부오름","m":700,"at":"수산2리","to":"제주버스터미널","date":"2026년 2월","runs":[["12:38","13:40","212"],["14:33","15:27","211"],["16:18","17:20","212"],["18:03","18:57","211"],["19:43","20:45","212"]],"note":"211번과 212번은 이쪽 길로 안 오는 차가 많아요. 타기 전에 꼭 확인해요."},"baekyagi-oreum":{"stop":"백약이오름","m":600,"at":"수산2리","to":"제주버스터미널","date":"2026년 2월","runs":[["12:38","13:40","212"],["14:33","15:27","211"],["16:18","17:20","212"],["18:03","18:57","211"],["19:43","20:45","212"]],"note":"211번과 212번은 이쪽 길로 안 오는 차가 많아요. 타기 전에 꼭 확인해요."},"jimibong":{"stop":"종달리","m":1800,"at":"성산일출봉","to":"제주버스터미널","date":"2024년 8월","runs":[["12:00","13:40","201"],["12:15","13:55","201"],["12:30","14:10","201"],["12:45","14:25","201"],["13:25","15:05","201"],["13:45","15:25","201"],["14:00","15:40","201"],["14:30","16:10","201"],["14:45","16:25","201"],["15:00","16:40","201"],["15:15","16:55","201"],["15:45","17:25","201"],["16:00","17:40","201"],["16:15","17:55","201"],["16:30","18:10","201"],["16:45","18:25","201"],["17:00","18:40","201"],["17:15","18:55","201"],["17:30","19:10","201"],["17:45","19:25","201"],["18:00","19:40","201"],["18:15","19:55","201"],["18:30","20:10","201"],["19:05","20:45","201"],["19:25","21:05","201"],["19:45","21:25","201"],["20:25","22:05","201"],["20:45","22:25","201"],["21:05","22:45","201"],["21:25","23:05","201"]],"note":"더 가까운 진동산 정류장에는 일부 201번만 서요."},"akkeun-darangswi-oreum":{"stop":"제주레일바이크","m":1200,"at":"다랑쉬오름 입구(북)","to":"제주버스터미널","date":null,"runs":[["17:40","18:40","810-2"]],"note":"17:40에 온 버스만 터미널까지 가요."},"yeongjusan":{"stop":"성읍 황통지","m":1100,"at":"성읍1리","to":"제주버스터미널","date":"2026년 2월","runs":[["12:06","13:01","221"],["12:51","13:46","221"],["13:36","14:34","222"],["14:06","15:01","221"],["14:46","15:41","221"],["15:32","16:30","222"],["15:56","16:51","221"],["16:36","17:31","221"],["17:06","18:04","222"],["17:51","18:46","221"],["18:26","19:24","222"],["19:01","19:56","221"],["19:41","20:36","221"],["20:21","21:19","222"],["20:51","21:46","221"],["21:21","22:16","221"],["21:51","22:49","222"],["22:12","23:00","221"],["22:47","23:35","221"]],"note":""},"sangumburi":{"stop":"산굼부리","m":400,"at":"대천동","to":"제주버스터미널","date":"2026년 2월","runs":[["12:53","13:40","212"],["14:11","14:58","212"],["15:31","16:18","212"],["16:33","17:20","212"],["17:46","18:33","212"],["18:56","19:43","212"],["19:58","20:45","212"],["21:06","21:53","212"],["22:11","22:55","212"]],"note":""},"geomun-oreum":{"stop":"거문오름입구","m":700,"at":"대천동","to":"제주버스터미널","date":"2026년 2월","runs":[["12:16","12:55","211"],["12:17","13:01","221"],["13:02","13:46","221"],["13:26","14:05","211"],["13:47","14:34","222"],["14:17","15:01","221"],["14:48","15:27","211"],["14:57","15:41","221"],["15:43","16:30","222"],["16:01","16:40","211"],["16:07","16:51","221"],["16:47","17:31","221"],["17:11","17:50","211"],["17:17","18:04","222"],["18:02","18:46","221"],["18:18","18:57","211"],["18:37","19:24","222"],["19:12","19:56","221"],["19:26","20:05","211"],["19:52","20:36","221"],["20:31","21:10","211"],["20:32","21:19","222"],["21:02","21:46","221"],["21:32","22:16","221"],["21:41","22:20","211"],["22:02","22:49","222"],["22:21","23:00","221"],["22:56","23:35","221"]],"note":""},"mulyeongari-oreum":{"stop":"남원읍 충혼묘지, 물영아리","m":null,"at":"수망리","to":"제주버스터미널","date":"2025년 1월","runs":[["12:07","13:10","232"],["12:32","13:28","231"],["13:22","14:25","232"],["14:18","15:14","231"],["15:17","16:13","231"],["15:52","16:55","232"],["16:48","17:44","231"],["17:32","18:28","231"],["18:17","19:20","232"],["18:57","19:53","231"],["19:27","20:30","232"],["20:13","21:09","231"],["20:57","22:00","232"],["21:48","22:44","231"],["22:07","23:03","231"]],"note":""},"jeolmul-oreum":{"stop":"제주절물자연휴양림","m":800,"at":null,"to":"제주버스터미널","date":"2026년 4월","runs":[["12:15","13:20","43-1"],["12:55","14:04","43-2"],["13:35","14:40","43-1"],["14:25","15:34","43-2"],["15:00","16:11","43-3"],["15:30","16:39","43-2"],["16:00","17:05","43-1"],["16:30","17:39","43-2"],["17:05","18:10","43-1"],["18:00","19:09","43-2"],["18:20","19:25","43-1"],["18:50","19:59","43-2"]],"note":"겨울이 아닐 때는 20:55까지 있어요. 겨울 시간표로 바뀌는 날은 확인 중이라 이른 쪽으로 적었어요."},"eoseungsaengak":{"stop":"어리목","m":900,"at":null,"to":"제주버스터미널","date":"2022년 4월","runs":[["12:28","13:05","240"],["13:53","14:30","240"],["14:53","15:30","240"],["15:53","16:30","240"],["16:53","17:30","240"],["17:43","18:20","240"]],"note":"겨울이 아닐 때는 19:33까지 있어요. 2022년 시간표라 타기 전에 꼭 확인해요."},"gunsan-oreum":{"stop":"창천리남당물동산","m":1100,"at":"중문","to":"제주버스터미널","date":"2026년 6월","runs":[["12:10","13:12","282"],["12:28","13:35","282"],["12:46","13:48","282"],["13:04","14:12","282"],["13:22","14:24","282"],["13:40","14:47","282"],["13:58","15:00","282"],["14:16","15:18","282"],["14:34","15:41","282"],["14:52","15:54","282"],["15:10","16:12","282"],["15:28","16:35","282"],["15:46","16:48","282"],["16:04","17:06","282"],["16:22","17:29","282"],["16:40","17:42","282"],["16:58","18:00","282"],["17:16","18:18","282"],["17:34","18:41","282"],["17:52","18:54","282"],["18:10","19:12","282"],["18:28","19:35","282"],["18:46","19:46","282"],["19:04","20:04","282"],["19:21","20:21","282"],["19:36","20:41","282"],["19:51","20:51","282"],["20:05","21:05","282"],["20:18","21:18","282"],["20:33","21:38","282"],["20:48","21:48","282"],["21:03","22:03","282"],["21:18","22:18","282"],["21:28","22:33","282"],["21:48","22:48","282"],["22:08","23:08","282"],["22:25","23:28","282"]],"note":""},"dodubong":{"stop":"오래물광장","m":300,"at":null,"to":"제주버스터미널","date":null,"runs":[["14:32","15:05","445"],["15:35","16:08","445"],["17:10","17:43","445"],["18:00","18:33","445"],["19:18","19:49","445"],["20:18","20:49","445"],["21:28","22:00","445"]],"note":"시행일이 안 적힌 시간표예요."},"sarabong":{"stop":"제6부두","m":400,"at":"국제부두","to":"제주버스터미널","date":"2025년 12월","runs":[["12:05","12:28","315"],["12:55","13:18","315"],["13:45","14:08","315"],["14:30","14:53","315"],["15:10","15:33","315"],["15:50","16:13","315"],["16:30","16:53","315"],["17:10","17:33","315"],["17:50","18:13","315"],["18:30","18:53","315"],["19:10","19:32","315"],["19:50","20:12","315"],["20:30","20:48","315"],["21:10","21:28","315"]],"note":""},"seoubong":{"stop":"함덕환승정류장(함덕해수욕장)","m":null,"at":null,"to":"제주버스터미널","date":"2024년 8월","runs":[["12:03","12:48","201"],["12:25","13:10","201"],["12:40","13:25","201"],["12:55","13:40","201"],["13:10","13:55","201"],["13:25","14:10","201"],["13:40","14:25","201"],["13:53","14:38","201"],["14:20","15:05","201"],["14:40","15:25","201"],["14:55","15:40","201"],["15:03","15:48","201"],["15:25","16:10","201"],["15:40","16:25","201"],["15:55","16:40","201"],["16:10","16:55","201"],["16:18","17:03","201"],["16:40","17:25","201"],["16:55","17:40","201"],["17:10","17:55","201"],["17:25","18:10","201"],["17:40","18:25","201"],["17:55","18:40","201"],["18:10","18:55","201"],["18:25","19:10","201"],["18:40","19:25","201"],["18:55","19:40","201"],["19:10","19:55","201"],["19:25","20:10","201"],["19:33","20:18","201"],["20:00","20:45","201"],["20:20","21:05","201"],["20:40","21:25","201"],["20:53","21:38","201"],["21:20","22:05","201"],["21:40","22:25","201"],["22:00","22:45","201"],["22:20","23:05","201"]],"note":"함덕 정류장에는 다른 버스도 많이 서요."},"geum-oreum":{"stop":"금오름","m":900,"at":"금악","to":"동광육거리","date":"2026년 3월","runs":[["12:10","12:22","783-1"],["16:13","16:25","783-1"]],"note":"17:00부터 21:00까지는 미리 부르는 버스(옵서버스)로 바뀌어요."},"jeoji-oreum":{"stop":"저지리사무소","m":500,"at":null,"to":"한림체육관 후문","date":"2026년 10월","runs":[["16:09","16:54","785"],["19:29","20:14","785"]],"note":"토요일과 공휴일 시간이에요. 평일에도 19:29가 마지막이에요."},"gogeunsan":{"stop":"고근산","m":700,"at":"신시가지 쪽","to":"서귀포 중앙로터리","date":null,"runs":[["12:09","12:26","643"],["13:17","13:35","642"],["13:54","14:11","643"],["14:27","14:45","642"],["14:44","15:01","643"],["15:37","15:55","642"],["15:54","16:11","643"],["16:47","17:05","642"],["16:59","17:16","643"],["17:49","18:06","643"],["17:57","18:15","642"],["18:59","19:16","643"],["19:07","19:25","642"],["19:59","20:16","643"],["20:07","20:25","642"],["20:59","21:16","643"],["21:07","21:25","642"],["21:49","22:06","643"]],"note":"시행일이 안 적힌 시간표예요."},"songaksan":{"stop":"산이수동","m":100,"at":null,"to":"모슬포 운진항","date":"2026년 4월","runs":[["12:10","12:23","752-2"]],"note":"14:00부터 21:30까지는 부르면 오는 버스로 바뀌어요."},"ttarabi-oreum":null,"keun-nokkome-oreum":null}</script>
 <script type="application/json" id="ways">{"hamdeok>old-jeju":[201,"back","22:20","23:05","22:00"],"hamdeok>nohyeong":[201,"back","22:20","23:05","22:00"],"hamdeok>aewol":[201,"back","20:20","22:12","20:00","21:05",202,"21:30"],"hamdeok>hallim":[201,"back","20:20","22:30","20:00","21:05",202,"21:30"],"hamdeok>sehwa":[201,"out","22:15","22:46","21:55"],"hamdeok>seongsan":[201,"out","22:15","23:02","21:55"],"hamdeok>seogwipo":[201,"out","20:28","22:53","20:13"],"hamdeok>jungmun":[201,"back","18:40","22:23","18:25","19:25",202,"19:50"],"hamdeok>daejeong":[201,"back","18:40","21:50","18:25","19:25",202,"19:50"],"gimnyeong>old-jeju":[201,"back","22:06","23:05","21:46"],"gimnyeong>nohyeong":[201,"back","22:06","23:05","21:46"],"gimnyeong>aewol":[201,"back","20:06","22:12","19:46","21:05",202,"21:30"],"gimnyeong>hallim":[201,"back","20:06","22:30","19:46","21:05",202,"21:30"],"gimnyeong>hamdeok":[201,"back","22:06","22:20","21:46"],"gimnyeong>sehwa":[201,"out","22:29","22:46","22:09"],"gimnyeong>seongsan":[201,"out","22:29","23:02","22:09"],"gimnyeong>seogwipo":[201,"out","20:44","22:53","20:29"],"gimnyeong>jungmun":[201,"back","18:26","22:23","18:11","19:25",202,"19:50"],"gimnyeong>daejeong":[201,"back","18:26","21:50","18:11","19:25",202,"19:50"],"woljeong>old-jeju":[201,"back","21:47","23:05","21:27"],"woljeong>nohyeong":[201,"back","21:47","23:05","21:27"],"woljeong>aewol":[201,"back","19:47","22:12","19:27","21:05",202,"21:30"],"woljeong>hallim":[201,"back","19:47","22:30","19:27","21:05",202,"21:30"],"woljeong>hamdeok":[201,"back","21:47","22:20","21:27"],"woljeong>sehwa":[201,"out","22:29","22:46","22:09"],"woljeong>seongsan":[201,"out","22:29","23:02","22:09"],"woljeong>seogwipo":[201,"out","20:44","22:53","20:29"],"woljeong>jungmun":[201,"back","18:07","22:23","17:52","19:25",202,"19:50"],"woljeong>daejeong":[201,"back","18:07","21:50","17:52","19:25",202,"19:50"],"sehwa>old-jeju":[201,"back","21:47","23:05","21:27"],"sehwa>nohyeong":[201,"back","21:47","23:05","21:27"],"sehwa>aewol":[201,"back","19:47","22:12","19:27","21:05",202,"21:30"],"sehwa>hallim":[201,"back","19:47","22:30","19:27","21:05",202,"21:30"],"sehwa>hamdeok":[201,"back","21:47","22:20","21:27"],"sehwa>seongsan":[201,"out","22:46","23:02","22:28"],"sehwa>seogwipo":[201,"out","21:05","22:53","20:50"],"sehwa>jungmun":[201,"back","18:07","22:23","17:52","19:25",202,"19:50"],"sehwa>daejeong":[201,"back","18:07","21:50","17:52","19:25",202,"19:50"],"ilchulbong>old-jeju":[201,"back","21:25","23:05","21:05"],"ilchulbong>nohyeong":[201,"back","21:25","23:05","21:05"],"ilchulbong>aewol":[201,"back","19:25","22:12","19:05","21:05",202,"21:30"],"ilchulbong>hallim":[201,"back","19:25","22:30","19:05","21:05",202,"21:30"],"ilchulbong>hamdeok":[201,"back","21:25","22:20","21:05"],"ilchulbong>sehwa":[201,"back","21:25","21:47","21:05"],"ilchulbong>seogwipo":[201,"out","21:29","22:53","21:14"],"goseong>old-jeju":[201,"back","21:13","23:05","20:53"],"goseong>nohyeong":[201,"back","21:13","23:05","20:53"],"goseong>aewol":[201,"back","19:13","22:12","18:53","21:05",202,"21:30"],"goseong>hallim":[201,"back","19:13","22:30","18:53","21:05",202,"21:30"],"goseong>hamdeok":[201,"back","21:13","22:20","20:53"],"goseong>sehwa":[201,"back","21:13","21:47","20:53"],"goseong>seogwipo":[201,"out","21:36","22:53","21:21"],"pyoseon>old-jeju":[201,"back","20:49","23:05","20:29"],"pyoseon>nohyeong":[201,"back","20:49","23:05","20:29"],"pyoseon>aewol":[201,"back","18:49","22:12","18:29","21:05",202,"21:30"],"pyoseon>hallim":[201,"back","18:49","22:30","18:29","21:05",202,"21:30"],"pyoseon>hamdeok":[201,"back","20:49","22:20","20:29"],"pyoseon>sehwa":[201,"back","20:49","21:47","20:29"],"pyoseon>seongsan":[201,"back","22:35","22:54","22:20"],"pyoseon>seogwipo":[201,"out","22:03","22:53","21:48"],"namwon>old-jeju":[201,"back","20:27","23:05","20:07"],"namwon>nohyeong":[201,"back","20:27","23:05","20:07"],"namwon>aewol":[201,"back","18:27","22:12","18:07","21:05",202,"21:30"],"namwon>hallim":[201,"back","18:27","22:30","18:07","21:05",202,"21:30"],"namwon>hamdeok":[201,"back","20:27","22:20","20:07"],"namwon>sehwa":[201,"back","20:27","21:47","20:07"],"namwon>seongsan":[201,"back","22:15","22:54","22:00"],"namwon>seogwipo":[201,"out","22:23","22:53","22:08"],"seogwipo>old-jeju":[202,"back","19:49","22:28","19:40"],"seogwipo>nohyeong":[202,"back","19:49","22:28","19:40"],"seogwipo>aewol":[202,"back","19:49","21:47","19:21"],"seogwipo>hallim":[202,"back","19:49","21:28","19:21"],"seogwipo>hamdeok":[201,"back","19:40","22:20","19:20"],"seogwipo>sehwa":[201,"back","19:40","21:47","19:20"],"seogwipo>seongsan":[201,"back","21:35","22:54","21:20"],"seogwipo>jungmun":[202,"back","21:30","21:44","21:05"],"seogwipo>daejeong":[202,"back","21:30","22:15","21:05"],"jungmun>old-jeju":[202,"back","20:03","22:28","19:35"],"jungmun>nohyeong":[202,"back","20:03","22:28","19:35"],"jungmun>aewol":[202,"back","20:03","21:47","19:35"],"jungmun>hallim":[202,"back","20:03","21:28","19:35"],"jungmun>hamdeok":[202,"back","18:08","22:15","17:49","21:06",201,"21:35"],"jungmun>sehwa":[202,"back","18:08","22:46","17:49","21:06",201,"21:35"],"jungmun>seogwipo":[202,"out","22:23","22:36","21:55"],"jungmun>daejeong":[202,"back","21:44","22:15","21:19"],"hwasun>old-jeju":[202,"back","20:19","22:28","19:51"],"hwasun>nohyeong":[202,"back","20:19","22:28","19:51"],"hwasun>aewol":[202,"back","20:19","21:47","19:51"],"hwasun>hallim":[202,"back","20:19","21:28","19:51"],"hwasun>hamdeok":[202,"back","18:28","22:15","18:09","21:06",201,"21:35"],"hwasun>sehwa":[202,"back","18:28","22:46","18:09","21:06",201,"21:35"],"hwasun>seogwipo":[202,"out","22:08","22:36","21:40"],"hwasun>jungmun":[202,"out","22:08","22:23","21:40"],"hwasun>daejeong":[202,"back","22:00","22:15","21:35"],"moseulpo>old-jeju":[202,"back","20:34","22:28","20:09"],"moseulpo>nohyeong":[202,"back","20:34","22:28","20:09"],"moseulpo>aewol":[202,"back","20:34","21:47","20:09"],"moseulpo>hallim":[202,"back","20:34","21:28","20:09"],"moseulpo>hamdeok":[202,"back","18:46","22:15","18:26","21:06",201,"21:35"],"moseulpo>sehwa":[202,"back","18:46","22:46","18:26","21:06",201,"21:35"],"moseulpo>seogwipo":[202,"out","21:50","22:36","21:25"],"moseulpo>jungmun":[202,"out","21:50","22:23","21:25"],"gosan>old-jeju":[202,"back","20:52","22:28","20:27"],"gosan>nohyeong":[202,"back","20:52","22:28","20:27"],"gosan>aewol":[202,"back","20:52","21:47","20:27"],"gosan>hallim":[202,"back","20:52","21:28","20:27"],"gosan>hamdeok":[202,"back","19:04","22:15","18:44","21:06",201,"21:35"],"gosan>sehwa":[202,"back","19:04","22:46","18:44","21:06",201,"21:35"],"gosan>seongsan":[202,"back","19:04","23:02","18:44","21:06",201,"21:35"],"gosan>seogwipo":[202,"out","21:25","22:36","21:00"],"gosan>jungmun":[202,"out","21:25","22:23","21:00"],"gosan>daejeong":[202,"out","21:25","21:50","21:00"],"sinchang>old-jeju":[202,"back","21:06","22:28","20:41"],"sinchang>nohyeong":[202,"back","21:06","22:28","20:41"],"sinchang>aewol":[202,"back","21:06","21:47","20:41"],"sinchang>hallim":[202,"back","21:06","21:28","20:41"],"sinchang>hamdeok":[202,"back","19:19","22:15","18:59","21:06",201,"21:35"],"sinchang>sehwa":[202,"back","19:19","22:46","18:59","21:06",201,"21:35"],"sinchang>seongsan":[202,"back","19:19","23:02","18:59","21:06",201,"21:35"],"sinchang>seogwipo":[202,"out","21:16","22:36","20:51"],"sinchang>jungmun":[202,"out","21:16","22:23","20:51"],"sinchang>daejeong":[202,"out","21:16","21:50","20:51"],"hyeopjae>old-jeju":[202,"back","21:06","22:28","20:41"],"hyeopjae>nohyeong":[202,"back","21:06","22:28","20:41"],"hyeopjae>aewol":[202,"back","21:06","21:47","20:41"],"hyeopjae>hallim":[202,"back","21:06","21:28","20:41"],"hyeopjae>hamdeok":[202,"back","19:19","22:15","18:59","21:06",201,"21:35"],"hyeopjae>sehwa":[202,"back","19:19","22:46","18:59","21:06",201,"21:35"],"hyeopjae>seongsan":[202,"back","19:19","23:02","18:59","21:06",201,"21:35"],"hyeopjae>seogwipo":[202,"out","20:56","22:36","20:31"],"hyeopjae>jungmun":[202,"out","20:56","22:23","20:31"],"hyeopjae>daejeong":[202,"out","20:56","21:50","20:31"],"hallim>old-jeju":[202,"back","21:28","22:28","21:03"],"hallim>nohyeong":[202,"back","21:28","22:28","21:03"],"hallim>aewol":[202,"back","21:28","21:47","21:03"],"hallim>hamdeok":[202,"back","19:41","22:15","19:21","21:06",201,"21:35"],"hallim>sehwa":[202,"back","19:41","22:46","19:21","21:06",201,"21:35"],"hallim>seongsan":[202,"back","19:41","23:02","19:21","21:06",201,"21:35"],"hallim>seogwipo":[202,"out","20:56","22:36","20:31"],"hallim>jungmun":[202,"out","20:56","22:23","20:31"],"hallim>daejeong":[202,"out","20:56","21:50","20:31"],"gwakji>old-jeju":[202,"back","21:28","22:28","21:03"],"gwakji>nohyeong":[202,"back","21:28","22:28","21:03"],"gwakji>aewol":[202,"back","21:28","21:47","21:03"],"gwakji>hallim":[202,"out","22:12","22:30","21:43"],"gwakji>hamdeok":[202,"back","19:41","22:15","19:21","21:06",201,"21:35"],"gwakji>sehwa":[202,"back","19:41","22:46","19:21","21:06",201,"21:35"],"gwakji>seongsan":[202,"back","19:41","23:02","19:21","21:06",201,"21:35"],"gwakji>seogwipo":[202,"out","20:38","22:36","20:13"],"gwakji>jungmun":[202,"out","20:38","22:23","20:13"],"gwakji>daejeong":[202,"out","20:38","21:50","20:13"],"aewol>old-jeju":[202,"back","21:47","22:28","21:22"],"aewol>nohyeong":[202,"back","21:47","22:28","21:22"],"aewol>hallim":[202,"out","22:12","22:30","21:43"],"aewol>hamdeok":[202,"back","20:03","22:15","19:43","21:06",201,"21:35"],"aewol>sehwa":[202,"back","20:03","22:46","19:43","21:06",201,"21:35"],"aewol>seongsan":[202,"back","20:03","23:02","19:43","21:06",201,"21:35"],"aewol>seogwipo":[202,"out","20:38","22:36","20:13"],"aewol>jungmun":[202,"out","20:38","22:23","20:13"],"aewol>daejeong":[202,"out","20:38","21:50","20:13"],"terminal>aewol":[202,"out","21:30","22:12","20:57"],"terminal>hallim":[202,"out","21:30","22:30","20:57"],"terminal>hamdeok":[201,"out","21:35","22:15","21:15"],"terminal>sehwa":[201,"out","21:35","22:46","21:15"],"terminal>seongsan":[201,"out","21:35","23:02","21:15"],"terminal>seogwipo":[202,"out","19:50","22:36","19:45"],"terminal>jungmun":[202,"out","19:50","22:23","19:25"],"terminal>daejeong":[202,"out","19:50","21:50","19:25"]}</script>
 <script src="config.js"></script>
 <script>
@@ -880,10 +883,10 @@ const OREUMS = DATA.oreums;
 
 // 막차: 201번, 202번 시간표만 본 값 (salamsimin/data.js와 같아요). bus가 없으면 아직 확인 전이에요.
 const STOP = "제주버스터미널";
-const ROUTES = { 201: { first: "05:40", checked: "2024년 8월 1일" }, 202: { first: "05:35", checked: "2026년 7월 15일" } };
+const ROUTES = { 201: { first: "05:40", checked: "2024년 8월 1일" }, 202: { first: "05:35", checked: "2026년 7월 15일" }, 315: { first: "06:49", checked: "2025년 12월 19일" }, 360: { first: "06:30", checked: "2026년 6월 10일" } };
 const TOWNS = [
-  { id: "old-jeju", name: "제주시 구도심", area: "city" },
-  { id: "nohyeong", name: "노형·연동", area: "city" },
+  { id: "old-jeju", name: "제주시 구도심", area: "city", bus: { route: 315, last: "22:30", arrive: "22:40" } },
+  { id: "nohyeong", name: "노형·연동", area: "city", bus: { route: 360, last: "22:27", arrive: "22:59" } },
   { id: "aewol", name: "애월", area: "west", bus: { route: 202, last: "21:30", arrive: "22:12" } },
   { id: "hallim", name: "한림·협재", area: "west", bus: { route: 202, last: "21:30", arrive: "22:30" } },
   { id: "hamdeok", name: "함덕", area: "east", bus: { route: 201, last: "21:35", arrive: "22:15" } },
@@ -1028,7 +1031,7 @@ function intro() {
       <div><p>${town.name} 가는 막차</p><p class="time">${town.bus.last}</p><p>${town.bus.route}번, ${STOP}에서 타요</p></div></section>
     <section class="about"><h2>믿고 볼 수 있게 이렇게 적어요</h2>
       <p>막차는 제주버스정보시스템의 시간표로, 월세는 국토교통부 전월세 실거래가로 적었어요. 모르는 것은 "확인 중"이라고 해요. 오름에서 나오는 막차는 아직 확인하고 있어요.</p>
-      ${go("#/me", "내 기록 볼래요")}${adminGo()}${busNote([202, 201])}${installBar()}</section>` };
+      ${go("#/me", "내 기록 볼래요")}${adminGo()}${busNote([202, 201, 315, 360])}${installBar()}</section>` };
 }
 
 // ---------- 1. 홈 ----------
@@ -1403,17 +1406,50 @@ function place(id) {
     <div class="more"><div class="cols"><div class="col"><dl class="table">
       <div><dt>있는 곳</dt><dd>${o.location.ko}</dd></div>
       <div><dt>그때 보이는 것</dt><dd>${o.highlight.ko}</dd></div>
-      <div><dt>가까운 정류장</dt><dd>확인 중</dd></div></dl></div><div class="col">${o.notes.map((n) => say(n.ko)).join("")}
+      <div><dt>돌아오는 버스</dt><dd>${backText(o.id)}</dd></div></dl></div><div class="col">${o.notes.map((n) => say(n.ko)).join("")}
     <p class="small soft">${DATA.footnote.ko} 이곳을 추천하는 주민의 말은 아직 모으고 있어요.</p></div></div></div>` };
 }
 
 // ---------- 5. 버스 ----------
+// 오름에서 돌아오는 버스 (docs/막차표.md). runs: [떠나는 시간, to에 도착하는 시간, 노선]. at이 있으면 바로 앞 큰 정류장을 떠나는 시간이에요. null은 2km 안쪽에 정류장이 없는 곳이에요.
+const BACK = JSON.parse(document.getElementById("back").textContent);
+const CHANGE = 20; // 터미널에서 갈아탈 시간. "몇 시에 일어설까요?"와 같아요
+const ownBack = (id) => Object.hasOwn(BACK, id) ? BACK[id] : undefined;
+// 터미널에서 우리 동네 막차로 갈아탈 수 있는 마지막 버스
+const homeRun = (way, town) => way.to === STOP && town?.bus ? way.runs.filter((r) => mins(r[1]) + CHANGE <= mins(town.bus.last)).at(-1) : undefined;
+// 터미널에 안 들르고 우리 동네로 바로 가는 버스 ("몇 시에 일어설까요?"의 자료)
+const straight = (id, town) => { const w = id === "seongsan-ilchulbong" && town ? WAYS[`ilchulbong>${town.id}`] : null; return w && !w[5] && town.area !== "city" ? [w[2], w[3], w[0]] : null; };
+const sameTown = (id, town) => ({ "seongsan-ilchulbong": "seongsan", seoubong: "hamdeok" })[id] === town?.id;
+const wayStop = (way) => `${way.stop}${way.stop.includes("정류장") ? "" : " 정류장"}${way.m ? ` (직선으로 약 ${way.m >= 1000 ? `${way.m / 1000}km` : `${way.m}m`})` : ""}`;
+const wayDate = (way) => way.date ? `${way.date} 시간표` : "시행일이 안 적힌 시간표";
+// 카드와 대화에 쓰는 한 줄
+function backText(id) {
+  const way = ownBack(id), town = myTown();
+  if (way === undefined) return "돌아오는 버스 시간은 확인 중이에요.";
+  if (!way) return "2km 안쪽에서 버스 정류장을 찾지 못했어요. 택시나 차편을 먼저 정해요.";
+  const [time, arrive, route] = way.runs.at(-1), same = sameTown(id, town), direct = straight(id, town), home = !same && !direct && homeRun(way, town);
+  return `${wayStop(way)}에서 ${route}번을 타요. 막차는 ${way.at ? `${way.at}에서 ` : ""}${time}에 떠나 ${way.to}에 ${arrive}쯤 도착해요.${home && home[0] !== time ? ` <b>${town.name}까지 이어서 가려면 ${home[0]} ${home[2]}번</b>을 타요.` : direct ? ` <b>${town.name}까지는 ${direct[2]}번이 한 번에 가고, ${direct[0]}이 막차</b>예요.` : ""}${way.note ? ` ${way.note}` : ""} ${wayDate(way)}예요.`;
+}
+// 왕복 버스 화면의 큰 상자
+function backBox(o, town) {
+  const way = ownBack(o.id);
+  if (!way) return `<section class="first"><h2>버스로 돌아오기 어려운 곳이에요</h2><p>${backText(o.id)}</p>${busSite("main")}</section>`;
+  const direct = straight(o.id, town);
+  if (direct) return `<section class="first"><h2>${town.name}까지 한 번에 가는 막차예요</h2><p class="time">${direct[0]}</p>
+        <p><b>${direct[2]}번</b>, ${wayStop(way)}에서 타요. ${town.name}에 ${direct[1]}쯤 도착해요.</p>${busSite("main")}</section>`;
+  const same = sameTown(o.id, town), last = way.runs.at(-1), home = !same && homeRun(way, town), [time, arrive, route] = home || last;
+  const before = way.runs.filter((r) => r[0] < time).at(-1);
+  return `<section class="first"><h2>${home ? "늦어도 이 버스를 타요" : same ? "터미널 쪽으로 나오는 막차예요" : "오름에서 나오는 막차예요"}</h2><p class="time">${time}</p>
+        <p><b>${route}번</b>, ${wayStop(way)}에서 타요.${way.at ? ` ${way.at}에서 떠나는 시간이라 정류장에는 조금 뒤에 와요.` : ""}</p>
+        <p>${before ? `그 앞 버스는 ${before[0]}이에요. ` : ""}${home && home !== last ? `${last[0]}에도 버스가 있지만, 터미널에 오면 ${town.name} 가는 막차가 떠난 뒤예요.` : same ? `${town.name}은 같은 동네라 버스로 조금만 가면 돼요.` : !home && way.to === STOP && town?.bus ? `이 버스를 타도 터미널에서 ${town.name} 가는 막차를 탈 수 없어요.` : ""}</p>
+        ${way.note ? `<p class="small">${way.note}</p>` : ""}${busSite("main")}</section>`;
+}
 // 오름에서 나오는 막차를 모르는 동안에는 터미널 막차를 크게 쓰지 않아요. 그 시간에 맞추면 오름에서 나오는 버스를 놓칠 수 있어요.
 function trip(id) {
   if (!id) return lastBus();
   const o = findOreum(id);
   if (!o) return missing();
-  const town = myTown(), bus = town?.bus, gone = busState().mode === "gone";
+  const town = myTown(), bus = town?.bus, gone = busState().mode === "gone", way = ownBack(o.id), direct = way && straight(o.id, town), run = way && (direct || (!sameTown(o.id, town) && homeRun(way, town)) || way.runs.at(-1));
   const planned = !gone && planToday()?.id === o.id;
   return { tab: "bus", title: `${o.name.ko} 왕복 버스`, over: true, html: `${today(sceneOf(o), `${back}
     <h1>${gone ? `${o.name.ko}, 내일 가 볼까요?` : `${o.name.ko} 다녀오는 버스`}</h1>`, "", "short")}
@@ -1421,17 +1457,15 @@ function trip(id) {
       <div class="pair"><a class="btn main" href="#/compare/${o.id}">내 동네 정할래요</a><a class="btn" href="#/places">다른 곳 볼래요</a></div>` : `
       ${onlyCar() ? say("차로 다닌다고 했어요. 버스로 갈 때만 아래를 확인해요.") : ""}
       ${gone ? say("지금 나서면 돌아올 버스가 없어요. 내일 일찍 가 볼까요?") : ""}
-      <div class="cols"><div class="col"><section class="first"><h2>오름에서 나오는 막차부터 확인해요</h2>
-        <p>${o.name.ko}에서 떠나는 버스 시간은 아직 확인하지 못했어요. 나서기 전에 꼭 찾아봐요.</p>
-        ${busSite("main")}</section></div><div class="col">
+      <div class="cols"><div class="col">${backBox(o, town)}</div><div class="col">
       <ul class="legs">
-        <li><b>가는 버스: ${town.name} → ${o.name.ko}</b><span class="soft">시간과 정류장 확인 중</span></li>
-        <li><b>돌아오는 버스: ${o.name.ko} → ${bus ? STOP : town.name}</b><span class="soft">시간과 정류장 확인 중</span></li>
-        ${bus ? `<li><b>터미널에서 집으로: ${STOP} → ${town.name}</b>${bus.route}번 막차 ${bus.last}<span class="soft">오름이 아니라 터미널에서 떠나는 시간이에요.</span></li>` : ""}
+        <li><b>가는 버스: ${town.name} → ${o.name.ko}</b><span class="soft">시간은 확인 중이에요. 나서기 전에 찾아봐요.</span></li>
+        <li><b>돌아오는 버스: ${o.name.ko} → ${way && !direct ? way.to : town.name}</b>${way ? `${run[2]}번 ${run[0]}, ${run[1]}쯤 도착` : ""}<span class="soft">${direct ? `${ROUTES[direct[2]].checked} 시간표 기준이에요.` : way ? `${wayDate(way)} 기준이에요.` : "가까운 정류장을 찾지 못했어요."}</span></li>
+        ${bus && !direct && !sameTown(o.id, town) ? `<li><b>터미널에서 집으로: ${STOP} → ${town.name}</b>${bus.route}번 막차 ${bus.last}<span class="soft">오름이 아니라 터미널에서 떠나는 시간이에요.${way && way.to !== STOP ? ` ${way.to}에서 터미널까지 오는 버스는 따로 찾아봐요.` : town.area === o.location.area ? " 같은 쪽 동네라 터미널에 안 들르고 가는 버스가 있을 수 있어요." : ""}</span></li>` : ""}
       </ul>
       ${living() === false ? say("제주에 온 뒤에 갈 날을 정해요. 그때 돌아올 버스부터 같이 확인해요.") : planned ? `<p>오늘 가기로 한 곳이에요.</p><a class="btn" href="#/">홈으로 갈래요</a>`
         : `<button class="btn" data-act="plan" data-id="${o.id}" data-plus="${gone ? 1 : 0}">${gone ? "내일 갈 곳으로 둘래요" : "오늘 여기 다녀올래요"}</button>`}
-      ${go("#/places", "다른 곳 볼래요")}${bus ? busNote([bus.route]) : ""}</div></div>`}</div>` };
+      ${go("#/places", "다른 곳 볼래요")}${bus ? busNote([direct ? direct[2] : bus.route]) : ""}</div></div>`}</div>` };
 }
 // 메뉴의 "버스": 제주버스터미널에서 집에 오는 막차
 function lastBus() {
@@ -1443,7 +1477,7 @@ function lastBus() {
     ${say("제주버스터미널에서 떠나는 시간이에요. 동네를 정하지 않아도 천천히 둘러봐요.")}
     <div class="web">${go("#/compare", "마음에 둔 동네끼리 비교할래요")}</div>${go("#/rise", "놀러 간 곳에서 몇 시에 일어설지 볼래요")}</div>
     <div class="col"><ul class="lasts">${[...TOWNS.filter((t) => t.bus), ...TOWNS.filter((t) => !t.bus)].map((t) => `<li><b>${t.name}</b>${t.bus ? `<span class="time">${t.bus.last}</span><span class="small soft">${t.bus.route}번, ${t.bus.arrive}쯤 도착</span>` : `<span class="soft">확인 중</span>`}</li>`).join("")}</ul>
-    <div class="phone">${go("#/compare", "마음에 둔 동네끼리 비교할래요")}</div>${busNote([202, 201])}</div></div></div>` };
+    <div class="phone">${go("#/compare", "마음에 둔 동네끼리 비교할래요")}</div>${busNote([202, 201, 315, 360])}</div></div></div>` };
   if (!bus) return { tab: "bus", title: "버스", html: `<div class="page"><h1>${title}</h1>
     ${say(`${town.name} 막차는 아직 확인하고 있어요. 제주버스정보시스템에서 볼 수 있어요.`)}${again}${busSite(again ? "" : "main")}${go("#/rise", "놀러 간 곳에서 몇 시에 일어설지 볼래요")}</div>${FOOT}` };
   const dusk = mode !== "day"; // 홈처럼 막차 2시간 전부터 저녁 풍경
@@ -1498,7 +1532,7 @@ function riseResult() {
       <li><b>${clock(up)} 일어나기</b><span class="soft">정류장까지 ${walk}분 걷고, ${SPARE}분 먼저 도착해요.</span></li>
       <li><b>${last} ${route}번 타기</b><span class="soft">${near ? `바로 앞 큰 정류장인 ${near}에서 떠나는 시간이에요. ${SPOT[from]}에는 조금 뒤에 와요.` : `${SPOT[from]}에서 떠나는 시간이에요.`} ${dir === "back" ? STOP : "서귀포"} 쪽으로 가는 버스를 타요.</span></li>
       ${change ? `<li><b>${change} ${STOP}에서 갈아타기</b><span class="soft">${last2}에 떠나는 ${route2}번을 타요.${town.bus?.last === last2 ? " 이 동네로 가는 막차예요." : ""}</span></li>` : ""}
-      <li><b>${arrive}쯤 ${city ? STOP : town.name} 도착</b>${city ? `<span class="soft">터미널에서 집까지 가는 버스는 아직 확인 중이에요. 늦은 시간이라 먼저 찾아봐요.</span>` : ""}</li></ol></div>
+      <li><b>${arrive}쯤 ${city ? STOP : town.name} 도착</b>${city ? `<span class="soft">${mins(town.bus.last) >= mins(arrive) + 5 ? `터미널에서 ${town.name} 가는 ${town.bus.route}번 막차는 ${town.bus.last}이에요.` : `${town.name} 가는 ${town.bus.route}번 막차(${town.bus.last})는 떠난 뒤예요. 택시를 먼저 알아보거나 더 일찍 일어나요.`}</span>` : ""}</li></ol></div>
     <div class="col">${say(`${before} 버스를 타면 한 번 놓쳐도 막차가 남아 있어요. 그러려면 ${clock(mins(before) - off)}에 일어나요.`)}
       ${busNote([], dates)}${gone || late ? "" : busSite("")}</div></div>`;
 }
@@ -1806,7 +1840,6 @@ const ask = (page) => (param) => {
 // 오름 자료도 data.json에 있어요. 난이도, 동행, 분위기는 안내를 보고 살암시민이 정한 값이에요.
 const PEAK_CHECK = { walkMinutes: "걷는 시간", price: "요금", good: "소개", but: "아쉬운 점", "oreum.moods": "분위기", "oreum.rainOk": "비 오는 날", address: "주소" };
 const TOUR_CALL = "064-740-6000"; // 오름 번호가 아니라 제주관광정보센터예요.
-const BUS_LATER = "돌아오는 버스 시간은 확인 중이에요.";
 let peakFrom = 0, peakHtml = "";
 const onPeaks = () => /^#\/?oreum/.test(location.hash);
 function peakPick() {
@@ -2042,14 +2075,14 @@ function peakCard(x, p) {
   const o = x.oreum, doubt = checks(x, PEAK_CHECK), names = doubt.flatMap(([n]) => n), mark = (k) => names.includes(k) ? CHECK_TAG : "";
   const time = peakTime(x), price = peakPrice(x);
   const has = Object.keys(HAS).filter((k) => x.needs[k]).map((k) => HAS[k]).join(", ");
-  const later = [!time && "여는 시간", !x.closed && "쉬는 날", !price && "요금", x.needs.toilet === null && "화장실", x.needs.parking === null && "주차장", "버스 시간"].filter(Boolean).join(", ");
-  const rows = [["분위기", moodsOf(x).join(", ")], ["비 오는 날", `${o.rainOk ? "" : "권하지 않아요. "}${o.rainWhy}`], ["시간", time], ["쉬는 날", x.closed && offDays(x.closed)], ["요금", price], ["있는 것", has], ["확인 중", later]];
-  const but = x.but === BUS_LATER ? "" : x.but.replace(`. ${BUS_LATER}`, ".");
+  const later = [!time && "여는 시간", !x.closed && "쉬는 날", !price && "요금", x.needs.toilet === null && "화장실", x.needs.parking === null && "주차장", "가는 버스 시간"].filter(Boolean).join(", ");
+  const rows = [["분위기", moodsOf(x).join(", ")], ["비 오는 날", `${o.rainOk ? "" : "권하지 않아요. "}${o.rainWhy}`], ["시간", time], ["쉬는 날", x.closed && offDays(x.closed)], ["요금", price], ["있는 것", has], ["돌아오는 버스", p ? "" : backText(x.id)], ["확인 중", later]];
+  const but = x.but;
   const story = OREUMS.some((y) => y.id === x.id) ? `<a href="#/place/${x.id}" aria-label="${x.name} 이름 이야기 볼래요">이름 이야기 볼래요</a>` : "";
   // 추천 카드에서는 글을 읽고 바로 할 수 있는 일을 이어 줘요. 주소와 전화는 살암시민 자료에서만 가져와요.
   const book = p && x.phone && /예약/.test(`${x.hours?.note || ""}${x.but}`);
   const call = x.phone && !book ? `<a href="tel:${x.phone}" aria-label="${x.phone === TOUR_CALL ? "제주관광정보센터" : x.name}에 전화하기">${x.phone === TOUR_CALL ? "제주관광정보센터 " : ""}${x.phone}</a>` : "";
-  const next = !p ? "" : `<div class="next"><b>다음에 할 일</b>${onlyCar() ? "" : `<p>${BUS_LATER} 나서기 전에 꼭 찾아봐요.</p>`}<div class="links">${book ? `<a href="tel:${x.phone}" aria-label="${x.name} 예약을 전화로 물어보기 ${x.phone}">예약을 전화로 물어볼래요</a>` : ""}<a href="${x.source}" target="_blank" rel="noopener" aria-label="${x.name} 여는 시간과 가는 길 안내 볼래요 (새 창)">여는 시간과 가는 길 안내 볼래요 ↗</a>${onlyCar() ? "" : `<a href="${BUS_SITE}" target="_blank" rel="noopener" aria-label="${x.name}에서 돌아오는 버스 찾아볼래요 (새 창)">돌아오는 버스 찾아볼래요 ↗</a>`}</div></div>`;
+  const next = !p ? "" : `<div class="next"><b>다음에 할 일</b>${onlyCar() ? "" : `<p><b>돌아오는 버스</b> ${backText(x.id)} 나서기 전에 꼭 다시 확인해요.</p>`}<div class="links">${book ? `<a href="tel:${x.phone}" aria-label="${x.name} 예약을 전화로 물어보기 ${x.phone}">예약을 전화로 물어볼래요</a>` : ""}<a href="${x.source}" target="_blank" rel="noopener" aria-label="${x.name} 여는 시간과 가는 길 안내 볼래요 (새 창)">여는 시간과 가는 길 안내 볼래요 ↗</a>${onlyCar() ? "" : `<a href="${BUS_SITE}" target="_blank" rel="noopener" aria-label="${x.name}에서 돌아오는 버스 찾아볼래요 (새 창)">돌아오는 버스 찾아볼래요 ↗</a>`}</div></div>`;
   // 추천 카드와 목록 카드에 모두 그림을 넣어요. 그림을 못 받으면 그림 자리를 없애고 글만 보여 줘요.
   const pic = `<figure class="peak-pic"><img src="images/oreum/${x.id}.webp" width="502" height="502" loading="lazy" decoding="async" alt="${x.name} 그림" onerror="this.parentNode.remove()"><figcaption>상상해서 그린 그림이에요.</figcaption></figure>`;
   const shut = x.closed && closedOn(x, 0) ? "<p><b>오늘은 쉬는 날이에요.</b></p>" : "", table = `<dl class="table">${rows.filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}${mark(k)}</dd></div>`).join("")}</dl>${whyBox(doubt)}`;
@@ -2259,7 +2292,7 @@ function talkSkip() {
 // 오름 하나를 물었을 때: 살암시민 자료 그대로 보여 줘요
 function talkAbout(x) {
   const o = x.oreum, names = checks(x, PEAK_CHECK).flatMap(([n]) => n), mark = (k) => names.includes(k) ? CHECK_TAG : "";
-  const but = x.but === BUS_LATER ? "" : x.but.replace(`. ${BUS_LATER}`, ".");
+  const but = x.but;
   return `<p><b>${x.name}</b> · ${sideName(x)} · ${x.region.replace(/^(제주시|서귀포시) /, "")}</p><p>${o.intro} ${x.good}${mark("소개")}</p>
     <p class="small"><b>오르는 시간</b> ${o.timeOf} ${walk(x)}${mark("걷는 시간")} · <b>난이도</b> ${o.level}</p>${but ? `<p class="small"><b>아쉬운 점</b> ${but}${mark("아쉬운 점")}</p>` : ""}
     <p class="small">요금, 쉬는 날, 화장실, 버스처럼 궁금한 것을 이어서 물어봐도 돼요.</p>${outLink(x.source, "안내 볼래요")}`;
@@ -2282,7 +2315,7 @@ function talkFaq(x, field) {
     "who.kids": () => x.who?.kids ? x.who.kids : o.with.includes("가족") ? `가족과 걷기 좋은 곳으로 골랐어요. 난이도는 ${o.level}이에요.` : "가족에게 어울리는 곳으로 고르지는 않았어요.",
     address: () => `${x.address}${mark("주소")}${/ 산\s?\d/.test(x.address) ? " 산 번지 주소라 길찾기가 정확하지 않을 수 있어요." : ""}`,
     phone: () => x.phone ? (x.phone === TOUR_CALL ? `오름 번호는 없어요. 제주관광정보센터 ${x.phone}에 물어볼 수 있어요.` : `${x.phone}이에요.`) : "전화번호는 확인 중이에요.",
-    bus: () => `${BUS_LATER} 지어내지 않을게요. 나서기 전에 제주버스정보시스템에서 찾아봐 주세요.`,
+    bus: () => `${backText(x.id)} 나서기 전에 제주버스정보시스템에서 다시 확인해 주세요.`,
   };
   const link = field === "bus" ? outLink(BUS_SITE, "제주버스정보시스템 볼래요") : outLink(x.source, "안내 볼래요");
   return `<p><b>${x.name}</b></p><p>${(A[field] || (() => "그건 아직 제 자료에 없어요."))()}</p><p class="small soft">${x.checked}에 본 안내예요.</p>${link}`;
@@ -2297,11 +2330,12 @@ function talkAfter() {
 }
 function talkCard(p) {
   const x = p.x, o = x.oreum, names = checks(x, PEAK_CHECK).flatMap(([n]) => n), mark = (k) => names.includes(k) ? CHECK_TAG : "";
-  const but = x.but === BUS_LATER ? "" : x.but.replace(`. ${BUS_LATER}`, ".");
+  const but = x.but;
   return `<li class="talk-card"><figure><img src="images/oreum/${x.id}.webp" width="502" height="502" loading="lazy" decoding="async" alt="${x.name} 그림" onerror="this.parentNode.remove()"><figcaption>상상해서 그린 그림이에요.</figcaption></figure>
     <div><h3>${x.name}</h3><p class="meta">${sideName(x)} · ${x.region.replace(/^(제주시|서귀포시) /, "")}${x.closed && closedOn(x, 0) ? " · <b>오늘은 쉬어요</b>" : ""}</p>
     <p>${p.why}</p><p class="small"><b>오르는 시간</b> ${o.timeOf} ${walk(x)}${mark("걷는 시간")} · <b>난이도</b> ${o.level}</p>
     ${p.miss.length ? `<p class="small"><b>맞지 않는 점</b> ${p.miss.join(". ")}.</p>` : ""}${but ? `<p class="small"><b>아쉬운 점</b> ${but}${mark("아쉬운 점")}</p>` : ""}
+    ${onlyCar() ? "" : `<p class="small"><b>돌아오는 버스</b> ${backText(x.id)}</p>`}
     ${outLink(x.source, "안내 볼래요")}${wishBar(x.id, "oreum")}</div></li>`;
 }
 // 세 곳 고르기: "어떤 오름에 갈까요?"와 같은 규칙, 같은 저장 자리를 써요. 그래서 결과 화면에서도 같은 세 곳이 보여요.
@@ -2398,6 +2432,7 @@ function talkAiCard(p) {
     <div><h3>${x.name}</h3><p class="meta">${sideName(x)} · ${x.region.replace(/^(제주시|서귀포시) /, "")}${x.closed && closedOn(x, 0) ? " · <b>오늘은 쉬어요</b>" : ""}</p>
     <p><b>${esc(p.title)}</b></p><p>${esc(p.reason)}</p><p class="small"><b>오르는 시간</b> ${o.timeOf} ${walk(x)}${mark("걷는 시간")} · <b>난이도</b> ${o.level}</p>
     <p class="small"><b>꿀팁</b> ${esc(p.tip)}</p><ol class="small dots"><li><b>출발</b> ${esc(p.start)}</li><li><b>오름</b> ${esc(p.oreum)}</li>${p.near ? `<li><b>근처</b> ${esc(p.near)}</li>` : ""}</ol>
+    ${onlyCar() ? "" : `<p class="small"><b>돌아오는 버스</b> ${backText(x.id)}</p>`}
     ${outLink(x.source, "안내 볼래요")}${wishBar(x.id, "oreum")}</div></li>`;
 }
 function talkFromAi(a) {

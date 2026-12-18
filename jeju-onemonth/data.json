@@ -2,7 +2,7 @@
   "meta": {
     "title": "살암시민 추천 데이터",
     "version": 3,
-    "updated": "2026-12-17",
+    "updated": "2026-12-18",
     "spec": "docs/추천기능.md",
     "use": "3번 '비 오는데 어디 갈까요?'에 쓰려고 만들었어요. 오름은 '어떤 오름에 갈까요?' 화면에서 써요. 체험 값은 2번 '한 달에 얼마 들까요?'에도 쓸 수 있어요. 1번의 막차는 docs/막차표.csv에 있어요.",
     "rules": [
@@ -2884,11 +2884,14 @@
         "note": null
       },
       "bus": {
-        "status": "확인 중",
-        "routes": [],
-        "stop": null,
+        "status": "돌아오는 버스 확인",
+        "routes": [
+          "212",
+          "211"
+        ],
+        "stop": "성산일출봉입구",
         "walkMinutes": null,
-        "note": null
+        "note": "시간은 index.html의 back 자료와 docs/막차표.md에 있어요."
       },
       "walkMinutes": {
         "min": 30,
@@ -2988,18 +2991,23 @@
         "note": null
       },
       "bus": {
-        "status": "확인 중",
-        "routes": [],
-        "stop": null,
+        "status": "돌아오는 버스 확인",
+        "routes": [
+          "282",
+          "253",
+          "254",
+          "252"
+        ],
+        "stop": "화전마을",
         "walkMinutes": null,
-        "note": null
+        "note": "시간은 index.html의 back 자료와 docs/막차표.md에 있어요."
       },
       "walkMinutes": {
         "min": 20,
         "max": 30
       },
       "good": "맑은 날 정상에서 제주 서쪽 바닷가와 비양도가 보여요.",
-      "but": "가파른 구간이 있어요. 돌아오는 버스 시간은 확인 중이에요.",
+      "but": "가파른 구간이 있어요.",
       "phone": "064-728-2753",
       "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500309",
       "checked": "2026-12-17",
@@ -3080,11 +3088,13 @@
         "note": null
       },
       "bus": {
-        "status": "확인 중",
-        "routes": [],
-        "stop": null,
+        "status": "돌아오는 버스 확인",
+        "routes": [
+          "810-2"
+        ],
+        "stop": "다랑쉬오름 입구(북)",
         "walkMinutes": null,
-        "note": null
+        "note": "시간은 index.html의 back 자료와 docs/막차표.md에 있어요."
       },
       "walkMinutes": {
         "min": 30,
@@ -3180,11 +3190,14 @@
         "note": null
       },
       "bus": {
-        "status": "확인 중",
-        "routes": [],
-        "stop": null,
+        "status": "돌아오는 버스 확인",
+        "routes": [
+          "212",
+          "211"
+        ],
+        "stop": "손지오름",
         "walkMinutes": null,
-        "note": null
+        "note": "시간은 index.html의 back 자료와 docs/막차표.md에 있어요."
       },
       "walkMinutes": {
         "min": 15,
@@ -3294,18 +3307,18 @@
         "note": null
       },
       "bus": {
-        "status": "확인 중",
+        "status": "가까운 정류장 없음",
         "routes": [],
         "stop": null,
         "walkMinutes": null,
-        "note": null
+        "note": "2km 안쪽에서 정류장을 찾지 못했어요."
       },
       "walkMinutes": {
         "min": 20,
         "max": 30
       },
       "good": "10~11월에 억새가 가장 좋고, 분화구 세 개를 이어 걸을 수 있어요.",
-      "but": "화장실이 없고 계단이 있어요. 돌아오는 버스 시간은 확인 중이에요.",
+      "but": "화장실이 없고 계단이 있어요. 가까운 버스 정류장을 찾지 못했어요.",
       "phone": null,
       "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500168",
       "checked": "2026-12-17",
@@ -3385,18 +3398,21 @@
         "note": null
       },
       "bus": {
-        "status": "확인 중",
-        "routes": [],
-        "stop": null,
+        "status": "돌아오는 버스 확인",
+        "routes": [
+          "212",
+          "211"
+        ],
+        "stop": "아부오름",
         "walkMinutes": null,
-        "note": null
+        "note": "시간은 index.html의 back 자료와 docs/막차표.md에 있어요."
       },
       "walkMinutes": {
         "min": 5,
         "max": 10
       },
       "good": "길이 짧고 완만해요. 분화구 안에 둥글게 심은 삼나무숲이 보여요.",
-      "but": "돌아오는 버스 시간은 확인 중이에요.",
+      "but": "211번과 212번 가운데 일부만 이 앞에 서요.",
       "phone": null,
       "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500407",
       "checked": "2026-12-17",
@@ -3487,18 +3503,20 @@
         "note": null
       },
       "bus": {
-        "status": "확인 중",
-        "routes": [],
-        "stop": null,
+        "status": "돌아오는 버스 확인",
+        "routes": [
+          "201"
+        ],
+        "stop": "종달리",
         "walkMinutes": null,
-        "note": null
+        "note": "시간은 index.html의 back 자료와 docs/막차표.md에 있어요."
       },
       "walkMinutes": {
         "min": 20,
         "max": 30
       },
       "good": "정상에서 성산일출봉, 우도, 종달리 앞바다가 다 보여요.",
-      "but": "길이 가파른 편이라 편한 운동화를 신어야 해요. 돌아오는 버스 시간은 확인 중이에요.",
+      "but": "길이 가파른 편이라 편한 운동화를 신어야 해요.",
       "phone": null,
       "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500610",
       "checked": "2026-12-17",
@@ -3582,18 +3600,20 @@
         "note": null
       },
       "bus": {
-        "status": "확인 중",
-        "routes": [],
-        "stop": null,
+        "status": "돌아오는 버스 확인",
+        "routes": [
+          "810-2"
+        ],
+        "stop": "제주레일바이크",
         "walkMinutes": null,
-        "note": null
+        "note": "시간은 index.html의 back 자료와 docs/막차표.md에 있어요."
       },
       "walkMinutes": {
         "min": 10,
         "max": 10
       },
       "good": "10분이면 올라요. 10월에는 정상 분화구까지 억새가 가득해요.",
-      "but": "돌아오는 버스 시간은 확인 중이에요.",
+      "but": "터미널까지 한 번에 가는 버스가 17:40에 끝나요.",
       "phone": null,
       "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500406",
       "checked": "2026-12-17",
@@ -3681,18 +3701,21 @@
         "note": null
       },
       "bus": {
-        "status": "확인 중",
-        "routes": [],
-        "stop": null,
+        "status": "돌아오는 버스 확인",
+        "routes": [
+          "221",
+          "222"
+        ],
+        "stop": "성읍 황통지",
         "walkMinutes": null,
-        "note": null
+        "note": "시간은 index.html의 back 자료와 docs/막차표.md에 있어요."
       },
       "walkMinutes": {
         "min": 30,
         "max": 30
       },
       "good": "길이 완만하고, 목장과 성읍마을, 멀리 성산일출봉이 보여요.",
-      "but": "완만한 길은 동쪽뿐이에요. 불이 없는 길이라 해가 지기 전에 내려와야 해요. 돌아오는 버스 시간은 확인 중이에요.",
+      "but": "완만한 길은 동쪽뿐이에요. 불이 없는 길이라 해가 지기 전에 내려와야 해요.",
       "phone": "064-760-4413",
       "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500449",
       "checked": "2026-12-17",
@@ -3788,11 +3811,14 @@
         "note": null
       },
       "bus": {
-        "status": "확인 중",
-        "routes": [],
-        "stop": null,
+        "status": "돌아오는 버스 확인",
+        "routes": [
+          "212",
+          "211"
+        ],
+        "stop": "백약이오름",
         "walkMinutes": null,
-        "note": null
+        "note": "시간은 index.html의 back 자료와 docs/막차표.md에 있어요."
       },
       "walkMinutes": {
         "min": 15,
@@ -3894,11 +3920,13 @@
         "note": null
       },
       "bus": {
-        "status": "확인 중",
-        "routes": [],
-        "stop": null,
+        "status": "돌아오는 버스 확인",
+        "routes": [
+          "212"
+        ],
+        "stop": "산굼부리",
         "walkMinutes": null,
-        "note": null
+        "note": "시간은 index.html의 back 자료와 docs/막차표.md에 있어요."
       },
       "walkMinutes": {
         "min": 40,
@@ -4005,11 +4033,15 @@
         "note": null
       },
       "bus": {
-        "status": "확인 중",
-        "routes": [],
-        "stop": null,
+        "status": "돌아오는 버스 확인",
+        "routes": [
+          "221",
+          "222",
+          "211"
+        ],
+        "stop": "거문오름입구",
         "walkMinutes": null,
-        "note": null
+        "note": "시간은 index.html의 back 자료와 docs/막차표.md에 있어요."
       },
       "walkMinutes": {
         "min": 60,
@@ -4089,11 +4121,14 @@
         "note": null
       },
       "bus": {
-        "status": "확인 중",
-        "routes": [],
-        "stop": null,
+        "status": "돌아오는 버스 확인",
+        "routes": [
+          "231",
+          "232"
+        ],
+        "stop": "남원읍 충혼묘지, 물영아리",
         "walkMinutes": null,
-        "note": null
+        "note": "시간은 index.html의 back 자료와 docs/막차표.md에 있어요."
       },
       "walkMinutes": {
         "min": 100,
@@ -4177,11 +4212,15 @@
         "note": null
       },
       "bus": {
-        "status": "확인 중",
-        "routes": [],
-        "stop": null,
+        "status": "돌아오는 버스 확인",
+        "routes": [
+          "43-2",
+          "43-1",
+          "43-3"
+        ],
+        "stop": "제주절물자연휴양림",
         "walkMinutes": null,
-        "note": null
+        "note": "시간은 index.html의 back 자료와 docs/막차표.md에 있어요."
       },
       "walkMinutes": {
         "min": 20,
@@ -4271,11 +4310,13 @@
         "note": "어리목 주차료는 따로 내요."
       },
       "bus": {
-        "status": "확인 중",
-        "routes": [],
-        "stop": null,
+        "status": "돌아오는 버스 확인",
+        "routes": [
+          "240"
+        ],
+        "stop": "어리목",
         "walkMinutes": null,
-        "note": null
+        "note": "시간은 index.html의 back 자료와 docs/막차표.md에 있어요."
       },
       "walkMinutes": {
         "min": 30,
@@ -4373,11 +4414,11 @@
         "note": null
       },
       "bus": {
-        "status": "확인 중",
+        "status": "가까운 정류장 없음",
         "routes": [],
         "stop": null,
         "walkMinutes": null,
-        "note": null
+        "note": "2km 안쪽에서 정류장을 찾지 못했어요."
       },
       "walkMinutes": {
         "min": 60,
@@ -4466,18 +4507,20 @@
         "note": null
       },
       "bus": {
-        "status": "확인 중",
-        "routes": [],
-        "stop": null,
+        "status": "돌아오는 버스 확인",
+        "routes": [
+          "783-1"
+        ],
+        "stop": "금오름",
         "walkMinutes": null,
-        "note": null
+        "note": "시간은 index.html의 back 자료와 docs/막차표.md에 있어요."
       },
       "walkMinutes": {
         "min": 20,
         "max": 30
       },
       "good": "분화구 둘레를 걸으며 한라산과 비양도를 볼 수 있어요.",
-      "but": "해 질 무렵에는 사람이 많아요. 돌아오는 버스 시간은 확인 중이에요.",
+      "but": "해 질 무렵에는 사람이 많아요.",
       "phone": "064-740-6000",
       "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000019460",
       "checked": "2026-12-17",
@@ -4567,11 +4610,13 @@
         "note": null
       },
       "bus": {
-        "status": "확인 중",
-        "routes": [],
-        "stop": null,
+        "status": "돌아오는 버스 확인",
+        "routes": [
+          "785"
+        ],
+        "stop": "저지리사무소",
         "walkMinutes": null,
-        "note": null
+        "note": "시간은 index.html의 back 자료와 docs/막차표.md에 있어요."
       },
       "walkMinutes": {
         "min": 15,
@@ -4661,18 +4706,20 @@
         "note": null
       },
       "bus": {
-        "status": "확인 중",
-        "routes": [],
-        "stop": null,
+        "status": "돌아오는 버스 확인",
+        "routes": [
+          "282"
+        ],
+        "stop": "창천리남당물동산",
         "walkMinutes": null,
-        "note": null
+        "note": "시간은 index.html의 back 자료와 docs/막차표.md에 있어요."
       },
       "walkMinutes": {
         "min": 30,
         "max": 30
       },
       "good": "길이 포장되어 있어요. 한라산, 중문, 산방산, 마라도가 한눈에 보여요.",
-      "but": "차도 같은 길로 다녀서 걸을 때 조심해야 해요. 돌아오는 버스 시간은 확인 중이에요.",
+      "but": "차도 같은 길로 다녀서 걸을 때 조심해야 해요.",
       "phone": "064-740-6000",
       "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500068",
       "checked": "2026-12-17",
@@ -4757,11 +4804,13 @@
         "note": null
       },
       "bus": {
-        "status": "확인 중",
-        "routes": [],
-        "stop": null,
+        "status": "돌아오는 버스 확인",
+        "routes": [
+          "752-2"
+        ],
+        "stop": "산이수동",
         "walkMinutes": null,
-        "note": null
+        "note": "시간은 index.html의 back 자료와 docs/막차표.md에 있어요."
       },
       "walkMinutes": {
         "min": 60,
@@ -4853,18 +4902,21 @@
         "note": null
       },
       "bus": {
-        "status": "확인 중",
-        "routes": [],
-        "stop": null,
+        "status": "돌아오는 버스 확인",
+        "routes": [
+          "643",
+          "642"
+        ],
+        "stop": "고근산",
         "walkMinutes": null,
-        "note": null
+        "note": "시간은 index.html의 back 자료와 docs/막차표.md에 있어요."
       },
       "walkMinutes": {
         "min": 15,
         "max": 25
       },
       "good": "편백나무와 삼나무 사이를 오르면 범섬과 서귀포 시내가 보여요.",
-      "but": "오르막과 계단이 있어요. 돌아오는 버스 시간은 확인 중이에요.",
+      "but": "오르막과 계단이 있어요.",
       "phone": "064-760-3031",
       "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500050",
       "checked": "2026-12-17",
@@ -4955,11 +5007,13 @@
         "note": null
       },
       "bus": {
-        "status": "확인 중",
-        "routes": [],
-        "stop": null,
+        "status": "돌아오는 버스 확인",
+        "routes": [
+          "445"
+        ],
+        "stop": "오래물광장",
         "walkMinutes": null,
-        "note": null
+        "note": "시간은 index.html의 back 자료와 docs/막차표.md에 있어요."
       },
       "walkMinutes": {
         "min": 10,
@@ -5055,18 +5109,20 @@
         "note": null
       },
       "bus": {
-        "status": "확인 중",
-        "routes": [],
-        "stop": null,
+        "status": "돌아오는 버스 확인",
+        "routes": [
+          "315"
+        ],
+        "stop": "제6부두",
         "walkMinutes": null,
-        "note": null
+        "note": "시간은 index.html의 back 자료와 docs/막차표.md에 있어요."
       },
       "walkMinutes": {
         "min": 15,
         "max": 15
       },
       "good": "'사봉낙조'라 불릴 만큼 노을이 아름답고, 동네 사람들이 운동하러 와요.",
-      "but": "오르는 길이 계단과 흙길이에요. 돌아오는 버스 시간은 확인 중이에요.",
+      "but": "오르는 길이 계단과 흙길이에요.",
       "phone": "064-728-3605",
       "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500277",
       "checked": "2026-12-17",
@@ -5162,11 +5218,13 @@
         "note": null
       },
       "bus": {
-        "status": "확인 중",
-        "routes": [],
-        "stop": null,
+        "status": "돌아오는 버스 확인",
+        "routes": [
+          "201"
+        ],
+        "stop": "함덕환승정류장(함덕해수욕장)",
         "walkMinutes": null,
-        "note": null
+        "note": "시간은 index.html의 back 자료와 docs/막차표.md에 있어요."
       },
       "walkMinutes": {
         "min": 50,
