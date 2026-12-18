@@ -9,9 +9,4 @@ window.SALAM_AI = {
   timeoutMs: 15000,                          // 이 시간 안에 답이 없으면 규칙 추천을 보여 줘요.
 };
 
-// 로그인과 내 기록 설정 (Supabase). 여기 있는 key는 공개해도 되는 "publishable" 키예요.
-// 누가 무엇을 읽고 쓸 수 있는지는 서버의 RLS 규칙(supabase/schema.sql)이 막아요. 관리자 키는 절대 적지 않아요.
-window.SALAM_CLOUD = {
-  url: "https://ymolpyujcwjajtdujcek.supabase.co",
-  key: "sb_publishable_LiCgK9iJHCcMLXQIR_ZUzg_rvxVIfBA",
-};
+// 로그인과 내 기록은 내 컴퓨터 테스트 서버(server/server.mjs)가 맡아요. 여기에는 설정이 없어요.

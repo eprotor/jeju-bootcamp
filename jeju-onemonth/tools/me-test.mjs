@@ -1,15 +1,18 @@
 // 로그인과 내 기록 시험: node tools/me-test.mjs  (jeju-onemonth 폴더에서)
-// 이 폴더를 127.0.0.1:8129로 열고, 크롬을 화면 없이 띄워 기록·찜·내 기록·로그인 흐름을 확인해요.
-// 로그인은 진짜 Supabase 대신 가짜(window.SALAM_CLOUD_FAKE)를 넣어 시험해요. 이메일은 쓰지 않아요.
+// 테스트 서버(server/server.mjs)를 빈 임시 기록 폴더로 127.0.0.1:8129에 띄우고, 크롬을 화면 없이 열어
+// 고르기, 가입·로그인, 기록 남기기, 찜, 내 기록(목록·자세히·지우기), 남의 기록 막기를 확인해요.
+// 진짜 가입자 파일(server/data)은 건드리지 않아요.
 import { spawn } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const U = "http://127.0.0.1:8129/", CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const U = "http://127.0.0.1:8129/", STATIC = "http://127.0.0.1:8131/", CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const DATA = mkdtempSync(join(tmpdir(), "me-data-"));
 const only = process.argv[2] || "";
 const z = (ms) => new Promise((r) => setTimeout(r, ms));
-const server = spawn("python", ["-m", "http.server", "8129", "--bind", "127.0.0.1"], { stdio: "ignore" });
+const server = spawn(process.execPath, ["server/server.mjs"], { env: { ...process.env, SALAM_DATA: DATA, PORT: "8129" }, stdio: "ignore" });
+const plain = spawn("python", ["-m", "http.server", "8131", "--bind", "127.0.0.1"], { stdio: "ignore" }); // 로그인 서버가 없는 주소(GitHub Pages와 같아요)
 const chrome = spawn(CHROME, ["--headless=new", "--remote-debugging-port=9343", "--user-data-dir=" + mkdtempSync(join(tmpdir(), "me-test-")), "--no-first-run", "--hide-scrollbars", "about:blank"], { stdio: "ignore" });
 let pass = 0, fail = 0, errors = [];
 const results = [];
@@ -24,137 +27,188 @@ try {
   const s = (method, params = {}) => new Promise((r) => { wait[++id] = r; ws.send(JSON.stringify({ id, method, params })); });
   const ev = async (e) => { const r = await s("Runtime.evaluate", { expression: `(async()=>{${e}})()`, awaitPromise: true, returnByValue: true, userGesture: true }); return r.exceptionDetails ? "EXC " + (r.exceptionDetails.exception?.description || "") : r.result.value; };
   const size = (w, h) => s("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 900 });
-  const go = async (hash, ms = 900) => { await s("Page.navigate", { url: U + hash }); await z(ms); };
-  // 기기 기록을 비우고(setup으로 채우고) 그 화면을 새로 열어요
-  const fresh = async (setup = "", hash = "#/") => { await go(hash, 600); await ev(`localStorage.clear();${setup}`); await s("Page.reload"); await z(1800); };
+  const go = async (hash, ms = 900, base = U) => { await s("Page.navigate", { url: base + hash }); await z(ms); };
+  // 브라우저 저장소를 비우고(setup으로 채우고) 그 화면을 새로 열어요
+  const fresh = async (setup = "", hash = "#/", base = U) => { await go(hash, 600, base); await ev(`localStorage.clear();sessionStorage.clear();${setup}`); await s("Page.reload"); await z(1800); };
   const tap = (text) => ev(`const e=[...document.querySelectorAll('#view a,#view button')].find(e=>e.offsetParent&&e.textContent.trim().includes(${JSON.stringify(text)}));if(!e)return 'NO '+${JSON.stringify(text)};e.click();return 'ok'`);
   // 대화창 답 버튼 줄은 일부러 옆으로 밀어 보게 만들어서 빼고 봐요
   const over = () => ev(`const W=innerWidth,bad=[];if(document.documentElement.scrollWidth>W)bad.push('page');document.querySelectorAll('#view *').forEach(e=>{if(e.closest('svg')||e.closest('#talk-chips')||e.classList.contains('hide'))return;const b=e.getBoundingClientRect();if(b.width&&(b.right>W+1||b.left<-1))bad.push(e.tagName+'.'+e.className)});document.querySelectorAll('#view button,#view .btn').forEach(e=>{const b=e.getBoundingClientRect();if(b.height&&b.height<40)bad.push('small:'+e.textContent.trim().slice(0,12))});return bad.join(';')||'0'`);
   const check = (name, ok, got) => { results.push(`${ok ? "PASS" : "FAIL"} ${name}${ok ? "" : "  → " + JSON.stringify(got)}`); ok ? pass++ : fail++; };
   const test = async (name, fn) => { if (only && !name.includes(only)) return; const before = errors.length; try { await fn(); } catch (e) { check(name, false, String(e)); } if (errors.length > before) check(name + " (화면 오류 없음)", false, errors.slice(before)); };
+  const text = () => ev(`return document.querySelector('#view').innerText`);
+  const srv = (path, token, opt = {}) => fetch(U + "api/" + path, { ...opt, headers: { "content-type": "application/json", authorization: "Bearer " + token } }).then((r) => r.json());
+  const token = () => ev(`return sessionStorage.getItem('salam.token')||''`);
+  const users = () => JSON.parse(readFileSync(join(DATA, "users.json"), "utf8")).users;
+  const records = () => { try { return JSON.parse(readFileSync(join(DATA, "records.json"), "utf8")).records; } catch { return []; } };
+  // 내 기록 화면에서 아이디·비밀번호를 쓰고 가입/로그인 버튼을 눌러요
+  const sign = async (doing, user, pw) => {
+    await ev(`document.getElementById('me-id').value=${JSON.stringify(user)};document.getElementById('me-pw').value=${JSON.stringify(pw)};const f=document.getElementById('me-login');f.requestSubmit(f.querySelector('[value="${doing}"]'))`);
+    await z(900);
+  };
   const taste = { area: "city", who: "alone", walk: "60", time: "120", mood: ["sunset"], rain: false };
   const T = JSON.stringify(taste);
 
+
   await s("Runtime.enable");
+  await s("Page.enable");
   await size(375, 812);
   await go("#/", 2000);
-  const fake = await import("./me-fake.mjs").catch(() => null);
-  await s("Page.enable");
-  if (fake) await s("Page.addScriptToEvaluateOnNewDocument", { source: fake.script });
 
-  // ---------- Task 2: 기기에 기록 남기기와 찜 ----------
-  await test("기록 남김", async () => {
-    await fresh(`localStorage.setItem('story.oreum',${JSON.stringify(T)})`, "#/oreum/found");
-    await z(2500);
-    const log = await ev(`return load('log')`);
-    check("기록 남김: 1개", Array.isArray(log) && log.length === 1, log);
-    check("기록 남김: 오름 3곳, 규칙", log?.[0]?.ids?.length === 3 && log[0].by === "rules" && log[0].none === false, log?.[0]);
+  // ---------- 고르기와 로그인 없이 쓰기 ----------
+  await test("고르기", async () => {
+    await fresh("", "#/");
+    check("고르기: 처음 화면에 상자", (await ev(`return !!document.querySelector('.choose')`)) === true, "상자 없음");
+    check("고르기: 두 버튼", (await text()).includes("로그인 없이 쓸래요") && (await text()).includes("로그인하고 쓸래요"), "버튼");
+    await tap("로그인 없이 쓸래요"); await z(400);
+    check("고르기: 고르면 상자가 사라짐", (await ev(`return !!document.querySelector('.choose')`)) === false && (await ev(`return load('mode')`)) === "local", await ev(`return load('mode')`));
   });
-  await test("기록 중복 없음", async () => {
-    await ev(`peakAgain();peakAgain();shown='';render()`);
+  await test("로그인 없이는 기록 없음", async () => {
+    await fresh(`localStorage.setItem('story.mode','"local"');localStorage.setItem('story.oreum',${JSON.stringify(T)});localStorage.setItem('story.log','[{"day":"2026-12-1"}]');localStorage.setItem('story.saved','{"x":{}}')`, "#/oreum/found");
+    await z(2500);
+    check("로그인 없이: 예전 판 기기 기록을 지움", (await ev(`return localStorage.getItem('story.log')===null&&localStorage.getItem('story.saved')===null`)) === true, "남음");
+    check("로그인 없이: 추천해도 기록 없음", (await ev(`return acct.records.length+acct.posted.size`)) === 0 && records().length === 0, records());
+    check("로그인 없이: 찜 버튼 없음", (await ev(`return document.querySelectorAll('[data-act="wish"]').length`)) === 0, "찜 버튼");
+    await go("#/me", 900);
+    check("로그인 없이: 내 기록 안내", (await text()).includes("로그인하지 않고 쓰고 있어요"), await text());
+  });
+
+  // ---------- 가입과 로그인 ----------
+  await test("가입", async () => {
+    await fresh(`localStorage.setItem('story.mode','"account"')`, "#/me");
+    check("가입: 아이디·비밀번호 칸", (await ev(`return !!document.getElementById('me-id')&&document.getElementById('me-pw').type`)) === "password", "칸 없음");
+    await sign("signup", "jeju_kim", "short");
+    check("가입: 짧은 비밀번호는 막음", (await text()).includes("비밀번호는 8~64자예요"), await text());
+    await sign("signup", "jeju_kim", "orum-1234");
+    check("가입: 로그인됨", (await text()).includes("jeju_kim로 로그인했어요") && (await token()).length === 64, await text());
+    const u = users();
+    check("가입: 서버 파일에 아이디와 해시만", u.length === 1 && u[0].username === "jeju_kim" && /^scrypt\$/.test(u[0].passwordHash) && !JSON.stringify(u).includes("orum-1234"), u);
+    check("가입: 비밀번호가 브라우저에 안 남음", (await ev(`return JSON.stringify({...localStorage})+JSON.stringify({...sessionStorage})`)).includes("orum-1234") === false, "남음");
+    await sign("signup", "jeju_kim", "orum-1234").catch(() => {});
+  });
+  await test("새로 열어도 로그인 유지", async () => {
+    await s("Page.reload"); await z(2000);
+    check("새로 열어도: 로그인 그대로", (await text()).includes("jeju_kim로 로그인했어요"), await text());
+  });
+
+  // ---------- 기록 남기기 ----------
+  await test("오름 추천 기록", async () => {
+    await ev(`save('oreum',${T})`); await go("#/oreum/found", 2500);
+    await ev(`peakAgain();peakAgain();shown='';render()`); await z(600);
     await go("#/", 500); await go("#/oreum/found", 2500);
-    check("기록 중복 없음", (await ev(`return load('log').length`)) === 1, await ev(`return load('log').length`));
+    const mine = records().filter((r) => r.type === "oreum");
+    check("추천 기록: 서버에 1개", mine.length === 1 && mine[0].data.ids.length === 3 && mine[0].data.by === "rules", mine);
+    check("추천 기록: 대화 원문·이름 없음", !JSON.stringify(mine).match(/jeju_kim|orum-1234/), mine);
   });
   await test("대화창 기록", async () => {
-    await fresh("", "#/chat");
-    await z(1500);
+    await go("#/chat", 1500);
     await ev(`const i=document.getElementById('talk-in');i.value='혼자 제주시내, 1시간 걷기, 2시간, 노을, 비 안 와요';document.getElementById('talk-form').requestSubmit()`);
     await z(800);
-    for (const c of ["2시간쯤", "아니요"]) { await ev(`[...document.querySelectorAll('#talk-chips .chip')].find(e=>e.textContent.includes(${JSON.stringify(c)}))?.click()`); await z(800); }
-    const log = await ev(`return load('log')`);
-    if (!log) console.log(await ev(`return [...document.querySelectorAll('#talk-log > li')].map(l=>l.innerText.slice(0,120)).join(' / ')+' | '+[...document.querySelectorAll('#talk-chips .chip')].map(c=>c.textContent).join(',')`));
-    check("대화창 기록: 1개, 3곳", log?.length === 1 && log[0].ids.length === 3, log);
+    for (const c of ["2시간쯤", "아니요"]) { await ev(`[...document.querySelectorAll('#talk-chips .chip')].find(e=>e.textContent.includes(${JSON.stringify(c)}))?.click()`); await z(900); }
+    check("대화창 기록: 대화로 고른 것도 남음", records().filter((r) => r.type === "oreum").length >= 1 && !JSON.stringify(records()).includes("비 안 와요"), records().length);
   });
   await test("찜", async () => {
-    await fresh("", "#/place/saebyeol-oreum");
-    check("찜: 장소 화면에 버튼", (await tap("가고 싶어요")) === "ok", "버튼 없음");
-    check("찜: 가고 싶어요", (await ev(`return wishOf('saebyeol-oreum')`)) === "want", await ev(`return load('saved')`));
-    await tap("가고 싶어요");
-    check("찜: 다시 누르면 지움", (await ev(`return wishOf('saebyeol-oreum')`)) === "", await ev(`return load('saved')`));
-    await tap("다녀왔어요");
-    check("찜: 다녀왔어요", (await ev(`return wishOf('saebyeol-oreum')`)) === "been", await ev(`return load('saved')`));
+    await go("#/place/saebyeol-oreum", 1200);
+    check("찜: 장소 화면에 버튼", (await tap("가고 싶어요")) === "ok", "버튼 없음"); await z(600);
+    check("찜: 가고 싶어요", (await ev(`return wishOf('saebyeol-oreum')`)) === "want", await ev(`return acct.records`));
+    await tap("가고 싶어요"); await z(600);
+    check("찜: 다시 누르면 지움", (await ev(`return wishOf('saebyeol-oreum')`)) === "" && !records().some((r) => r.type === "saved"), records());
+    await tap("다녀왔어요"); await z(600);
+    check("찜: 다녀왔어요는 서버에 1개", records().filter((r) => r.type === "saved").length === 1 && records().find((r) => r.type === "saved").data.state === "been", records());
     check("찜: 눌린 표시", (await ev(`return document.querySelector('[data-act="wish"][aria-pressed="true"]')?.textContent.trim()`)) === "다녀왔어요", "aria-pressed");
     await go("#/do/surf", 1200);
-    check("찜: 배우기 화면에 버튼", (await tap("가고 싶어요")) === "ok" && (await ev(`return load('saved').surf?.kind`)) === "learn", await ev(`return load('saved')`));
-    await ev(`save('oreum',${T})`); await go("#/oreum/found", 2500);
+    await tap("가고 싶어요"); await z(600);
+    check("찜: 배우기 화면", records().some((r) => r.type === "saved" && r.data.placeId === "surf" && r.data.kind === "learn"), records());
+    await go("#/oreum/found", 2500);
     check("찜: 추천 카드에 버튼", (await ev(`return document.querySelectorAll('.picks [data-act="wish"]').length`)) === 6, "추천 카드");
   });
-  await test("넘침 2", async () => {
-    for (const [w, h] of [[375, 812], [1280, 800]]) {
-      await size(w, h);
-      await ev(`save('oreum',${T})`);
-      for (const hash of ["#/place/saebyeol-oreum", "#/do/surf", "#/oreum/found", "#/chat"]) { await go(hash, 2200); check(`넘침 ${w} ${hash}`, (await over()) === "0", await over()); }
-    }
-    await size(375, 812);
+
+  // ---------- 내 기록: 목록, 자세히, 지우기 ----------
+  await test("내 기록 목록", async () => {
+    await ev(`save('town','hamdeok')`);
+    await go("#/me", 1200);
+    await tap("지금 한 달 계획 기록할래요"); await z(900);
+    const n = records().length;
+    check("목록: 서버 기록 수만큼", (await ev(`return document.querySelectorAll('.me-log > li').length`)) === n && n >= 4, [n, await text()]);
+    check("목록: 한 달 계획이 맨 위", (await ev(`return document.querySelector('.me-log > li').innerText`)).includes("한 달 계획 · 함덕"), await ev(`return document.querySelector('.me-log > li').innerText`));
+    check("목록: 오름 이름", (await text()).includes("오름 추천 ·") && !(await text()).includes("이름 확인 중"), await text());
+  });
+  await test("자세히 보기", async () => {
+    const r = records().find((x) => x.type === "oreum");
+    await ev(`document.querySelector('a[href="#/me/${r.id}"]').click()`); await z(900);
+    const t = await text();
+    check("자세히: 주소", (await ev(`return location.hash`)) === "#/me/" + r.id, await ev(`return location.hash`));
+    check("자세히: 조건과 오름", t.includes("기록 자세히") && t.includes("고른 조건") && t.includes("제주시내") && t.includes("살암시민 규칙"), t);
+    const want = await ev(`return ${JSON.stringify(r.data.ids)}.filter(findOreum).length+'|'+${JSON.stringify(r.data.ids)}.map(peakName).every(n=>document.querySelector('#view').innerText.includes(n))`);
+    check("자세히: 오름 이름 세 개, 이야기가 있는 곳은 링크", want === `${await ev(`return document.querySelectorAll('.me-one dd a[href^="#/place/"]').length`)}|true`, want);
+    const p = records().find((x) => x.type === "plan");
+    await go("#/me/" + p.id, 900);
+    check("자세히: 한 달 계획", (await text()).includes("내 동네") && (await text()).includes("함덕"), await text());
+  });
+  await test("지우기", async () => {
+    const r = records().find((x) => x.type === "oreum"), n = records().length;
+    await go("#/me/" + r.id, 900);
+    await tap("이 기록 지울래요"); await z(300);
+    check("지우기: 한 번 더 물음", (await text()).includes("이 기록을 지울까요?"), await text());
+    await tap("그만둘래요"); await z(300);
+    check("지우기: 그만두면 그대로", records().length === n, records().length);
+    await tap("이 기록 지울래요"); await z(300); await tap("네, 지울래요"); await z(1000);
+    check("지우기: 서버에서 지움", records().length === n - 1 && !records().some((x) => x.id === r.id), records().length);
+    check("지우기: 목록으로 돌아감", (await ev(`return location.hash`)) === "#/me" && (await text()).includes("기록을 지웠어요"), [await ev(`return location.hash`), await text()]);
   });
 
-  // ---------- Task 3: 내 기록 화면과 고르기 상자 ----------
-  const day = "2026-12-18";
-  const two = JSON.stringify([
-    { day, q: taste, ids: ["sarabong", "gunsan-oreum", "geum-oreum"], by: "rules", none: false, key: "a" },
-    { day, q: { ...taste, area: "east" }, ids: ["darangswi-oreum", "yongnuni-oreum", "saebyeol-oreum"], by: "ai", none: true, key: "b" },
-  ]);
-  const saved2 = JSON.stringify({ "saebyeol-oreum": { kind: "oreum", state: "want", day }, surf: { kind: "learn", state: "been", day } });
-  await test("고르기 한 번", async () => {
-    await fresh();
-    check("고르기: 상자 있음", (await ev(`return !!document.querySelector('#view .choose')`)), "상자 없음");
-    await tap("로그인 없이 쓸래요"); await z(300);
-    check("고르기: local 저장", (await ev(`return load('mode')`)) === "local", await ev(`return load('mode')`));
-    await ev(`shown='';render()`);
-    check("고르기: 다시 안 보임", !(await ev(`return !!document.querySelector('#view .choose')`)), "보임");
-    await ev(`save('mode',null);shown='';render()`);
-    await tap("로그인하고 쓸래요"); await z(500);
-    check("고르기: 내 기록으로", (await ev(`return location.hash`)) === "#/me", await ev(`return location.hash`));
+  // ---------- 사람마다 자기 기록만 ----------
+  await test("다른 사람", async () => {
+    const kimRec = records().find((x) => x.type === "saved");
+    await go("#/me", 800); await tap("로그아웃할래요"); await z(800);
+    check("다른 사람: 로그아웃", (await text()).includes("로그아웃했어요") && (await token()) === "", await text());
+    check("다른 사람: 로그아웃하면 목록 없음", (await ev(`return document.querySelectorAll('.me-log > li').length`)) === 0, "목록");
+    await sign("signup", "jeju_lee", "halla-5678");
+    check("다른 사람: 새 사람은 빈 기록", (await text()).includes("jeju_lee로 로그인했어요") && (await text()).includes("아직 남긴 기록이 없어요"), await text());
+    await go("#/me/" + kimRec.id, 900);
+    check("다른 사람: 남의 기록 주소를 열어도 안 보임", (await text()).includes("이 기록을 찾지 못했어요"), await text());
+    const got = await srv("records/" + kimRec.id, await token());
+    check("다른 사람: 서버도 막음", got.error === "기록을 찾지 못했어요.", got);
+    const del = await srv("records/" + kimRec.id, await token(), { method: "DELETE" });
+    check("다른 사람: 남의 기록 못 지움", del.error && records().some((x) => x.id === kimRec.id), del);
   });
-  await test("내 기록 보기", async () => {
-    await fresh(`localStorage.setItem('story.log',${JSON.stringify(two)});localStorage.setItem('story.saved',${JSON.stringify(saved2)});localStorage.setItem('story.town','"hamdeok"')`, "#/me");
-    const text = await ev(`return document.querySelector('#view').innerText`);
-    check("내 기록: 제목", text.includes("내 기록"), text.slice(0, 80));
-    check("내 기록: 추천 2줄", (await ev(`return document.querySelectorAll('#view .me-log > li').length`)) === 2, await ev(`return document.querySelectorAll('#view .me-log > li').length`));
-    check("내 기록: 오름 이름", text.includes("사라봉") && text.includes("다랑쉬오름"), text);
-    check("내 기록: 찜 나뉨", text.includes("가고 싶어요") && text.includes("다녀왔어요") && text.includes("새별오름") && text.includes("서핑"), text);
-    check("내 기록: 한 달 계획", text.includes("함덕"), text);
+  await test("다시 로그인", async () => {
+    await go("#/me", 800); await tap("로그아웃할래요"); await z(800);
+    await sign("login", "jeju_kim", "wrong-pass1");
+    check("다시 로그인: 틀린 비밀번호", (await text()).includes("아이디나 비밀번호가 맞지 않아요"), await text());
+    check("다시 로그인: 아이디는 남고 비밀번호는 비움", (await ev(`return document.getElementById('me-id').value+'|'+document.getElementById('me-pw').value`)) === "jeju_kim|", "칸");
+    await sign("login", "jeju_kim", "orum-1234");
+    const n = records().filter((x) => users().find((u) => u.username === "jeju_kim").id === x.userId).length;
+    check("다시 로그인: 내 기록이 돌아옴", (await ev(`return document.querySelectorAll('.me-log > li').length`)) === n && n > 0, n);
   });
-  await test("자료를 늦게 받아도 이름", async () => {
-    await fresh(`localStorage.setItem('story.log',${JSON.stringify(two)})`, "#/me");
-    const text = await ev(`PEAKS=null;shown='';render();await loadRooms();return document.querySelector('#view').innerText`);
-    check("자료를 늦게 받아도 이름", text.includes("사라봉") && !text.includes("이름 확인 중"), text.slice(0, 300));
-  });
-  await test("비어 있을 때", async () => {
-    await fresh("", "#/me");
-    const text = await ev(`return document.querySelector('#view').innerText`);
-    check("비어 있을 때", text.includes("아직 남긴 기록이 없어요") && (await ev(`return !!document.querySelector('#view a[href="#/want/1"]')`)), text);
-  });
-  await test("모두 지우기", async () => {
-    await fresh(`localStorage.setItem('story.log',${JSON.stringify(two)});localStorage.setItem('story.saved',${JSON.stringify(saved2)});localStorage.setItem('story.town','"hamdeok"');localStorage.setItem('story.mode','"local"')`, "#/me");
-    await tap("기록 모두 지울래요"); await z(200);
-    check("모두 지우기: 아직 안 지움", (await ev(`return load('log').length`)) === 2, "바로 지움");
-    await tap("네, 모두 지울래요"); await z(300);
-    const left = await ev(`return [load('log'),load('saved'),load('town'),load('mode')]`);
-    check("모두 지우기: 기록 비움, 쓰는 방법은 남음", !left[0]?.length && !Object.keys(left[1] || {}).length && !left[2] && left[3] === "local", left);
-  });
-  await test("저장 막힘", async () => {
-    await fresh("", "#/");
-    await ev(`Storage.prototype.setItem=function(){throw new Error('blocked')};logOreum(${T},['sarabong','gunsan-oreum','geum-oreum'],'rules',false);location.hash='#/me'`);
+
+  // ---------- 테스트 서버가 없는 주소 ----------
+  await test("서버 없음", async () => {
+    await fresh(`localStorage.setItem('story.mode','"account"')`, "#/me", STATIC);
     await z(800);
-    check("저장 막힘: 1줄", (await ev(`return document.querySelectorAll('#view .me-log > li').length`)) === 1, await ev(`return document.querySelector('#view').innerText.slice(0,200)`));
+    check("서버 없음: 안내", (await text()).includes("로그인은 내 컴퓨터의 테스트 서버에서만 돼요"), await text());
+    await go("#/oreum/found", 1500, STATIC);
+    check("서버 없음: 나머지는 그대로", (await text()).includes("오름") && (await ev(`return document.querySelectorAll('[data-act="wish"]').length`)) === 0, "화면");
   });
-  await test("넘침 3", async () => {
+
+  // ---------- 화면 넘침: 모바일 앱과 웹사이트 ----------
+  await test("넘침", async () => {
+    await fresh(`localStorage.setItem('story.mode','"account"')`, "#/me");
+    await sign("login", "jeju_kim", "orum-1234");
+    const one = records().find((x) => x.type === "saved");
     for (const [w, h] of [[375, 812], [1280, 800]]) {
       await size(w, h);
-      await fresh(`localStorage.setItem('story.log',${JSON.stringify(two)});localStorage.setItem('story.saved',${JSON.stringify(saved2)});localStorage.setItem('story.town','"hamdeok"')`, "#/me");
-      check(`넘침 ${w} #/me`, (await over()) === "0", await over());
+      for (const hash of ["#/me", "#/me/" + one.id, "#/place/saebyeol-oreum"]) { await go(hash, 1500); check(`넘침 ${w} ${hash.slice(0, 8)}`, (await over()) === "0", await over()); }
       await fresh("", "#/");
       check(`넘침 ${w} 고르기 상자`, (await over()) === "0", await over());
+      await fresh(`localStorage.setItem('story.mode','"account"')`, "#/me");
+      check(`넘침 ${w} 로그인 칸`, (await over()) === "0", await over());
+      await sign("login", "jeju_kim", "orum-1234");
     }
     await size(375, 812);
   });
-
-  // ---------- Task 4: 로그인과 동기화 (가짜 cloud) ----------
-  if (fake) await fake.tests({ test, check, ev, go, fresh, tap, z, T, taste, two, saved2, U, s });
 } finally {
   console.log(results.join("\n"));
   console.log(`\n${pass} passed, ${fail} failed`);
-  chrome.kill(); server.kill();
+  chrome.kill(); server.kill(); plain.kill();
   process.exit(fail ? 1 : 0);
 }

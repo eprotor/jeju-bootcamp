@@ -178,7 +178,8 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .me-who { padding: 16px; border-radius: 20px; background: var(--paper); border: 1px solid var(--line); display: grid; gap: 10px; }
 .me-who input { min-height: 52px; padding: 0 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: var(--ink); font: inherit; width: 100%; }
 .me-log, .me-saved { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.me-log > li { padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); display: grid; gap: 2px; }
+.me-log > li > a { padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); display: grid; gap: 2px; color: var(--ink); text-decoration: none; min-height: 48px; }
+.me-one { max-width: 720px; }
 .me-saved > li { overflow-wrap: anywhere; }
 .chip { min-width: 48px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--paper); color: var(--ink); font-size: 14.5px; transition: background .18s, color .18s; }
 .chip[aria-pressed="true"] { background: var(--sea); border-color: var(--sea); color: var(--paper); font-weight: 600; }
@@ -864,9 +865,8 @@ const EVENING = 120; // 막차 2시간 전부터 저녁 화면
 
 // ---------- 저장 ----------
 const memory = {};
-let recordHook = null; // 내 기록: 한 달 계획이 바뀌면 서버에 올려요(13. 로그인)
 function load(key) { try { const v = localStorage.getItem("story." + key); return v === null ? memory[key] ?? null : JSON.parse(v); } catch { return memory[key] ?? null; } }
-function save(key, value) { memory[key] = value; try { localStorage.setItem("story." + key, JSON.stringify(value)); } catch { /* 저장이 막힌 브라우저 */ } recordHook?.(key); }
+function save(key, value) { memory[key] = value; try { localStorage.setItem("story." + key, JSON.stringify(value)); } catch { /* 저장이 막힌 브라우저 */ } }
 
 // 저장된 값이 깨져 있으면 버리고 빈 목록으로 시작해요.
 const comparing = () => { const v = load("compare"); return Array.isArray(v) ? v.filter((id) => TOWNS.some((t) => t.id === id)).slice(0, 3) : []; };
@@ -1591,7 +1591,7 @@ async function loadRooms() {
   } catch { roomsFail = true; }
   if (onRain()) rainAgain();
   if (onPeaks()) peakAgain();
-  if (/^#\/?me/.test(location.hash)) { shown = ""; render(); } // 내 기록의 오름 이름
+  if (onMe()) meAgain(); // 내 기록의 오름 이름
 }
 function sky() {
   const v = load("rain") || {}, m = month(), one = (key, ...list) => list.find((x) => typeof x === "string" && Object.hasOwn(RAIN[key], x));
@@ -2504,185 +2504,123 @@ addEventListener("scroll", () => menu.classList.toggle("moved", scrollY > 20), {
 // 화면을 옮길 때만 풍경이 한 번 움직여요. 1분마다 시간이 바뀔 때는 움직이지 않아요.
 let enterTimer;
 const enter = () => { view.classList.add("enter"); clearTimeout(enterTimer); enterTimer = setTimeout(() => view.classList.remove("enter"), 1100); };
-// ---------- 12. 내 기록: 오름 추천 기록, 찜 ----------
-// 먼저 이 기기에 남기고, 로그인했으면 onRecord가 서버에도 올려요(설계: docs/로그인과기록.md).
-// 이름, 주소, 대화 원문은 남기지 않아요. 고른 조건과 오름 id만 남겨요.
-const LOG_MAX = 100;
-const logQ = (q) => ({ area: q.area || "", who: q.who || "", walk: q.walk || "", time: q.time || "", mood: [...(q.mood || [])], rain: !!q.rain });
-let onRecord = () => {}; // 로그인하면 서버에 올리는 함수로 바뀌어요
-function logOreum(q, ids, by, none) {
-  if (!ids.length) return;
-  const day = dayKey(), clean = logQ(q), key = `${day}|${JSON.stringify(clean)}|${ids.join(",")}`, log = load("log") || [];
-  if (log.some((r) => r.key === key)) return; // 같은 결과를 다시 그려도 한 번만 남겨요
-  const row = { day, q: clean, ids: ids.slice(0, 3), by, none: !!none, key };
-  save("log", [row, ...log].slice(0, LOG_MAX));
-  onRecord("log", row);
+// ---------- 12. 내 기록: 로그인하고 쓸 때만 남아요 ----------
+// 기록은 브라우저가 아니라 내 컴퓨터 테스트 서버(server/server.mjs)의 JSON 파일에 남아요. 로그인 없이 쓰면 기록을 남기지 않아요.
+// 이름, 주소, 대화 원문은 남기지 않아요. 고른 조건과 장소 id만 남겨요. 설계: docs/로그인과기록.md
+["log", "saved"].forEach((k) => { try { localStorage.removeItem("story." + k); } catch { /* 저장이 막힌 브라우저 */ } }); // 예전 판이 브라우저에 남긴 기록을 지워요
+const acct = { state: "off", user: "", records: [], note: "", posted: new Set() }; // state: off, checking, none(테스트 서버가 아님), out, in
+const getToken = () => { try { return sessionStorage.getItem("salam.token") || ""; } catch { return memory.token || ""; } };
+const setToken = (t) => { memory.token = t; try { if (t) sessionStorage.setItem("salam.token", t); else sessionStorage.removeItem("salam.token"); } catch { /* 저장이 막힌 브라우저 */ } };
+async function api(path, { method = "GET", body } = {}) {
+  const token = getToken(), fail = (status, say) => Object.assign(new Error(say || "server"), { status, say });
+  let res;
+  try { res = await fetch("api/" + path, { method, headers: { "content-type": "application/json", ...(token && { authorization: "Bearer " + token }) }, body: body && JSON.stringify(body) }); } catch { throw fail(0); }
+  const json = (res.headers.get("content-type") || "").includes("application/json") ? await res.json().catch(() => null) : null;
+  if (!json) throw fail(0); // 테스트 서버가 아니에요(예: GitHub Pages 주소)
+  if (!res.ok) throw fail(res.status, json.error);
+  return json;
 }
-const wishOf = (id) => (load("saved") || {})[id]?.state || "";
-function setWish(id, kind, state) {
-  const all = { ...(load("saved") || {}) };
-  if (!state || all[id]?.state === state) delete all[id]; else all[id] = { kind, state, day: dayKey() };
-  save("saved", all);
-  onRecord("saved", { id, ...(all[id] || { kind, state: "" }) });
+const signedIn = () => acct.state === "in";
+const onMe = () => /^#\/?me/.test(location.hash);
+const meAgain = () => { shown = ""; render(); };
+async function acctLoad() {
+  try { acct.records = (await api("records")).records; } catch (e) { if (e.status === 401) acctOut("다시 로그인해 주세요."); else acct.note = "기록을 불러오지 못했어요."; }
+}
+function acctOut(note = "") { setToken(""); Object.assign(acct, { state: "out", user: "", records: [], note }); acct.posted.clear(); }
+async function acctBoot() {
+  acct.state = "checking"; if (onMe()) meAgain();
+  try {
+    if (!getToken()) { await api("health"); acct.state = "out"; }
+    else { acct.user = (await api("me")).username; acct.state = "in"; await acctLoad(); }
+  } catch (e) { if (e.status === 401) acctOut(); else acct.state = "none"; }
+  meAgain();
+}
+async function addRecord(type, data) {
+  const r = await api("records", { method: "POST", body: { type, data } });
+  acct.records = [r, ...acct.records.filter((x) => x.id !== r.id)];
+  return r;
+}
+async function dropRecord(id) {
+  await api("records/" + id, { method: "DELETE" });
+  acct.records = acct.records.filter((x) => x.id !== id);
+}
+
+const logQ = (q) => ({ area: q.area || "", who: q.who || "", walk: q.walk || "", time: q.time || "", mood: [...(q.mood || [])], rain: !!q.rain });
+function logOreum(q, ids, by, none) {
+  if (!signedIn() || !ids.length) return;
+  const day = dayKey(), clean = logQ(q), key = `${day}|${JSON.stringify(clean)}|${ids.join(",")}`;
+  if (acct.posted.has(key)) return; // 같은 결과를 다시 그려도 한 번만 남겨요(서버도 한 번 더 막아요)
+  acct.posted.add(key);
+  addRecord("oreum", { day, q: clean, ids: ids.slice(0, 3), by, none: !!none, key }).catch(() => acct.posted.delete(key));
+}
+const savedRec = (id) => acct.records.find((r) => r.type === "saved" && r.data.placeId === id);
+const wishOf = (id) => savedRec(id)?.data.state || "";
+async function setWish(id, kind, state) {
+  const old = savedRec(id);
+  if (old) await dropRecord(old.id);
+  if (old?.data.state !== state) await addRecord("saved", { placeId: id, kind, state });
 }
 const WISH = { want: "가고 싶어요", been: "다녀왔어요" };
-const wishBar = (id, kind) => `<div class="chips wish" role="group" aria-label="찜">${Object.entries(WISH).map(([state, label]) => `<button class="chip" data-act="wish" data-id="${kind}:${id}:${state}" aria-pressed="${wishOf(id) === state}">${label}</button>`).join("")}</div>`;
+const KIND = { oreum: "오름", learn: "배우기", taste: "맛보기" };
+// 찜은 로그인했을 때만 보여요
+const wishBar = (id, kind) => signedIn() ? `<div class="chips wish" role="group" aria-label="찜">${Object.entries(WISH).map(([state, label]) => `<button class="chip" data-act="wish" data-id="${kind}:${id}:${state}" aria-pressed="${wishOf(id) === state}">${label}</button>`).join("")}</div>` : "";
 // 대화 기록처럼 미리 만든 글에도 지금 상태를 칠해요
 const paintWishes = () => view.querySelectorAll('[data-act="wish"]').forEach((b) => { const [, id, state] = b.dataset.id.split(":"); b.setAttribute("aria-pressed", wishOf(id) === state); });
 
-// 쓰는 방법: "local"(로그인 없이), "cloud"(로그인하고), null(아직 안 고름)
-const mode = () => ["local", "cloud"].includes(load("mode")) ? load("mode") : null;
+// 쓰는 방법: "local"(로그인 없이), "account"(로그인하고), null(아직 안 고름)
+const mode = () => ({ local: "local", account: "account", cloud: "account" })[load("mode")] || null;
 const chooseBox = () => mode() ? "" : `<section class="choose" aria-labelledby="choose-h"><h2 id="choose-h">어떻게 쓸까요?</h2>
-  <p>로그인하지 않아도 모두 쓸 수 있어요. 기록은 이 기기에만 남아요. 로그인하면 휴대폰과 노트북에서 같은 기록을 볼 수 있어요.</p>
-  <div class="pair"><button class="btn" data-act="mode" data-id="local">로그인 없이 쓸래요</button><button class="btn main" data-act="mode" data-id="cloud">로그인하고 쓸래요</button></div></section>`;
+  <p>로그인하지 않아도 모두 쓸 수 있어요. 다만 추천 받은 오름과 찜은 남지 않아요. 로그인하면 기록이 남아서 '내 기록'에서 다시 볼 수 있어요.</p>
+  <div class="pair"><button class="btn" data-act="mode" data-id="local">로그인 없이 쓸래요</button><button class="btn main" data-act="mode" data-id="account">로그인하고 쓸래요</button></div></section>`;
 const peakName = (id) => PEAKS?.find((x) => x.id === id)?.name || findOreum(id)?.name.ko || "이름 확인 중";
-const placeOf = (id, kind) => kind === "oreum" ? { name: peakName(id), href: findOreum(id) ? `#/place/${id}` : "" } : { name: DOS.find((d) => d.id === id)?.name || "이름 확인 중", href: `#/do/${id}` };
-const qText = (q) => [PEAK.area[q.area], PEAK.who[q.who], q.walk && `걷기 ${PEAK.walk[q.walk]}`, q.time && `시간 ${PEAK.time[q.time]}`, q.mood.map((m) => PEAK.mood[m]).join(", "), q.rain && "비 오는 날"].filter(Boolean).join(" · ") || "고른 조건 없음";
-const dayText = (d) => { const [, m, n] = d.split("-").map(Number); return `${m}월 ${n}일`; };
-let meAsk = false; // "모두 지울래요"를 한 번 눌렀는지
-const RECORD_KEYS = ["log", "saved", "town", "month", "compare", "cost", "living", "plan"];
-function wipeLocal() { RECORD_KEYS.forEach((k) => save(k, null)); }
+const placeOf = (id, kind) => kind === "oreum" ? { name: peakName(id), href: findOreum(id) ? `#/place/${encodeURIComponent(id)}` : "" } : { name: DOS.find((d) => d.id === id)?.name || "이름 확인 중", href: DOS.some((d) => d.id === id) ? `#/do/${encodeURIComponent(id)}` : "" };
+const qText = (q = {}) => [PEAK.area[q.area], PEAK.who[q.who], q.walk && `걷기 ${PEAK.walk[q.walk]}`, q.time && `시간 ${PEAK.time[q.time]}`, [q.mood].flat().map((m) => PEAK.mood[m]).filter(Boolean).join(", "), q.rain && "비 오는 날"].filter(Boolean).join(" · ") || "고른 조건 없음";
+const timeText = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+const townName = (id) => TOWNS.find((t) => t.id === id)?.name || "";
+const recTitle = (r) => r.type === "oreum" ? `오름 추천 · ${r.data.ids.map(peakName).join(", ")}` : r.type === "saved" ? `찜 · ${placeOf(r.data.placeId, r.data.kind).name} (${WISH[r.data.state]})` : `한 달 계획 · ${townName(r.data.town) || "동네 고르기 전"}`;
+const link = (p) => p.href ? `<a href="${p.href}">${esc(p.name)}</a>` : esc(p.name);
+let meAsk = ""; // 지울지 한 번 더 묻고 있는 기록 번호
 
-// ---------- 13. 로그인: 이메일 링크 (Supabase) ----------
-// 로그인을 고른 사람에게만 Supabase를 불러와요. 못 불러와도 나머지 기능과 기기 기록은 그대로예요.
-// 이메일은 링크를 보낼 때만 쓰고 어디에도 남기지 않아요. 서버에서는 RLS가 본인 기록만 읽고 쓰게 막아요(supabase/schema.sql).
-const PLAN_KEYS = ["month", "town", "compare", "cost", "living", "plan"];
-const SUPA_LIB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-let supa = null, supaUser = null;
-const realCloud = {
-  async start() {
-    if (supa) return true;
-    const c = window.SALAM_CLOUD;
-    if (!c?.url || !c?.key) return false;
-    try {
-      const { createClient } = await import(SUPA_LIB);
-      supa = createClient(c.url, c.key, { auth: { flowType: "pkce", detectSessionInUrl: true, persistSession: true, storageKey: "salam.auth" } });
-      const { data } = await supa.auth.getSession();
-      supaUser = data.session?.user || null;
-      supa.auth.onAuthStateChange((_, session) => { supaUser = session?.user || null; });
-      return true;
-    } catch { supa = null; return false; }
-  },
-  user: () => supaUser ? { id: supaUser.id } : null,
-  async sendLink(email) {
-    const { error } = await supa.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname + "#/me" } });
-    return error ? { ok: false } : { ok: true };
-  },
-  async signOut() { await supa.auth.signOut(); supaUser = null; },
-  async pull() {
-    const [log, saved, plan] = await Promise.all([
-      supa.from("oreum_log").select("day,q,ids,answered_by,no_match,key").order("created_at", { ascending: false }).limit(LOG_MAX),
-      supa.from("saved_place").select("place_id,kind,state,day"),
-      supa.from("month_plan").select("data").maybeSingle(),
-    ]);
-    const error = log.error || saved.error || plan.error;
-    if (error) throw error;
-    return {
-      log: log.data.map((r) => ({ day: r.day, q: r.q, ids: r.ids, by: r.answered_by, none: r.no_match, key: r.key })),
-      saved: Object.fromEntries(saved.data.map((r) => [r.place_id, { kind: r.kind, state: r.state, day: r.day }])),
-      plan: plan.data?.data || null,
-    };
-  },
-  async push(kind, v) {
-    const user_id = supaUser.id, done = ({ error }) => { if (error) throw error; };
-    if (kind === "log") return done(await supa.from("oreum_log").upsert({ user_id, day: v.day, q: v.q, ids: v.ids, answered_by: v.by, no_match: v.none, key: v.key }, { onConflict: "user_id,key", ignoreDuplicates: true }));
-    if (kind === "saved") return done(v.state ? await supa.from("saved_place").upsert({ user_id, place_id: v.id, kind: v.kind, state: v.state, day: v.day }) : await supa.from("saved_place").delete().eq("place_id", v.id));
-    if (kind === "plan") return done(await supa.from("month_plan").upsert({ user_id, data: v, updated_at: new Date().toISOString() }));
-  },
-  async wipe() {
-    for (const t of ["oreum_log", "saved_place", "month_plan"]) { const { error } = await supa.from(t).delete().eq("user_id", supaUser.id); if (error) throw error; }
-  },
-};
-const cloud = window.SALAM_CLOUD_FAKE || realCloud; // 시험할 때는 가짜(tools/me-fake.mjs)를 써요
-let cloudState = "off", cloudNote = "", cloudAsk = null, applying = false, planTimer = 0;
-const LINK_FAIL = "로그인 링크가 열리지 않았어요. 링크를 요청한 같은 브라우저에서 다시 열어 주세요.";
-const linkCame = /[?&]code=/.test(location.search);
-if (/error_description=/.test(location.hash + location.search)) { cloudNote = LINK_FAIL; history.replaceState(null, "", location.pathname + "#/me"); }
-const onMe = () => /^#\/?me/.test(location.hash);
-const meAgain = () => { if (onMe()) { shown = ""; render(); } };
-const signedIn = () => cloudState === "ready" && !!cloud.user();
-const planNow = () => Object.fromEntries(PLAN_KEYS.map((k) => [k, load(k)]));
-const filled = (v) => v !== null && v !== undefined && v !== "" && !(typeof v === "object" && !Object.keys(v).length);
-const hasPlan = (d) => !!d && PLAN_KEYS.some((k) => filled(d[k]));
-const samePlan = (a, b) => PLAN_KEYS.every((k) => JSON.stringify(filled(a[k]) ? a[k] : null) === JSON.stringify(filled(b[k]) ? b[k] : null));
-const planLabel = (d) => TOWNS.find((t) => t.id === d.town)?.name || "고른 조건";
-const quiet = (p) => p.catch(() => {}); // 올리지 못하면 다음에 앱을 열 때 다시 맞춰요
-const pushPlan = () => quiet(cloud.push("plan", { ...planNow(), at: load("planAt") || Date.now() }));
-
-onRecord = (kind, row) => { if (signedIn() && !applying) quiet(cloud.push(kind, row)); };
-recordHook = (key) => {
-  if (!PLAN_KEYS.includes(key) || applying) return;
-  save("planAt", Date.now());
-  if (signedIn()) { clearTimeout(planTimer); planTimer = setTimeout(pushPlan, 600); }
-};
-// 서버 기록을 그대로 기기에 옮겨요(올리지 않아요)
-function takeRemote(r) {
-  applying = true;
-  try {
-    save("log", r.log.slice(0, LOG_MAX)); save("saved", r.saved);
-    for (const k of PLAN_KEYS) save(k, r.plan?.[k] ?? null);
-    save("planAt", r.plan?.at || 0);
-  } finally { applying = false; }
-}
-// 기기와 서버를 합쳐요. move면 기기 쪽이 이기고, 아니면 서버 쪽이 이겨요.
-async function mergeIn(r, { move = false, planPick = "" } = {}) {
-  const log = load("log") || [], saved = load("saved") || {}, keys = new Set(r.log.map((x) => x.key)), mineOnly = log.filter((x) => !keys.has(x.key));
-  const useLocal = planPick ? planPick === "local" : !hasPlan(r.plan) || (hasPlan(planNow()) && (load("planAt") || 0) > (r.plan.at || 0));
-  applying = true;
-  try {
-    save("log", [...mineOnly, ...r.log].slice(0, LOG_MAX));
-    save("saved", move ? { ...r.saved, ...saved } : { ...saved, ...r.saved });
-    if (!useLocal) { for (const k of PLAN_KEYS) save(k, r.plan?.[k] ?? null); save("planAt", r.plan?.at || 0); }
-  } finally { applying = false; }
-  for (const x of mineOnly) await quiet(cloud.push("log", x));
-  for (const [id, v] of Object.entries(saved)) if (move || !r.saved[id]) await quiet(cloud.push("saved", { id, ...v }));
-  if (useLocal && hasPlan(planNow())) await pushPlan();
-}
-async function cloudSync() {
-  let remote;
-  try { remote = await cloud.pull(); } catch { cloudNote = "계정 기록을 불러오지 못했어요. 이 기기에 남은 기록을 보여 줘요."; return; }
-  const id = cloud.user().id;
-  if (load("synced") !== id) { // 이 기기에서 이 계정으로 처음 로그인했어요
-    if ((load("log") || []).length || Object.keys(load("saved") || {}).length || hasPlan(planNow())) { cloudAsk = { step: "move", remote }; return; }
-    save("synced", id);
-  }
-  await mergeIn(remote);
-}
-async function cloudBoot() {
-  cloudState = "loading"; meAgain();
-  const ok = await cloud.start();
-  cloudState = ok ? "ready" : "fail";
-  if (linkCame) { history.replaceState(null, "", location.pathname + location.hash); if (ok && !cloud.user()) cloudNote = LINK_FAIL; }
-  if (ok && cloud.user()) { save("mode", "cloud"); await cloudSync(); }
-  if (cloudState === "ready" || cloudState === "fail") { shown = ""; render(); }
-}
 function meWho() {
-  const note = cloudNote ? `<p role="status"><b>${cloudNote}</b></p>` : "";
-  if (mode() !== "cloud") return `${note}<p>로그인하지 않고 쓰고 있어요. 기록은 이 기기에만 남아요.</p><button class="btn" data-act="mode" data-id="cloud">로그인하고 쓸래요</button>`;
-  if (cloudState === "off" || cloudState === "loading") return `<p>로그인 상태를 확인하고 있어요.</p>`;
-  if (cloudState === "fail") return `<p><b>지금은 로그인할 수 없어요. 이 기기에는 그대로 남아요.</b></p><div class="pair"><button class="btn" data-act="cloudRetry">다시 해 볼래요</button><button class="btn" data-act="mode" data-id="local">로그인 없이 쓸래요</button></div>`;
-  if (!cloud.user()) return `${note}<form id="me-login" class="stack" novalidate><label for="me-email"><b>이메일로 로그인해요</b></label><input id="me-email" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com"><button class="btn main">로그인 링크 받을래요</button></form>
-    <p class="small soft">비밀번호는 없어요. 메일로 온 링크를 누르면 로그인돼요. 이메일은 로그인에만 쓰고 기록과 함께 남기지 않아요.</p><button class="btn" data-act="mode" data-id="local">로그인 없이 쓸래요</button>`;
-  if (cloudAsk?.step === "move") return `<p><b>이 기기에 있는 기록을 계정에 옮길까요?</b></p><p class="small">옮기면 두 곳의 기록을 합쳐요. 옮기지 않으면 이 기기에는 계정의 기록만 남아요.</p><div class="pair"><button class="btn" data-act="cloudMove" data-id="no">옮기지 않을래요</button><button class="btn main" data-act="cloudMove" data-id="yes">옮길래요</button></div>`;
-  if (cloudAsk?.step === "plan") return `<p><b>한 달 계획은 어느 쪽을 쓸까요?</b></p><p class="small">찜과 추천 기록은 합쳤어요. 한 달 계획은 하나만 남길 수 있어요.</p><div class="pair"><button class="btn" data-act="cloudMove" data-id="local">이 기기 (${planLabel(planNow())})</button><button class="btn" data-act="cloudMove" data-id="remote">계정 (${planLabel(cloudAsk.remote.plan)})</button></div>`;
-  return `${note}<p>로그인했어요. 기록이 계정에도 저장돼서 다른 기기에서도 볼 수 있어요.</p><button class="btn" data-act="cloudOut">로그아웃할래요</button>`;
+  const note = acct.note ? `<p role="status"><b>${esc(acct.note)}</b></p>` : "";
+  if (mode() !== "account") return `${note}<p>로그인하지 않고 쓰고 있어요. 추천 받은 오름과 찜은 남지 않아요.</p><button class="btn" data-act="mode" data-id="account">로그인하고 쓸래요</button>`;
+  if (acct.state === "off" || acct.state === "checking") return `<p>로그인 상태를 확인하고 있어요.</p>`;
+  if (acct.state === "none") return `<p><b>로그인은 내 컴퓨터의 테스트 서버에서만 돼요.</b> 지금 주소에서는 로그인 없이 써요.</p><div class="pair"><button class="btn" data-act="acctRetry">다시 해 볼래요</button><button class="btn" data-act="mode" data-id="local">로그인 없이 쓸래요</button></div>`;
+  if (!signedIn()) return `${note}<form id="me-login" class="stack" novalidate>
+    <label for="me-id"><b>아이디</b></label><input id="me-id" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20">
+    <label for="me-pw"><b>비밀번호</b></label><input id="me-pw" name="password" type="password" autocomplete="current-password" maxlength="64">
+    <div class="pair"><button class="btn" name="do" value="signup">처음이에요, 가입할래요</button><button class="btn main" name="do" value="login">로그인할래요</button></div></form>
+    <p class="small soft">아이디는 영문 소문자, 숫자, _로 4~20자예요. 비밀번호는 8자 이상이고, 서버에는 되돌릴 수 없는 해시로만 남아요. 가입할 때 다른 정보는 받지 않아요.</p>
+    <button class="btn" data-act="mode" data-id="local">로그인 없이 쓸래요</button>`;
+  return `${note}<p><b>${esc(acct.user)}</b>로 로그인했어요. 추천 받은 오름과 찜이 내 기록에 남아요.</p><button class="btn" data-act="acctLogout">로그아웃할래요</button>`;
 }
-function meScreen() {
+function meList() {
+  if (!signedIn()) return "";
+  const list = acct.records, canPlan = !!myTown() || hasMonth();
+  const plan = canPlan ? `<button class="btn" data-act="planRec">지금 한 달 계획 기록할래요</button>` : "";
+  if (!list.length) return `<section class="stack"><h2>지난 기록</h2>${say("아직 남긴 기록이 없어요. 오름을 추천 받거나 가고 싶은 곳을 찜하면 여기에 모여요.")}${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${plan}</section>`;
+  return `<section class="stack"><h2>지난 기록 ${list.length}개</h2><ul class="me-log">${list.map((r) => `<li><a href="#/me/${esc(r.id)}"><span class="meta">${timeText(r.createdAt)}</span><b>${esc(recTitle(r))}</b></a></li>`).join("")}</ul>${plan}</section>`;
+}
+function meOne(id) {
+  const r = acct.records.find((x) => x.id === id);
+  const head = `${back}<h1>기록 자세히</h1>`;
+  if (!r) return `${head}${say(signedIn() ? "이 기록을 찾지 못했어요. 지웠거나 다른 사람의 기록이에요." : "로그인하면 볼 수 있어요.")}${go("#/me", "내 기록으로 갈래요")}`;
+  const d = r.data, rows = [["남긴 때", timeText(r.createdAt)]];
+  if (r.type === "oreum") rows.push(["종류", "오름 추천"], ["고른 날", esc(d.day)], ["누가 골랐어요", d.by === "ai" ? "AI" : "살암시민 규칙"], ["고른 조건", esc(qText(d.q))], ["결과", d.none ? "딱 맞는 곳은 없어서 가까운 곳을 보여 줬어요" : "조건에 맞는 곳을 보여 줬어요"], ["오름", d.ids.map((x) => link(placeOf(x, "oreum"))).join(", ")]);
+  if (r.type === "saved") rows.push(["종류", `찜 (${KIND[d.kind]})`], ["장소", link(placeOf(d.placeId, d.kind))], ["상태", WISH[d.state]]);
+  if (r.type === "plan") {
+    const steps = STEPS.map((st) => { try { return [st.name, answer(st, d.month || {})]; } catch { return [st.name, ""]; } }).filter(([, a]) => a);
+    rows.push(["종류", "한 달 계획"], ["내 동네", esc(townName(d.town) || "고르기 전")], ["비교한 동네", esc([d.compare].flat().map(townName).filter(Boolean).join(", ") || "없음")], ...steps.map(([k, a]) => [k, esc(a)]));
+  }
+  const del = meAsk === r.id ? `<div class="stack"><p><b>이 기록을 지울까요?</b> 지운 기록은 되돌릴 수 없어요.</p><div class="pair"><button class="btn" data-act="recDel" data-id="no">그만둘래요</button><button class="btn main" data-act="recDel" data-id="yes:${esc(r.id)}">네, 지울래요</button></div></div>` : `<button class="btn" data-act="recDel" data-id="ask:${esc(r.id)}">이 기록 지울래요</button>`;
+  return `${head}<h2>${esc(recTitle(r))}</h2><dl class="table">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>${del}${go("#/me", "목록으로 갈래요")}`;
+}
+function meScreen(param) {
   if (!PEAKS && !roomsFail) loadRooms();
-  const log = load("log") || [], saved = Object.entries(load("saved") || {}), town = myTown(), m = month();
-  const steps = STEPS.map((st) => [st.name, answer(st, m)]).filter(([, a]) => a), cmp = comparing().map((id) => TOWNS.find((t) => t.id === id).name);
-  const empty = !log.length && !saved.length && !town && !steps.length;
-  const logHtml = log.length ? `<ul class="me-log">${log.map((r) => `<li><p class="meta">${dayText(r.day)} · ${r.by === "ai" ? "AI가 고름" : "살암시민 규칙"}${r.none ? " · 딱 맞는 곳은 없었어요" : ""}</p><p><b>${r.ids.map(peakName).join(", ")}</b></p><p class="small soft">${qText(r.q)}</p></li>`).join("")}</ul>` : `<p class="small soft">아직 추천 받은 오름이 없어요.</p>`;
-  const group = (state) => { const list = saved.filter(([, v]) => v.state === state); return `<div class="stack"><b>${WISH[state]}</b>${list.length ? `<ul class="me-saved">${list.map(([id, v]) => { const p = placeOf(id, v.kind); return `<li>${p.href ? `<a href="${p.href}">${p.name}</a>` : p.name}<span class="small soft"> ${dayText(v.day)}</span></li>`; }).join("")}</ul>` : `<p class="small soft">아직 없어요.</p>`}</div>`; };
-  const planHtml = town || steps.length || cmp.length ? `<dl class="table">${town ? `<div><dt>내 동네</dt><dd>${town.name}</dd></div>` : ""}${cmp.length ? `<div><dt>비교한 동네</dt><dd>${cmp.join(", ")}</dd></div>` : ""}${steps.map(([k, a]) => `<div><dt>${k}</dt><dd>${a}</dd></div>`).join("")}</dl>${go("#/my", "내 한 달 볼래요")}` : `<p class="small soft">아직 고른 동네와 조건이 없어요.</p>${go("#/my/1", "나에게 맞는 동네 찾아볼래요")}`;
-  const wipe = empty ? "" : meAsk ? `<div class="stack"><p><b>이 기기${mode() === "cloud" ? "와 계정" : ""}의 기록을 모두 지울까요?</b> 지운 기록은 되돌릴 수 없어요.</p><div class="pair"><button class="btn" data-act="meWipe" data-id="no">그만둘래요</button><button class="btn main" data-act="meWipe" data-id="yes">네, 모두 지울래요</button></div></div>` : `<button class="btn" data-act="meWipe" data-id="ask">기록 모두 지울래요</button>`;
+  if (param) return { tab: "home", title: "기록 자세히", html: `<div class="page"><div class="col me-one">${meOne(param)}</div></div>` };
   return { tab: "home", title: "내 기록", html: `<div class="page"><div class="cols wide"><div class="col">${back}<h1>내 기록</h1>
-    <section class="me-who" id="me-who" aria-label="로그인">${meWho()}</section>
-    ${empty ? `${say("아직 남긴 기록이 없어요. 오름을 추천 받거나 가고 싶은 곳을 찜하면 여기에 모여요.")}${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}` : ""}</div>
-    <div class="col"><section class="stack"><h2>오름 추천 기록</h2>${logHtml}</section>
-    <section class="stack"><h2>찜</h2>${group("want")}${group("been")}</section>
-    <section class="stack"><h2>내 한 달 계획</h2>${planHtml}</section>${wipe}
-    <p class="small soft">이름, 주소, 대화 내용은 남기지 않아요. 고른 조건과 장소만 남겨요.</p></div></div></div>` };
+    <section class="me-who" id="me-who" aria-label="로그인">${meWho()}</section></div>
+    <div class="col">${meList()}<p class="small soft">기록은 내 컴퓨터 테스트 서버의 파일에만 남고, 로그인한 사람의 기록만 보여요. 이름, 주소, 대화 내용은 남기지 않아요.</p></div></div></div>` };
 }
 
 const SCREENS = { "": home, about: intro, my, compare, places, learn: doList("learn"), taste: doList("taste"), do: doOne, place, trip, rise, cost, rain, ask: ask("ask"), want: ask("want"), oreum, chat, me: meScreen };
@@ -2714,26 +2652,32 @@ window.addEventListener("hashchange", (e) => {
 });
 
 const ACTS = {
-  mode(id) { save("mode", id); cloudNote = ""; if (id !== "cloud") { shown = ""; render(); return; } if (!onMe()) location.hash = "#/me"; cloudBoot(); },
-  async meWipe(id) {
-    if (id === "yes") {
-      if (signedIn()) await cloud.wipe().catch(() => { cloudNote = "계정 기록을 지우지 못했어요. 이 기기 기록만 지웠어요."; });
-      applying = true; wipeLocal(); applying = false;
+  mode(id) {
+    save("mode", id); acct.note = "";
+    if (id === "local") { if (signedIn()) { api("logout", { method: "POST" }).catch(() => {}); acctOut(); } meAgain(); return; }
+    if (!onMe()) location.hash = "#/me";
+    acctBoot();
+  },
+  acctRetry() { acctBoot(); },
+  async acctLogout() { await api("logout", { method: "POST" }).catch(() => {}); acctOut("로그아웃했어요."); meAgain(); },
+  async planRec() {
+    try { await addRecord("plan", { town: load("town") || "", month: month(), compare: comparing() }); acct.note = "한 달 계획을 기록했어요."; }
+    catch { acct.note = "기록하지 못했어요. 테스트 서버가 켜져 있는지 봐 주세요."; }
+    meAgain();
+  },
+  async recDel(id) {
+    const [step, rid] = id.split(":");
+    if (step === "yes") {
+      try { await dropRecord(rid); acct.note = "기록을 지웠어요."; meAsk = ""; location.hash = "#/me"; return; }
+      catch { acct.note = "지우지 못했어요. 테스트 서버가 켜져 있는지 봐 주세요."; }
     }
-    meAsk = id === "ask"; shown = ""; render();
+    meAsk = step === "ask" ? rid : ""; meAgain();
   },
-  cloudRetry() { cloudBoot(); },
-  async cloudOut() { await quiet(cloud.signOut()); cloudNote = "로그아웃했어요. 이 기기의 기록은 그대로 남아요."; meAgain(); },
-  async cloudMove(id) {
-    const ask = cloudAsk, user = cloud.user();
-    if (!ask || !user) return;
-    if (id === "no") { cloudAsk = null; takeRemote(ask.remote); save("synced", user.id); return meAgain(); }
-    if (id === "yes" && hasPlan(planNow()) && hasPlan(ask.remote.plan) && !samePlan(planNow(), ask.remote.plan)) { cloudAsk = { step: "plan", remote: ask.remote }; return meAgain(); }
-    cloudAsk = null;
-    await mergeIn(ask.remote, { move: true, planPick: id === "remote" || !hasPlan(planNow()) ? "remote" : "local" });
-    save("synced", user.id); meAgain();
+  async wish(id) {
+    const [kind, place, state] = id.split(":");
+    try { await setWish(place, kind, state); } catch { /* 서버에 닿지 않으면 그대로 둬요 */ }
+    paintWishes();
   },
-  wish(id) { const [kind, place, state] = id.split(":"); setWish(place, kind, state); paintWishes(); },
   jump(id) { // 같은 화면 안에서 아래로 내려가요
     const to = document.getElementById(id);
     to.focus({ preventScroll: true });
@@ -2854,15 +2798,21 @@ const ACTS = {
   plan(id, plus) { save("living", true); save("plan", { id, day: dayKey(Number(plus)) }); location.hash = "#/"; },
 };
 Object.assign(ACTS, TALK_ACTS);
-view.addEventListener("submit", async (e) => { // 내 기록: 로그인 링크 받기
+view.addEventListener("submit", async (e) => { // 내 기록: 로그인과 가입
   if (e.target.id !== "me-login") return;
   e.preventDefault();
-  const email = document.getElementById("me-email").value.trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { cloudNote = "이메일 주소를 다시 봐 주세요."; meAgain(); document.getElementById("me-email").value = email; return; }
-  cloudNote = "메일을 보내고 있어요."; meAgain();
-  const r = await cloud.sendLink(email).catch(() => ({ ok: false }));
-  cloudNote = r.ok ? "메일을 보냈어요. 이 브라우저에서 링크를 열어 주세요." : "메일을 보내지 못했어요. 잠시 뒤에 다시 해 주세요.";
+  const doing = e.submitter?.value === "signup" ? "signup" : "login";
+  const username = document.getElementById("me-id").value.trim(), password = document.getElementById("me-pw").value;
+  if (!username || !password) acct.note = "아이디와 비밀번호를 모두 써 주세요.";
+  else {
+    try {
+      const r = await api(doing, { method: "POST", body: { username, password } });
+      setToken(r.token); Object.assign(acct, { state: "in", user: r.username, note: doing === "signup" ? "가입했어요. 이제 추천 받은 오름과 찜이 남아요." : "" });
+      await acctLoad();
+    } catch (err) { acct.note = err.status === 0 ? "테스트 서버에 닿지 않아요. 서버가 켜져 있는지 봐 주세요." : err.say || "다시 해 주세요."; }
+  }
   meAgain();
+  const box = document.getElementById("me-id"); if (box) box.value = username; // 비밀번호는 다시 채우지 않아요
 });
 view.addEventListener("submit", (e) => { // 살암이에게 보내기
   if (e.target.id !== "talk-form") return;
@@ -2907,7 +2857,7 @@ document.documentElement.classList.toggle("site", !installed()); // 설치한 �
 setInterval(() => { if (onRise()) riseAgain(); else if (onRain()) rainAgain(); else if (onCost() || onPeaks() || onChat() || onMe()) return; else if (!/^#\/compare/.test(location.hash)) render(); }, 15000);
 enter();
 render();
-if (mode() === "cloud" || linkCame) cloudBoot(); // 로그인을 고른 사람만 Supabase를 불러와요
+if (mode() === "account") acctBoot(); // 로그인하고 쓰는 사람만 테스트 서버에 물어봐요
 
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installer = e; render(); });
 window.addEventListener("appinstalled", () => { installer = null; render(); });
