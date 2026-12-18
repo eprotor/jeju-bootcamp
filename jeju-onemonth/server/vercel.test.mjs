@@ -21,6 +21,9 @@ after(() => closeDb());
 
 test("데이터베이스 설정이 없으면 503", { skip: hasDb }, async () => {
   assert.equal((await call("/api/health")).status, 503);
+  const d = await call("/data.json");
+  assert.equal(d.status, 200, "장소 자료는 데이터베이스 없이도 나와요");
+  assert.ok(d.json.items.length > 0);
 });
 
 test("가입·로그인·기록·관리자·data.json이 함수로 돌아가요", { skip: !hasDb }, async () => {

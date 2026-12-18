@@ -16,8 +16,9 @@ async function nodeLike(request) {
 }
 
 async function run(request) {
-  if (!process.env.DATABASE_URL) return json(503, { error: "서버 설정(DATABASE_URL)이 아직 없어요." });
   const url = new URL(request.url), route = url.searchParams.get("__route");
+  // 데이터베이스 주소가 아직 없어도 장소 자료(data.json)는 원래 그대로 보내요. 가입·로그인만 기다려요
+  if (!process.env.DATABASE_URL && route !== "__data") return json(503, { error: "서버 설정(DATABASE_URL)이 아직 없어요." });
   url.searchParams.delete("__route");
   const pathname = route === "__data" ? "/data.json" : route !== null ? "/api/" + route.replace(/^\/+/, "") : url.pathname;
   try {
