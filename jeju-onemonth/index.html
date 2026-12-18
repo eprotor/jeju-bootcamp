@@ -180,6 +180,33 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .me-log, .me-saved { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .me-log > li > a { padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); display: grid; gap: 2px; color: var(--ink); text-decoration: none; min-height: 48px; }
 .me-one { max-width: 720px; }
+.a-wrap { display: grid; gap: 18px; }
+.a-nav { display: grid; gap: 10px; }
+.a-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.a-tabs a { justify-content: center; padding: 10px 14px; min-height: 44px; border-radius: 22px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); text-decoration: none; display: flex; align-items: center; }
+.a-tabs a[aria-current="page"] { background: var(--sea); border-color: var(--sea); color: var(--paper); font-weight: 600; }
+.a-main { min-width: 0; }
+.a-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.a-tiles > div { padding: 14px 16px; border-radius: 16px; background: var(--paper); border: 1px solid var(--line); display: grid; gap: 2px; }
+.a-tiles b { font-size: 24px; }
+.a-box { padding: 16px; border-radius: 20px; background: var(--paper); border: 1px solid var(--line); }
+.a-box h2 { font-size: 18px; margin: 0; }
+.a-box h3 { font-size: 15px; margin: 8px 0 0; }
+.a-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.a-list > li { padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); display: grid; gap: 8px; overflow-wrap: anywhere; }
+.a-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.a-tag { font-size: 13px; padding: 2px 10px; border-radius: 12px; background: var(--sea-light); color: var(--sea-deep); }
+.a-tag.warn { background: #fbe3d6; color: #8a3b12; }
+.a-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; }
+.a-box input, .a-box textarea, #ap-note { min-height: 48px; padding: 0 12px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); font: inherit; width: 100%; min-width: 0; }
+.a-box textarea { padding: 10px 12px; }
+.a-check { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+.a-check input { width: 22px; min-height: 22px; }
+.a-log { padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); display: grid; gap: 2px; overflow-wrap: anywhere; }
+.a-note { padding: 10px 14px; border-radius: 14px; background: var(--sea-light); }
+.a-login { max-width: 520px; }
+.a-main .table dt { overflow-wrap: anywhere; min-width: 0; flex: 1; }
+.btn[disabled] { opacity: .5; }
 .me-saved > li { overflow-wrap: anywhere; }
 .chip { min-width: 48px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--paper); color: var(--ink); font-size: 14.5px; transition: background .18s, color .18s; }
 .chip[aria-pressed="true"] { background: var(--sea); border-color: var(--sea); color: var(--paper); font-weight: 600; }
@@ -601,6 +628,9 @@ nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-ser
   .fits h2 { font-size: 26px; }
   .fits dl.web { display: grid; margin-top: auto; padding-top: 14px; }
   .cols.wide { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); }
+  .a-wrap { grid-template-columns: 220px minmax(0, 860px); gap: 40px; align-items: start; }
+  .a-nav { position: sticky; top: 90px; }
+  .a-tabs { grid-template-columns: 1fr; }
   .cols.wide > .col:first-child { gap: 24px; }
   .down { display: none; }
   .evening { gap: 26px; padding: 34px 40px 20px; border-radius: 28px; }
@@ -2623,7 +2653,159 @@ function meScreen(param) {
     <div class="col">${meList()}<p class="small soft">기록은 내 컴퓨터 테스트 서버의 파일에만 남고, 로그인한 사람의 기록만 보여요. 이름, 주소, 대화 내용은 남기지 않아요.</p></div></div></div>` };
 }
 
-const SCREENS = { "": home, about: intro, my, compare, places, learn: doList("learn"), taste: doList("taste"), do: doOne, place, trip, rise, cost, rain, ask: ask("ask"), want: ask("want"), oreum, chat, me: meScreen };
+// ---------- 14. 관리자: 회원 현황, 이용 통계, 서비스 자료, 관리 기록 ----------
+// 내 컴퓨터 테스트 서버에서만 열려요(#/admin). 관리자는 node server/admin-add.mjs 로만 만들어요.
+// 회원의 비밀번호 해시, 로그인 표, 한 사람의 기록 내용은 서버가 보내지 않아요. 통계는 합계만, 3건 미만은 "적음"이에요.
+const adm = { state: "off", user: "", note: "", data: {}, key: "", busy: "", ask: "", days: "30", filter: "all" };
+const adminToken = () => { try { return sessionStorage.getItem("salam.admin") || ""; } catch { return memory.adminToken || ""; } };
+const setAdminToken = (t) => { memory.adminToken = t; try { if (t) sessionStorage.setItem("salam.admin", t); else sessionStorage.removeItem("salam.admin"); } catch { /* 저장이 막힌 브라우저 */ } };
+async function adminApi(path, { method = "GET", body } = {}) {
+  const token = adminToken(), fail = (status, say) => Object.assign(new Error(say || "server"), { status, say });
+  let res;
+  try { res = await fetch("api/admin/" + path, { method, headers: { "content-type": "application/json", ...(token && { authorization: "Bearer " + token }) }, body: body && JSON.stringify(body) }); } catch { throw fail(0); }
+  const json = (res.headers.get("content-type") || "").includes("application/json") ? await res.json().catch(() => null) : null;
+  if (!json) throw fail(0);
+  if (!res.ok) throw fail(res.status, json.error);
+  return json;
+}
+const onAdmin = () => /^#\/?admin/.test(location.hash);
+const adminAgain = () => { if (onAdmin()) { shown = ""; render(); } };
+const adminPath = () => { const [, sub = "users", id = ""] = location.hash.replace(/^#\/?/, "").split("/"); return { sub, id: decodeURIComponent(id) }; };
+function adminOut(note = "") { setAdminToken(""); Object.assign(adm, { state: "out", user: "", note, data: {}, key: "", ask: "" }); }
+async function adminBoot() {
+  adm.state = "checking";
+  try {
+    if (!adminToken()) { await api("health"); adm.state = "out"; }
+    else { adm.user = (await adminApi("me")).username; adm.state = "in"; }
+  } catch (e) { if (e.status === 401) adminOut(); else adm.state = "none"; }
+  adminAgain();
+}
+// 지금 보는 화면에 필요한 자료를 서버에서 받아요
+async function adminLoad(force = false) {
+  const { sub, id } = adminPath(), key = `${sub}/${id}/${adm.days}`;
+  if (!force && (adm.key === key || adm.busy === key)) return;
+  adm.busy = key;
+  try {
+    if (sub === "users") adm.data.users = await adminApi("users");
+    if (sub === "stats") adm.data.stats = await adminApi("stats?days=" + adm.days);
+    if (sub === "places" && !id) adm.data.places = await adminApi("places");
+    if (sub === "places" && id) adm.data.place = await adminApi("places/" + encodeURIComponent(id));
+    if (sub === "log") adm.data.log = await adminApi("log");
+    if (sub === "places" && id) adm.data.missing = "";
+    adm.key = key;
+  } catch (e) {
+    if (e.status === 401) adminOut("다시 로그인해 주세요.");
+    else if (e.status === 404 && sub === "places") { adm.data.place = null; adm.data.missing = id; adm.key = key; }
+    else { adm.note = "자료를 받지 못했어요. 테스트 서버가 켜져 있는지 봐 주세요."; adm.key = key; } // 실패해도 같은 화면에서 계속 다시 부르지 않아요
+  }
+  adm.busy = "";
+  adminAgain();
+}
+async function adminDo(fn, okNote) {
+  try { await fn(); adm.note = okNote; }
+  catch (e) { adm.note = e.status === 401 ? "다시 로그인해 주세요." : e.say || "하지 못했어요. 테스트 서버가 켜져 있는지 봐 주세요."; if (e.status === 401) adminOut(adm.note); }
+  adm.ask = "";
+  await adminLoad(true);
+}
+
+const A_TABS = [["users", "회원"], ["stats", "이용 통계"], ["places", "서비스 자료"], ["log", "관리 기록"]];
+const A_ACT = { "user.block": "로그인 막음", "user.unblock": "막기 풂", "user.delete": "회원 지움", "place.edit": "자료 고침", "place.hide": "숨김", "place.show": "다시 보임", "place.undo": "되돌림" };
+const A_TYPE = { oreum: "오름", place: "가볼 곳", experience: "체험" };
+const few = (n) => (n === null ? `<span class="soft">적음</span>` : `${n}`);
+const dateText = (iso) => { const d = new Date(iso); return isNaN(d) ? "—" : `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; };
+const nameOf = (id) => PEAKS?.find((x) => x.id === id)?.name || ROOMS?.find((x) => x.id === id)?.name || DOS.find((d) => d.id === id)?.name || findOreum(id)?.name.ko || adm.data.places?.places.find((p) => p.id === id)?.name || `이름 확인 중 (${id})`;
+const daysAgo = (d) => (d ? Math.floor((Date.now() - Date.parse(d + "T00:00:00+09:00")) / 86400000) : Infinity);
+const aBox = (title, inner) => `<section class="a-box stack"><h2>${title}</h2>${inner}</section>`;
+
+function adminLogin() {
+  const note = adm.note ? `<p role="status"><b>${esc(adm.note)}</b></p>` : "";
+  if (adm.state === "off" || adm.state === "checking") return `<p>관리자 로그인 상태를 확인하고 있어요.</p>`;
+  if (adm.state === "none") return `<p><b>관리자 메뉴는 내 컴퓨터의 테스트 서버에서만 열려요.</b></p><p class="small soft">jeju-onemonth 폴더에서 <code>node server/server.mjs</code>를 켜고 http://127.0.0.1:8140/#/admin 으로 들어와요.</p>${go("#/", "홈으로 갈래요")}`;
+  return `${note}<form id="admin-login" class="stack me-who" novalidate>
+    <label for="admin-id"><b>관리자 아이디</b></label><input id="admin-id" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20">
+    <label for="admin-pw"><b>비밀번호</b></label><input id="admin-pw" type="password" autocomplete="current-password" maxlength="64">
+    <button class="btn main">관리자로 들어갈래요</button></form>
+    <p class="small soft">관리자 계정은 화면에서 만들 수 없어요. 내 컴퓨터에서 <code>node server/admin-add.mjs 아이디</code>로 만들어요. 회원 계정으로는 들어올 수 없어요.</p>`;
+}
+function adminUsers() {
+  const d = adm.data.users;
+  if (!d) return `<p>회원 목록을 받고 있어요.</p>`;
+  const head = `<div class="a-tiles"><div><span class="soft small">전체 회원</span><b>${d.total}명</b></div><div><span class="soft small">최근 7일 가입</span><b>${d.last7}명</b></div></div>`;
+  if (!d.users.length) return head + `<p>아직 가입한 회원이 없어요.</p>`;
+  return head + `<ul class="a-list">${d.users.map((u) => {
+    const ask = adm.ask === "del:" + u.id ? `<div class="stack"><p><b>${esc(u.username)} 회원과 기록 ${u.records}개를 지울까요?</b> 되돌릴 수 없어요.</p><div class="pair"><button class="btn" data-act="adminAsk" data-id="">그만둘래요</button><button class="btn main" data-act="adminUser" data-id="delete:${u.id}">네, 지울래요</button></div></div>`
+      : `<div class="pair"><button class="btn" data-act="adminUser" data-id="${u.blocked ? "unblock" : "block"}:${u.id}">${u.blocked ? "막기 풀래요" : "로그인 막을래요"}</button><button class="btn" data-act="adminAsk" data-id="del:${u.id}">회원 지울래요</button></div>`;
+    return `<li><div class="a-row"><b>${esc(u.username)}</b>${u.blocked ? `<span class="a-tag warn">로그인 막음</span>` : ""}</div>
+      <dl class="table small"><div><dt>가입한 날</dt><dd>${dateText(u.createdAt)}</dd></div><div><dt>기록</dt><dd>${u.records}개</dd></div><div><dt>마지막 기록</dt><dd>${u.lastAt ? dateText(u.lastAt) : "없음"}</dd></div></dl>${ask}</li>`;
+  }).join("")}</ul>`;
+}
+function adminStats() {
+  const s = adm.data.stats;
+  const days = `<div class="chips" role="group" aria-label="기간">${[["7", "7일"], ["30", "30일"], ["all", "전체"]].map(([k, t]) => `<button class="chip" data-act="adminDays" data-id="${k}" aria-pressed="${adm.days === k}">${t}</button>`).join("")}</div>`;
+  if (!s || s.days !== adm.days) return days + `<p>통계를 세고 있어요.</p>`;
+  const rows = (list, label) => list.length ? `<dl class="table">${list.map((x) => `<div><dt>${esc(label(x))}</dt><dd>${few(x.n)}</dd></div>`).join("")}</dl>` : `<p class="soft">아직 없어요.</p>`;
+  const map = (obj) => (x) => obj[x.key] || x.key;
+  return `${days}<div class="a-tiles"><div><span class="soft small">오름 추천 기록</span><b>${s.oreumLogs}개</b></div><div><span class="soft small">찜</span><b>${s.savedCount}개</b></div></div>
+    <p class="small soft">합계만 보여 줘요. 3건보다 적은 칸은 누구의 기록인지 짐작되지 않게 "적음"으로 보여 줘요.</p>
+    ${aBox("많이 추천된 오름", rows(s.topOreum, (x) => nameOf(x.id)))}
+    ${aBox("많이 찜한 곳", s.topSaved.length ? `<dl class="table">${s.topSaved.map((x) => `<div><dt>${esc(nameOf(x.id))}</dt><dd>가고 싶어요 ${few(x.want)} · 다녀왔어요 ${few(x.been)}</dd></div>`).join("")}</dl>` : `<p class="soft">아직 없어요.</p>`)}
+    ${aBox("많이 고른 조건", `<h3>지역</h3>${rows(s.area, map(PEAK.area))}<h3>함께</h3>${rows(s.who, map(PEAK.who))}<h3>풍경</h3>${rows(s.mood, map(PEAK.mood))}<h3>비 오는 날</h3><dl class="table"><div><dt>비 오는 날로 고름</dt><dd>${few(s.rain.yes)}</dd></div><div><dt>비 안 오는 날</dt><dd>${few(s.rain.no)}</dd></div></dl>`)}
+    ${aBox("맞는 곳이 없었던 조건", s.noMatch.length ? `<p class="small soft">이 조건에 맞는 오름 자료를 먼저 보강하면 좋아요.</p><dl class="table">${s.noMatch.map((x) => `<div><dt>${esc(qText(x.q))}</dt><dd>${few(x.n)}</dd></div>`).join("")}</dl>` : `<p class="soft">없어요.</p>`)}
+    ${aBox("누가 골랐어요", `<dl class="table"><div><dt>AI 추천</dt><dd>${few(s.by.ai)}</dd></div><div><dt>살암시민 규칙</dt><dd>${few(s.by.rules)}</dd></div></dl>`)}`;
+}
+function adminPlaces() {
+  const d = adm.data.places;
+  if (!d) return `<p>자료 목록을 받고 있어요.</p>`;
+  const F = { all: ["전체", () => true], verify: ["확인 필요", (p) => p.verify > 0], old: ["30일 넘게 확인 안 함", (p) => daysAgo(p.checked) > 30], hidden: ["숨김", (p) => p.hidden] };
+  const list = d.places.filter(F[adm.filter][1]);
+  return `<div class="chips" role="group" aria-label="거르기">${Object.entries(F).map(([k, [t, f]]) => `<button class="chip" data-act="adminFilter" data-id="${k}" aria-pressed="${adm.filter === k}">${t} ${d.places.filter(f).length}</button>`).join("")}</div>
+    ${list.length ? `<ul class="me-log">${list.map((p) => `<li><a href="#/admin/places/${encodeURIComponent(p.id)}"><span class="meta">${A_TYPE[p.type] || p.type} · 확인한 날 ${esc(p.checked || "모름")}</span><b>${esc(p.name)}</b><span class="a-row">${p.verify ? `<span class="a-tag">확인 필요 ${p.verify}</span>` : ""}${p.hidden ? `<span class="a-tag warn">숨김</span>` : ""}${p.edited ? `<span class="a-tag">고침</span>` : ""}</span></a></li>`).join("")}</ul>` : `<p class="soft">해당하는 곳이 없어요.</p>`}`;
+}
+function adminPlace(id) {
+  const p = adm.data.place;
+  if (adm.data.missing === id) return `<p>이 장소를 찾지 못했어요.</p>${go("#/admin/places", "자료 목록으로 갈래요")}`;
+  if (!p || p.id !== id) return `<p>자료를 받고 있어요.</p>`;
+  const f = p.fields, v = (x) => (x === null || x === undefined ? "" : esc(x));
+  const inp = (key, label, type = "text", extra = "") => `<div class="stack"><label for="ap-${key}"><b>${label}</b></label><input id="ap-${key}" name="${key}" type="${type}" value="${v(f[key])}" ${extra}></div>`;
+  const ask = adm.ask === "hide" ? `<div class="stack"><p><b>${esc(p.name)}을(를) 추천과 목록에서 잠시 뺄까요?</b> 언제든 다시 보이게 할 수 있어요.</p><div class="pair"><button type="button" class="btn" data-act="adminAsk" data-id="">그만둘래요</button><button type="button" class="btn main" data-act="adminPlaceDo" data-id="hide">네, 숨길래요</button></div></div>` : "";
+  return `<h2>${esc(p.name)} <span class="soft small">${A_TYPE[p.type] || p.type}</span></h2>
+    ${p.hidden ? `<p><span class="a-tag warn">숨김</span> 지금 추천과 목록에 나오지 않아요.</p>` : ""}
+    <p class="small soft">${p.editedBy ? `마지막으로 고친 사람: ${esc(p.editedBy)} · ${dateText(p.editedAt)}` : "아직 고친 적이 없어요. 원래 자료(data.json) 그대로예요."}</p>
+    <form id="admin-place" class="stack" novalidate>
+      ${aBox("운영 시간", `${p.hoursKnown ? "" : `<p class="small soft">지금은 운영 시간을 몰라요. 채우면 새로 생겨요.</p>`}<div class="a-grid">${inp("hoursOpen", "여는 시간", "time")}${inp("hoursClose", "닫는 시간", "time")}${inp("hoursLastEntry", "마지막 입장", "time")}</div>${inp("hoursNote", "시간 메모", "text", 'maxlength="200"')}`)}
+      ${aBox("쉬는 날", p.closedKnown ? inp("closedNote", "쉬는 날 메모", "text", 'maxlength="200"') : `<p class="small soft">쉬는 날을 아직 몰라요. 요일과 날짜는 코드에서 고쳐요.</p>`)}
+      ${aBox("요금 (원)", `<div class="a-grid">${inp("priceAdult", "어른", "number", 'min="0" max="1000000" inputmode="numeric"')}${inp("priceYouth", "청소년", "number", 'min="0" max="1000000" inputmode="numeric"')}${inp("priceChild", "어린이", "number", 'min="0" max="1000000" inputmode="numeric"')}</div><p class="small soft">비우면 "모름"이에요. 무료는 0이에요.</p>${inp("priceNote", "요금 메모", "text", 'maxlength="200"')}`)}
+      ${aBox("연락과 출처", `${inp("phone", "전화", "tel", 'maxlength="30"')}${inp("source", "출처 링크 (https://)", "url", 'maxlength="300"')}${inp("checked", "확인한 날", "date")}`)}
+      ${aBox("확인 필요", `${f.verify.length ? `<ul class="a-list">${f.verify.map((x, i) => `<li><b>${esc(x.field)}</b><p class="small">${esc(x.why)}</p><label class="a-check"><input type="checkbox" name="done" value="${i}"> 다 확인했어요 (목록에서 빼요)</label></li>`).join("")}</ul>` : `<p class="soft">확인할 것이 없어요.</p>`}
+        <div class="stack"><label for="ap-vfield"><b>새로 확인할 것 (선택)</b></label><input id="ap-vfield" name="vfield" placeholder="항목 (예: price)" maxlength="40"><textarea id="ap-vwhy" name="vwhy" rows="2" placeholder="왜 확인해야 하는지" maxlength="300" aria-label="확인할 까닭"></textarea></div>`)}
+      <div class="stack"><label for="ap-note"><b>고친 까닭 (관리 기록에 남아요)</b></label><input id="ap-note" name="note" maxlength="200"></div>
+      <button class="btn main">저장할래요</button>
+    </form>
+    ${ask}
+    <div class="pair">${p.hidden ? `<button class="btn" data-act="adminPlaceDo" data-id="show">다시 보일래요</button>` : `<button class="btn" data-act="adminAsk" data-id="hide">잠시 숨길래요</button>`}${p.canUndo ? `<button class="btn" data-act="adminPlaceDo" data-id="undo">한 번 되돌릴래요</button>` : `<button class="btn" disabled>되돌릴 것 없음</button>`}</div>
+    ${go("#/admin/places", "자료 목록으로 갈래요")}`;
+}
+function adminLog() {
+  const d = adm.data.log;
+  if (!d) return `<p>관리 기록을 받고 있어요.</p>`;
+  if (!d.log.length) return `<p class="soft">아직 관리 기록이 없어요.</p>`;
+  return `<p class="small soft">관리 기록은 화면에서 지울 수 없어요. 최근 200개까지 보여 줘요.</p><ul class="me-log">${d.log.map((l) => `<li><div class="a-log"><span class="meta">${timeText(l.at)} · ${esc(l.admin)}</span><b>${A_ACT[l.action] || esc(l.action)} · ${esc(l.target.startsWith("u_") ? "회원 " + l.target : nameOf(l.target))}</b>${l.note ? `<span class="small">${esc(l.note)}</span>` : ""}</div></li>`).join("")}</ul>`;
+}
+function adminScreen() {
+  if (adm.state === "off") adminBoot();
+  const { sub, id } = adminPath();
+  if (adm.state !== "in") return { tab: "home", title: "관리자", html: `<div class="page"><div class="col a-login">${back}<h1>관리자</h1>${adminLogin()}</div></div>` };
+  if (!PEAKS && !roomsFail) loadRooms();
+  adminLoad();
+  const tab = A_TABS.find(([k]) => k === sub) ? sub : "users";
+  const body = { users: adminUsers, stats: adminStats, places: () => (id ? adminPlace(id) : adminPlaces()), log: adminLog }[tab]();
+  const note = adm.note ? `<p role="status" class="a-note"><b>${esc(adm.note)}</b></p>` : "";
+  return { tab: "home", title: `관리자 · ${A_TABS.find(([k]) => k === tab)[1]}`, html: `<div class="page"><div class="a-wrap">
+    <div class="a-nav" role="navigation" aria-label="관리자 메뉴"><p class="small soft">${esc(adm.user)} 관리자</p><div class="a-tabs">${A_TABS.map(([k, t]) => `<a href="#/admin/${k}" ${k === tab ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</div><button class="btn" data-act="adminLogout">로그아웃할래요</button></div>
+    <div class="col a-main"><h1>${A_TABS.find(([k]) => k === tab)[1]}</h1>${note}${body}</div></div></div>` };
+}
+
+const SCREENS = { "": home, about: intro, my, compare, places, learn: doList("learn"), taste: doList("taste"), do: doOne, place, trip, rise, cost, rain, ask: ask("ask"), want: ask("want"), oreum, chat, me: meScreen, admin: adminScreen };
 let shown = "", moved = false;
 const toTop = () => { view.scrollTop = 0; scrollTo(0, 0); }; // 모바일 앱은 안쪽이, 웹사이트는 페이지가 움직여요
 // 새로 그려도 키보드로 고른 곳을 잃지 않게 기억해요.
@@ -2672,6 +2854,20 @@ const ACTS = {
       catch { acct.note = "지우지 못했어요. 테스트 서버가 켜져 있는지 봐 주세요."; }
     }
     meAsk = step === "ask" ? rid : ""; meAgain();
+  },
+  adminAsk(id) { adm.ask = id; adminAgain(); },
+  adminDays(id) { adm.days = id; adminLoad(); adminAgain(); },
+  adminFilter(id) { adm.filter = id; adminAgain(); },
+  async adminLogout() { await adminApi("logout", { method: "POST" }).catch(() => {}); adminOut("로그아웃했어요."); adminAgain(); },
+  adminUser(id) {
+    const [act, uid] = id.split(":");
+    if (act === "delete") adminDo(() => adminApi("users/" + uid, { method: "DELETE" }), "회원과 그 회원의 기록을 지웠어요.");
+    else adminDo(() => adminApi(`users/${uid}/block`, { method: "POST", body: { blocked: act === "block" } }), act === "block" ? "로그인을 막았어요. 쓰던 로그인도 끊었어요." : "막기를 풀었어요.");
+  },
+  adminPlaceDo(id) {
+    const pid = encodeURIComponent(adminPath().id);
+    if (id === "undo") adminDo(() => adminApi(`places/${pid}/undo`, { method: "POST" }), "한 번 되돌렸어요.");
+    else adminDo(() => adminApi(`places/${pid}/hide`, { method: "POST", body: { hidden: id === "hide" } }), id === "hide" ? "숨겼어요. 추천과 목록에 나오지 않아요." : "다시 보이게 했어요.");
   },
   async wish(id) {
     const [kind, place, state] = id.split(":");
@@ -2814,6 +3010,39 @@ view.addEventListener("submit", async (e) => { // 내 기록: 로그인과 가�
   meAgain();
   const box = document.getElementById("me-id"); if (box) box.value = username; // 비밀번호는 다시 채우지 않아요
 });
+view.addEventListener("submit", async (e) => { // 관리자 로그인
+  if (e.target.id !== "admin-login") return;
+  e.preventDefault();
+  const username = document.getElementById("admin-id").value.trim(), password = document.getElementById("admin-pw").value;
+  if (!username || !password) adm.note = "아이디와 비밀번호를 모두 써 주세요.";
+  else {
+    try { const r = await adminApi("login", { method: "POST", body: { username, password } }); setAdminToken(r.token); Object.assign(adm, { state: "in", user: r.username, note: "", key: "" }); }
+    catch (err) { adm.note = err.status === 0 ? "테스트 서버에 닿지 않아요." : err.say || "다시 해 주세요."; }
+  }
+  adminAgain();
+  const box = document.getElementById("admin-id"); if (box) box.value = username;
+});
+view.addEventListener("submit", (e) => { // 관리자: 자료 고치기
+  if (e.target.id !== "admin-place") return;
+  e.preventDefault();
+  const p = adm.data.place, form = e.target, fields = {};
+  const num = (x) => (x === "" ? null : Number(x));
+  for (const k of ["hoursOpen", "hoursClose", "hoursLastEntry", "hoursNote", "closedNote", "priceNote", "phone", "source", "checked"]) {
+    const el = form.elements[k]; if (!el) continue;
+    const val = el.value.trim() === "" ? null : el.value.trim();
+    if (val !== p.fields[k] && !(k === "checked" && val === null)) fields[k] = val;
+  }
+  for (const k of ["priceAdult", "priceYouth", "priceChild"]) { const val = num(form.elements[k].value); if (val !== p.fields[k]) fields[k] = val; }
+  const done = [...form.querySelectorAll('[name="done"]:checked')].map((c) => Number(c.value));
+  const vf = form.elements.vfield.value.trim(), vw = form.elements.vwhy.value.trim();
+  if (done.length || vf || vw) {
+    if ((vf && !vw) || (!vf && vw)) { adm.note = "새로 확인할 것은 항목과 까닭을 모두 써 주세요."; adminAgain(); return; }
+    fields.verify = [...p.fields.verify.filter((_, i) => !done.includes(i)), ...(vf ? [{ label: "확인 필요", field: vf, why: vw }] : [])];
+  }
+  if (!Object.keys(fields).length) { adm.note = "바뀐 곳이 없어요."; adminAgain(); return; }
+  const note = form.elements.note.value.trim() || undefined;
+  adminDo(() => adminApi("places/" + encodeURIComponent(p.id), { method: "PUT", body: { fields, note } }), "저장했어요. 앱의 자료에 바로 반영돼요.");
+});
 view.addEventListener("submit", (e) => { // 살암이에게 보내기
   if (e.target.id !== "talk-form") return;
   e.preventDefault();
@@ -2854,7 +3083,7 @@ view.addEventListener("click", (e) => {
   toastTimer = setTimeout(() => { toast.textContent = ""; }, 6000);
 });
 document.documentElement.classList.toggle("site", !installed()); // 설치한 앱만 메뉴를 아래에 둬요
-setInterval(() => { if (onRise()) riseAgain(); else if (onRain()) rainAgain(); else if (onCost() || onPeaks() || onChat() || onMe()) return; else if (!/^#\/compare/.test(location.hash)) render(); }, 15000);
+setInterval(() => { if (onRise()) riseAgain(); else if (onRain()) rainAgain(); else if (onCost() || onPeaks() || onChat() || onMe() || onAdmin()) return; else if (!/^#\/compare/.test(location.hash)) render(); }, 15000);
 enter();
 render();
 if (mode() === "account") acctBoot(); // 로그인하고 쓰는 사람만 테스트 서버에 물어봐요

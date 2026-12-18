@@ -4,51 +4,20 @@
 // - 비밀번호는 저장하지 않고, 사람마다 다른 salt를 섞은 scrypt 해시만 저장해요. 해시는 원래 비밀번호로 되돌릴 수 없어요.
 // - 로그인 표(토큰)는 서버 메모리에만 있어요. 서버를 다시 켜면 다시 로그인해요.
 // - 기록은 로그인한 사람 것만 읽고 지울 수 있어요.
+// - 관리자 기능(#/admin)은 server/admin.mjs에 있어요. 관리자는 node server/admin-add.mjs 로만 만들어요.
 import http from "node:http";
-import { readFile, writeFile, rename, mkdir } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
-import { promisify } from "node:util";
+import { randomBytes } from "node:crypto";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { ROOT, DATA, USERNAME, readJson, change, USERS, RECORDS, hashOf, same, DUMMY, newSalt, newId } from "./store.mjs";
+import { makeAdmin, dataJson } from "./admin.mjs";
 
-const scrypt = promisify(scryptCb);
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(HERE, "..");                         // jeju-onemonth 폴더
-const DATA = path.resolve(process.env.SALAM_DATA || path.join(HERE, "data"));
 const PORT = Number(process.env.PORT || 8140);
 const HOST = "127.0.0.1";                                       // 내 컴퓨터에서만 열려요
 const DAY = 24 * 60 * 60 * 1000, TOKEN_LIFE = 7 * DAY;
-const USERNAME = /^[a-z0-9_]{4,20}$/;
 const TYPES = ["oreum", "saved", "plan"];
 const TYPE_MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".css": "text/css; charset=utf-8", ".md": "text/markdown; charset=utf-8", ".webmanifest": "application/manifest+json", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".ico": "image/x-icon" };
-
-// ---------- JSON 파일 ----------
-let queue = Promise.resolve(); // 한 번에 하나씩 써서 파일이 섞이지 않게 해요
-async function readJson(name, empty) {
-  try { return JSON.parse(await readFile(path.join(DATA, name), "utf8")); } catch (e) { if (e.code === "ENOENT") return empty; throw e; }
-}
-function change(name, empty, fn) {
-  const run = queue.then(async () => {
-    const value = await readJson(name, empty), out = await fn(value);
-    await mkdir(DATA, { recursive: true });
-    const file = path.join(DATA, name), tmp = `${file}.${process.pid}.tmp`;
-    await writeFile(tmp, JSON.stringify(value, null, 2));
-    await rename(tmp, file); // 쓰다가 꺼져도 예전 파일이 남아요
-    return out;
-  });
-  queue = run.catch(() => {});
-  return run;
-}
-const USERS = ["users.json", { users: [] }], RECORDS = ["records.json", { records: [] }];
-
-// ---------- 비밀번호 ----------
-const hashOf = async (password, salt) => "scrypt$" + (await scrypt(password, Buffer.from(salt, "hex"), 64)).toString("hex");
-async function same(password, user) {
-  const a = Buffer.from(await hashOf(password, user.salt)), b = Buffer.from(user.passwordHash);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-const DUMMY = { salt: "00".repeat(16), passwordHash: "scrypt$" + "0".repeat(128) }; // 없는 아이디도 같은 시간이 걸리게
 
 // ---------- 로그인 표 ----------
 const tokens = new Map(); // 토큰 → { userId, username, until }
@@ -88,10 +57,12 @@ async function bodyOf(req, limit = 8 * 1024) {
   try { const v = JSON.parse(Buffer.concat(parts).toString("utf8") || "{}"); if (v && typeof v === "object") return v; } catch {}
   throw new Say(400, "보낸 내용을 읽을 수 없어요.");
 }
+const admin = makeAdmin({ Say, bodyOf, tooMany, dropUserTokens: (userId) => { for (const [t, v] of tokens) if (v.userId === userId) tokens.delete(t); } });
 function need(req) { const u = who(req); if (!u) throw new Say(401, "로그인이 필요해요."); return u; }
 
-async function api(req, route) {
+async function api(req, route, query) {
   const method = req.method;
+  if (route.startsWith("admin/")) return admin(req, route.slice(6), query);
   if (route === "health" && method === "GET") return [200, { ok: true }];
   if ((route === "signup" || route === "login") && method === "POST") {
     if (tooMany(req.socket.remoteAddress)) throw new Say(429, "잠시 뒤에 다시 해 주세요.");
@@ -99,17 +70,18 @@ async function api(req, route) {
     if (route === "signup") {
       if (typeof username !== "string" || !USERNAME.test(username)) throw new Say(400, "아이디는 영문 소문자, 숫자, _로 4~20자예요.");
       if (typeof password !== "string" || password.length < 8 || password.length > 64) throw new Say(400, "비밀번호는 8~64자예요.");
-      const salt = randomBytes(16).toString("hex"), passwordHash = await hashOf(password, salt);
+      const salt = newSalt(), passwordHash = await hashOf(password, salt);
       const user = await change(...USERS, (db) => {
         if (db.users.some((u) => u.username === username)) throw new Say(409, "이미 있는 아이디예요. 다른 아이디를 써 주세요.");
-        const u = { id: "u_" + randomBytes(8).toString("hex"), username, passwordHash, salt, createdAt: new Date().toISOString() };
+        const u = { id: newId("u_"), username, passwordHash, salt, createdAt: new Date().toISOString() };
         db.users.push(u); return u;
       });
       return [201, { token: issue(user), username }];
     }
     const db = await readJson(...USERS), user = typeof username === "string" && db.users.find((u) => u.username === username);
-    const ok = await same(typeof password === "string" ? password : "", user || DUMMY);
+    const ok = await same(password, user || DUMMY);
     if (!user || !ok) throw new Say(401, "아이디나 비밀번호가 맞지 않아요.");
+    if (user.blocked) throw new Say(403, "이 계정은 지금 쓸 수 없어요.");
     return [200, { token: issue(user), username }];
   }
   if (route === "logout" && method === "POST") { const u = need(req); tokens.delete(u.token); return [200, { ok: true }]; }
@@ -166,7 +138,8 @@ const send = (res, status, obj) => { res.writeHead(status, { "content-type": "ap
 http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${HOST}`);
   try {
-    if (url.pathname.startsWith("/api/")) { const [status, obj] = await api(req, url.pathname.slice(5)); return send(res, status, obj); }
+    if (url.pathname.startsWith("/api/")) { const [status, obj] = await api(req, url.pathname.slice(5), url.searchParams); return send(res, status, obj); }
+    if (req.method === "GET" && url.pathname === "/data.json") return send(res, 200, await dataJson()); // 관리자가 고친 자료를 덧씌워요
     if (req.method === "GET" && (await file(res, url.pathname))) return;
     send(res, 404, { error: "없는 주소예요." });
   } catch (e) {
