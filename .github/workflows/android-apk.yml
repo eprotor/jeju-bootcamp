@@ -1,0 +1,73 @@
+# 살암시민 안드로이드 앱(APK)을 GitHub에서 만들어요.
+# - jeju-onemonth/android 폴더가 바뀌어 main에 올라가면 저절로 돌아요. Actions 탭에서 손으로 돌릴 수도 있어요.
+# - 서명 키를 Secrets에 넣어 두면 정식(release) APK를, 없으면 시험용(debug) APK를 만들어요.
+# - 서명 키와 비밀번호는 저장소 파일에 없고, Secrets에서 이 작업 동안만 꺼내 써요.
+name: 안드로이드 APK 만들기
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "jeju-onemonth/android/**"
+      - ".github/workflows/android-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: jeju-onemonth/android
+    env:
+      HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: 서명 키 꺼내기 (Secrets에 있을 때만)
+        if: env.HAS_KEY == 'true'
+        env:
+          KEY_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEY_B64" | base64 --decode > "$RUNNER_TEMP/salamsimin.jks"
+          echo "SALAM_KEYSTORE_FILE=$RUNNER_TEMP/salamsimin.jks" >> "$GITHUB_ENV"
+
+      - name: 정식 APK 만들기 (서명)
+        if: env.HAS_KEY == 'true'
+        env:
+          SALAM_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SALAM_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          SALAM_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --console=plain
+          mv app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/salamsimin.apk"
+
+      - name: 시험용 APK 만들기 (서명 키가 없을 때)
+        if: env.HAS_KEY != 'true'
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --console=plain
+          mv app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/salamsimin.apk"
+
+      - name: 서명 키 파일 지우기
+        if: always()
+        run: rm -f "$RUNNER_TEMP/salamsimin.jks"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: salamsimin-apk-${{ env.HAS_KEY == 'true' && 'release' || 'debug' }}-${{ github.run_number }}
+          path: ${{ runner.temp }}/salamsimin.apk
+          retention-days: 30

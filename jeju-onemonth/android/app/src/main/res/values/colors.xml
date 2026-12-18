@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 화면(index.html)의 모래색, 바다색과 같아요 -->
+    <color name="sand">#FAF6EF</color>
+    <color name="sea">#0B7476</color>
+</resources>

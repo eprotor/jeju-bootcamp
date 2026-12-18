@@ -47,3 +47,20 @@ desktop.ini
 
 # Vercel 빌드가 만드는 화면 파일 복사본 (tools/vercel-build.mjs)
 jeju-onemonth/public/
+
+# ── 안드로이드 앱 (jeju-onemonth/android) ──────────────
+# 서명 키 파일과 그 비밀번호는 절대 올리지 않아요. GitHub에서는 Secrets로만 넣어요.
+*.jks
+*.keystore
+keystore.properties
+*.keystore.base64
+# 내 컴퓨터의 안드로이드 SDK 위치, 빌드 결과물
+local.properties
+jeju-onemonth/android/.gradle/
+jeju-onemonth/android/.kotlin/
+jeju-onemonth/android/build/
+jeju-onemonth/android/app/build/
+jeju-onemonth/android/.idea/
+*.iml
+*.apk
+*.aab

@@ -1002,7 +1002,8 @@ function rentTable(towns) {
 // ---------- 앱 설치 ----------
 // 안드로이드와 컴퓨터(크롬, 엣지)는 브라우저가 설치할 수 있다고 알려 줄 때만 버튼이 나와요. 아이폰은 버튼을 만들 수 없어서 방법을 적어요.
 let installer = null;
-const installed = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+// 안드로이드 앱(android/)은 화면 이름표에 SalamsiminApp을 붙여요. 이미 앱이니 "앱으로 설치하기" 안내를 숨겨요
+const installed = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true || /SalamsiminApp\//.test(navigator.userAgent);
 const onIphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 function installBar() {
   if (installed() || !location.protocol.startsWith("http")) return "";
