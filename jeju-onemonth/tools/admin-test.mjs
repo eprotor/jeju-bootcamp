@@ -67,7 +67,7 @@ try {
 
   await test("서버 없는 주소", async () => {
     await fresh(ACC, "#/admin", STATIC); await z(800);
-    check("서버 없음: 안내", (await text()).includes("관리자 메뉴는 내 컴퓨터의 테스트 서버에서만 열려요"), await text());
+    check("서버 없음: 안내", (await text()).includes("지금 이 주소에서는 관리자 메뉴를 열 수 없어요"), await text());
   });
   await test("일반 회원에게는 안 보임", async () => {
     await fresh(ACC, "#/me"); await z(600);

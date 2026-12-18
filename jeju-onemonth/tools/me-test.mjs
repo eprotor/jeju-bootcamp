@@ -185,7 +185,7 @@ try {
   await test("서버 없음", async () => {
     await fresh(`localStorage.setItem('story.mode','"account"')`, "#/me", STATIC);
     await z(800);
-    check("서버 없음: 안내", (await text()).includes("로그인은 내 컴퓨터의 테스트 서버에서만 돼요"), await text());
+    check("서버 없음: 안내", (await text()).includes("지금 이 주소에서는 로그인할 수 없어요"), await text());
     await go("#/oreum/found", 1500, STATIC);
     check("서버 없음: 나머지는 그대로", (await text()).includes("오름") && (await ev(`return document.querySelectorAll('[data-act="wish"]').length`)) === 0, "화면");
   });

@@ -2541,10 +2541,10 @@ addEventListener("scroll", () => menu.classList.toggle("moved", scrollY > 20), {
 let enterTimer;
 const enter = () => { view.classList.add("enter"); clearTimeout(enterTimer); enterTimer = setTimeout(() => view.classList.remove("enter"), 1100); };
 // ---------- 12. 내 기록: 로그인하고 쓸 때만 남아요 ----------
-// 기록은 브라우저가 아니라 내 컴퓨터 테스트 서버(server/server.mjs)의 JSON 파일에 남아요. 로그인 없이 쓰면 기록을 남기지 않아요.
+// 기록은 브라우저가 아니라 같은 주소의 서버에 남아요: 인터넷(salamsimin.vercel.app)은 Supabase, 내 컴퓨터(server/server.mjs)는 JSON 파일. 로그인 없이 쓰면 기록을 남기지 않아요.
 // 이름, 주소, 대화 원문은 남기지 않아요. 고른 조건과 장소 id만 남겨요. 설계: docs/로그인과기록.md
 ["log", "saved"].forEach((k) => { try { localStorage.removeItem("story." + k); } catch { /* 저장이 막힌 브라우저 */ } }); // 예전 판이 브라우저에 남긴 기록을 지워요
-const acct = { state: "off", user: "", role: "user", records: [], note: "", posted: new Set() }; // state: off, checking, none(테스트 서버가 아님), out, in
+const acct = { state: "off", user: "", role: "user", records: [], note: "", posted: new Set() }; // state: off, checking, none(로그인 서버가 없거나 준비 중), out, in
 const getToken = () => { try { return sessionStorage.getItem("salam.token") || ""; } catch { return memory.token || ""; } };
 const setToken = (t) => { memory.token = t; try { if (t) sessionStorage.setItem("salam.token", t); else sessionStorage.removeItem("salam.token"); } catch { /* 저장이 막힌 브라우저 */ } };
 async function api(path, { method = "GET", body } = {}) {
@@ -2552,7 +2552,7 @@ async function api(path, { method = "GET", body } = {}) {
   let res;
   try { res = await fetch("api/" + path, { method, headers: { "content-type": "application/json", ...(token && { authorization: "Bearer " + token }) }, body: body && JSON.stringify(body) }); } catch { throw fail(0); }
   const json = (res.headers.get("content-type") || "").includes("application/json") ? await res.json().catch(() => null) : null;
-  if (!json) throw fail(0); // 테스트 서버가 아니에요(예: GitHub Pages 주소)
+  if (!json) throw fail(0); // 로그인 서버가 없는 주소예요(예: GitHub Pages 주소)
   if (!res.ok) throw fail(res.status, json.error);
   return json;
 }
@@ -2621,7 +2621,7 @@ function meWho() {
   const note = acct.note ? `<p role="status"><b>${esc(acct.note)}</b></p>` : "";
   if (mode() !== "account") return `${note}<p>로그인하지 않고 쓰고 있어요. 추천 받은 오름과 찜은 남지 않아요.</p><button class="btn" data-act="mode" data-id="account">로그인하고 쓸래요</button>`;
   if (acct.state === "off" || acct.state === "checking") return `<p>로그인 상태를 확인하고 있어요.</p>`;
-  if (acct.state === "none") return `<p><b>로그인은 내 컴퓨터의 테스트 서버에서만 돼요.</b> 지금 주소에서는 로그인 없이 써요.</p><div class="pair"><button class="btn" data-act="acctRetry">다시 해 볼래요</button><button class="btn" data-act="mode" data-id="local">로그인 없이 쓸래요</button></div>`;
+  if (acct.state === "none") return `<p><b>지금 이 주소에서는 로그인할 수 없어요.</b> 로그인 서버가 없거나 준비 중이에요. 로그인은 salamsimin.vercel.app 에서 돼요. 여기서는 로그인 없이 써요.</p><div class="pair"><button class="btn" data-act="acctRetry">다시 해 볼래요</button><button class="btn" data-act="mode" data-id="local">로그인 없이 쓸래요</button></div>`;
   if (!signedIn()) return `${note}<form id="me-login" class="stack" novalidate>
     <label for="me-id"><b>아이디</b></label><input id="me-id" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20">
     <label for="me-pw"><b>비밀번호</b></label><input id="me-pw" name="password" type="password" autocomplete="current-password" maxlength="64">
@@ -2656,7 +2656,7 @@ function meScreen(param) {
   if (param) return { tab: "home", title: "기록 자세히", html: `<div class="page"><div class="col me-one">${meOne(param)}</div></div>` };
   return { tab: "home", title: "내 기록", html: `<div class="page"><div class="cols wide"><div class="col">${back}<h1>내 기록</h1>
     <section class="me-who" id="me-who" aria-label="로그인">${meWho()}</section></div>
-    <div class="col">${meList()}<p class="small soft">기록은 내 컴퓨터 테스트 서버의 파일에만 남고, 로그인한 사람의 기록만 보여요. 이름, 주소, 대화 내용은 남기지 않아요.</p></div></div></div>` };
+    <div class="col">${meList()}<p class="small soft">기록은 서버의 데이터베이스에 남고, 로그인한 사람에게는 자기 기록만 보여요. 이름, 주소, 대화 내용은 남기지 않아요.</p></div></div></div>` };
 }
 
 // ---------- 14. 관리자: 회원 목록과 이용 기록, 전체 통계, 서비스 자료, 관리 기록 ----------
@@ -2686,7 +2686,7 @@ async function adminLoad(force = false) {
     if (e.status === 401) acctOut("다시 로그인해 주세요.");
     else if (e.status === 403) acct.role = "user"; // 서버가 관리자가 아니라고 하면 메뉴를 닫아요
     else if (e.status === 404) adm.data.missing = id;
-    else adm.note = "자료를 받지 못했어요. 테스트 서버가 켜져 있는지 봐 주세요.";
+    else adm.note = "자료를 받지 못했어요. 잠시 뒤에 다시 해 주세요.";
   }
   adm.key = key; adm.busy = ""; // 실패해도 같은 화면에서 계속 다시 부르지 않아요
   adminAgain();
@@ -2695,7 +2695,7 @@ async function adminDo(fn, okNote, after) {
   let ok = false;
   try { await fn(); adm.note = okNote; ok = true; }
   catch (e) {
-    adm.note = e.status === 401 ? "다시 로그인해 주세요." : e.status === 403 ? "관리자만 쓸 수 있어요." : e.say || "하지 못했어요. 테스트 서버가 켜져 있는지 봐 주세요.";
+    adm.note = e.status === 401 ? "다시 로그인해 주세요." : e.status === 403 ? "관리자만 쓸 수 있어요." : e.say || "하지 못했어요. 잠시 뒤에 다시 해 주세요.";
     if (e.status === 401) acctOut(adm.note);
     if (e.status === 403) acct.role = "user";
   }
@@ -2725,7 +2725,7 @@ const confirmBox = (title, rows, yes, yesAct = 'data-act="adminConfirm"') => `<s
 
 function adminGate() {
   if (acct.state === "off" || acct.state === "checking") return `<p>로그인 상태를 확인하고 있어요.</p>`;
-  if (acct.state === "none") return `<p><b>관리자 메뉴는 내 컴퓨터의 테스트 서버에서만 열려요.</b></p><p class="small soft">jeju-onemonth 폴더에서 <code>node server/server.mjs</code>를 켜고 http://127.0.0.1:8140/ 에서 로그인해요.</p>${go("#/", "홈으로 갈래요")}`;
+  if (acct.state === "none") return `<p><b>지금 이 주소에서는 관리자 메뉴를 열 수 없어요.</b></p><p class="small soft">로그인 서버가 없거나 준비 중이에요. salamsimin.vercel.app 에서 관리자 아이디로 로그인해요.</p>${go("#/", "홈으로 갈래요")}`;
   if (!signedIn()) return `<p>관리자 계정으로 로그인하면 볼 수 있어요.</p>${go("#/me", "로그인하러 갈래요")}`;
   return `<p><b>관리자만 볼 수 있어요.</b></p>${go("#/", "홈으로 갈래요")}`;
 }
@@ -2887,14 +2887,14 @@ const ACTS = {
   async acctLogout() { await api("logout", { method: "POST" }).catch(() => {}); acctOut("로그아웃했어요."); meAgain(); },
   async planRec() {
     try { await addRecord("plan", { town: load("town") || "", month: month(), compare: comparing() }); acct.note = "한 달 계획을 기록했어요."; }
-    catch { acct.note = "기록하지 못했어요. 테스트 서버가 켜져 있는지 봐 주세요."; }
+    catch { acct.note = "기록하지 못했어요. 잠시 뒤에 다시 해 주세요."; }
     meAgain();
   },
   async recDel(id) {
     const [step, rid] = id.split(":");
     if (step === "yes") {
       try { await dropRecord(rid); acct.note = "기록을 지웠어요."; meAsk = ""; location.hash = "#/me"; return; }
-      catch { acct.note = "지우지 못했어요. 테스트 서버가 켜져 있는지 봐 주세요."; }
+      catch { acct.note = "지우지 못했어요. 잠시 뒤에 다시 해 주세요."; }
     }
     meAsk = step === "ask" ? rid : ""; meAgain();
   },
@@ -3057,7 +3057,7 @@ view.addEventListener("submit", async (e) => { // 내 기록: 로그인과 가�
       const r = await api(doing, { method: "POST", body: { username, password } });
       setToken(r.token); Object.assign(acct, { state: "in", user: r.username, role: r.role === "admin" ? "admin" : "user", note: doing === "signup" ? "가입했어요. 이제 추천 받은 오름과 찜이 남아요." : "" });
       await acctLoad();
-    } catch (err) { acct.note = err.status === 0 ? "테스트 서버에 닿지 않아요. 서버가 켜져 있는지 봐 주세요." : err.say || "다시 해 주세요."; }
+    } catch (err) { acct.note = err.status === 0 ? "로그인 서버에 닿지 않아요. 잠시 뒤에 다시 해 주세요." : err.say || "다시 해 주세요."; }
   }
   meAgain();
   const box = document.getElementById("me-id"); if (box) box.value = username; // 비밀번호는 다시 채우지 않아요
@@ -3159,7 +3159,7 @@ document.documentElement.classList.toggle("site", !installed()); // 설치한 �
 setInterval(() => { if (onRise()) riseAgain(); else if (onRain()) rainAgain(); else if (onCost() || onPeaks() || onChat() || onMe() || onAdmin()) return; else if (!/^#\/compare/.test(location.hash)) render(); }, 15000);
 enter();
 render();
-if (mode() === "account") acctBoot(); // 로그인하고 쓰는 사람만 테스트 서버에 물어봐요
+if (mode() === "account") acctBoot(); // 로그인하고 쓰는 사람만 서버에 물어봐요
 
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installer = e; render(); });
 window.addEventListener("appinstalled", () => { installer = null; render(); });
