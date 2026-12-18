@@ -114,6 +114,11 @@ try {
     check("내 기록: 찜 나뉨", text.includes("가고 싶어요") && text.includes("다녀왔어요") && text.includes("새별오름") && text.includes("서핑"), text);
     check("내 기록: 한 달 계획", text.includes("함덕"), text);
   });
+  await test("자료를 늦게 받아도 이름", async () => {
+    await fresh(`localStorage.setItem('story.log',${JSON.stringify(two)})`, "#/me");
+    const text = await ev(`PEAKS=null;shown='';render();await loadRooms();return document.querySelector('#view').innerText`);
+    check("자료를 늦게 받아도 이름", text.includes("사라봉") && !text.includes("이름 확인 중"), text.slice(0, 300));
+  });
   await test("비어 있을 때", async () => {
     await fresh("", "#/me");
     const text = await ev(`return document.querySelector('#view').innerText`);
