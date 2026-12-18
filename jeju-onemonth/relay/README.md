@@ -16,6 +16,6 @@
 
 ## 인터넷에 올리기 (Vercel)
 
-- `relay` 폴더를 Vercel 프로젝트로 올려요. 주소는 `https://<프로젝트>.vercel.app/api/salam`이에요.
+- `relay` 폴더를 Vercel 프로젝트 `salamsimin-relay`로 올렸어요. 주소는 `https://salamsimin-relay.vercel.app/api/salam`이에요.
 - 키는 Vercel 대시보드의 Environment Variables에 `ANTHROPIC_API_KEY`로 직접 넣어요.
 - 비용이 걱정되면 Anthropic 콘솔에서 월 사용 한도도 함께 정해 두세요. 서버의 횟수 제한은 서버가 켜져 있는 동안만 세는 간단한 장치예요.
