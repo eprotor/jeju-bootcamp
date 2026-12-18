@@ -1,4 +1,4 @@
-"""살암시민 AI 추천 테스트 서버 (내 컴퓨터에서만 써요)
+"""살암시민 AI 테스트 서버: 대화창(#/chat)과 추천 카드 (내 컴퓨터에서만 써요)
 
   python tools/ai-test.py serve        테스트 서버를 열어요: http://127.0.0.1:8127/
   python tools/ai-test.py wait         화면에서 온 요청을 하나 기다렸다가 보여 줘요 (AI 역할이 써요)
@@ -83,7 +83,7 @@ def serve():
             os.remove(os.path.join(d, n))
     if os.path.exists(STOP):
         os.remove(STOP)
-    print("살암시민 AI 추천 테스트 서버: http://127.0.0.1:%d/#/want/1" % PORT, flush=True)
+    print("살암시민 AI 테스트 서버: 대화창 http://127.0.0.1:%d/#/chat · 추천 카드 http://127.0.0.1:%d/#/want/1" % (PORT, PORT), flush=True)
     ThreadingHTTPServer(("127.0.0.1", PORT), partial(Handler, directory=ROOT)).serve_forever()
 
 
