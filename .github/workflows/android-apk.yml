@@ -25,16 +25,18 @@ jobs:
     env:
       HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
 
-      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v5
 
-      - uses: gradle/actions/setup-gradle@v4
+      # GitHub 빌드 컴퓨터에는 안드로이드 SDK가 이미 있어요(ANDROID_HOME). 모자란 판은 빌드가 알아서 받아요
+      - name: 안드로이드 SDK 확인
+        run: echo "ANDROID_HOME=$ANDROID_HOME" && ls "$ANDROID_HOME/platforms"
 
       - name: 서명 키 꺼내기 (Secrets에 있을 때만)
         if: env.HAS_KEY == 'true'
