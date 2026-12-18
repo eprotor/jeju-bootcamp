@@ -179,6 +179,7 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .choose .btn { padding-inline: 6px; font-size: 16px; }
 .me-who { padding: 16px; border-radius: 20px; background: var(--paper); border: 1px solid var(--line); display: grid; gap: 10px; }
 .me-who input { min-height: 52px; padding: 0 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: var(--ink); font: inherit; width: 100%; }
+.me-new { display: grid; gap: 10px; margin-top: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
 .me-log, .me-saved { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .me-log > li > a { padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); display: grid; gap: 2px; color: var(--ink); text-decoration: none; min-height: 48px; }
 .me-one { max-width: 720px; }
@@ -2702,10 +2703,12 @@ function meWho() {
   if (mode() !== "account") return `${note}<p>로그인하지 않고 쓰고 있어요. 추천 받은 오름과 찜은 남지 않아요.</p><button class="btn" data-act="mode" data-id="account">로그인하고 쓸래요</button>`;
   if (acct.state === "off" || acct.state === "checking") return `<p>로그인 상태를 확인하고 있어요.</p>`;
   if (acct.state === "none") return `<p><b>지금 이 주소에서는 로그인할 수 없어요.</b> 로그인 서버가 없거나 준비 중이에요. 로그인은 salamsimin.vercel.app 에서 돼요. 여기서는 로그인 없이 써요.</p><div class="pair"><button class="btn" data-act="acctRetry">다시 해 볼래요</button><button class="btn" data-act="mode" data-id="local">로그인 없이 쓸래요</button></div>`;
+  // 로그인 버튼이 가입 버튼보다 먼저 있어야 Enter를 눌렀을 때 로그인돼요
   if (!signedIn()) return `${note}<form id="me-login" class="stack" novalidate>
     <label for="me-id"><b>아이디</b></label><input id="me-id" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20">
     <label for="me-pw"><b>비밀번호</b></label><input id="me-pw" name="password" type="password" autocomplete="current-password" maxlength="64">
-    <div class="pair"><button class="btn" name="do" value="signup">처음이에요, 가입할래요</button><button class="btn main" name="do" value="login">로그인할래요</button></div></form>
+    <button class="btn main" name="do" value="login">로그인할래요</button>
+    <div class="me-new"><p>아직 아이디가 없나요? 위 칸에 새로 쓸 아이디와 비밀번호를 적고 눌러요.</p><button class="btn" name="do" value="signup">처음이에요, 가입할래요</button></div></form>
     <p class="small soft">아이디는 영문 소문자, 숫자, _로 4~20자예요. 비밀번호는 8자 이상이고, 서버에는 되돌릴 수 없는 해시로만 남아요. 가입할 때 다른 정보는 받지 않아요.</p>
     <button class="btn" data-act="mode" data-id="local">로그인 없이 쓸래요</button>`;
   return `${note}<p><b>${esc(acct.user)}</b>로 로그인했어요.${isAdmin() ? " 관리자 계정이에요." : ""} 추천 받은 오름과 찜이 내 기록에 남아요.</p>${adminGo()}<button class="btn" data-act="acctLogout">로그아웃할래요</button>`;

@@ -207,6 +207,22 @@ try {
     await size(375, 812);
   });
 
+  // ---------- Enter는 언제나 로그인: 가입은 버튼을 눌러야만 돼요 ----------
+  await test("Enter", async () => {
+    const enter = async (user, pw) => {
+      await ev(`document.getElementById('me-id').value=${JSON.stringify(user)};const p=document.getElementById('me-pw');p.value=${JSON.stringify(pw)};p.focus()`);
+      for (const type of ["keyDown", "keyUp"]) await s("Input.dispatchKeyEvent", { type, key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, ...(type === "keyDown" && { text: "\r" }) });
+      await ev(`for(let i=0;i<60&&!acct.note&&!signedIn();i++)await new Promise(r=>setTimeout(r,50))`);
+    };
+    await fresh(`localStorage.setItem('story.mode','"account"')`, "#/me");
+    const n = users().length;
+    await enter("enter_new", "orum-1234");
+    check("Enter: 없는 아이디는 가입되지 않음", users().length === n && (await ev(`return signedIn()`)) === false && !!(await ev(`return acct.note`)), await text());
+    await fresh(`localStorage.setItem('story.mode','"account"')`, "#/me");
+    await enter("jeju_kim", "orum-1234");
+    check("Enter: 로그인됨", (await ev(`return acct.user`)) === "jeju_kim", await text());
+  });
+
   // ---------- 화면 넘침: 모바일 앱과 웹사이트 ----------
   await test("넘침", async () => {
     await fresh(`localStorage.setItem('story.mode','"account"')`, "#/me");
