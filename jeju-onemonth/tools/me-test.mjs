@@ -39,6 +39,7 @@ try {
   await size(375, 812);
   await go("#/", 2000);
   const fake = await import("./me-fake.mjs").catch(() => null);
+  await s("Page.enable");
   if (fake) await s("Page.addScriptToEvaluateOnNewDocument", { source: fake.script });
 
   // ---------- Task 2: 기기에 기록 남기기와 찜 ----------

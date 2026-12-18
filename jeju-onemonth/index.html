@@ -176,6 +176,7 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .choose { display: grid; gap: 10px; padding: 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); }
 .choose h2 { font-size: 18px; }
 .me-who { padding: 16px; border-radius: 20px; background: var(--paper); border: 1px solid var(--line); display: grid; gap: 10px; }
+.me-who input { min-height: 52px; padding: 0 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: var(--ink); font: inherit; width: 100%; }
 .me-log, .me-saved { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .me-log > li { padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); display: grid; gap: 2px; }
 .me-saved > li { overflow-wrap: anywhere; }
@@ -863,8 +864,9 @@ const EVENING = 120; // 막차 2시간 전부터 저녁 화면
 
 // ---------- 저장 ----------
 const memory = {};
+let recordHook = null; // 내 기록: 한 달 계획이 바뀌면 서버에 올려요(13. 로그인)
 function load(key) { try { const v = localStorage.getItem("story." + key); return v === null ? memory[key] ?? null : JSON.parse(v); } catch { return memory[key] ?? null; } }
-function save(key, value) { memory[key] = value; try { localStorage.setItem("story." + key, JSON.stringify(value)); } catch { /* 저장이 막힌 브라우저 */ } }
+function save(key, value) { memory[key] = value; try { localStorage.setItem("story." + key, JSON.stringify(value)); } catch { /* 저장이 막힌 브라우저 */ } recordHook?.(key); }
 
 // 저장된 값이 깨져 있으면 버리고 빈 목록으로 시작해요.
 const comparing = () => { const v = load("compare"); return Array.isArray(v) ? v.filter((id) => TOWNS.some((t) => t.id === id)).slice(0, 3) : []; };
@@ -2540,8 +2542,130 @@ const dayText = (d) => { const [, m, n] = d.split("-").map(Number); return `${m}
 let meAsk = false; // "모두 지울래요"를 한 번 눌렀는지
 const RECORD_KEYS = ["log", "saved", "town", "month", "compare", "cost", "living", "plan"];
 function wipeLocal() { RECORD_KEYS.forEach((k) => save(k, null)); }
-function meWho() { // 로그인 칸 (Task 4에서 채워요)
-  return `<p>${mode() === "cloud" ? "로그인은 곧 열려요. 지금은 이 기기에 남아요." : "로그인하지 않고 쓰고 있어요. 기록은 이 기기에만 남아요."}</p>`;
+
+// ---------- 13. 로그인: 이메일 링크 (Supabase) ----------
+// 로그인을 고른 사람에게만 Supabase를 불러와요. 못 불러와도 나머지 기능과 기기 기록은 그대로예요.
+// 이메일은 링크를 보낼 때만 쓰고 어디에도 남기지 않아요. 서버에서는 RLS가 본인 기록만 읽고 쓰게 막아요(supabase/schema.sql).
+const PLAN_KEYS = ["month", "town", "compare", "cost", "living", "plan"];
+const SUPA_LIB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+let supa = null, supaUser = null;
+const realCloud = {
+  async start() {
+    if (supa) return true;
+    const c = window.SALAM_CLOUD;
+    if (!c?.url || !c?.key) return false;
+    try {
+      const { createClient } = await import(SUPA_LIB);
+      supa = createClient(c.url, c.key, { auth: { flowType: "pkce", detectSessionInUrl: true, persistSession: true, storageKey: "salam.auth" } });
+      const { data } = await supa.auth.getSession();
+      supaUser = data.session?.user || null;
+      supa.auth.onAuthStateChange((_, session) => { supaUser = session?.user || null; });
+      return true;
+    } catch { supa = null; return false; }
+  },
+  user: () => supaUser ? { id: supaUser.id } : null,
+  async sendLink(email) {
+    const { error } = await supa.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname + "#/me" } });
+    return error ? { ok: false } : { ok: true };
+  },
+  async signOut() { await supa.auth.signOut(); supaUser = null; },
+  async pull() {
+    const [log, saved, plan] = await Promise.all([
+      supa.from("oreum_log").select("day,q,ids,answered_by,no_match,key").order("created_at", { ascending: false }).limit(LOG_MAX),
+      supa.from("saved_place").select("place_id,kind,state,day"),
+      supa.from("month_plan").select("data").maybeSingle(),
+    ]);
+    const error = log.error || saved.error || plan.error;
+    if (error) throw error;
+    return {
+      log: log.data.map((r) => ({ day: r.day, q: r.q, ids: r.ids, by: r.answered_by, none: r.no_match, key: r.key })),
+      saved: Object.fromEntries(saved.data.map((r) => [r.place_id, { kind: r.kind, state: r.state, day: r.day }])),
+      plan: plan.data?.data || null,
+    };
+  },
+  async push(kind, v) {
+    const user_id = supaUser.id, done = ({ error }) => { if (error) throw error; };
+    if (kind === "log") return done(await supa.from("oreum_log").upsert({ user_id, day: v.day, q: v.q, ids: v.ids, answered_by: v.by, no_match: v.none, key: v.key }, { onConflict: "user_id,key", ignoreDuplicates: true }));
+    if (kind === "saved") return done(v.state ? await supa.from("saved_place").upsert({ user_id, place_id: v.id, kind: v.kind, state: v.state, day: v.day }) : await supa.from("saved_place").delete().eq("place_id", v.id));
+    if (kind === "plan") return done(await supa.from("month_plan").upsert({ user_id, data: v, updated_at: new Date().toISOString() }));
+  },
+  async wipe() {
+    for (const t of ["oreum_log", "saved_place", "month_plan"]) { const { error } = await supa.from(t).delete().eq("user_id", supaUser.id); if (error) throw error; }
+  },
+};
+const cloud = window.SALAM_CLOUD_FAKE || realCloud; // 시험할 때는 가짜(tools/me-fake.mjs)를 써요
+let cloudState = "off", cloudNote = "", cloudAsk = null, applying = false, planTimer = 0;
+const LINK_FAIL = "로그인 링크가 열리지 않았어요. 링크를 요청한 같은 브라우저에서 다시 열어 주세요.";
+const linkCame = /[?&]code=/.test(location.search);
+if (/error_description=/.test(location.hash + location.search)) { cloudNote = LINK_FAIL; history.replaceState(null, "", location.pathname + "#/me"); }
+const onMe = () => /^#\/?me/.test(location.hash);
+const meAgain = () => { if (onMe()) { shown = ""; render(); } };
+const signedIn = () => cloudState === "ready" && !!cloud.user();
+const planNow = () => Object.fromEntries(PLAN_KEYS.map((k) => [k, load(k)]));
+const filled = (v) => v !== null && v !== undefined && v !== "" && !(typeof v === "object" && !Object.keys(v).length);
+const hasPlan = (d) => !!d && PLAN_KEYS.some((k) => filled(d[k]));
+const samePlan = (a, b) => PLAN_KEYS.every((k) => JSON.stringify(filled(a[k]) ? a[k] : null) === JSON.stringify(filled(b[k]) ? b[k] : null));
+const planLabel = (d) => TOWNS.find((t) => t.id === d.town)?.name || "고른 조건";
+const quiet = (p) => p.catch(() => {}); // 올리지 못하면 다음에 앱을 열 때 다시 맞춰요
+const pushPlan = () => quiet(cloud.push("plan", { ...planNow(), at: load("planAt") || Date.now() }));
+
+onRecord = (kind, row) => { if (signedIn() && !applying) quiet(cloud.push(kind, row)); };
+recordHook = (key) => {
+  if (!PLAN_KEYS.includes(key) || applying) return;
+  save("planAt", Date.now());
+  if (signedIn()) { clearTimeout(planTimer); planTimer = setTimeout(pushPlan, 600); }
+};
+// 서버 기록을 그대로 기기에 옮겨요(올리지 않아요)
+function takeRemote(r) {
+  applying = true;
+  try {
+    save("log", r.log.slice(0, LOG_MAX)); save("saved", r.saved);
+    for (const k of PLAN_KEYS) save(k, r.plan?.[k] ?? null);
+    save("planAt", r.plan?.at || 0);
+  } finally { applying = false; }
+}
+// 기기와 서버를 합쳐요. move면 기기 쪽이 이기고, 아니면 서버 쪽이 이겨요.
+async function mergeIn(r, { move = false, planPick = "" } = {}) {
+  const log = load("log") || [], saved = load("saved") || {}, keys = new Set(r.log.map((x) => x.key)), mineOnly = log.filter((x) => !keys.has(x.key));
+  const useLocal = planPick ? planPick === "local" : !hasPlan(r.plan) || (hasPlan(planNow()) && (load("planAt") || 0) > (r.plan.at || 0));
+  applying = true;
+  try {
+    save("log", [...mineOnly, ...r.log].slice(0, LOG_MAX));
+    save("saved", move ? { ...r.saved, ...saved } : { ...saved, ...r.saved });
+    if (!useLocal) { for (const k of PLAN_KEYS) save(k, r.plan?.[k] ?? null); save("planAt", r.plan?.at || 0); }
+  } finally { applying = false; }
+  for (const x of mineOnly) await quiet(cloud.push("log", x));
+  for (const [id, v] of Object.entries(saved)) if (move || !r.saved[id]) await quiet(cloud.push("saved", { id, ...v }));
+  if (useLocal && hasPlan(planNow())) await pushPlan();
+}
+async function cloudSync() {
+  let remote;
+  try { remote = await cloud.pull(); } catch { cloudNote = "계정 기록을 불러오지 못했어요. 이 기기에 남은 기록을 보여 줘요."; return; }
+  const id = cloud.user().id;
+  if (load("synced") !== id) { // 이 기기에서 이 계정으로 처음 로그인했어요
+    if ((load("log") || []).length || Object.keys(load("saved") || {}).length || hasPlan(planNow())) { cloudAsk = { step: "move", remote }; return; }
+    save("synced", id);
+  }
+  await mergeIn(remote);
+}
+async function cloudBoot() {
+  cloudState = "loading"; meAgain();
+  const ok = await cloud.start();
+  cloudState = ok ? "ready" : "fail";
+  if (linkCame) { history.replaceState(null, "", location.pathname + location.hash); if (ok && !cloud.user()) cloudNote = LINK_FAIL; }
+  if (ok && cloud.user()) { save("mode", "cloud"); await cloudSync(); }
+  if (cloudState === "ready" || cloudState === "fail") { shown = ""; render(); }
+}
+function meWho() {
+  const note = cloudNote ? `<p role="status"><b>${cloudNote}</b></p>` : "";
+  if (mode() !== "cloud") return `${note}<p>로그인하지 않고 쓰고 있어요. 기록은 이 기기에만 남아요.</p><button class="btn" data-act="mode" data-id="cloud">로그인하고 쓸래요</button>`;
+  if (cloudState === "off" || cloudState === "loading") return `<p>로그인 상태를 확인하고 있어요.</p>`;
+  if (cloudState === "fail") return `<p><b>지금은 로그인할 수 없어요. 이 기기에는 그대로 남아요.</b></p><div class="pair"><button class="btn" data-act="cloudRetry">다시 해 볼래요</button><button class="btn" data-act="mode" data-id="local">로그인 없이 쓸래요</button></div>`;
+  if (!cloud.user()) return `${note}<form id="me-login" class="stack" novalidate><label for="me-email"><b>이메일로 로그인해요</b></label><input id="me-email" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com"><button class="btn main">로그인 링크 받을래요</button></form>
+    <p class="small soft">비밀번호는 없어요. 메일로 온 링크를 누르면 로그인돼요. 이메일은 로그인에만 쓰고 기록과 함께 남기지 않아요.</p><button class="btn" data-act="mode" data-id="local">로그인 없이 쓸래요</button>`;
+  if (cloudAsk?.step === "move") return `<p><b>이 기기에 있는 기록을 계정에 옮길까요?</b></p><p class="small">옮기면 두 곳의 기록을 합쳐요. 옮기지 않으면 이 기기에는 계정의 기록만 남아요.</p><div class="pair"><button class="btn" data-act="cloudMove" data-id="no">옮기지 않을래요</button><button class="btn main" data-act="cloudMove" data-id="yes">옮길래요</button></div>`;
+  if (cloudAsk?.step === "plan") return `<p><b>한 달 계획은 어느 쪽을 쓸까요?</b></p><p class="small">찜과 추천 기록은 합쳤어요. 한 달 계획은 하나만 남길 수 있어요.</p><div class="pair"><button class="btn" data-act="cloudMove" data-id="local">이 기기 (${planLabel(planNow())})</button><button class="btn" data-act="cloudMove" data-id="remote">계정 (${planLabel(cloudAsk.remote.plan)})</button></div>`;
+  return `${note}<p>로그인했어요. 기록이 계정에도 저장돼서 다른 기기에서도 볼 수 있어요.</p><button class="btn" data-act="cloudOut">로그아웃할래요</button>`;
 }
 function meScreen() {
   if (!PEAKS && !roomsFail) loadRooms();
@@ -2590,8 +2714,25 @@ window.addEventListener("hashchange", (e) => {
 });
 
 const ACTS = {
-  mode(id) { save("mode", id); if (id === "cloud") location.hash = "#/me"; else render(); },
-  meWipe(id) { if (id === "yes") wipeLocal(); meAsk = id === "ask"; shown = ""; render(); },
+  mode(id) { save("mode", id); cloudNote = ""; if (id !== "cloud") { shown = ""; render(); return; } if (!onMe()) location.hash = "#/me"; cloudBoot(); },
+  async meWipe(id) {
+    if (id === "yes") {
+      if (signedIn()) await cloud.wipe().catch(() => { cloudNote = "계정 기록을 지우지 못했어요. 이 기기 기록만 지웠어요."; });
+      applying = true; wipeLocal(); applying = false;
+    }
+    meAsk = id === "ask"; shown = ""; render();
+  },
+  cloudRetry() { cloudBoot(); },
+  async cloudOut() { await quiet(cloud.signOut()); cloudNote = "로그아웃했어요. 이 기기의 기록은 그대로 남아요."; meAgain(); },
+  async cloudMove(id) {
+    const ask = cloudAsk, user = cloud.user();
+    if (!ask || !user) return;
+    if (id === "no") { cloudAsk = null; takeRemote(ask.remote); save("synced", user.id); return meAgain(); }
+    if (id === "yes" && hasPlan(planNow()) && hasPlan(ask.remote.plan) && !samePlan(planNow(), ask.remote.plan)) { cloudAsk = { step: "plan", remote: ask.remote }; return meAgain(); }
+    cloudAsk = null;
+    await mergeIn(ask.remote, { move: true, planPick: id === "remote" || !hasPlan(planNow()) ? "remote" : "local" });
+    save("synced", user.id); meAgain();
+  },
   wish(id) { const [kind, place, state] = id.split(":"); setWish(place, kind, state); paintWishes(); },
   jump(id) { // 같은 화면 안에서 아래로 내려가요
     const to = document.getElementById(id);
@@ -2713,6 +2854,16 @@ const ACTS = {
   plan(id, plus) { save("living", true); save("plan", { id, day: dayKey(Number(plus)) }); location.hash = "#/"; },
 };
 Object.assign(ACTS, TALK_ACTS);
+view.addEventListener("submit", async (e) => { // 내 기록: 로그인 링크 받기
+  if (e.target.id !== "me-login") return;
+  e.preventDefault();
+  const email = document.getElementById("me-email").value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { cloudNote = "이메일 주소를 다시 봐 주세요."; meAgain(); document.getElementById("me-email").value = email; return; }
+  cloudNote = "메일을 보내고 있어요."; meAgain();
+  const r = await cloud.sendLink(email).catch(() => ({ ok: false }));
+  cloudNote = r.ok ? "메일을 보냈어요. 이 브라우저에서 링크를 열어 주세요." : "메일을 보내지 못했어요. 잠시 뒤에 다시 해 주세요.";
+  meAgain();
+});
 view.addEventListener("submit", (e) => { // 살암이에게 보내기
   if (e.target.id !== "talk-form") return;
   e.preventDefault();
@@ -2753,9 +2904,10 @@ view.addEventListener("click", (e) => {
   toastTimer = setTimeout(() => { toast.textContent = ""; }, 6000);
 });
 document.documentElement.classList.toggle("site", !installed()); // 설치한 앱만 메뉴를 아래에 둬요
-setInterval(() => { if (onRise()) riseAgain(); else if (onRain()) rainAgain(); else if (onCost() || onPeaks() || onChat()) return; else if (!/^#\/compare/.test(location.hash)) render(); }, 15000);
+setInterval(() => { if (onRise()) riseAgain(); else if (onRain()) rainAgain(); else if (onCost() || onPeaks() || onChat() || onMe()) return; else if (!/^#\/compare/.test(location.hash)) render(); }, 15000);
 enter();
 render();
+if (mode() === "cloud" || linkCame) cloudBoot(); // 로그인을 고른 사람만 Supabase를 불러와요
 
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installer = e; render(); });
 window.addEventListener("appinstalled", () => { installer = null; render(); });
