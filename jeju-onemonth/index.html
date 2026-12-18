@@ -511,6 +511,8 @@ nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-ser
   .talk-reply { margin: 0 calc(-1 * var(--side)); padding-inline: var(--side); }
   .talk-reply .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--side)); padding: 2px var(--side); scrollbar-width: none; }
   .talk-reply .chip { flex: none; }
+  /* 휴대폰: 옆으로 미는 줄에서 "다 골랐어요"가 화면 밖에 숨지 않게 맨 앞에 붙여 둬요 */
+  .talk-reply .chip.main { order: -1; position: sticky; left: 0; z-index: 1; box-shadow: 10px 0 10px -4px var(--sand); }
 }
 @media (min-width: 900px) {
   .talk-box { padding: 28px 32px 0; border-radius: 28px; background: #f3ede2; }
