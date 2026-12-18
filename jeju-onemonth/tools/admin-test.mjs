@@ -64,6 +64,7 @@ try {
   const ACC = `localStorage.setItem('story.mode','"account"')`;
   const meIn = async (u, p) => { await ev(`document.getElementById('me-id').value=${JSON.stringify(u)};document.getElementById('me-pw').value=${JSON.stringify(p)};const f=document.getElementById('me-login');f.requestSubmit(f.querySelector('[value="login"]'))`); await z(1500); };
   const adminLink = () => ev(`return !![...document.querySelectorAll('#view a')].find(a=>a.getAttribute('href')==='#/admin'&&a.offsetParent)`);
+  const adminNav = () => ev(`return !!document.getElementById('nav-admin').getClientRects().length`); // 맨 위 메뉴
 
   await test("서버 없는 주소", async () => {
     await fresh(ACC, "#/admin", STATIC);
@@ -77,7 +78,7 @@ try {
     check("일반 회원: 로그인됨", (await text()).includes("jeju_kim"), await text());
     check("일반 회원: 내 기록에 관리자 메뉴 링크 없음", !(await adminLink()), await text());
     await go("#/", 1200);
-    check("일반 회원: 홈에도 관리자 메뉴 링크 없음", !(await adminLink()), "보임");
+    check("일반 회원: 홈에도 관리자 메뉴 링크 없음", !(await adminLink()) && !(await adminNav()), "보임");
     await go("#/admin", 1500);
     const t = await text();
     check("일반 회원: 주소로 들어가도 막힘", t.includes("관리자만 볼 수 있어요") && !t.includes("전체 가입자"), t);
@@ -90,7 +91,7 @@ try {
     check("관리자: 같은 로그인 칸으로 들어감", (await text()).includes("관리자 계정이에요"), await text());
     check("관리자: 관리자 메뉴 링크 보임", await adminLink(), await text());
     await go("#/", 1200);
-    check("관리자: 홈에도 관리자 메뉴 링크", await adminLink(), "없음");
+    check("관리자: 홈에도 관리자 메뉴 링크", await adminNav(), "없음");
     await go("#/admin", 1500);
     check("관리자: 관리자 메뉴 열림", (await text()).includes("admin_lee · 관리자") && (await text()).includes("전체 가입자"), await text());
     check("관리자: 비밀번호가 브라우저에 안 남음", !(await ev(`return JSON.stringify({...localStorage})+JSON.stringify({...sessionStorage})`)).includes("halla-admin-1"), "남음");

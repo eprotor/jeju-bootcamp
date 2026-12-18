@@ -128,7 +128,7 @@ try {
     await go("#/me", 1200);
     await tap("지금 한 달 계획 기록할래요"); await z(900);
     const n = records().length;
-    check("목록: 서버 기록 수만큼", (await ev(`return document.querySelectorAll('.me-log > li').length`)) === n && n >= 4, [n, await text()]);
+    check("목록: 서버 기록 수만큼", (await ev(`return document.querySelectorAll('.me-log > li, .me-wish > li a[href^="#/me/"]').length`)) === n && n >= 4, [n, await text()]);
     check("목록: 한 달 계획이 맨 위", (await ev(`return document.querySelector('.me-log > li').innerText`)).includes("한 달 계획 · 함덕"), await ev(`return document.querySelector('.me-log > li').innerText`));
     check("목록: 오름 이름", (await text()).includes("오름 추천 ·") && !(await text()).includes("이름 확인 중"), await text());
   });
@@ -161,7 +161,7 @@ try {
     const kimRec = records().find((x) => x.type === "saved");
     await go("#/me", 800); await tap("로그아웃할래요"); await z(800);
     check("다른 사람: 로그아웃", (await text()).includes("로그아웃했어요") && (await token()) === "", await text());
-    check("다른 사람: 로그아웃하면 목록 없음", (await ev(`return document.querySelectorAll('.me-log > li').length`)) === 0, "목록");
+    check("다른 사람: 로그아웃하면 목록 없음", (await ev(`return document.querySelectorAll('.me-log > li, .me-wish > li a[href^="#/me/"]').length`)) === 0, "목록");
     await sign("signup", "jeju_lee", "halla-5678");
     check("다른 사람: 새 사람은 빈 기록", (await text()).includes("jeju_lee로 로그인했어요") && (await text()).includes("아직 남긴 기록이 없어요"), await text());
     await go("#/me/" + kimRec.id, 900);
@@ -178,7 +178,7 @@ try {
     check("다시 로그인: 아이디는 남고 비밀번호는 비움", (await ev(`return document.getElementById('me-id').value+'|'+document.getElementById('me-pw').value`)) === "jeju_kim|", "칸");
     await sign("login", "jeju_kim", "orum-1234");
     const n = records().filter((x) => users().find((u) => u.username === "jeju_kim").id === x.userId).length;
-    check("다시 로그인: 내 기록이 돌아옴", (await ev(`return document.querySelectorAll('.me-log > li').length`)) === n && n > 0, n);
+    check("다시 로그인: 내 기록이 돌아옴", (await ev(`return document.querySelectorAll('.me-log > li, .me-wish > li a[href^="#/me/"]').length`)) === n && n > 0, n);
   });
 
   // ---------- 테스트 서버가 없는 주소 ----------

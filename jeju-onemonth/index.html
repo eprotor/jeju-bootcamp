@@ -175,11 +175,31 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .wish { margin-top: 12px; }
 .choose { display: grid; gap: 10px; padding: 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); }
 .choose h2 { font-size: 18px; }
+.choose .pair { grid-template-columns: 1fr 1fr; }
+.choose .btn { padding-inline: 6px; font-size: 16px; }
 .me-who { padding: 16px; border-radius: 20px; background: var(--paper); border: 1px solid var(--line); display: grid; gap: 10px; }
 .me-who input { min-height: 52px; padding: 0 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: var(--ink); font: inherit; width: 100%; }
 .me-log, .me-saved { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .me-log > li > a { padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); display: grid; gap: 2px; color: var(--ink); text-decoration: none; min-height: 48px; }
 .me-one { max-width: 720px; }
+.me-pic { position: relative; display: grid; place-items: center; overflow: hidden; aspect-ratio: 1; border-radius: 18px; background: linear-gradient(var(--mist), #bfdcd5); color: var(--sea-deep); }
+.me-pic i { font: 700 17px/1.3 var(--display); }
+.me-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.me-wish { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 18px 12px; }
+.me-wish a { display: grid; gap: 2px; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.me-wish .me-pic { margin-bottom: 6px; }
+.me-log > li > a.has-pic { grid-template-columns: 60px minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px; }
+.has-pic > span:last-child { display: grid; gap: 2px; overflow-wrap: anywhere; }
+.has-pic .me-pic { border-radius: 12px; }
+.has-pic .me-pic i { font-size: 15px; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tiles a { display: grid; gap: 2px; align-content: start; padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); color: var(--ink); text-decoration: none; }
+.tiles svg { width: 30px; height: 30px; margin-bottom: 6px; fill: none; stroke: var(--sea); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tiles b { font-weight: 600; line-height: 1.4; }
+.tiles span { font-size: 14.5px; line-height: 1.45; color: var(--soft); }
+.night .tiles a, .night .choose { border-color: #2b5a5b; background: rgb(207 224 221 / .1); color: var(--sand); }
+.night .tiles svg { stroke: var(--mist); }
+.night .tiles span { color: var(--mist); }
 .a-wrap { display: grid; gap: 18px; }
 .a-nav { display: grid; gap: 10px; }
 .a-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -338,7 +358,7 @@ summary { min-height: 44px; padding: 9px 0; color: var(--sea); font-weight: 600;
 .spots .meta { font-size: 14.5px; font-weight: 600; color: var(--sea); }
 #spots { scroll-margin-top: 96px; }
 #spots:focus { outline: 0; }
-.extra { padding-top: 14px; }
+.extra { padding-top: 14px; display: grid; gap: 14px; }
 
 /* ---------- 버스 ---------- */
 .lasts { padding: 6px 18px; border-radius: 24px; background: var(--paper); }
@@ -431,6 +451,8 @@ nav a[aria-current] svg { background: var(--sea-light); }
   .panel .btn:hover, .night .btn:hover { background: rgb(207 224 221 / .26); }
   .panel .btn.main:hover { background: #fff; }
   .opts button:hover, .chip:hover, .pickers select:hover, .money input:hover { border-color: var(--sea); }
+  .tiles a:hover { border-color: var(--sea); }
+  .me-wish a:hover b { text-decoration: underline; text-underline-offset: 4px; }
   .go:hover, .back:hover, .live:hover, .bar a:hover { text-decoration: underline; text-underline-offset: 4px; }
   .card:hover .peak { translate: -50% -8px; }
   .card:hover .scene > img { scale: 1.03; }
@@ -537,13 +559,11 @@ nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-ser
   nav a { min-height: 46px; padding: 0 18px; display: flex; align-items: center; font-size: 16px; color: var(--ink); border-radius: 23px; transition: background .18s; }
   nav a svg { display: none; }
   nav a[aria-current] { background: #d2e8e4; color: var(--sea-deep); }
-  nav.over a[aria-current] { background: var(--paper); }
-  nav.over.moved a[aria-current] { background: #d2e8e4; }
   nav .logo { display: flex; gap: 12px; margin-right: auto; padding: 0; font: 700 26px/1 var(--display); color: var(--sea-deep); }
-  nav.over { background: transparent; }
+  nav.over { background: rgb(250 246 239 / .84); backdrop-filter: blur(10px); } /* 그림 위에서도 글자가 잘 보이게 */
   nav .acct { margin-left: 2px; box-shadow: inset 0 0 0 1.5px currentColor; color: var(--sea-deep); font-weight: 600; }
   nav .acct.admin:not([hidden]) { display: flex; margin-left: 10px; }
-  nav.over.dark { --focus: var(--sand); }
+  nav.over.dark { --focus: var(--sand); background: none; backdrop-filter: none; }
   nav.over.dark a { color: var(--sand); }
   nav.over.dark a[aria-current] { background: var(--sand); color: var(--night); }
   nav.over.moved { background: var(--sand); box-shadow: 0 1px 0 var(--line); }
@@ -563,7 +583,9 @@ nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-ser
   .page { padding: 48px var(--side) 72px; gap: 28px; }
   .more { padding: 8px var(--side) 56px; }
   .more > * { max-width: 720px; }
-  .more > .cols { max-width: none; }
+  .more > .cols, .more > .extra { max-width: none; }
+  .extra .tiles { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .tiles a { padding: 20px; }
   h1 { font-size: 42px; line-height: 1.32; }
   h2 { font-size: 22px; }
   .small, .say p { font-size: 15.5px; }
@@ -1041,10 +1063,20 @@ function intro() {
       <div><p>${town.name} 가는 막차</p><p class="time">${town.bus.last}</p><p>${town.bus.route}번, ${STOP}에서 타요</p></div></section>
     <section class="about"><h2>믿고 볼 수 있게 이렇게 적어요</h2>
       <p>막차는 제주버스정보시스템의 시간표로, 월세는 국토교통부 전월세 실거래가로 적었어요. 모르는 것은 "확인 중"이라고 해요. 오름에서 나오는 막차는 아직 확인하고 있어요.</p>
-      ${go("#/me", "내 기록 볼래요")}${adminGo()}${busNote([202, 201, 315, 360])}${installBar()}</section>` };
+      ${busNote([202, 201, 315, 360])}${installBar()}</section>` };
 }
 
 // ---------- 1. 홈 ----------
+// 홈 아래 바로가기: 줄로 길게 늘어놓지 않고 그림 단추로 모아요. 내 기록과 관리자는 맨 위 메뉴에 있어요
+const TILES = {
+  want: ["#/want/1", "내 취향에 맞는 오름", "몇 가지만 고르면 돼요", "M3 19l6-11 4 6 2-3 6 8z"],
+  chat: ["#/chat", "살암이에게 묻기", "말로 편하게 물어봐요", "M4 5h16v11H11l-4 4v-4H4zM9 10.5h.01M12 10.5h.01M15 10.5h.01"],
+  rise: ["#/rise", "몇 시에 일어설까", "막차를 놓치지 않게", "M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 7.5V12l3 2"],
+  rain: ["#/ask/1", "비 오고 바람 센 날", "그래도 갈 만한 곳", "M4 12a8 8 0 0116 0zM12 12v6q0 2-2 2t-2-2M12 2.5V4"],
+  learn: ["#/learn", "제주에서 배우기", "서핑, 승마, 해녀 물질", "M2 15q2.5-3 5 0t5 0 5 0 5 0M2 19.5q2.5-3 5 0t5 0 5 0 5 0M8 11q1-7 9-7-3 3-2 7"],
+  taste: ["#/taste", "제주 맛보기", "감귤, 떡, 전통술", "M12 8a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM12 8q0-4 5-4.5 0 4.5-5 4.5"],
+};
+const tiles = (ids) => `<div role="navigation" class="tiles" aria-label="바로가기">${ids.map((id) => { const [href, name, sub, d] = TILES[id]; return `<a href="${href}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><b>${name}</b><span>${sub}</span></a>`; }).join("")}</div>`;
 function home() {
   const town = myTown();
   if (!town) return intro();
@@ -1067,7 +1099,7 @@ function home() {
       ${evening ? `<a class="btn main" href="#/rise">몇 시에 일어설지 볼래요</a>${busSite("")}` : busSite("main")}
       ${evening && planToday() ? `<a class="btn" href="#/trip/${planToday().id}">${planToday().name.ko} 버스 다시 볼래요</a>` : ""}
       ${go(`#/place/${next.id}`, `${day}은 ${next.name.ko}에 가 볼까요?`)}</div>`, "dusk eve")}
-      <div class="more">${chooseBox()}${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${go("#/me", "내 기록 볼래요")}${adminGo()}${go("#/chat", "살암이에게 물어볼래요")}${busNote([bus.route])}${installBar()}${demoBar}</div>` };
+      <div class="more">${chooseBox()}${tiles(["want", "chat"])}${busNote([bus.route])}${installBar()}${demoBar}</div>` };
   }
 
   const o = oreumOf(), planned = !!planToday();
@@ -1080,7 +1112,7 @@ function home() {
       ${facts([["정상까지", walk(o)], ["가기 좋은 때", months(o)], ["있는 곳", o.location.ko.split(" ").at(-1)]])}
       <div class="pair">${planned ? `<a class="btn main" href="#/trip/${o.id}">버스 다시 볼래요</a><a class="btn" href="#/place/${o.id}">어떤 곳이에요?</a>` : `<a class="btn main" href="#/place/${o.id}">어떤 곳인지 볼래요</a><a class="btn" href="#/places">다른 곳 볼래요</a>`}</div>
       ${go("#/trip", bus ? `집에 오는 막차 ${bus.last}` : `${town.name} 막차는 확인 중`)}</div>`)}
-    <div class="more">${chooseBox()}${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${go("#/me", "내 기록 볼래요")}${adminGo()}${go("#/chat", "살암이에게 물어볼래요")}${go("#/rise", "놀러 나왔어요? 몇 시에 일어설지 볼래요")}${go("#/ask/1", "비가 오거나 바람이 세요? 갈 만한 곳 볼래요")}<section class="extra"><h2>제주에서만 해 볼 수 있는 것</h2>${go("#/learn", "서핑, 승마, 해녀 물질 배워 볼래요")}${go("#/taste", "감귤, 떡, 전통술 맛볼래요")}</section>${bus ? busNote([bus.route]) : ""}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}${demoBar}</div>` };
+    <div class="more">${chooseBox()}<section class="extra"><h2>오늘은 무엇을 해 볼까요?</h2>${tiles(["want", "chat", "rise", "rain", "learn", "taste"])}</section>${bus ? busNote([bus.route]) : ""}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}${demoBar}</div>` };
 }
 
 // 제주에 오기 전의 홈: 오늘 갈 곳 대신 살아 볼 동네를 크게 보여 줘요.
@@ -1090,7 +1122,7 @@ const homeBefore = (town, bar) => `${today(scene("abu-oreum", "village"), `${bar
       <p class="story">${town.bus ? `${STOP}에서 오는 막차는 <b>${town.bus.last}</b>이에요. 동네에는 ${town.bus.arrive}쯤 도착해요.` : "이 동네 막차는 아직 확인하고 있어요."}</p>
       <div class="pair one"><a class="btn main" href="#/compare">동네 더 비교할래요</a></div>
       <div class="links">${hasMonth() ? `<a href="#/my">집 구할 때 물어볼 것 볼래요</a>` : ""}<a href="#/places/all">갈 곳 볼래요</a><a href="#/want/1">내 취향에 맞는 오름 찾아볼래요</a><button data-act="living" data-id="yes">이제 제주에 살고 있어요</button></div></div>`)}
-    <div class="more">${chooseBox()}${go("#/me", "내 기록 볼래요")}${adminGo()}${town.bus ? busNote([town.bus.route]) : ""}${installBar()}</div>`;
+    <div class="more">${chooseBox()}${town.bus ? busNote([town.bus.route]) : ""}${installBar()}</div>`;
 
 // ---------- 2. 동네 비교 ----------
 // 저녁 7시부터 밤 12시까지를 띠 하나로 보여 줘요. 소개 화면에서도 써요.
@@ -2654,7 +2686,7 @@ const paintWishes = () => view.querySelectorAll('[data-act="wish"]').forEach((b)
 // 쓰는 방법: "local"(로그인 없이), "account"(로그인하고), null(아직 안 고름)
 const mode = () => ({ local: "local", account: "account", cloud: "account" })[load("mode")] || null;
 const chooseBox = () => mode() ? "" : `<section class="choose" aria-labelledby="choose-h"><h2 id="choose-h">어떻게 쓸까요?</h2>
-  <p>로그인하지 않아도 모두 쓸 수 있어요. 다만 추천 받은 오름과 찜은 남지 않아요. 로그인하면 기록이 남아서 '내 기록'에서 다시 볼 수 있어요.</p>
+  <p>로그인하지 않아도 모두 쓸 수 있어요. 로그인하면 추천 받은 오름과 찜이 '내 기록'에 남아요.</p>
   <div class="pair"><button class="btn" data-act="mode" data-id="local">로그인 없이 쓸래요</button><button class="btn main" data-act="mode" data-id="account">로그인하고 쓸래요</button></div></section>`;
 const peakName = (id) => PEAKS?.find((x) => x.id === id)?.name || findOreum(id)?.name.ko || "이름 확인 중";
 const placeOf = (id, kind) => kind === "oreum" ? { name: peakName(id), href: findOreum(id) ? `#/place/${encodeURIComponent(id)}` : "" } : { name: DOS.find((d) => d.id === id)?.name || "이름 확인 중", href: DOS.some((d) => d.id === id) ? `#/do/${encodeURIComponent(id)}` : "" };
@@ -2678,12 +2710,18 @@ function meWho() {
     <button class="btn" data-act="mode" data-id="local">로그인 없이 쓸래요</button>`;
   return `${note}<p><b>${esc(acct.user)}</b>로 로그인했어요.${isAdmin() ? " 관리자 계정이에요." : ""} 추천 받은 오름과 찜이 내 기록에 남아요.</p>${adminGo()}<button class="btn" data-act="acctLogout">로그아웃할래요</button>`;
 }
+// 그림이 있는 곳(오름)은 그림을, 없는 곳은 종류를 적은 색판을 보여 줘요
+const mePic = (id, kind) => `<span class="me-pic">${id && kind === "oreum" ? `<img src="images/oreum/${esc(id)}.webp" width="502" height="502" loading="lazy" decoding="async" alt="" onerror="this.remove()">` : ""}<i aria-hidden="true">${KIND[kind] || "계획"}</i></span>`;
+// 아직 모은 것이 없을 때 빈 화면 대신 보여 주는 오름 세 곳
+const meSample = () => `<section class="stack"><h2>이런 오름은 어때요?</h2><ul class="me-wish">${["saebyeol-oreum", "darangswi-oreum", "abu-oreum"].map(findOreum).filter(Boolean).map((o) => `<li><a href="#/place/${o.id}">${mePic(o.id, "oreum")}<b>${o.name.ko}</b><span class="meta">정상까지 ${walk(o)}</span></a></li>`).join("")}</ul><p class="small soft">상상해서 그린 그림이에요.${signedIn() ? " 마음에 들면 오름 화면에서 찜해 봐요." : " 로그인하면 마음에 드는 곳을 찜해서 여기에 모을 수 있어요."}</p></section>`;
 function meList() {
-  if (!signedIn()) return "";
+  if (!signedIn()) return meSample();
   const list = acct.records, canPlan = !!myTown() || hasMonth();
   const plan = canPlan ? `<button class="btn" data-act="planRec">지금 한 달 계획 기록할래요</button>` : "";
-  if (!list.length) return `<section class="stack"><h2>지난 기록</h2>${say("아직 남긴 기록이 없어요. 오름을 추천 받거나 가고 싶은 곳을 찜하면 여기에 모여요.")}${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${plan}</section>`;
-  return `<section class="stack"><h2>지난 기록 ${list.length}개</h2><ul class="me-log">${list.map((r) => `<li><a href="#/me/${esc(r.id)}"><span class="meta">${timeText(r.createdAt)}</span><b>${esc(recTitle(r))}</b></a></li>`).join("")}</ul>${plan}</section>`;
+  if (!list.length) return `<section class="stack"><h2>지난 기록</h2>${say("아직 남긴 기록이 없어요. 오름을 추천 받거나 가고 싶은 곳을 찜하면 여기에 모여요.")}${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${plan}</section>${meSample()}`;
+  const wish = list.filter((r) => r.type === "saved"), rest = list.filter((r) => r.type !== "saved");
+  return `${wish.length ? `<section class="stack"><h2>찜한 곳 ${wish.length}곳</h2><ul class="me-wish">${wish.map((r) => `<li><a href="#/me/${esc(r.id)}">${mePic(r.data.placeId, r.data.kind)}<b>${esc(placeOf(r.data.placeId, r.data.kind).name)}</b><span class="meta">${WISH[r.data.state]}</span></a></li>`).join("")}</ul>${wish.some((r) => r.data.kind === "oreum") ? `<p class="small soft">오름 그림은 상상해서 그렸어요.</p>` : ""}</section>` : ""}
+    <section class="stack"><h2>추천과 계획${rest.length ? ` ${rest.length}개` : ""}</h2>${rest.length ? `<ul class="me-log">${rest.map((r) => `<li><a class="has-pic" href="#/me/${esc(r.id)}">${r.type === "oreum" ? mePic(r.data.ids[0], "oreum") : mePic()}<span><span class="meta">${timeText(r.createdAt)}</span><b>${esc(recTitle(r))}</b></span></a></li>`).join("")}</ul>` : go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${plan}</section>`;
 }
 function meOne(id) {
   const r = acct.records.find((x) => x.id === id);
