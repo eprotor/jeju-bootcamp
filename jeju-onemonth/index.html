@@ -172,6 +172,7 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .panel .btn, .night .btn { background: rgb(207 224 221 / .16); color: var(--sand); }
 .panel .btn.main { background: var(--sand); color: var(--night); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.wish { margin-top: 12px; }
 .chip { min-width: 48px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--paper); color: var(--ink); font-size: 14.5px; transition: background .18s, color .18s; }
 .chip[aria-pressed="true"] { background: var(--sea); border-color: var(--sea); color: var(--paper); font-weight: 600; }
 .stack { display: grid; gap: 8px; }
@@ -1329,7 +1330,7 @@ function doOne(id) {
   const all = c?.steps.every((s) => s[2]) ? c.steps.reduce((sum, s) => sum + s[2], 0) : 0;
   return { tab: "places", title: x.name, over: true, html: `${today(thing(x), `${back}<h1 class="name">${x.name}</h1>`,
     `<div class="sheet"><p class="story">${x.story}</p>
-      <div class="pair"><button class="btn main" data-act="jump" data-id="spots">어디서 하는지 볼래요</button><a class="btn" href="#/${x.group}">다른 것 볼래요</a></div>
+      <div class="pair"><button class="btn main" data-act="jump" data-id="spots">어디서 하는지 볼래요</button><a class="btn" href="#/${x.group}">다른 것 볼래요</a></div>${wishBar(x.id, x.group)}
       ${facts([["한 번에", x.price], ["걸리는 시간", x.time], ["하는 때", x.when]])}</div>`, "place do")}
     <div class="more">${say(doNow(x))}<div class="cols"><div class="col">
       ${c ? `<h2>${c.title}</h2><ul class="legs course">${c.steps.map(([name, text, n, tail = ""]) => `<li><b>${name}</b><b class="won">${n ? won(n) + tail : "교육비 확인 중"}</b><span class="soft">${text}</span></li>`).join("")}</ul>
@@ -1350,7 +1351,7 @@ function place(id) {
   if (!o) return missing();
   return { tab: "places", title: o.name.ko, over: true, html: `${today(sceneOf(o), `${back}<h1 class="name">${o.name.ko}</h1>`,
     `<div class="sheet"><p class="story">${o.story.ko}</p>
-      <div class="pair"><a class="btn main" href="#/trip/${o.id}">여기 가 볼래요</a><a class="btn" href="#/places/${o.location.area}">다른 곳 볼래요</a></div>
+      <div class="pair"><a class="btn main" href="#/trip/${o.id}">여기 가 볼래요</a><a class="btn" href="#/places/${o.location.area}">다른 곳 볼래요</a></div>${wishBar(o.id, "oreum")}
       ${facts([["정상까지", walk(o)], ["높이", `${o.elevationM}m`], ["가기 좋은 때", months(o)]])}</div>`, "place")}
     <div class="more"><div class="cols"><div class="col"><dl class="table">
       <div><dt>있는 곳</dt><dd>${o.location.ko}</dd></div>
@@ -1975,6 +1976,7 @@ function pickResult() {
   const byAi = aiOn() && ai.key === aiKey(q) && ai.state === "done";
   const list = byAi ? ai.picks.map((p) => ({ x: p.x, ai: true, title: esc(p.title), why: esc(p.reason), tip: esc(p.tip), steps: [["출발", p.start], ["오름", p.oreum], ["근처 들를 곳", p.near]].filter(([, v]) => v).map(([k, v]) => [k, esc(v)]), miss: peakScore(p.x, q).miss })) : picks(q);
   const off = list.some((p) => !peakFits(p.x, q) || (sided(q) && !sameSide(p.x, q))), more = peakPool(q).length > 3;
+  logOreum(q, list.map((p) => p.x.id), byAi ? "ai" : "rules", !fitCount(q));
   return `<h2 id="peaks-top" tabindex="-1">${byAi ? "AI가 고른 오름 3곳이에요" : off ? "고른 답과 가까운 오름 3곳이에요" : "고른 답과 잘 맞는 오름 3곳이에요"}</h2>${off ? `<p class="small">고른 답과 조금 다른 곳도 있어요. 카드의 "맞지 않는 점"을 같이 봐 주세요.</p>` : ""}${peakDark(q)}
     <ul class="spots rooms picks">${list.map((p) => peakCard(p.x, p)).join("")}</ul>
     <div class="${more ? "pair" : "pair one"} again">${more ? `<button class="btn" data-act="peakNew">다시 추천 받기</button>` : ""}<a class="btn" href="#/want/1">취향 바꾸기</a></div>
@@ -2007,7 +2009,7 @@ function peakCard(x, p) {
   // 추천 카드: 그림, 이름, 추천 이유, 오르는 시간, 난이도를 먼저 보여 주고 나머지는 "자세히 볼래요"에 넣어요.
   if (p) return `<li>${pic}<div class="pick"><h3>${x.name}</h3><p class="meta">${place}${mine}</p>${shut}
     ${p.title ? `<p class="pick-title">${p.title}</p>` : ""}<p class="why"><b>${p.ai ? "AI가 추천한 까닭" : "왜 추천했어요?"}</b><br>${p.why}</p>
-    <dl class="climb"><div><dt>오르는 시간</dt><dd>${o.timeOf} ${walk(x)}${mark("걷는 시간")}</dd></div><div><dt>난이도</dt><dd>${o.level}${mark("난이도")}</dd></div></dl>
+    ${wishBar(x.id, "oreum")}<dl class="climb"><div><dt>오르는 시간</dt><dd>${o.timeOf} ${walk(x)}${mark("걷는 시간")}</dd></div><div><dt>난이도</dt><dd>${o.level}${mark("난이도")}</dd></div></dl>
     ${p.tip ? `<p><b>꿀팁</b> ${p.tip}</p>` : ""}${p.steps ? `<p><b>이렇게 다녀와요</b></p><ol class="course">${p.steps.map(([k, v]) => `<li><b>${k}</b> ${v}</li>`).join("")}</ol>` : ""}${p.miss.length ? `<p><b>맞지 않는 점</b> ${p.miss.join(". ")}.</p>` : ""}${bad}${next}
     <details><summary aria-label="${x.name} 자세히 볼래요">자세히 볼래요</summary><p>${o.intro} ${x.good}</p>${table}<div class="links">${story}${call}</div></details></div></li>`;
   return `<li>${pic}<div class="pick"><h3>${x.name}</h3><p class="meta">${place} · ${o.level}${mine}</p>
@@ -2252,7 +2254,7 @@ function talkCard(p) {
     <div><h3>${x.name}</h3><p class="meta">${sideName(x)} · ${x.region.replace(/^(제주시|서귀포시) /, "")}${x.closed && closedOn(x, 0) ? " · <b>오늘은 쉬어요</b>" : ""}</p>
     <p>${p.why}</p><p class="small"><b>오르는 시간</b> ${o.timeOf} ${walk(x)}${mark("걷는 시간")} · <b>난이도</b> ${o.level}</p>
     ${p.miss.length ? `<p class="small"><b>맞지 않는 점</b> ${p.miss.join(". ")}.</p>` : ""}${but ? `<p class="small"><b>아쉬운 점</b> ${but}${mark("아쉬운 점")}</p>` : ""}
-    ${outLink(x.source, "안내 볼래요")}</div></li>`;
+    ${outLink(x.source, "안내 볼래요")}${wishBar(x.id, "oreum")}</div></li>`;
 }
 // 세 곳 고르기: "어떤 오름에 갈까요?"와 같은 규칙, 같은 저장 자리를 써요. 그래서 결과 화면에서도 같은 세 곳이 보여요.
 // 맞는 곳이 없을 때 조건 하나를 풀면 몇 곳이 맞는지. 규칙 대화와 AI가 같은 숫자를 써요.
@@ -2275,6 +2277,7 @@ function talkResult() {
   }
   const list = picks(q), off = list.some((p) => !peakFits(p.x, q) || (sided(q) && !sameSide(p.x, q))), doubt = list.some((p) => checks(p.x, PEAK_CHECK).length);
   talk.shown = list.map((p) => p.x.id); talk.near = false;
+  logOreum(q, talk.shown, "rules", !fitCount(q));
   const dark = [q.mood.includes("sunrise") && "해 뜨기 전에는 버스가 없을 수 있어요. 첫차 시간부터 봐요.", q.mood.includes("sunset") && "노을을 보고 내려오면 어두워요. 손전등을 챙기고 막차 시간부터 봐요."].filter(Boolean);
   salam(`<p>${off ? "딱 맞지는 않지만 고른 것과 가까운 세 곳이에요. 다른 점은 카드에 적었어요." : L.result}</p><ul class="talk-cards">${list.map(talkCard).join("")}</ul>
     <p>${L.bus}</p>${outLink(BUS_SITE, "제주버스정보시스템 볼래요")}${dark.map((d) => `<p class="small">${d}</p>`).join("")}
@@ -2347,7 +2350,7 @@ function talkAiCard(p) {
     <div><h3>${x.name}</h3><p class="meta">${sideName(x)} · ${x.region.replace(/^(제주시|서귀포시) /, "")}${x.closed && closedOn(x, 0) ? " · <b>오늘은 쉬어요</b>" : ""}</p>
     <p><b>${esc(p.title)}</b></p><p>${esc(p.reason)}</p><p class="small"><b>오르는 시간</b> ${o.timeOf} ${walk(x)}${mark("걷는 시간")} · <b>난이도</b> ${o.level}</p>
     <p class="small"><b>꿀팁</b> ${esc(p.tip)}</p><ol class="small dots"><li><b>출발</b> ${esc(p.start)}</li><li><b>오름</b> ${esc(p.oreum)}</li>${p.near ? `<li><b>근처</b> ${esc(p.near)}</li>` : ""}</ol>
-    ${outLink(x.source, "안내 볼래요")}</div></li>`;
+    ${outLink(x.source, "안내 볼래요")}${wishBar(x.id, "oreum")}</div></li>`;
 }
 function talkFromAi(a) {
   const t = a.taste;
@@ -2361,6 +2364,7 @@ function talkFromAi(a) {
     const { area, who, walk: w, time, mood, rain } = talk.q;
     save("oreum", { area, who, walk: w, time, mood, rain });
     talk.shown = a.picks.map((p) => p.x.id); talk.wait = "";
+    logOreum(peakPick(), talk.shown, "ai", a.type === "none");
     const doubt = a.picks.some((p) => checks(p.x, PEAK_CHECK).length);
     salam(`<p>${esc(a.say)}</p><ul class="talk-cards">${a.picks.map(talkAiCard).join("")}</ul><p>${CHAT.lines.bus}</p>${outLink(BUS_SITE, "제주버스정보시스템 볼래요")}
       ${doubt ? `<p class="small">${CHECK_TAG.trim()} 표시가 붙은 값은 사실과 다를 수 있어요. 나서기 전에 안내 링크에서 한 번 봐 주세요.</p>` : ""}
@@ -2491,6 +2495,32 @@ addEventListener("scroll", () => menu.classList.toggle("moved", scrollY > 20), {
 // 화면을 옮길 때만 풍경이 한 번 움직여요. 1분마다 시간이 바뀔 때는 움직이지 않아요.
 let enterTimer;
 const enter = () => { view.classList.add("enter"); clearTimeout(enterTimer); enterTimer = setTimeout(() => view.classList.remove("enter"), 1100); };
+// ---------- 12. 내 기록: 오름 추천 기록, 찜 ----------
+// 먼저 이 기기에 남기고, 로그인했으면 onRecord가 서버에도 올려요(설계: docs/로그인과기록.md).
+// 이름, 주소, 대화 원문은 남기지 않아요. 고른 조건과 오름 id만 남겨요.
+const LOG_MAX = 100;
+const logQ = (q) => ({ area: q.area || "", who: q.who || "", walk: q.walk || "", time: q.time || "", mood: [...(q.mood || [])], rain: !!q.rain });
+let onRecord = () => {}; // 로그인하면 서버에 올리는 함수로 바뀌어요
+function logOreum(q, ids, by, none) {
+  if (!ids.length) return;
+  const day = dayKey(), clean = logQ(q), key = `${day}|${JSON.stringify(clean)}|${ids.join(",")}`, log = load("log") || [];
+  if (log.some((r) => r.key === key)) return; // 같은 결과를 다시 그려도 한 번만 남겨요
+  const row = { day, q: clean, ids: ids.slice(0, 3), by, none: !!none, key };
+  save("log", [row, ...log].slice(0, LOG_MAX));
+  onRecord("log", row);
+}
+const wishOf = (id) => (load("saved") || {})[id]?.state || "";
+function setWish(id, kind, state) {
+  const all = { ...(load("saved") || {}) };
+  if (!state || all[id]?.state === state) delete all[id]; else all[id] = { kind, state, day: dayKey() };
+  save("saved", all);
+  onRecord("saved", { id, ...(all[id] || { kind, state: "" }) });
+}
+const WISH = { want: "가고 싶어요", been: "다녀왔어요" };
+const wishBar = (id, kind) => `<div class="chips wish" role="group" aria-label="찜">${Object.entries(WISH).map(([state, label]) => `<button class="chip" data-act="wish" data-id="${kind}:${id}:${state}" aria-pressed="${wishOf(id) === state}">${label}</button>`).join("")}</div>`;
+// 대화 기록처럼 미리 만든 글에도 지금 상태를 칠해요
+const paintWishes = () => view.querySelectorAll('[data-act="wish"]').forEach((b) => { const [, id, state] = b.dataset.id.split(":"); b.setAttribute("aria-pressed", wishOf(id) === state); });
+
 const SCREENS = { "": home, about: intro, my, compare, places, learn: doList("learn"), taste: doList("taste"), do: doOne, place, trip, rise, cost, rain, ask: ask("ask"), want: ask("want"), oreum, chat };
 let shown = "", moved = false;
 const toTop = () => { view.scrollTop = 0; scrollTo(0, 0); }; // 모바일 앱은 안쪽이, 웹사이트는 페이지가 움직여요
@@ -2511,6 +2541,7 @@ function render() {
   document.querySelector('[name="theme-color"]').content = s.dark ? "#072c30" : s.over && installed() ? "#c4e0de" : "#faf6ef"; // 앱에서는 휴대폰 맨 위 줄도 하늘색으로
   document.title = `${s.title} · 살암시민`;
   document.querySelectorAll("[data-tab]").forEach((a) => a.dataset.tab === s.tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  paintWishes();
 }
 window.addEventListener("hashchange", (e) => {
   moved = true; enter(); render(); toTop();
@@ -2519,6 +2550,7 @@ window.addEventListener("hashchange", (e) => {
 });
 
 const ACTS = {
+  wish(id) { const [kind, place, state] = id.split(":"); setWish(place, kind, state); paintWishes(); },
   jump(id) { // 같은 화면 안에서 아래로 내려가요
     const to = document.getElementById(id);
     to.focus({ preventScroll: true });
