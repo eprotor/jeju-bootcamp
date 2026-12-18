@@ -5,7 +5,7 @@
 // - 가입자는 '일반(user)'과 '관리자(admin)'로 나뉘어요. 가입 화면은 언제나 일반이고, 관리자는 node server/admin-add.mjs 로만 만들어요.
 // - 관리자 기능은 server/admin.mjs에 있어요. 요청마다 서버가 관리자인지 다시 확인해요.
 import { randomBytes } from "node:crypto";
-import { USERNAME, ROLES, readJson, change, USERS, RECORDS, hashOf, same, DUMMY, newSalt, newId, issueToken, who, dropToken, dropUserTokens, tooMany } from "./store.mjs";
+import { USERNAME, ROLES, readJson, change, USERS, RECORDS, hashOf, same, DUMMY, newSalt, newId, issueToken, who, dropToken, dropUserTokens, tooMany, findLogin, isDuplicate, withToken } from "./store.mjs";
 import { makeAdmin, dataJson } from "./admin.mjs";
 
 const TYPES = ["oreum", "saved", "plan"];
@@ -44,14 +44,16 @@ export async function api(req, route, query) {
       if (typeof username !== "string" || !USERNAME.test(username)) throw new Say(400, "아이디는 영문 소문자, 숫자, _로 4~20자예요.");
       if (typeof password !== "string" || password.length < 8 || password.length > 64) throw new Say(400, "비밀번호는 8~64자예요.");
       const salt = newSalt(), passwordHash = await hashOf(password, salt);
+      const taken = () => new Say(409, "이미 있는 아이디예요. 다른 아이디를 써 주세요.");
+      if (await findLogin(username)) throw taken();
       const user = await change(...USERS, (db) => {
-        if (db.users.some((u) => u.username === username)) throw new Say(409, "이미 있는 아이디예요. 다른 아이디를 써 주세요.");
+        if (db.users.some((u) => u.username === username)) throw taken();
         const u = { id: newId("u_"), username, role: "user", passwordHash, salt, createdAt: new Date().toISOString() };
         db.users.push(u); return u;
-      });
+      }).catch((e) => { throw isDuplicate(e) ? taken() : e; }); // 동시에 같은 아이디로 가입하면 데이터베이스가 막아요
       return [201, { token: await issueToken(user), username, role: "user" }];
     }
-    const db = await readJson(...USERS), user = typeof username === "string" && db.users.find((u) => u.username === username);
+    const user = await findLogin(username);
     const ok = await same(password, user || DUMMY);
     if (!user || !ok) throw new Say(401, "아이디나 비밀번호가 맞지 않아요.");
     if (user.blocked) throw new Say(403, "이 계정은 지금 쓸 수 없어요.");
@@ -99,6 +101,10 @@ export async function api(req, route, query) {
 
 // API와 data.json을 맡아요. 맡지 않는 주소면 null이에요. 결과는 [상태, 내용]
 export async function handle(req, pathname, query) {
+  const token = /^Bearer ([0-9a-f]{64})$/.exec(req.headers.authorization || "")?.[1];
+  return withToken(token, () => route(req, pathname, query)); // 데이터베이스가 "지금 누구인지" 알 수 있게 해요
+}
+async function route(req, pathname, query) {
   if (pathname.startsWith("/api/")) return api(req, pathname.slice(5), query);
   if (req.method === "GET" && pathname === "/data.json") return [200, await dataJson()]; // 관리자가 고친 자료를 덧씌워요
   return null;
