@@ -439,6 +439,44 @@ nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-ser
 
 @media (max-width: 899px) { .intro > .scene .sun { top: 20px; right: 9%; width: 50px; } }
 
+/* ---------- 살암이에게 물어보기: 살암이 말은 왼쪽 종이, 내 말은 오른쪽 바다색 ---------- */
+.talk-box { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.talk { display: grid; gap: 14px; }
+.talk > li { display: flex; gap: 10px; align-items: flex-start; scroll-margin: 96px 0 200px; }
+.talk > li > svg { flex: none; width: 38px; margin-top: 6px; }
+.talk .bubble { min-width: 0; display: grid; gap: 8px; padding: 12px 16px; border-radius: 6px 22px 22px 22px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
+.talk .bubble .links > * { min-height: 40px; }
+.talk .me { justify-content: flex-end; }
+.talk .me p { max-width: 82%; padding: 10px 16px; border-radius: 22px 6px 22px 22px; background: var(--sea); color: var(--paper); overflow-wrap: anywhere; }
+.talk .dots { display: grid; gap: 2px; padding-left: 18px; list-style: disc; }
+.talk-cards { display: grid; gap: 14px; }
+.talk-card { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.talk-card > div { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.talk-card figure { margin: 0; }
+.talk-card img { display: block; width: 92px; height: 92px; border-radius: 16px; object-fit: cover; background: var(--mist); }
+.talk-card figcaption { margin-top: 4px; font-size: 12.5px; line-height: 1.4; color: var(--soft); }
+.talk-card h3 { font: 700 19px/1.35 var(--display); }
+.talk-reply { position: sticky; bottom: 0; z-index: 1; display: grid; gap: 10px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--sand); box-shadow: 0 -1px 0 var(--line); }
+.talk-reply .chip.main { background: var(--sea); border-color: var(--sea); color: var(--paper); font-weight: 600; }
+.talk-reply a.chip { display: inline-flex; align-items: center; text-decoration: none; }
+.talk-form { display: flex; gap: 8px; }
+.talk-form input { flex: 1; min-width: 0; min-height: 52px; padding: 0 18px; border: 1px solid var(--line); border-radius: 26px; background: var(--paper); color: var(--ink); font: inherit; }
+.talk-form input::placeholder { color: var(--soft); }
+.talk-form .btn { flex: none; width: auto; min-height: 52px; padding: 0 22px; border-radius: 26px; }
+@media (max-width: 439px) { .talk-card { grid-template-columns: 68px minmax(0, 1fr); gap: 12px; } .talk-card img { width: 68px; height: 68px; border-radius: 12px; } .talk-card figcaption { font-size: 11.5px; } }
+@media (max-width: 899px) {
+  .talk-page { padding-bottom: 0; }
+  .talk-reply { margin: 0 calc(-1 * var(--side)); padding-inline: var(--side); }
+  .talk-reply .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--side)); padding: 2px var(--side); scrollbar-width: none; }
+  .talk-reply .chip { flex: none; }
+}
+@media (min-width: 900px) {
+  .talk-box { padding: 28px 32px 0; border-radius: 28px; background: #f3ede2; }
+  .talk-reply { margin: 0 -32px; padding: 14px 32px 20px; border-radius: 0 0 28px 28px; background: #f3ede2; }
+  .talk-card { grid-template-columns: 120px minmax(0, 1fr); } .talk-card img { width: 120px; height: 120px; }
+  .talk-page .cols > .col:first-child { position: sticky; top: 96px; align-self: start; }
+}
+
 /* ---------- 컴퓨터로 연 웹사이트: 메뉴는 위로, 풍경은 화면 끝까지 ---------- */
 @media (min-width: 900px) {
   :root { --side: max(40px, (100% - 1200px) / 2); }
@@ -937,7 +975,7 @@ function intro() {
       <p>주황 점이 터미널에서 집에 오는 막차예요. 집 종류별 월세도 같이 비교할 수 있어요.</p>${go("#/compare", "동네 골라서 비교할래요")}</div>
       <div class="evening">${HOURS}<ul>${show.map((t) => `<li class="town">${night(t)}</li>`).join("")}</ul></div></section>
     <section class="moment flip"><div class="col"><p class="when">제주에서 맞은 아침에</p><h2>오늘 갈 곳을 하나만 권해요</h2>
-      <p>별점도 순위도 없어요. 이름에 담긴 이야기를 읽고 마음이 가면 나서요.</p>${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${go("#/ask/1", "비가 오거나 바람이 센 날 갈 곳 찾아볼래요")}${go("#/learn", "제주에서 배울 수 있는 것도 볼래요")}</div>${link(o)}</section>
+      <p>별점도 순위도 없어요. 이름에 담긴 이야기를 읽고 마음이 가면 나서요.</p>${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${go("#/chat", "살암이에게 물어볼래요")}${go("#/ask/1", "비가 오거나 바람이 센 날 갈 곳 찾아볼래요")}${go("#/learn", "제주에서 배울 수 있는 것도 볼래요")}</div>${link(o)}</section>
     <section class="closing dusk night">${scene("abu-oreum")}<p class="when">해가 진 뒤에</p><h2>집에 가는 막차를 크게 보여 줘요</h2>
       <div><p>${town.name} 가는 막차</p><p class="time">${town.bus.last}</p><p>${town.bus.route}번, ${STOP}에서 타요</p></div></section>
     <section class="about"><h2>믿고 볼 수 있게 이렇게 적어요</h2>
@@ -968,7 +1006,7 @@ function home() {
       ${evening ? `<a class="btn main" href="#/rise">몇 시에 일어설지 볼래요</a>${busSite("")}` : busSite("main")}
       ${evening && planToday() ? `<a class="btn" href="#/trip/${planToday().id}">${planToday().name.ko} 버스 다시 볼래요</a>` : ""}
       ${go(`#/place/${next.id}`, `${day}은 ${next.name.ko}에 가 볼까요?`)}</div>`, "dusk eve")}
-      <div class="more">${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${busNote([bus.route])}${installBar()}${demoBar}</div>` };
+      <div class="more">${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${go("#/chat", "살암이에게 물어볼래요")}${busNote([bus.route])}${installBar()}${demoBar}</div>` };
   }
 
   const o = oreumOf(), planned = !!planToday();
@@ -981,7 +1019,7 @@ function home() {
       ${facts([["정상까지", walk(o)], ["가기 좋은 때", months(o)], ["있는 곳", o.location.ko.split(" ").at(-1)]])}
       <div class="pair">${planned ? `<a class="btn main" href="#/trip/${o.id}">버스 다시 볼래요</a><a class="btn" href="#/place/${o.id}">어떤 곳이에요?</a>` : `<a class="btn main" href="#/place/${o.id}">어떤 곳인지 볼래요</a><a class="btn" href="#/places">다른 곳 볼래요</a>`}</div>
       ${go("#/trip", bus ? `집에 오는 막차 ${bus.last}` : `${town.name} 막차는 확인 중`)}</div>`)}
-    <div class="more">${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${go("#/rise", "놀러 나왔어요? 몇 시에 일어설지 볼래요")}${go("#/ask/1", "비가 오거나 바람이 세요? 갈 만한 곳 볼래요")}<section class="extra"><h2>제주에서만 해 볼 수 있는 것</h2>${go("#/learn", "서핑, 승마, 해녀 물질 배워 볼래요")}${go("#/taste", "감귤, 떡, 전통술 맛볼래요")}</section>${bus ? busNote([bus.route]) : ""}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}${demoBar}</div>` };
+    <div class="more">${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${go("#/chat", "살암이에게 물어볼래요")}${go("#/rise", "놀러 나왔어요? 몇 시에 일어설지 볼래요")}${go("#/ask/1", "비가 오거나 바람이 세요? 갈 만한 곳 볼래요")}<section class="extra"><h2>제주에서만 해 볼 수 있는 것</h2>${go("#/learn", "서핑, 승마, 해녀 물질 배워 볼래요")}${go("#/taste", "감귤, 떡, 전통술 맛볼래요")}</section>${bus ? busNote([bus.route]) : ""}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}${demoBar}</div>` };
 }
 
 // 제주에 오기 전의 홈: 오늘 갈 곳 대신 살아 볼 동네를 크게 보여 줘요.
@@ -1184,7 +1222,7 @@ function places(areaParam) {
     <h1>천천히 걸어 볼 오름이에요</h1>
     ${areaChips(area, "places")}
     ${list.length ? say("순위는 없어요. 이름에 담긴 이야기를 읽고 마음 가는 곳을 골라요.") : say("이쪽은 아직 추천을 모으고 있어요. 옆 동네부터 가 볼까요?")}
-    <div class="stack">${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${go("#/ask/1", "비가 오거나 바람이 세요? 갈 만한 곳 볼래요")}</div>
+    <div class="stack">${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${go("#/chat", "살암이에게 물어볼래요")}${go("#/ask/1", "비가 오거나 바람이 세요? 갈 만한 곳 볼래요")}</div>
     ${list.length ? `<div class="cards">${list.map((o) => `<a class="card" href="#/place/${o.id}"><div class="pic">${sceneOf(o, 'loading="lazy"')}<h2>${o.name.ko}</h2></div>
       <p class="meta">${o.location.ko.split(" ").at(-1)} · 정상까지 ${walk(o)}</p><p>${o.story.ko}</p></a>`).join("")}</div>` : ""}
     ${area === "all" ? "" : `<button class="btn ${list.length ? "" : "main"}" data-act="area" data-id="all" data-plus="places">다른 동네도 볼래요</button>`}</div>${list.length ? "" : FOOT}` };
@@ -2008,7 +2046,7 @@ function oreum(param) {
   return { tab: "places", title: "어떤 오름에 갈까요?", html: `<div class="page"><div class="cols wide"><div class="col">${back}<h1>어떤 오름에 갈까요?</h1>
     <p>함께 가는 사람, 걷는 시간, 보고 싶은 풍경을 고르면 맞는 오름을 찾아 줘요.</p>
     <div class="pickers">${group("area", "지금 있는 쪽 (이쪽부터 보여 줘요)")}${group("who", "함께 가는 사람")}${group("walk", "걸을 수 있는 시간")}${group("time", "오름에 다녀올 시간")}${group("mood", "보고 싶은 분위기 (여러 개 골라도 돼요)")}</div>
-    <button class="btn main down" id="peaks-down" data-act="jump" data-id="peaks-top">${peakDown()}</button>${go("#/ask/1", "비가 오거나 바람이 세요? 갈 만한 곳 볼래요")}</div>
+    <button class="btn main down" id="peaks-down" data-act="jump" data-id="peaks-top">${peakDown()}</button>${go("#/chat", "글로 물어보고 싶어요? 살암이에게 물어볼래요")}${go("#/ask/1", "비가 오거나 바람이 세요? 갈 만한 곳 볼래요")}</div>
     <div id="peaks" role="status">${peakHtml = peakResult()}</div></div></div>` };
 }
 function peakAgain() {
@@ -2026,6 +2064,301 @@ function peakAgain() {
   shown = "";
 }
 
+// ---------- 11. 살암이에게 물어보기 (챗봇) ----------
+// 살암시민 자료 안에서만 답해요. 오름의 사실은 data.json, 대화에 쓰는 말은 chat.json에 있어요. 흐름은 기획서 4-7, 자료는 docs/대화자료.md.
+// 모자란 조건만 하나씩 되묻고, "어떤 오름에 갈까요?"와 같은 규칙(picks)으로 세 곳을 골라요.
+// 맞는 곳이 없으면 지어내지 않고 솔직히 말한 뒤, 무엇을 바꾸면 몇 곳이 되는지 알려 줘요.
+let CHAT = null, chatFail = false;
+const TALK_KEYS = ["area", "who", "walk", "time", "mood", "rain"];
+const TALK_NAME = { area: "있는 쪽", who: "함께", walk: "걷기", time: "시간", mood: "풍경", rain: "비" };
+const TALK_OPTS = { area: PEAK.area, who: PEAK.who, walk: PEAK.walk, time: PEAK.time, mood: PEAK.mood, rain: { yes: "네, 와요", no: "아니요" } };
+const SKIP_WORDS = ["넘어갈래요", "건너뛸래요", "상관없어요", "아무거나", "몰라요", "패스"];
+const VISIT_SITE = "https://www.visitjeju.net/";
+const FACE = say("").match(/<svg[\s\S]*?<\/svg>/)[0];
+const newTalk = () => ({ log: [], q: { area: "", who: "", walk: "", time: "", mood: [], rain: false }, done: [], wait: "", shown: [], chips: [], near: false, started: false });
+let talk = newTalk();
+const onChat = () => /^#\/?chat/.test(location.hash);
+async function loadChat() {
+  chatFail = false;
+  try { const res = await fetch("chat.json"); if (!res.ok) throw new Error(res.status); CHAT = await res.json(); } catch { chatFail = true; }
+  if (!PEAKS && !roomsFail) await loadRooms();
+  if (onChat()) { shown = ""; render(); talkScroll(); }
+}
+const longest = (a, b) => b[0].length - a[0].length;
+const eun = (w) => (w.charCodeAt(w.length - 1) - 44032) % 28 ? "은" : "는";
+const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => k === "eun" ? eun(v.word || "") : v[k] ?? "");
+const me = (text) => talk.log.push({ who: "me", html: esc(text) });
+const salam = (html) => talk.log.push({ who: "salam", html });
+const checkLine = (why) => `<p class="small">${CHECK_TAG.trim()} ${esc(why)}</p>`;
+const outLink = (href, text) => `<div class="links"><a href="${href}" target="_blank" rel="noopener" aria-label="${text} (새 창)">${text} ↗</a></div>`;
+
+function talkStart() {
+  talk = newTalk(); talk.started = true;
+  const town = myTown(), m = { alone: "alone", pair: "couple", kids: "family", parents: "family" }[month().who], known = [];
+  salam(`<p>${CHAT.lines.start}</p><p class="small soft">살암시민이 모은 오름 ${PEAKS.length}곳의 자료 안에서만 답해요. 날씨와 응급 상황은 답하지 않고 안내할 곳을 알려 드려요.</p>`);
+  if (town) { talk.q.area = town.area; talk.done.push("area"); known.push(fill(CHAT.lines.known, { town: town.name })); }
+  if (m) { talk.q.who = m; talk.done.push("who"); known.push(`'내 한 달'에서 고른 대로 ${WITH[m]} 가는 것으로 볼게요.`); }
+  if (known.length) salam(`<p>${known.join(" ")} 바꾸고 싶으면 말해 주세요.</p>`);
+  talkAsk();
+}
+// 아직 정하지 않은 조건을 하나 되묻고, 다 정했으면 세 곳을 골라요.
+function talkAsk() {
+  const key = TALK_KEYS.find((k) => !talk.done.includes(k));
+  talk.wait = key || "";
+  if (!key) return talkResult();
+  salam(`<p>${CHAT.lines.ask[key]}</p>`);
+  talk.chips = [...Object.entries(TALK_OPTS[key]).map(([v, label]) => ({ label: bare(label), act: "talkPick", id: `${key}:${v}` })),
+    key === "mood" ? { label: "다 골랐어요", act: "talkPick", id: "mood:done", main: true } : { label: "넘어갈래요", act: "talkPick", id: `${key}:skip` }];
+}
+function talkSet(key, v) {
+  if (key === "mood") { if (!talk.q.mood.includes(v)) talk.q.mood.push(v); }
+  else if (key === "rain") talk.q.rain = v === true || v === "true" || v === "yes";
+  else talk.q[key] = v;
+  if (!talk.done.includes(key)) talk.done.push(key);
+}
+const talkLabel = (key, v) => key === "rain" ? (talk.q.rain ? "비가 와요" : "비는 안 와요") : bare(TALK_OPTS[key][v] || "");
+// 숫자로 말한 시간을 고를 수 있는 값으로 바꿔요. 고른 값보다 길면 "오래"로 봐요.
+const ro = (w) => { const c = (w.charCodeAt(w.length - 1) - 44032) % 28; return c && c !== 8 ? "으로" : "로"; }; // 받침이 있으면 '으로', 없거나 ㄹ이면 '로'
+const nearest = (key, n) => String((key === "walk" ? [20, 30, 60] : [30, 60, 120]).find((m) => n <= m) ?? "any");
+
+// 글로 쓴 말을 조건으로 바꿔요. 오름 이름과 지명을 먼저 보고, 긴 말부터 맞춰요.
+function talkConds(t) {
+  const got = [], has = (u) => u.words.find((w) => t.includes(w));
+  const place = CHAT.places.flatMap((p) => p.words.map((w) => [w, p])).sort(longest).find(([w]) => t.includes(w));
+  if (place) got.push({ key: "area", value: place[1].area, word: place[0], from: place[1] });
+  const min = t.match(/(\d+)\s*분/), hour = t.match(/(\d+(?:\.\d+)?)\s*시간(\s*반)?/);
+  let n = min ? Number(min[1]) : hour ? Math.round(Number(hour[1]) * 60) + (hour[2] ? 30 : 0) : 0, nWord = min?.[0] || hour?.[0] || "";
+  for (const u of CHAT.understand) {
+    const w = has(u);
+    if (!w || (u.key === "area" && place)) continue;
+    if (u.ask) { if (!n) { n = Number(u.value); nWord = w; } continue; } // 걷는 시간인지 쓸 시간인지는 아래에서 정해요
+    got.push({ key: u.key, value: u.value === true ? "yes" : String(u.value), word: w, from: u });
+  }
+  if (n) {
+    const key = /걷|걸어|걸을/.test(t) ? "walk" : /있어|다녀|쓸|시간만/.test(t) && !/걸/.test(t) ? "time" : ["walk", "time"].includes(talk.wait) ? talk.wait : "";
+    got.push(key ? { key, value: nearest(key, n), word: nWord } : { key: "?", value: n, word: nWord });
+  }
+  return got;
+}
+function talkOreum(t) {
+  const names = [...CHAT.aliases.flatMap((a) => a.words.map((w) => [w, a])),
+    ...PEAKS.flatMap((x) => [[x.name, { id: x.id }], ...(x.name.endsWith("오름") && x.name.length > 3 ? [[x.name.slice(0, -2), { id: x.id }]] : [])])].sort(longest);
+  const hit = names.find(([w]) => t.includes(w));
+  if (hit) return hit[1].id ? { x: PEAKS.find((y) => y.id === hit[1].id), from: hit[1], word: hit[0] } : { note: hit[1], word: hit[0] };
+  const m = t.match(/([가-힣]{1,8}(?:오름|봉))(?=$|[^가-힣]|[은는이가을를에도의로와과요])/);
+  if (m && !/^(어떤|무슨|좋은|가까운|다른|쉬운|작은|아무|이|그|저)/.test(m[1])) return { unknown: m[1] };
+  return null;
+}
+function talkText(raw) {
+  const t = raw.replace(/\s+/g, " ").trim().slice(0, 200), L = CHAT.lines;
+  if (!t) return;
+  me(t);
+  const has = (list) => list.find((w) => t.includes(w));
+  // 1. 답하지 않는 질문: 날씨, 다침, 예약처럼 살암시민 자료로 답하면 안 되는 것
+  const no = CHAT.refuse.find((r) => has(r.words));
+  if (no) return salam(`<p>${esc(no.say)}</p>${no.link ? outLink(no.link, "안내 볼래요") : ""}${no.verify ? checkLine(no.verify.why) : ""}`);
+  const faq = CHAT.faq.flatMap((f) => f.words.map((w) => [w, f])).sort(longest).find(([w]) => t.includes(w))?.[1];
+  // 2. 오름 이름이 있으면 그 오름 자료로 답해요
+  const o = talkOreum(t);
+  if (o?.note) return salam(`<p>${esc(o.note.say || o.note.note)}</p>${o.note.verify ? checkLine(o.note.verify.why) : ""}`);
+  if (o?.unknown) return salam(`<p>${esc(fill(L.unknownOreum, { word: o.unknown }))}</p>${outLink(VISIT_SITE, "비짓제주 볼래요")}`);
+  if (o?.x) {
+    salam((faq ? talkFaq(o.x, faq.field) : talkAbout(o.x)) + (o.from.verify ? checkLine(`'${o.word}'${eul(o.word).slice(-1)} ${o.x.name}${ro(o.x.name)} 알아들었어요. ${o.from.verify.why}`) : ""));
+    return;
+  }
+  // 3. 추천을 본 뒤에 묻는 말: 어느 오름인지 되물어요
+  if (faq && !talk.shown.length) return salam(`<p>아직 고른 오름이 없어요. 궁금한 오름 이름과 함께 물어봐 주세요. 예: "새별오름 화장실 있어요?"</p>`);
+  if (faq) {
+    salam(`<p>어느 오름이 궁금해요?</p>`);
+    talk.chips = [...talk.shown.map((id) => PEAKS.find((x) => x.id === id)).map((x) => ({ label: x.name, act: "talkSay", id: `${x.name} ${faq.words[0]}` })), ...talkAfter()];
+    return;
+  }
+  // 4. 조건: 있는 쪽, 동행, 걷는 시간, 쓸 시간, 풍경, 비
+  const got = talkConds(t), sure = got.filter((g) => g.key !== "?" && !g.from?.verify), doubt = got.find((g) => g.key !== "?" && g.from?.verify && g.key !== "area");
+  const placeDoubt = got.find((g) => g.key === "area" && g.from?.verify);
+  for (const g of [...sure, ...(placeDoubt ? [placeDoubt] : [])]) talkSet(g.key, g.value);
+  const said = [...sure, ...(placeDoubt ? [placeDoubt] : [])].map((g) => `${TALK_NAME[g.key]} ${g.key === "area" && g.from?.also ? `${AREAS[g.value]}과 ${AREAS[g.from.also]}` : g.key === "mood" ? PEAK.mood[g.value] : talkLabel(g.key, g.value)}`);
+  if (said.length) salam(`<p>이렇게 알아들었어요. ${esc([...new Set(said)].join(", "))}.</p>${placeDoubt ? checkLine(placeDoubt.from.verify.why) : ""}`);
+  const unsure = got.find((g) => g.key === "?");
+  if (unsure) {
+    salam(`<p>${esc(fill(L.unsure, { word: unsure.word }))}</p>`);
+    talk.chips = [{ label: "걷는 시간이에요", act: "talkPick", id: `walk:${nearest("walk", unsure.value)}` }, { label: "오름에 쓸 시간이에요", act: "talkPick", id: `time:${nearest("time", unsure.value)}` }];
+    return;
+  }
+  if (doubt) {
+    const as = doubt.key === "mood" ? PEAK.mood[doubt.value] : talkLabel(doubt.key, doubt.value);
+    salam(`<p>'${esc(doubt.word)}'${eul(doubt.word).slice(-1)} '${esc(as)}'${ro(as)} 알아들어도 될까요?</p>${checkLine(doubt.from.verify.why)}`);
+    talk.chips = [{ label: "네", act: "talkPick", id: `${doubt.key}:${doubt.value}` }, { label: "아니요", act: "talkNo" }];
+    return;
+  }
+  if (said.length) return talkAsk();
+  if (talk.wait && has(SKIP_WORDS)) return talkSkip();
+  // 5. 알아듣지 못한 말은 지어내지 않고 솔직히 말해요
+  salam(talk.shown.length && !talk.wait
+    ? `<p>그 말은 제 자료로는 답하기 어려워요. 오름 이름과 함께 물어보면 그 오름 자료에서 찾아볼게요. 예: "새별오름 화장실 있어요?"</p>`
+    : `<p>그 말은 제가 잘 알아듣지 못했어요. 아래에서 골라 줄래요?</p>`);
+}
+function talkSkip() {
+  const key = talk.wait;
+  if (!talk.done.includes(key)) talk.done.push(key);
+  if (key !== "mood" && key !== "rain") salam(`<p>${CHAT.lines.skip}</p>`);
+  talkAsk();
+}
+// 오름 하나를 물었을 때: 살암시민 자료 그대로 보여 줘요
+function talkAbout(x) {
+  const o = x.oreum, names = checks(x, PEAK_CHECK).flatMap(([n]) => n), mark = (k) => names.includes(k) ? CHECK_TAG : "";
+  const but = x.but === BUS_LATER ? "" : x.but.replace(`. ${BUS_LATER}`, ".");
+  return `<p><b>${x.name}</b> · ${sideName(x)} · ${x.region.replace(/^(제주시|서귀포시) /, "")}</p><p>${o.intro} ${x.good}${mark("소개")}</p>
+    <p class="small"><b>오르는 시간</b> ${o.timeOf} ${walk(x)}${mark("걷는 시간")} · <b>난이도</b> ${o.level}</p>${but ? `<p class="small"><b>아쉬운 점</b> ${but}${mark("아쉬운 점")}</p>` : ""}
+    <p class="small">요금, 쉬는 날, 화장실, 버스처럼 궁금한 것을 이어서 물어봐도 돼요.</p>${outLink(x.source, "안내 볼래요")}`;
+}
+// 오름에 대해 묻는 말: chat.json의 faq가 data.json의 어느 칸에서 답할지 정해요. 모르면 "확인 중"이에요.
+function talkFaq(x, field) {
+  const names = checks(x, PEAK_CHECK).flatMap(([n]) => n), mark = (k) => names.includes(k) ? CHECK_TAG : "", o = x.oreum;
+  const yes = (v, thing) => v === true ? `${thing}이 있어요.` : v === false ? `${thing}이 없어요.` : `${thing}은 확인 중이에요.`;
+  const A = {
+    price: () => peakPrice(x) ? `요금은 ${peakPrice(x)}이에요.${mark("요금")}` : "요금은 확인 중이에요.",
+    closed: () => x.closed ? `쉬는 날: ${offDays(x.closed)}${closedOn(x, 0) ? " <b>오늘은 쉬는 날이에요.</b>" : ""}` : "쉬는 날은 확인 중이에요.",
+    hours: () => peakTime(x) ? `시간: ${peakTime(x)}` : "여는 시간은 확인 중이에요. 정해진 시간이 없는 오름이라도 해 지기 전에 내려와요.",
+    walkMinutes: () => `${o.timeOf} ${walk(x)}이에요.${mark("걷는 시간")}${/까지$/.test(o.timeOf) ? " 내려오는 시간은 들어 있지 않아요." : ""}`,
+    "oreum.level": () => `난이도는 ${o.level}이에요. 안내를 보고 살암시민이 정한 값이에요.`,
+    months: () => x.months?.length ? `${x.months.join("월, ")}월이 가장 좋다고 적어 두었어요.` : "가장 좋은 철은 따로 정하지 않았어요.",
+    "oreum.rainOk": () => `${o.rainOk ? "가벼운 비라면 갈 수 있어요." : "비 오는 날에는 권하지 않아요."} ${o.rainWhy}${mark("비 오는 날")} 센 비와 바람, 번개가 있으면 어디든 가지 않아요.`,
+    "needs.toilet": () => yes(x.needs.toilet, "화장실"),
+    "needs.nursing": () => yes(x.needs.nursing, "수유실"),
+    "needs.stepFree": () => `${x.needs.stepFree === true ? "턱 없이 다닐 수 있다고 적혀 있어요." : "턱 없이 다닐 수 있는지는 확인 중이에요."}${/계단/.test(x.but) ? ` ${x.but.split(". ").find((s) => /계단/.test(s)).replace(/\.?$/, ".")}` : ""}`,
+    "who.kids": () => x.who?.kids ? x.who.kids : o.with.includes("가족") ? `가족과 걷기 좋은 곳으로 골랐어요. 난이도는 ${o.level}이에요.` : "가족에게 어울리는 곳으로 고르지는 않았어요.",
+    address: () => `${x.address}${mark("주소")}${/ 산\s?\d/.test(x.address) ? " 산 번지 주소라 길찾기가 정확하지 않을 수 있어요." : ""}`,
+    phone: () => x.phone ? (x.phone === TOUR_CALL ? `오름 번호는 없어요. 제주관광정보센터 ${x.phone}에 물어볼 수 있어요.` : `${x.phone}이에요.`) : "전화번호는 확인 중이에요.",
+    bus: () => `${BUS_LATER} 지어내지 않을게요. 나서기 전에 제주버스정보시스템에서 찾아봐 주세요.`,
+  };
+  const link = field === "bus" ? outLink(BUS_SITE, "제주버스정보시스템 볼래요") : outLink(x.source, "안내 볼래요");
+  return `<p><b>${x.name}</b></p><p>${(A[field] || (() => "그건 아직 제 자료에 없어요."))()}</p><p class="small soft">${x.checked}에 본 안내예요.</p>${link}`;
+}
+// 추천 뒤에 할 수 있는 일
+function talkAfter() {
+  const town = myTown();
+  return [{ label: "다시 추천 받을래요", act: "talkNew" }, { label: talk.q.rain ? "비는 안 와요" : "오늘 비가 와요", act: "talkRain" },
+    { label: "조건 바꿀래요", act: "talkRestart" }, { label: "결과 화면에서 크게 볼래요", href: "#/oreum/found" },
+    { label: "화장실 있어요?", act: "talkSay", id: "화장실 있어요?" }, { label: "버스는 어떻게 가요?", act: "talkSay", id: "버스는 어떻게 가요?" },
+    ...(town?.bus ? [{ label: "집에 가는 막차 볼래요", href: "#/trip" }] : []), { label: "처음부터 다시 할래요", act: "talkReset" }];
+}
+function talkCard(p) {
+  const x = p.x, o = x.oreum, names = checks(x, PEAK_CHECK).flatMap(([n]) => n), mark = (k) => names.includes(k) ? CHECK_TAG : "";
+  const but = x.but === BUS_LATER ? "" : x.but.replace(`. ${BUS_LATER}`, ".");
+  return `<li class="talk-card"><figure><img src="images/oreum/${x.id}.webp" width="502" height="502" loading="lazy" decoding="async" alt="${x.name} 그림" onerror="this.parentNode.remove()"><figcaption>상상해서 그린 그림이에요.</figcaption></figure>
+    <div><h3>${x.name}</h3><p class="meta">${sideName(x)} · ${x.region.replace(/^(제주시|서귀포시) /, "")}${x.closed && closedOn(x, 0) ? " · <b>오늘은 쉬어요</b>" : ""}</p>
+    <p>${p.why}</p><p class="small"><b>오르는 시간</b> ${o.timeOf} ${walk(x)}${mark("걷는 시간")} · <b>난이도</b> ${o.level}</p>
+    ${p.miss.length ? `<p class="small"><b>맞지 않는 점</b> ${p.miss.join(". ")}.</p>` : ""}${but ? `<p class="small"><b>아쉬운 점</b> ${but}${mark("아쉬운 점")}</p>` : ""}
+    ${outLink(x.source, "안내 볼래요")}</div></li>`;
+}
+// 세 곳 고르기: "어떤 오름에 갈까요?"와 같은 규칙, 같은 저장 자리를 써요. 그래서 결과 화면에서도 같은 세 곳이 보여요.
+function talkResult() {
+  const { area, who, walk: w, time, mood, rain } = talk.q;
+  save("oreum", { area, who, walk: w, time, mood, rain });
+  const q = peakPick(), L = CHAT.lines;
+  talk.wait = "";
+  if (!fitCount(q) && !talk.near) {
+    const ways = CHAT.fixes.map((f) => [f, { mood: q.mood.length && { mood: [] }, walk: q.walk && q.walk !== "any" && { walk: "any" }, time: q.time && q.time !== "any" && { time: "any" }, rain: q.rain && { rain: false } }[f.key]])
+      .filter(([, change]) => change).map(([f, change]) => [f, fitCount({ ...q, ...change })]).filter(([, n]) => n);
+    talk.shown = [];
+    salam(`<p>${fill(L.none, { fix: "" }).trim()} 걷는 시간, 다녀올 시간, 풍경이 함께 맞는 곳이 ${q.rain ? "비 오는 날에도 갈 수 있는 오름" : "오름"} ${peakPool(q).length}곳 가운데 없어요. 지어내지 않을게요.</p>
+      ${ways.length ? `<p>이렇게 바꾸면 갈 곳이 생겨요.</p><ul class="dots">${ways.map(([f, n]) => `<li>${f.say} (${n}곳)</li>`).join("")}</ul>` : ""}`);
+    talk.chips = [...ways.map(([f, n]) => ({ label: `${{ mood: "풍경 빼고", walk: "더 오래 걸어도 돼요", time: "시간을 더 낼래요", rain: "비 조건 빼고" }[f.key]} (${n}곳)`, act: "talkLoose", id: f.key })),
+      { label: "조금 달라도 볼래요", act: "talkNear", main: !ways.length }, { label: "조건 바꿀래요", act: "talkRestart" }, { label: "처음부터 다시 할래요", act: "talkReset" }];
+    return;
+  }
+  const list = picks(q), off = list.some((p) => !peakFits(p.x, q) || (sided(q) && !sameSide(p.x, q))), doubt = list.some((p) => checks(p.x, PEAK_CHECK).length);
+  talk.shown = list.map((p) => p.x.id); talk.near = false;
+  const dark = [q.mood.includes("sunrise") && "해 뜨기 전에는 버스가 없을 수 있어요. 첫차 시간부터 봐요.", q.mood.includes("sunset") && "노을을 보고 내려오면 어두워요. 손전등을 챙기고 막차 시간부터 봐요."].filter(Boolean);
+  salam(`<p>${off ? "딱 맞지는 않지만 고른 것과 가까운 세 곳이에요. 다른 점은 카드에 적었어요." : L.result}</p><ul class="talk-cards">${list.map(talkCard).join("")}</ul>
+    <p>${L.bus}</p>${outLink(BUS_SITE, "제주버스정보시스템 볼래요")}${dark.map((d) => `<p class="small">${d}</p>`).join("")}
+    ${doubt ? `<p class="small">${CHECK_TAG.trim()} 표시가 붙은 값은 사실과 다를 수 있어요. 나서기 전에 안내 링크에서 한 번 봐 주세요.</p>` : ""}
+    <p class="small soft">순서는 순위가 아니에요. 난이도와 어울리는 동행은 안내를 보고 살암시민이 정했어요. 오름 그림은 Gemini로 만들었어요.</p>`);
+  if (myTown()?.bus) salam(`<p>${L.end}</p>`);
+  talk.chips = talkAfter();
+}
+
+const talkVal = (k) => {
+  const q = talk.q;
+  if (!talk.done.includes(k)) return "";
+  if (k === "mood") return q.mood.map((m) => PEAK.mood[m]).join(", ") || "고르지 않음";
+  if (k === "rain") return q.rain ? "와요" : "안 와요";
+  return q[k] ? bare(TALK_OPTS[k][q[k]]) : "고르지 않음";
+};
+const talkSide = () => `<h2>지금까지 고른 것</h2><ul class="mine">${TALK_KEYS.map((k) => `<li><div><span>${TALK_NAME[k]}</span>${talkVal(k) ? `<b>${talkVal(k)}</b>` : `<b class="none">아직 안 정했어요</b>`}</div></li>`).join("")}</ul>
+  <button class="btn" data-act="talkReset">처음부터 다시 할래요</button><p class="small soft">고른 것은 이 기기에만 남아요. "어떤 오름에 갈까요?"와 같은 자리에 저장해요.</p>`;
+const talkLog = () => talk.log.map((m) => m.who === "me" ? `<li class="me"><p><span class="hide">나: </span>${m.html}</p></li>` : `<li class="salam">${FACE}<div class="bubble">${m.html}</div></li>`).join("");
+const talkChips = () => talk.chips.map((c) => c.href ? `<a class="chip" href="${c.href}">${c.label}</a>`
+  : `<button class="chip${c.main ? " main" : ""}" data-act="${c.act}"${c.id ? ` data-id="${esc(c.id)}"` : ""}${/^mood:(?!done)/.test(c.id || "") ? ` aria-pressed="${talk.q.mood.includes(c.id.slice(5))}"` : ""}>${c.label}</button>`).join("");
+function chat() {
+  if (!CHAT && !chatFail) loadChat();
+  else if (CHAT && PEAKS && !talk.started) talkStart();
+  const fail = chatFail || roomsFail, ready = CHAT && PEAKS && !fail;
+  const body = fail ? `<section class="talk-box">${say("대화 자료를 불러오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.")}<button class="btn main" data-act="talkLoad">다시 불러올래요</button></section>`
+    : !ready ? `<section class="talk-box">${say("살암이를 부르고 있어요.")}</section>`
+    : `<section class="talk-box" aria-label="살암이와 대화"><ol class="talk" id="talk-log" aria-live="polite">${talkLog()}</ol>
+      <div class="talk-reply"><div class="chips" id="talk-chips" role="group" aria-label="골라서 답하기">${talkChips()}</div>
+      <form class="talk-form" id="talk-form" autocomplete="off"><label class="hide" for="talk-in">살암이에게 할 말</label><input id="talk-in" maxlength="200" enterkeyhint="send" placeholder="예: 아이랑 동쪽에서 1시간쯤"><button class="btn main" type="submit">보내기</button></form></div></section>`;
+  return { tab: "places", title: "살암이에게 물어보기", html: `<div class="page talk-page"><div class="cols wide"><div class="col">${back}<h1>살암이에게 물어보기</h1>
+    <p class="soft">오늘 갈 오름을 함께 골라요. 글로 써도 되고 버튼을 눌러도 돼요.</p><div class="col web" id="talk-side">${ready ? talkSide() : ""}</div></div>${body}</div></div>` };
+}
+// 대화가 이어질 때는 대화와 버튼만 다시 그려요. 적던 글은 그대로 남아요.
+function chatAgain() {
+  const log = document.getElementById("talk-log");
+  if (!log) { shown = ""; render(); return talkScroll(); }
+  log.innerHTML = talkLog();
+  document.getElementById("talk-chips").innerHTML = talkChips();
+  document.getElementById("talk-side").innerHTML = talkSide();
+  shown = "";
+  talkScroll();
+}
+function talkScroll() {
+  const all = view.querySelectorAll("#talk-log > li"), last = [...all].reverse().find((li) => li.classList.contains("salam") && li.previousElementSibling?.classList.contains("me")) || all[all.length - 1];
+  last?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+
+const TALK_ACTS = {
+  talkPick(id) {
+    const [key, v] = id.split(":");
+    if (key === "mood" && v !== "done") { // 풍경은 여러 개 고를 수 있어요
+      talk.q.mood = talk.q.mood.includes(v) ? talk.q.mood.filter((m) => m !== v) : [...talk.q.mood, v];
+      document.getElementById("talk-chips").innerHTML = talkChips(); document.getElementById("talk-side").innerHTML = talkSide();
+      return;
+    }
+    if (v === "skip") { me("넘어갈래요"); talkSkip(); return chatAgain(); }
+    if (key === "mood") { me(talk.q.mood.map((m) => PEAK.mood[m]).join(", ") || "넘어갈래요"); if (!talk.done.includes("mood")) talk.done.push("mood"); }
+    else { talkSet(key, v); me(talkLabel(key, v)); }
+    talkAsk(); chatAgain();
+  },
+  talkNo() {
+    me("아니요");
+    if (TALK_KEYS.some((k) => !talk.done.includes(k))) { salam("<p>알겠어요. 아래에서 골라 줄래요?</p>"); talkAsk(); }
+    else { salam("<p>알겠어요. 그대로 둘게요.</p>"); talk.chips = talkAfter(); }
+    chatAgain();
+  },
+  talkSay(id) { talkText(id); chatAgain(); },
+  talkNew() { // 방금 본 세 곳을 빼고 다시 골라요
+    me("다시 추천 받을래요");
+    const q = peakPick(), key = qKey(q), ids = [...(seen.key === key ? seen.ids : []), ...talk.shown];
+    seen = { key, ids: peakPool(q).filter((x) => !ids.includes(x.id)).length < 3 ? [] : ids };
+    talkResult(); chatAgain();
+  },
+  talkRain() {
+    talk.q.rain = !talk.q.rain; if (!talk.done.includes("rain")) talk.done.push("rain");
+    me(talk.q.rain ? "오늘 비가 와요" : "비는 안 와요"); talkResult(); chatAgain();
+  },
+  talkLoose(key) {
+    me({ mood: "풍경은 빼고 볼래요", walk: "더 오래 걸어도 돼요", time: "시간을 더 낼래요", rain: "비 조건은 빼고 볼래요" }[key]);
+    Object.assign(talk.q, { mood: { mood: [] }, walk: { walk: "any" }, time: { time: "any" }, rain: { rain: false } }[key]);
+    talkResult(); chatAgain();
+  },
+  talkNear() { me("조금 달라도 볼래요"); talk.near = true; talkResult(); chatAgain(); },
+  talkRestart() { me("조건 바꿀래요"); talk.done = []; talk.q.mood = []; salam("<p>처음부터 다시 물어볼게요.</p>"); talkAsk(); chatAgain(); },
+  talkReset() { seen = { key: "", ids: [] }; talkStart(); chatAgain(); toTop(); },
+  talkLoad() { chatFail = false; roomsFail = false; CHAT = null; shown = ""; render(); },
+};
+
 // 짧은 화면 아래에 까는 풍경
 const FOOT = scene("yongnuni-oreum", "foot");
 const missing = () => ({ tab: "", title: "없는 화면", html: `<div class="page"><h1>길을 잘못 들었어요</h1>${say("괜찮아요. 홈에서 다시 시작해요.")}<a class="btn main" href="#/">홈으로 갈래요</a></div>${FOOT}` });
@@ -2036,7 +2369,7 @@ addEventListener("scroll", () => menu.classList.toggle("moved", scrollY > 20), {
 // 화면을 옮길 때만 풍경이 한 번 움직여요. 1분마다 시간이 바뀔 때는 움직이지 않아요.
 let enterTimer;
 const enter = () => { view.classList.add("enter"); clearTimeout(enterTimer); enterTimer = setTimeout(() => view.classList.remove("enter"), 1100); };
-const SCREENS = { "": home, about: intro, my, compare, places, learn: doList("learn"), taste: doList("taste"), do: doOne, place, trip, rise, cost, rain, ask: ask("ask"), want: ask("want"), oreum };
+const SCREENS = { "": home, about: intro, my, compare, places, learn: doList("learn"), taste: doList("taste"), do: doOne, place, trip, rise, cost, rain, ask: ask("ask"), want: ask("want"), oreum, chat };
 let shown = "", moved = false;
 const toTop = () => { view.scrollTop = 0; scrollTo(0, 0); }; // 모바일 앱은 안쪽이, 웹사이트는 페이지가 움직여요
 // 새로 그려도 키보드로 고른 곳을 잃지 않게 기억해요.
@@ -2183,6 +2516,15 @@ const ACTS = {
   peakMore(id) { peakFrom = Number(id); peakAgain(); document.getElementById("peaks-top").scrollIntoView(); },
   plan(id, plus) { save("living", true); save("plan", { id, day: dayKey(Number(plus)) }); location.hash = "#/"; },
 };
+Object.assign(ACTS, TALK_ACTS);
+view.addEventListener("submit", (e) => { // 살암이에게 보내기
+  if (e.target.id !== "talk-form") return;
+  e.preventDefault();
+  const input = document.getElementById("talk-in"), text = input.value;
+  input.value = "";
+  if (!text.trim() || !CHAT || !PEAKS) return;
+  talkText(text); chatAgain();
+});
 view.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]");
   if (b) ACTS[b.dataset.act](b.dataset.id, b.dataset.plus);
@@ -2214,7 +2556,7 @@ view.addEventListener("click", (e) => {
   toastTimer = setTimeout(() => { toast.textContent = ""; }, 6000);
 });
 document.documentElement.classList.toggle("site", !installed()); // 설치한 앱만 메뉴를 아래에 둬요
-setInterval(() => { if (onRise()) riseAgain(); else if (onRain()) rainAgain(); else if (onCost() || onPeaks()) return; else if (!/^#\/compare/.test(location.hash)) render(); }, 15000);
+setInterval(() => { if (onRise()) riseAgain(); else if (onRain()) rainAgain(); else if (onCost() || onPeaks() || onChat()) return; else if (!/^#\/compare/.test(location.hash)) render(); }, 15000);
 enter();
 render();
 
