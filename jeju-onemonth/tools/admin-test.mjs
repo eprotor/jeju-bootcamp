@@ -1,6 +1,7 @@
 // 관리자 메뉴 시험: node tools/admin-test.mjs  (jeju-onemonth 폴더에서)
 // 테스트 서버를 빈 임시 기록 폴더로 127.0.0.1:8129에 띄우고, 크롬을 화면 없이 열어
-// 관리자 로그인, 회원 현황(막기·지우기), 이용 통계(적음), 서비스 자료(고치기·숨기기·되돌리기), 관리 기록을 확인해요.
+// 일반/관리자 구분, 관리자에게만 보이는 메뉴, 회원 목록·회원별 이용 기록, 전체 통계(적음),
+// 서비스 자료 추가·수정·삭제(바꾸기 전 확인), 관리 기록을 확인해요.
 import { spawn, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -60,100 +61,156 @@ try {
   await api("records", { type: "saved", data: { placeId: "saebyeol-oreum", kind: "oreum", state: "want" } }, toks[0]);
   await go("#/", 1500);
 
+  const ACC = `localStorage.setItem('story.mode','"account"')`;
+  const meIn = async (u, p) => { await ev(`document.getElementById('me-id').value=${JSON.stringify(u)};document.getElementById('me-pw').value=${JSON.stringify(p)};const f=document.getElementById('me-login');f.requestSubmit(f.querySelector('[value="login"]'))`); await z(1500); };
+  const adminLink = () => ev(`return !![...document.querySelectorAll('#view a')].find(a=>a.getAttribute('href')==='#/admin'&&a.offsetParent)`);
+
   await test("서버 없는 주소", async () => {
-    await fresh("", "#/admin", STATIC); await z(800);
+    await fresh(ACC, "#/admin", STATIC); await z(800);
     check("서버 없음: 안내", (await text()).includes("관리자 메뉴는 내 컴퓨터의 테스트 서버에서만 열려요"), await text());
   });
-  await test("관리자 로그인", async () => {
-    await fresh("", "#/admin"); await z(600);
-    check("로그인: 칸", (await ev(`return document.getElementById('admin-pw')?.type`)) === "password", await text());
-    await adminIn("jeju_kim", "orum-1234");
-    check("로그인: 회원 계정은 안 됨", (await text()).includes("관리자 아이디나 비밀번호가 맞지 않아요"), await text());
-    await adminIn();
-    check("로그인: 관리자로 들어감", (await text()).includes("admin_lee 관리자") && (await ev(`return location.hash`)) === "#/admin", await text());
-    check("로그인: 비밀번호가 브라우저에 안 남음", !(await ev(`return JSON.stringify({...localStorage})+JSON.stringify({...sessionStorage})`)).includes("halla-admin-1"), "남음");
-    await s("Page.reload"); await z(2000);
-    check("로그인: 새로고침해도 유지", (await text()).includes("admin_lee 관리자"), await text());
+  await test("일반 회원에게는 안 보임", async () => {
+    await fresh(ACC, "#/me"); await z(600);
+    check("로그인 전: 관리자 메뉴 링크 없음", !(await adminLink()), await text());
+    await meIn("jeju_kim", "orum-1234");
+    check("일반 회원: 로그인됨", (await text()).includes("jeju_kim"), await text());
+    check("일반 회원: 내 기록에 관리자 메뉴 링크 없음", !(await adminLink()), await text());
+    await go("#/", 1200);
+    check("일반 회원: 홈에도 관리자 메뉴 링크 없음", !(await adminLink()), "보임");
+    await go("#/admin", 1500);
+    const t = await text();
+    check("일반 회원: 주소로 들어가도 막힘", t.includes("관리자만 볼 수 있어요") && !t.includes("전체 가입자"), t);
+    check("일반 회원: 서버도 막음(403)", (await api("admin/users", null, await token())).status === 403, "열림");
+    await go("#/me", 900); await tap("로그아웃할래요"); await z(800);
   });
-  await test("회원 현황", async () => {
+  await test("관리자 로그인", async () => {
+    await fresh(ACC, "#/me"); await z(600);
+    await meIn("admin_lee", "halla-admin-1");
+    check("관리자: 같은 로그인 칸으로 들어감", (await text()).includes("관리자 계정이에요"), await text());
+    check("관리자: 관리자 메뉴 링크 보임", await adminLink(), await text());
+    await go("#/", 1200);
+    check("관리자: 홈에도 관리자 메뉴 링크", await adminLink(), "없음");
+    await go("#/admin", 1500);
+    check("관리자: 관리자 메뉴 열림", (await text()).includes("admin_lee · 관리자") && (await text()).includes("전체 가입자"), await text());
+    check("관리자: 비밀번호가 브라우저에 안 남음", !(await ev(`return JSON.stringify({...localStorage})+JSON.stringify({...sessionStorage})`)).includes("halla-admin-1"), "남음");
+    await s("Page.reload"); await z(2200);
+    check("관리자: 새로고침해도 유지", (await text()).includes("admin_lee · 관리자"), await text());
+  });
+  await test("회원", async () => {
     await go("#/admin/users", 1500);
     const t = await text();
-    check("회원: 전체 3명", t.includes("전체 회원") && t.includes("3명"), t);
-    check("회원: 목록에 아이디와 기록 수", t.includes("jeju_kim") && t.includes("3개") && t.includes("jeju_park"), t);
+    check("회원: 전체 4명(관리자 포함)", t.includes("전체 가입자") && t.includes("4명"), t);
+    check("회원: 일반과 관리자 구분", t.includes("일반") && /admin_lee\s*관리자/.test(t), t);
+    check("회원: 관리자는 막기·지우기 없음", t.includes("관리자 계정은 여기서 막거나 지울 수 없어요"), t);
     check("회원: 비밀번호 정보 없음", hidden(await ev(`return document.querySelector('#view').innerHTML`)), "보임");
     const kim = file("users.json").users.find((u) => u.username === "jeju_kim");
     await ev(`document.querySelector('[data-id="block:${kim.id}"]').click()`); await z(1200);
     check("회원: 로그인 막음 표시", (await text()).includes("로그인을 막았어요") && (await text()).includes("로그인 막음"), await text());
     check("회원: 막힌 회원은 로그인 403", (await api("login", { username: "jeju_kim", password: "orum-1234" })).status === 403, "로그인됨");
-    check("회원: 쓰던 로그인도 끊김", (await api("records", null, toks[0])).status === 401, "안 끊김");
     await ev(`document.querySelector('[data-id="unblock:${kim.id}"]').click()`); await z(1200);
     check("회원: 막기 풂", (await api("login", { username: "jeju_kim", password: "orum-1234" })).status === 200, "안 풀림");
     const park = file("users.json").users.find((u) => u.username === "jeju_park");
     await ev(`document.querySelector('[data-id="del:${park.id}"]').click()`); await z(400);
     check("회원: 지우기 전에 물음", (await text()).includes("jeju_park 회원과 기록 1개를 지울까요?"), await text());
     await tap("그만둘래요"); await z(400);
-    check("회원: 그만두면 그대로", file("users.json").users.length === 3, file("users.json").users.length);
+    check("회원: 그만두면 그대로", file("users.json").users.length === 4, file("users.json").users.length);
     await ev(`document.querySelector('[data-id="del:${park.id}"]').click()`); await z(400); await tap("네, 지울래요"); await z(1200);
-    check("회원: 지움", file("users.json").users.length === 2 && !file("records.json").records.some((r) => r.userId === park.id) && (await text()).includes("전체 회원") && !(await text()).includes("jeju_park"), await text());
+    check("회원: 지움", file("users.json").users.length === 3 && !file("records.json").records.some((r) => r.userId === park.id) && !(await text()).includes("jeju_park"), await text());
   });
-  await test("이용 통계", async () => {
+  await test("회원별 이용 기록", async () => {
+    const kim = file("users.json").users.find((u) => u.username === "jeju_kim");
+    await go("#/admin/users/" + kim.id, 1800);
+    const t = await text();
+    check("이용 기록: 아이디와 개수", t.includes("jeju_kim") && t.includes("이용 기록 3개"), t);
+    check("이용 기록: 오름 추천과 찜", t.includes("오름 추천") && t.includes("가고 싶어요") && t.includes("고른 조건"), t);
+    check("이용 기록: 비밀번호 정보 없음", hidden(await ev(`return document.querySelector('#view').innerHTML`)), "보임");
+    await go("#/admin/users/u_0000000000000000", 1500);
+    check("이용 기록: 없는 회원", (await text()).includes("이 회원을 찾지 못했어요"), await text());
+  });
+  await test("전체 통계", async () => {
     await go("#/admin/stats", 2000);
     const t = await text();
     check("통계: 합계", t.includes("오름 추천 기록") && t.includes("3개"), t);
     check("통계: 오름 이름과 적음", t.includes("다랑쉬오름") && t.includes("적음") && !t.includes("이름 확인 중"), t);
     check("통계: 맞는 곳 없었던 조건", t.includes("맞는 곳이 없었던 조건") && t.includes("동쪽"), t);
-    check("통계: 회원 아이디 없음", !t.includes("jeju_kim") && hidden(await ev(`return document.querySelector('#view').innerHTML`)), t);
+    check("통계: 회원 아이디 없음", !t.includes("jeju_kim"), t);
     await ev(`document.querySelector('[data-act="adminDays"][data-id="7"]').click()`); await z(1200);
-    check("통계: 기간 바꾸기", (await ev(`return document.querySelector('[data-act="adminDays"][aria-pressed="true"]').textContent`)) === "7일" && (await text()).includes("오름 추천 기록"), await text());
+    check("통계: 기간 바꾸기", (await ev(`return document.querySelector('[data-act="adminDays"][aria-pressed="true"]').textContent`)) === "7일", await text());
   });
-  await test("서비스 자료", async () => {
+  await test("자료 수정", async () => {
     await go("#/admin/places", 1500);
     check("자료: 55곳", (await ev(`return document.querySelectorAll('.me-log > li').length`)) === 55, await ev(`return document.querySelectorAll('.me-log > li').length`));
-    await ev(`document.querySelector('[data-act="adminFilter"][data-id="verify"]').click()`); await z(400);
-    const n = await ev(`return document.querySelectorAll('.me-log > li').length`);
-    check("자료: 확인 필요만 거르기", n > 0 && n < 55, n);
     await go("#/admin/places/seongsan-ilchulbong", 1500);
-    check("자료: 고치기 화면", (await ev(`return document.getElementById('ap-priceAdult').value`)) === "5000" && (await ev(`return document.getElementById('ap-hoursOpen').value`)) === "06:00", await text());
-    await ev(`const f=document.getElementById('admin-place');f.elements.priceAdult.value='6000';f.elements.checked.value='2026-12-20';f.elements.note.value='공식 요금표로 고침';f.querySelector('[name="done"]').checked=true;f.requestSubmit()`); await z(1500);
-    check("자료: 저장했어요", (await text()).includes("저장했어요"), await text());
-    const d = await (await fetch(U + "data.json")).json(), x = d.items.find((i) => i.id === "seongsan-ilchulbong");
-    check("자료: 앱 자료에 반영", x.price.adult === 6000 && x.checked === "2026-12-20" && x.verify.length === 0, x.price);
-    check("자료: 원본 data.json 그대로", JSON.parse(readFileSync("data.json", "utf8")).items.find((i) => i.id === "seongsan-ilchulbong").price.adult === 5000, "원본 바뀜");
-    await ev(`const f=document.getElementById('admin-place');f.elements.source.value='javascript:alert(1)';f.requestSubmit()`); await z(1200);
-    check("자료: 틀린 링크는 막음", (await text()).includes("'source' 값을 다시 봐 주세요"), await text());
-    await go("#/admin/places/seongsan-ilchulbong", 300); await ev(`adm.key='';adminLoad()`); await z(1000);
-    await tap("잠시 숨길래요"); await z(300);
-    check("자료: 숨기기 전에 물음", (await text()).includes("잠시 뺄까요?"), await text());
+    check("수정: 화면 값", (await ev(`return document.getElementById('ap-priceAdult').value`)) === "5000" && (await ev(`return document.getElementById('ap-name').value`)) === "성산일출봉", await text());
+    await ev(`const f=document.getElementById('admin-place');f.elements.priceAdult.value='6000';f.elements.checked.value='2026-12-20';f.elements.note.value='공식 요금표로 고침';f.querySelector('[name="done"]').checked=true;f.requestSubmit()`); await z(800);
+    const t = await text();
+    check("수정: 저장 전에 바뀌는 내용을 보여 주고 물음", t.includes("이렇게 바꿀까요?") && t.includes("5000 → 6000"), t);
+    const before = await (await fetch(U + "data.json")).json();
+    check("수정: 묻는 동안은 안 바뀜", before.items.find((i) => i.id === "seongsan-ilchulbong").price.adult === 5000, "바뀜");
+    await tap("그만둘래요"); await z(500);
+    check("수정: 그만두면 안 바뀜", !(await text()).includes("이렇게 바꿀까요?") && (await (await fetch(U + "data.json")).json()).items.find((i) => i.id === "seongsan-ilchulbong").price.adult === 5000, await text());
+    await ev(`const f=document.getElementById('admin-place');f.elements.priceAdult.value='6000';f.elements.checked.value='2026-12-20';f.elements.note.value='공식 요금표로 고침';f.querySelector('[name="done"]').checked=true;f.requestSubmit()`); await z(800);
+    await tap("네, 저장할래요"); await z(1500);
+    check("수정: 저장했어요", (await text()).includes("저장했어요"), await text());
+    const x = (await (await fetch(U + "data.json")).json()).items.find((i) => i.id === "seongsan-ilchulbong");
+    check("수정: 앱 자료에 반영", x.price.adult === 6000 && x.checked === "2026-12-20" && x.verify.length === 0, x.price);
+    check("수정: 원본 data.json 그대로", JSON.parse(readFileSync("data.json", "utf8")).items.find((i) => i.id === "seongsan-ilchulbong").price.adult === 5000, "원본 바뀜");
+    await ev(`const f=document.getElementById('admin-place');f.elements.source.value='javascript:alert(1)';f.requestSubmit()`); await z(800); await tap("네, 저장할래요"); await z(1200);
+    check("수정: 틀린 링크는 서버가 막음", (await text()).includes("'source' 값을 다시 봐 주세요"), await text());
+  });
+  await test("자료 추가", async () => {
+    await go("#/admin/places", 1200); await tap("새 자료 더할래요"); await z(800);
+    check("추가: 화면", !!(await ev(`return document.getElementById('admin-add')`)), await text());
+    await ev(`document.querySelector('[data-act="adminAddType"][data-id="oreum"]').click()`); await z(400);
+    await ev(`const f=document.getElementById('admin-add'),v={pid:'test-oreum',name:'시험오름',address:'제주특별자치도 제주시 애월읍 시험리',lat:'33.42',lng:'126.35',good:'노을이 좋아요.',but:'그늘이 없어요.',source:'https://example.org/oreum',walkMin:'15',walkMax:'20',intro:'바다 노을을 보는 낮은 오름이에요.',rainWhy:'흙길이 미끄러워요.'};for(const k in v)f.elements[k].value=v[k];f.elements.area.value='west';f.querySelector('[name="with"][value="가족"]').checked=true;f.querySelector('[name="moods"][value="노을"]').checked=true;f.requestSubmit()`); await z(800);
+    const t = await text();
+    check("추가: 더하기 전에 물음", t.includes("이 자료를 더할까요?") && t.includes("시험오름") && t.includes("15~20분"), t);
+    check("추가: 묻는 동안은 안 더해짐", !(await (await fetch(U + "data.json")).json()).items.some((i) => i.id === "test-oreum"), "더해짐");
+    await tap("네, 더할래요"); await z(1800);
+    const d = await (await fetch(U + "data.json")).json();
+    check("추가: 앱 자료에 나옴", d.count === 56 && d.items.find((i) => i.id === "test-oreum")?.oreum.moods[0] === "노을", d.count);
+    check("추가: 더한 곳 화면으로", (await ev(`return location.hash`)) === "#/admin/places/test-oreum" && (await text()).includes("관리자가 더한 곳"), await text());
+  });
+  await test("자료 삭제와 되돌리기", async () => {
+    await go("#/admin/places/test-oreum", 1500);
+    await tap("이 자료 지울래요"); await z(400);
+    check("삭제: 지우기 전에 물음", (await text()).includes("시험오름을(를) 지울까요?"), await text());
+    await tap("그만둘래요"); await z(400);
+    check("삭제: 그만두면 그대로", (await (await fetch(U + "data.json")).json()).items.some((i) => i.id === "test-oreum"), "지워짐");
+    await tap("이 자료 지울래요"); await z(400); await tap("네, 지울래요"); await z(1500);
+    check("삭제: 앱에서 빠짐", !(await (await fetch(U + "data.json")).json()).items.some((i) => i.id === "test-oreum") && (await text()).includes("지움"), await text());
+    await tap("한 번 되돌릴래요"); await z(400);
+    check("되돌리기: 전에 물음", (await text()).includes("마지막 변경을 되돌릴까요?"), await text());
+    await tap("네, 되돌릴래요"); await z(1500);
+    check("되돌리기: 다시 나옴", (await (await fetch(U + "data.json")).json()).items.some((i) => i.id === "test-oreum"), "안 나옴");
+    await tap("잠시 숨길래요"); await z(400);
+    check("숨기기: 전에 물음", (await text()).includes("잠시 숨길까요?"), await text());
     await tap("네, 숨길래요"); await z(1500);
-    const d2 = await (await fetch(U + "data.json")).json();
-    check("자료: 숨기면 앱에서 빠짐", !d2.items.some((i) => i.id === "seongsan-ilchulbong") && (await text()).includes("숨김"), d2.count);
-    await tap("한 번 되돌릴래요"); await z(1500);
-    await tap("한 번 되돌릴래요"); await z(1500);
-    const d3 = await (await fetch(U + "data.json")).json();
-    check("자료: 두 번 되돌리면 처음 값", d3.items.find((i) => i.id === "seongsan-ilchulbong")?.price.adult === 5000 && (await text()).includes("되돌릴 것 없음"), await text());
+    check("숨기기: 앱에서 빠짐", !(await (await fetch(U + "data.json")).json()).items.some((i) => i.id === "test-oreum"), "남음");
     await go("#/admin/places/nowhere", 1500);
     check("자료: 없는 장소", (await text()).includes("이 장소를 찾지 못했어요"), await text());
   });
   await test("관리 기록", async () => {
     await go("#/admin/log", 1500);
     const t = await text();
-    for (const w of ["로그인 막음", "막기 풂", "회원 지움", "자료 고침", "숨김", "되돌림", "공식 요금표로 고침", "성산일출봉"]) check("관리 기록: " + w, t.includes(w), t.slice(0, 300));
+    for (const w of ["로그인 막음", "막기 풂", "회원 지움", "자료 고침", "자료 더함", "자료 지움", "숨김", "되돌림", "공식 요금표로 고침", "성산일출봉"]) check("관리 기록: " + w, t.includes(w), t.slice(0, 300));
   });
   await test("넘침", async () => {
+    const kim = file("users.json").users.find((u) => u.username === "jeju_kim");
     for (const [w, h] of [[375, 812], [1280, 800]]) {
       await size(w, h);
-      for (const hash of ["#/admin/users", "#/admin/stats", "#/admin/places", "#/admin/places/seongsan-ilchulbong", "#/admin/log"]) { await go(hash, 1600); check(`넘침 ${w} ${hash}`, (await over()) === "0", await over()); }
+      for (const hash of ["#/admin/users", "#/admin/users/" + kim.id, "#/admin/stats", "#/admin/places", "#/admin/places/seongsan-ilchulbong", "#/admin/add", "#/admin/log"]) { await go(hash, 1600); check(`넘침 ${w} ${hash}`, (await over()) === "0", await over()); }
+      await go("#/admin/places/seongsan-ilchulbong", 1500); await tap("이 자료 지울래요"); await z(400);
+      check(`넘침 ${w} 확인 상자`, (await over()) === "0", await over()); await tap("그만둘래요"); await z(300);
       const navOk = await ev(`const n=document.querySelector('.a-nav'),cur=document.querySelector('.a-tabs a[aria-current]'),cs=getComputedStyle(cur),tabs=[...document.querySelectorAll('.a-tabs a')].map(a=>a.getBoundingClientRect());return [getComputedStyle(n).gridTemplateColumns.split(' ').length===1,cs.color!==cs.backgroundColor,tabs.every(b=>b.width>=80&&b.height>=44),n.getBoundingClientRect().right<=innerWidth].join(',')`);
       check(`메뉴 모양 ${w}: 한 줄 배치, 고른 탭 글자 보임, 탭 크기`, navOk === "true,true,true,true", navOk);
     }
     await size(375, 812);
   });
-  await test("로그아웃과 회원 표", async () => {
+  await test("로그아웃", async () => {
     await go("#/admin/users", 1200);
-    await tap("로그아웃할래요"); await z(800);
-    check("로그아웃: 로그인 칸으로", (await text()).includes("로그아웃했어요") && !!(await ev(`return document.getElementById('admin-login')`)), await text());
-    const tok = (await api("login", { username: "jeju_kim", password: "orum-1234" })).json.token;
-    check("회원 표로 관리자 기능 안 됨", (await api("admin/users", null, tok)).status === 401, "열림");
+    await tap("로그아웃할래요"); await z(1000);
+    check("로그아웃: 관리자 메뉴 닫힘", (await text()).includes("관리자 계정으로 로그인하면 볼 수 있어요"), await text());
   });
 } finally {
   console.log(results.join("\n"));

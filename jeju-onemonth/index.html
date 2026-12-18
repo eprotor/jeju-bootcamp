@@ -197,6 +197,12 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .a-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .a-tag { font-size: 13px; padding: 2px 10px; border-radius: 12px; background: var(--sea-light); color: var(--sea-deep); }
 .a-tag.warn { background: #fbe3d6; color: #8a3b12; }
+.a-tag.admin { background: var(--sea); color: #fff; }
+.a-confirm { padding: 16px; border-radius: 20px; background: #fff7e8; border: 2px solid #e0b25a; }
+.a-confirm h2 { font-size: 18px; margin: 0; }
+.btn.warn { background: #fbe3d6; color: #8a3b12; }
+.a-box select { min-height: 48px; padding: 0 10px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); font: inherit; width: 100%; min-width: 0; }
+fieldset.a-box { margin: 0; min-width: 0; }
 .a-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; }
 .a-box input, .a-box textarea, #ap-note { min-height: 48px; padding: 0 12px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); font: inherit; width: 100%; min-width: 0; }
 .a-box textarea { padding: 10px 12px; }
@@ -1019,7 +1025,7 @@ function intro() {
       <div><p>${town.name} 가는 막차</p><p class="time">${town.bus.last}</p><p>${town.bus.route}번, ${STOP}에서 타요</p></div></section>
     <section class="about"><h2>믿고 볼 수 있게 이렇게 적어요</h2>
       <p>막차는 제주버스정보시스템의 시간표로, 월세는 국토교통부 전월세 실거래가로 적었어요. 모르는 것은 "확인 중"이라고 해요. 오름에서 나오는 막차는 아직 확인하고 있어요.</p>
-      ${go("#/me", "내 기록 볼래요")}${busNote([202, 201])}${installBar()}</section>` };
+      ${go("#/me", "내 기록 볼래요")}${adminGo()}${busNote([202, 201])}${installBar()}</section>` };
 }
 
 // ---------- 1. 홈 ----------
@@ -1045,7 +1051,7 @@ function home() {
       ${evening ? `<a class="btn main" href="#/rise">몇 시에 일어설지 볼래요</a>${busSite("")}` : busSite("main")}
       ${evening && planToday() ? `<a class="btn" href="#/trip/${planToday().id}">${planToday().name.ko} 버스 다시 볼래요</a>` : ""}
       ${go(`#/place/${next.id}`, `${day}은 ${next.name.ko}에 가 볼까요?`)}</div>`, "dusk eve")}
-      <div class="more">${chooseBox()}${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${go("#/me", "내 기록 볼래요")}${go("#/chat", "살암이에게 물어볼래요")}${busNote([bus.route])}${installBar()}${demoBar}</div>` };
+      <div class="more">${chooseBox()}${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${go("#/me", "내 기록 볼래요")}${adminGo()}${go("#/chat", "살암이에게 물어볼래요")}${busNote([bus.route])}${installBar()}${demoBar}</div>` };
   }
 
   const o = oreumOf(), planned = !!planToday();
@@ -1058,7 +1064,7 @@ function home() {
       ${facts([["정상까지", walk(o)], ["가기 좋은 때", months(o)], ["있는 곳", o.location.ko.split(" ").at(-1)]])}
       <div class="pair">${planned ? `<a class="btn main" href="#/trip/${o.id}">버스 다시 볼래요</a><a class="btn" href="#/place/${o.id}">어떤 곳이에요?</a>` : `<a class="btn main" href="#/place/${o.id}">어떤 곳인지 볼래요</a><a class="btn" href="#/places">다른 곳 볼래요</a>`}</div>
       ${go("#/trip", bus ? `집에 오는 막차 ${bus.last}` : `${town.name} 막차는 확인 중`)}</div>`)}
-    <div class="more">${chooseBox()}${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${go("#/me", "내 기록 볼래요")}${go("#/chat", "살암이에게 물어볼래요")}${go("#/rise", "놀러 나왔어요? 몇 시에 일어설지 볼래요")}${go("#/ask/1", "비가 오거나 바람이 세요? 갈 만한 곳 볼래요")}<section class="extra"><h2>제주에서만 해 볼 수 있는 것</h2>${go("#/learn", "서핑, 승마, 해녀 물질 배워 볼래요")}${go("#/taste", "감귤, 떡, 전통술 맛볼래요")}</section>${bus ? busNote([bus.route]) : ""}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}${demoBar}</div>` };
+    <div class="more">${chooseBox()}${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${go("#/me", "내 기록 볼래요")}${adminGo()}${go("#/chat", "살암이에게 물어볼래요")}${go("#/rise", "놀러 나왔어요? 몇 시에 일어설지 볼래요")}${go("#/ask/1", "비가 오거나 바람이 세요? 갈 만한 곳 볼래요")}<section class="extra"><h2>제주에서만 해 볼 수 있는 것</h2>${go("#/learn", "서핑, 승마, 해녀 물질 배워 볼래요")}${go("#/taste", "감귤, 떡, 전통술 맛볼래요")}</section>${bus ? busNote([bus.route]) : ""}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}${demoBar}</div>` };
 }
 
 // 제주에 오기 전의 홈: 오늘 갈 곳 대신 살아 볼 동네를 크게 보여 줘요.
@@ -1068,7 +1074,7 @@ const homeBefore = (town, bar) => `${today(scene("abu-oreum", "village"), `${bar
       <p class="story">${town.bus ? `${STOP}에서 오는 막차는 <b>${town.bus.last}</b>이에요. 동네에는 ${town.bus.arrive}쯤 도착해요.` : "이 동네 막차는 아직 확인하고 있어요."}</p>
       <div class="pair one"><a class="btn main" href="#/compare">동네 더 비교할래요</a></div>
       <div class="links">${hasMonth() ? `<a href="#/my">집 구할 때 물어볼 것 볼래요</a>` : ""}<a href="#/places/all">갈 곳 볼래요</a><a href="#/want/1">내 취향에 맞는 오름 찾아볼래요</a><button data-act="living" data-id="yes">이제 제주에 살고 있어요</button></div></div>`)}
-    <div class="more">${chooseBox()}${go("#/me", "내 기록 볼래요")}${town.bus ? busNote([town.bus.route]) : ""}${installBar()}</div>`;
+    <div class="more">${chooseBox()}${go("#/me", "내 기록 볼래요")}${adminGo()}${town.bus ? busNote([town.bus.route]) : ""}${installBar()}</div>`;
 
 // ---------- 2. 동네 비교 ----------
 // 저녁 7시부터 밤 12시까지를 띠 하나로 보여 줘요. 소개 화면에서도 써요.
@@ -2538,7 +2544,7 @@ const enter = () => { view.classList.add("enter"); clearTimeout(enterTimer); ent
 // 기록은 브라우저가 아니라 내 컴퓨터 테스트 서버(server/server.mjs)의 JSON 파일에 남아요. 로그인 없이 쓰면 기록을 남기지 않아요.
 // 이름, 주소, 대화 원문은 남기지 않아요. 고른 조건과 장소 id만 남겨요. 설계: docs/로그인과기록.md
 ["log", "saved"].forEach((k) => { try { localStorage.removeItem("story." + k); } catch { /* 저장이 막힌 브라우저 */ } }); // 예전 판이 브라우저에 남긴 기록을 지워요
-const acct = { state: "off", user: "", records: [], note: "", posted: new Set() }; // state: off, checking, none(테스트 서버가 아님), out, in
+const acct = { state: "off", user: "", role: "user", records: [], note: "", posted: new Set() }; // state: off, checking, none(테스트 서버가 아님), out, in
 const getToken = () => { try { return sessionStorage.getItem("salam.token") || ""; } catch { return memory.token || ""; } };
 const setToken = (t) => { memory.token = t; try { if (t) sessionStorage.setItem("salam.token", t); else sessionStorage.removeItem("salam.token"); } catch { /* 저장이 막힌 브라우저 */ } };
 async function api(path, { method = "GET", body } = {}) {
@@ -2556,12 +2562,12 @@ const meAgain = () => { shown = ""; render(); };
 async function acctLoad() {
   try { acct.records = (await api("records")).records; } catch (e) { if (e.status === 401) acctOut("다시 로그인해 주세요."); else acct.note = "기록을 불러오지 못했어요."; }
 }
-function acctOut(note = "") { setToken(""); Object.assign(acct, { state: "out", user: "", records: [], note }); acct.posted.clear(); }
+function acctOut(note = "") { setToken(""); Object.assign(acct, { state: "out", user: "", role: "user", records: [], note }); acct.posted.clear(); }
 async function acctBoot() {
   acct.state = "checking"; if (onMe()) meAgain();
   try {
     if (!getToken()) { await api("health"); acct.state = "out"; }
-    else { acct.user = (await api("me")).username; acct.state = "in"; await acctLoad(); }
+    else { const me = await api("me"); acct.user = me.username; acct.role = me.role === "admin" ? "admin" : "user"; acct.state = "in"; await acctLoad(); }
   } catch (e) { if (e.status === 401) acctOut(); else acct.state = "none"; }
   meAgain();
 }
@@ -2622,7 +2628,7 @@ function meWho() {
     <div class="pair"><button class="btn" name="do" value="signup">처음이에요, 가입할래요</button><button class="btn main" name="do" value="login">로그인할래요</button></div></form>
     <p class="small soft">아이디는 영문 소문자, 숫자, _로 4~20자예요. 비밀번호는 8자 이상이고, 서버에는 되돌릴 수 없는 해시로만 남아요. 가입할 때 다른 정보는 받지 않아요.</p>
     <button class="btn" data-act="mode" data-id="local">로그인 없이 쓸래요</button>`;
-  return `${note}<p><b>${esc(acct.user)}</b>로 로그인했어요. 추천 받은 오름과 찜이 내 기록에 남아요.</p><button class="btn" data-act="acctLogout">로그아웃할래요</button>`;
+  return `${note}<p><b>${esc(acct.user)}</b>로 로그인했어요.${isAdmin() ? " 관리자 계정이에요." : ""} 추천 받은 오름과 찜이 내 기록에 남아요.</p>${adminGo()}<button class="btn" data-act="acctLogout">로그아웃할래요</button>`;
 }
 function meList() {
   if (!signedIn()) return "";
@@ -2653,91 +2659,101 @@ function meScreen(param) {
     <div class="col">${meList()}<p class="small soft">기록은 내 컴퓨터 테스트 서버의 파일에만 남고, 로그인한 사람의 기록만 보여요. 이름, 주소, 대화 내용은 남기지 않아요.</p></div></div></div>` };
 }
 
-// ---------- 14. 관리자: 회원 현황, 이용 통계, 서비스 자료, 관리 기록 ----------
-// 내 컴퓨터 테스트 서버에서만 열려요(#/admin). 관리자는 node server/admin-add.mjs 로만 만들어요.
-// 회원의 비밀번호 해시, 로그인 표, 한 사람의 기록 내용은 서버가 보내지 않아요. 통계는 합계만, 3건 미만은 "적음"이에요.
-const adm = { state: "off", user: "", note: "", data: {}, key: "", busy: "", ask: "", days: "30", filter: "all" };
-const adminToken = () => { try { return sessionStorage.getItem("salam.admin") || ""; } catch { return memory.adminToken || ""; } };
-const setAdminToken = (t) => { memory.adminToken = t; try { if (t) sessionStorage.setItem("salam.admin", t); else sessionStorage.removeItem("salam.admin"); } catch { /* 저장이 막힌 브라우저 */ } };
-async function adminApi(path, { method = "GET", body } = {}) {
-  const token = adminToken(), fail = (status, say) => Object.assign(new Error(say || "server"), { status, say });
-  let res;
-  try { res = await fetch("api/admin/" + path, { method, headers: { "content-type": "application/json", ...(token && { authorization: "Bearer " + token }) }, body: body && JSON.stringify(body) }); } catch { throw fail(0); }
-  const json = (res.headers.get("content-type") || "").includes("application/json") ? await res.json().catch(() => null) : null;
-  if (!json) throw fail(0);
-  if (!res.ok) throw fail(res.status, json.error);
-  return json;
-}
+// ---------- 14. 관리자: 회원 목록과 이용 기록, 전체 통계, 서비스 자료, 관리 기록 ----------
+// 가입자 구분이 '관리자'인 사람이 로그인하면 관리자 메뉴가 보여요. 일반 회원에게는 보이지 않아요.
+// 화면에서 숨기는 것과 별개로, 서버가 모든 관리자 요청마다 관리자인지 다시 확인해요.
+// 비밀번호와 비밀번호 해시는 서버가 보내지 않아요. 자료를 바꾸기 전에는 언제나 한 번 더 물어요.
+const adm = { data: {}, key: "", busy: "", note: "", ask: "", days: "30", filter: "all", draft: null, addType: "place", add: {}, confirm: null };
+const isAdmin = () => signedIn() && acct.role === "admin";
+const adminGo = () => (isAdmin() ? go("#/admin", "관리자 메뉴 볼래요") : "");
+const adminApi = (path, opt) => api("admin/" + path, opt);
 const onAdmin = () => /^#\/?admin/.test(location.hash);
 const adminAgain = () => { if (onAdmin()) { shown = ""; render(); } };
-const adminPath = () => { const [, sub = "users", id = ""] = location.hash.replace(/^#\/?/, "").split("/"); return { sub, id: decodeURIComponent(id) }; };
-function adminOut(note = "") { setAdminToken(""); Object.assign(adm, { state: "out", user: "", note, data: {}, key: "", ask: "" }); }
-async function adminBoot() {
-  adm.state = "checking";
-  try {
-    if (!adminToken()) { await api("health"); adm.state = "out"; }
-    else { adm.user = (await adminApi("me")).username; adm.state = "in"; }
-  } catch (e) { if (e.status === 401) adminOut(); else adm.state = "none"; }
-  adminAgain();
-}
-// 지금 보는 화면에 필요한 자료를 서버에서 받아요
+const adminPath = () => { const [, sub = "users", id = "", more = ""] = location.hash.replace(/^#\/?/, "").split("/"); return { sub, id: decodeURIComponent(id), more }; };
 async function adminLoad(force = false) {
-  const { sub, id } = adminPath(), key = `${sub}/${id}/${adm.days}`;
+  const { sub, id, more } = adminPath(), key = `${sub}/${id}/${more}/${adm.days}`;
   if (!force && (adm.key === key || adm.busy === key)) return;
   adm.busy = key;
   try {
-    if (sub === "users") adm.data.users = await adminApi("users");
+    if (sub === "users" && !id) adm.data.users = await adminApi("users");
+    if (sub === "users" && id) adm.data.member = await adminApi(`users/${encodeURIComponent(id)}/records`);
     if (sub === "stats") adm.data.stats = await adminApi("stats?days=" + adm.days);
     if (sub === "places" && !id) adm.data.places = await adminApi("places");
     if (sub === "places" && id) adm.data.place = await adminApi("places/" + encodeURIComponent(id));
     if (sub === "log") adm.data.log = await adminApi("log");
-    if (sub === "places" && id) adm.data.missing = "";
-    adm.key = key;
+    adm.data.missing = "";
   } catch (e) {
-    if (e.status === 401) adminOut("다시 로그인해 주세요.");
-    else if (e.status === 404 && sub === "places") { adm.data.place = null; adm.data.missing = id; adm.key = key; }
-    else { adm.note = "자료를 받지 못했어요. 테스트 서버가 켜져 있는지 봐 주세요."; adm.key = key; } // 실패해도 같은 화면에서 계속 다시 부르지 않아요
+    if (e.status === 401) acctOut("다시 로그인해 주세요.");
+    else if (e.status === 403) acct.role = "user"; // 서버가 관리자가 아니라고 하면 메뉴를 닫아요
+    else if (e.status === 404) adm.data.missing = id;
+    else adm.note = "자료를 받지 못했어요. 테스트 서버가 켜져 있는지 봐 주세요.";
   }
-  adm.busy = "";
+  adm.key = key; adm.busy = ""; // 실패해도 같은 화면에서 계속 다시 부르지 않아요
   adminAgain();
 }
-async function adminDo(fn, okNote) {
-  try { await fn(); adm.note = okNote; }
-  catch (e) { adm.note = e.status === 401 ? "다시 로그인해 주세요." : e.say || "하지 못했어요. 테스트 서버가 켜져 있는지 봐 주세요."; if (e.status === 401) adminOut(adm.note); }
-  adm.ask = "";
+async function adminDo(fn, okNote, after) {
+  let ok = false;
+  try { await fn(); adm.note = okNote; ok = true; }
+  catch (e) {
+    adm.note = e.status === 401 ? "다시 로그인해 주세요." : e.status === 403 ? "관리자만 쓸 수 있어요." : e.say || "하지 못했어요. 테스트 서버가 켜져 있는지 봐 주세요.";
+    if (e.status === 401) acctOut(adm.note);
+    if (e.status === 403) acct.role = "user";
+  }
+  adm.ask = ""; adm.confirm = null;
+  if (ok) { adm.draft = null; after?.(); }
   await adminLoad(true);
 }
 
-const A_TABS = [["users", "회원"], ["stats", "이용 통계"], ["places", "서비스 자료"], ["log", "관리 기록"]];
-const A_ACT = { "user.block": "로그인 막음", "user.unblock": "막기 풂", "user.delete": "회원 지움", "place.edit": "자료 고침", "place.hide": "숨김", "place.show": "다시 보임", "place.undo": "되돌림" };
+const A_TABS = [["users", "회원"], ["stats", "전체 통계"], ["places", "서비스 자료"], ["log", "관리 기록"]];
+const A_ACT = { "user.block": "로그인 막음", "user.unblock": "막기 풂", "user.delete": "회원 지움", "place.add": "자료 더함", "place.edit": "자료 고침", "place.delete": "자료 지움", "place.hide": "숨김", "place.show": "다시 보임", "place.undo": "되돌림" };
 const A_TYPE = { oreum: "오름", place: "가볼 곳", experience: "체험" };
+const A_ROLE = { admin: "관리자", user: "일반" };
+const A_FIELD = { name: "이름", good: "좋은 점", but: "아쉬운 점", hoursOpen: "여는 시간", hoursClose: "닫는 시간", hoursLastEntry: "마지막 입장", hoursNote: "시간 메모", closedNote: "쉬는 날 메모", priceAdult: "어른 요금", priceYouth: "청소년 요금", priceChild: "어린이 요금", priceNote: "요금 메모", phone: "전화", source: "출처 링크", checked: "확인한 날", verify: "확인 필요" };
+const AREA_OPT = { city: "제주시내", east: "동쪽", west: "서쪽", south: "남쪽", southeast: "남동쪽" };
+const WEATHER_OPT = { good: "가도 좋아요", partly: "일부만 좋아요", bad: "권하지 않아요", ask: "먼저 전화해요" };
 const few = (n) => (n === null ? `<span class="soft">적음</span>` : `${n}`);
 const dateText = (iso) => { const d = new Date(iso); return isNaN(d) ? "—" : `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; };
+const dayIso = () => { const d = seoul(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const nameOf = (id) => PEAKS?.find((x) => x.id === id)?.name || ROOMS?.find((x) => x.id === id)?.name || DOS.find((d) => d.id === id)?.name || findOreum(id)?.name.ko || adm.data.places?.places.find((p) => p.id === id)?.name || `이름 확인 중 (${id})`;
 const daysAgo = (d) => (d ? Math.floor((Date.now() - Date.parse(d + "T00:00:00+09:00")) / 86400000) : Infinity);
 const aBox = (title, inner) => `<section class="a-box stack"><h2>${title}</h2>${inner}</section>`;
+const shownVal = (v) => (v === null || v === undefined || v === "" ? "(비움)" : Array.isArray(v) ? `${v.length}개` : String(v));
+// 바꾸기 전에 보여 주는 확인 상자. yesAct를 주면 그 버튼이 바로 그 일을 해요.
+const confirmBox = (title, rows, yes, yesAct = 'data-act="adminConfirm"') => `<section class="a-confirm stack" role="alertdialog" aria-labelledby="a-confirm-h"><h2 id="a-confirm-h">${title}</h2>
+  ${rows.length ? `<dl class="table small">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}
+  <div class="pair"><button type="button" class="btn" data-act="adminCancel">그만둘래요</button><button type="button" class="btn main" ${yesAct}>${yes}</button></div></section>`;
 
-function adminLogin() {
-  const note = adm.note ? `<p role="status"><b>${esc(adm.note)}</b></p>` : "";
-  if (adm.state === "off" || adm.state === "checking") return `<p>관리자 로그인 상태를 확인하고 있어요.</p>`;
-  if (adm.state === "none") return `<p><b>관리자 메뉴는 내 컴퓨터의 테스트 서버에서만 열려요.</b></p><p class="small soft">jeju-onemonth 폴더에서 <code>node server/server.mjs</code>를 켜고 http://127.0.0.1:8140/#/admin 으로 들어와요.</p>${go("#/", "홈으로 갈래요")}`;
-  return `${note}<form id="admin-login" class="stack me-who" novalidate>
-    <label for="admin-id"><b>관리자 아이디</b></label><input id="admin-id" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20">
-    <label for="admin-pw"><b>비밀번호</b></label><input id="admin-pw" type="password" autocomplete="current-password" maxlength="64">
-    <button class="btn main">관리자로 들어갈래요</button></form>
-    <p class="small soft">관리자 계정은 화면에서 만들 수 없어요. 내 컴퓨터에서 <code>node server/admin-add.mjs 아이디</code>로 만들어요. 회원 계정으로는 들어올 수 없어요.</p>`;
+function adminGate() {
+  if (acct.state === "off" || acct.state === "checking") return `<p>로그인 상태를 확인하고 있어요.</p>`;
+  if (acct.state === "none") return `<p><b>관리자 메뉴는 내 컴퓨터의 테스트 서버에서만 열려요.</b></p><p class="small soft">jeju-onemonth 폴더에서 <code>node server/server.mjs</code>를 켜고 http://127.0.0.1:8140/ 에서 로그인해요.</p>${go("#/", "홈으로 갈래요")}`;
+  if (!signedIn()) return `<p>관리자 계정으로 로그인하면 볼 수 있어요.</p>${go("#/me", "로그인하러 갈래요")}`;
+  return `<p><b>관리자만 볼 수 있어요.</b></p>${go("#/", "홈으로 갈래요")}`;
 }
 function adminUsers() {
   const d = adm.data.users;
   if (!d) return `<p>회원 목록을 받고 있어요.</p>`;
-  const head = `<div class="a-tiles"><div><span class="soft small">전체 회원</span><b>${d.total}명</b></div><div><span class="soft small">최근 7일 가입</span><b>${d.last7}명</b></div></div>`;
-  if (!d.users.length) return head + `<p>아직 가입한 회원이 없어요.</p>`;
+  const head = `<div class="a-tiles"><div><span class="soft small">전체 가입자</span><b>${d.total}명</b></div><div><span class="soft small">최근 7일 가입</span><b>${d.last7}명</b></div></div>`;
   return head + `<ul class="a-list">${d.users.map((u) => {
-    const ask = adm.ask === "del:" + u.id ? `<div class="stack"><p><b>${esc(u.username)} 회원과 기록 ${u.records}개를 지울까요?</b> 되돌릴 수 없어요.</p><div class="pair"><button class="btn" data-act="adminAsk" data-id="">그만둘래요</button><button class="btn main" data-act="adminUser" data-id="delete:${u.id}">네, 지울래요</button></div></div>`
+    const admin = u.role === "admin";
+    const ask = adm.ask === "del:" + u.id ? confirmBox(`${esc(u.username)} 회원과 기록 ${u.records}개를 지울까요?`, [["되돌리기", "할 수 없어요"]], "네, 지울래요", `data-act="adminUser" data-id="delete:${u.id}"`)
+      : admin ? `<p class="small soft">관리자 계정은 여기서 막거나 지울 수 없어요.</p>`
       : `<div class="pair"><button class="btn" data-act="adminUser" data-id="${u.blocked ? "unblock" : "block"}:${u.id}">${u.blocked ? "막기 풀래요" : "로그인 막을래요"}</button><button class="btn" data-act="adminAsk" data-id="del:${u.id}">회원 지울래요</button></div>`;
-    return `<li><div class="a-row"><b>${esc(u.username)}</b>${u.blocked ? `<span class="a-tag warn">로그인 막음</span>` : ""}</div>
-      <dl class="table small"><div><dt>가입한 날</dt><dd>${dateText(u.createdAt)}</dd></div><div><dt>기록</dt><dd>${u.records}개</dd></div><div><dt>마지막 기록</dt><dd>${u.lastAt ? dateText(u.lastAt) : "없음"}</dd></div></dl>${ask}</li>`;
+    return `<li><div class="a-row"><b>${esc(u.username)}</b><span class="a-tag${admin ? " admin" : ""}">${A_ROLE[u.role] || "일반"}</span>${u.blocked ? `<span class="a-tag warn">로그인 막음</span>` : ""}</div>
+      <dl class="table small"><div><dt>가입한 날</dt><dd>${dateText(u.createdAt)}</dd></div><div><dt>기록</dt><dd>${u.records}개</dd></div><div><dt>마지막 기록</dt><dd>${u.lastAt ? dateText(u.lastAt) : "없음"}</dd></div></dl>
+      ${go(`#/admin/users/${u.id}`, "이용 기록 볼래요")}${ask}</li>`;
   }).join("")}</ul>`;
+}
+function adminMember(id) {
+  const m = adm.data.member;
+  if (adm.data.missing === id) return `<p>이 회원을 찾지 못했어요.</p>${go("#/admin/users", "회원 목록으로 갈래요")}`;
+  if (!m || adm.key.split("/")[1] !== id) return `<p>이용 기록을 받고 있어요.</p>`;
+  const detail = (r) => r.type === "oreum" ? [["고른 조건", esc(qText(r.data.q))], ["누가 골랐어요", r.data.by === "ai" ? "AI" : "살암시민 규칙"], ["결과", r.data.none ? "딱 맞는 곳 없음" : "맞는 곳 있음"]]
+    : r.type === "saved" ? [["상태", WISH[r.data.state] || "—"]]
+    : [["내 동네", esc(townName(r.data.town) || "고르기 전")], ["비교한 동네", esc([r.data.compare].flat().map(townName).filter(Boolean).join(", ") || "없음")]];
+  return `<h2>${esc(m.username)} <span class="a-tag${m.role === "admin" ? " admin" : ""}">${A_ROLE[m.role] || "일반"}</span></h2>
+    <p class="small soft">이용 기록 ${m.records.length}개 · 새것부터. 비밀번호는 저장하지 않아 여기에도 없어요.</p>
+    ${m.records.length ? `<ul class="a-list">${m.records.map((r) => `<li><span class="meta">${timeText(r.createdAt)}</span><b>${esc(recTitle(r))}</b><dl class="table small">${detail(r).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></li>`).join("")}</ul>` : `<p class="soft">아직 이용 기록이 없어요.</p>`}
+    ${go("#/admin/users", "회원 목록으로 갈래요")}`;
 }
 function adminStats() {
   const s = adm.data.stats;
@@ -2746,7 +2762,7 @@ function adminStats() {
   const rows = (list, label) => list.length ? `<dl class="table">${list.map((x) => `<div><dt>${esc(label(x))}</dt><dd>${few(x.n)}</dd></div>`).join("")}</dl>` : `<p class="soft">아직 없어요.</p>`;
   const map = (obj) => (x) => obj[x.key] || x.key;
   return `${days}<div class="a-tiles"><div><span class="soft small">오름 추천 기록</span><b>${s.oreumLogs}개</b></div><div><span class="soft small">찜</span><b>${s.savedCount}개</b></div></div>
-    <p class="small soft">합계만 보여 줘요. 3건보다 적은 칸은 누구의 기록인지 짐작되지 않게 "적음"으로 보여 줘요.</p>
+    <p class="small soft">합계만 보여 줘요. 3건보다 적은 칸은 "적음"으로 보여 줘요.</p>
     ${aBox("많이 추천된 오름", rows(s.topOreum, (x) => nameOf(x.id)))}
     ${aBox("많이 찜한 곳", s.topSaved.length ? `<dl class="table">${s.topSaved.map((x) => `<div><dt>${esc(nameOf(x.id))}</dt><dd>가고 싶어요 ${few(x.want)} · 다녀왔어요 ${few(x.been)}</dd></div>`).join("")}</dl>` : `<p class="soft">아직 없어요.</p>`)}
     ${aBox("많이 고른 조건", `<h3>지역</h3>${rows(s.area, map(PEAK.area))}<h3>함께</h3>${rows(s.who, map(PEAK.who))}<h3>풍경</h3>${rows(s.mood, map(PEAK.mood))}<h3>비 오는 날</h3><dl class="table"><div><dt>비 오는 날로 고름</dt><dd>${few(s.rain.yes)}</dd></div><div><dt>비 안 오는 날</dt><dd>${few(s.rain.no)}</dd></div></dl>`)}
@@ -2756,53 +2772,80 @@ function adminStats() {
 function adminPlaces() {
   const d = adm.data.places;
   if (!d) return `<p>자료 목록을 받고 있어요.</p>`;
-  const F = { all: ["전체", () => true], verify: ["확인 필요", (p) => p.verify > 0], old: ["30일 넘게 확인 안 함", (p) => daysAgo(p.checked) > 30], hidden: ["숨김", (p) => p.hidden] };
+  const F = { all: ["전체", (p) => !p.deleted], verify: ["확인 필요", (p) => !p.deleted && p.verify > 0], old: ["30일 넘게 확인 안 함", (p) => !p.deleted && daysAgo(p.checked) > 30], added: ["더한 곳", (p) => p.added && !p.deleted], hidden: ["숨김", (p) => p.hidden && !p.deleted], deleted: ["지운 곳", (p) => p.deleted] };
   const list = d.places.filter(F[adm.filter][1]);
-  return `<div class="chips" role="group" aria-label="거르기">${Object.entries(F).map(([k, [t, f]]) => `<button class="chip" data-act="adminFilter" data-id="${k}" aria-pressed="${adm.filter === k}">${t} ${d.places.filter(f).length}</button>`).join("")}</div>
-    ${list.length ? `<ul class="me-log">${list.map((p) => `<li><a href="#/admin/places/${encodeURIComponent(p.id)}"><span class="meta">${A_TYPE[p.type] || p.type} · 확인한 날 ${esc(p.checked || "모름")}</span><b>${esc(p.name)}</b><span class="a-row">${p.verify ? `<span class="a-tag">확인 필요 ${p.verify}</span>` : ""}${p.hidden ? `<span class="a-tag warn">숨김</span>` : ""}${p.edited ? `<span class="a-tag">고침</span>` : ""}</span></a></li>`).join("")}</ul>` : `<p class="soft">해당하는 곳이 없어요.</p>`}`;
+  return `${go("#/admin/add", "새 자료 더할래요")}<div class="chips" role="group" aria-label="거르기">${Object.entries(F).map(([k, [t, f]]) => `<button class="chip" data-act="adminFilter" data-id="${k}" aria-pressed="${adm.filter === k}">${t} ${d.places.filter(f).length}</button>`).join("")}</div>
+    ${list.length ? `<ul class="me-log">${list.map((p) => `<li><a href="#/admin/places/${encodeURIComponent(p.id)}"><span class="meta">${A_TYPE[p.type] || p.type} · 확인한 날 ${esc(p.checked || "모름")}</span><b>${esc(p.name)}</b><span class="a-row">${p.verify ? `<span class="a-tag">확인 필요 ${p.verify}</span>` : ""}${p.added ? `<span class="a-tag">더함</span>` : ""}${p.hidden ? `<span class="a-tag warn">숨김</span>` : ""}${p.deleted ? `<span class="a-tag warn">지움</span>` : ""}${p.edited ? `<span class="a-tag">고침</span>` : ""}</span></a></li>`).join("")}</ul>` : `<p class="soft">해당하는 곳이 없어요.</p>`}`;
 }
+const inp = (f, key, label, type = "text", extra = "", pre = "ap") => { const v = f[key]; return `<div class="stack"><label for="${pre}-${key}"><b>${label}</b></label><input id="${pre}-${key}" name="${key}" type="${type}" value="${v === null || v === undefined ? "" : esc(v)}" ${extra}></div>`; };
+const sel = (f, key, label, opts, pre = "ad") => `<div class="stack"><label for="${pre}-${key}"><b>${label}</b></label><select id="${pre}-${key}" name="${key}">${Object.entries(opts).map(([k, t]) => `<option value="${esc(k)}"${String(f[key] ?? "") === k ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></div>`;
 function adminPlace(id) {
   const p = adm.data.place;
   if (adm.data.missing === id) return `<p>이 장소를 찾지 못했어요.</p>${go("#/admin/places", "자료 목록으로 갈래요")}`;
   if (!p || p.id !== id) return `<p>자료를 받고 있어요.</p>`;
-  const f = p.fields, v = (x) => (x === null || x === undefined ? "" : esc(x));
-  const inp = (key, label, type = "text", extra = "") => `<div class="stack"><label for="ap-${key}"><b>${label}</b></label><input id="ap-${key}" name="${key}" type="${type}" value="${v(f[key])}" ${extra}></div>`;
-  const ask = adm.ask === "hide" ? `<div class="stack"><p><b>${esc(p.name)}을(를) 추천과 목록에서 잠시 뺄까요?</b> 언제든 다시 보이게 할 수 있어요.</p><div class="pair"><button type="button" class="btn" data-act="adminAsk" data-id="">그만둘래요</button><button type="button" class="btn main" data-act="adminPlaceDo" data-id="hide">네, 숨길래요</button></div></div>` : "";
-  return `<h2>${esc(p.name)} <span class="soft small">${A_TYPE[p.type] || p.type}</span></h2>
-    ${p.hidden ? `<p><span class="a-tag warn">숨김</span> 지금 추천과 목록에 나오지 않아요.</p>` : ""}
-    <p class="small soft">${p.editedBy ? `마지막으로 고친 사람: ${esc(p.editedBy)} · ${dateText(p.editedAt)}` : "아직 고친 적이 없어요. 원래 자료(data.json) 그대로예요."}</p>
+  const f = { ...p.fields, ...(adm.draft?.id === id ? adm.draft.fields : {}) };
+  const conf = adm.confirm?.id === id ? adm.confirm : null;
+  const ask = conf ? confirmBox(conf.title, conf.rows, conf.yes) : "";
+  const status = p.deleted ? `<p><span class="a-tag warn">지움</span> 지금 앱에 나오지 않아요. "한 번 되돌릴래요"로 되살릴 수 있어요.</p>` : p.hidden ? `<p><span class="a-tag warn">숨김</span> 지금 추천과 목록에 나오지 않아요.</p>` : "";
+  const undo = p.canUndo ? `<button class="btn" data-act="adminAskPlace" data-id="undo">한 번 되돌릴래요</button>` : `<button class="btn" disabled>되돌릴 것 없음</button>`;
+  const title = `<h2>${esc(p.name)} <span class="soft small">${A_TYPE[p.type] || p.type}${p.added ? " · 관리자가 더한 곳" : ""}</span></h2>`;
+  if (p.deleted) return `${title}${status}${ask}<div class="pair one">${undo}</div>${go("#/admin/places", "자료 목록으로 갈래요")}`;
+  return `${title}${status}
+    <p class="small soft">${p.editedBy ? `마지막으로 고친 사람: ${esc(p.editedBy)} · ${dateText(p.editedAt)}` : p.added ? "관리자가 더한 자료예요." : "아직 고친 적이 없어요. 원래 자료(data.json) 그대로예요."}</p>
     <form id="admin-place" class="stack" novalidate>
-      ${aBox("운영 시간", `${p.hoursKnown ? "" : `<p class="small soft">지금은 운영 시간을 몰라요. 채우면 새로 생겨요.</p>`}<div class="a-grid">${inp("hoursOpen", "여는 시간", "time")}${inp("hoursClose", "닫는 시간", "time")}${inp("hoursLastEntry", "마지막 입장", "time")}</div>${inp("hoursNote", "시간 메모", "text", 'maxlength="200"')}`)}
-      ${aBox("쉬는 날", p.closedKnown ? inp("closedNote", "쉬는 날 메모", "text", 'maxlength="200"') : `<p class="small soft">쉬는 날을 아직 몰라요. 요일과 날짜는 코드에서 고쳐요.</p>`)}
-      ${aBox("요금 (원)", `<div class="a-grid">${inp("priceAdult", "어른", "number", 'min="0" max="1000000" inputmode="numeric"')}${inp("priceYouth", "청소년", "number", 'min="0" max="1000000" inputmode="numeric"')}${inp("priceChild", "어린이", "number", 'min="0" max="1000000" inputmode="numeric"')}</div><p class="small soft">비우면 "모름"이에요. 무료는 0이에요.</p>${inp("priceNote", "요금 메모", "text", 'maxlength="200"')}`)}
-      ${aBox("연락과 출처", `${inp("phone", "전화", "tel", 'maxlength="30"')}${inp("source", "출처 링크 (https://)", "url", 'maxlength="300"')}${inp("checked", "확인한 날", "date")}`)}
-      ${aBox("확인 필요", `${f.verify.length ? `<ul class="a-list">${f.verify.map((x, i) => `<li><b>${esc(x.field)}</b><p class="small">${esc(x.why)}</p><label class="a-check"><input type="checkbox" name="done" value="${i}"> 다 확인했어요 (목록에서 빼요)</label></li>`).join("")}</ul>` : `<p class="soft">확인할 것이 없어요.</p>`}
+      ${aBox("이름과 소개", `${inp(f, "name", "이름", "text", 'maxlength="40"')}${inp(f, "good", "좋은 점", "text", 'maxlength="200"')}${inp(f, "but", "아쉬운 점", "text", 'maxlength="200"')}`)}
+      ${aBox("운영 시간", `${p.hoursKnown ? "" : `<p class="small soft">지금은 운영 시간을 몰라요. 채우면 새로 생겨요.</p>`}<div class="a-grid">${inp(f, "hoursOpen", "여는 시간", "time")}${inp(f, "hoursClose", "닫는 시간", "time")}${inp(f, "hoursLastEntry", "마지막 입장", "time")}</div>${inp(f, "hoursNote", "시간 메모", "text", 'maxlength="200"')}`)}
+      ${aBox("쉬는 날", p.closedKnown ? inp(f, "closedNote", "쉬는 날 메모", "text", 'maxlength="200"') : `<p class="small soft">쉬는 날을 아직 몰라요. 요일과 날짜는 코드에서 고쳐요.</p>`)}
+      ${aBox("요금 (원)", `<div class="a-grid">${inp(f, "priceAdult", "어른", "number", 'min="0" max="1000000" inputmode="numeric"')}${inp(f, "priceYouth", "청소년", "number", 'min="0" max="1000000" inputmode="numeric"')}${inp(f, "priceChild", "어린이", "number", 'min="0" max="1000000" inputmode="numeric"')}</div><p class="small soft">비우면 "모름"이에요. 무료는 0이에요.</p>${inp(f, "priceNote", "요금 메모", "text", 'maxlength="200"')}`)}
+      ${aBox("연락과 출처", `${inp(f, "phone", "전화", "tel", 'maxlength="30"')}${inp(f, "source", "출처 링크 (https://)", "url", 'maxlength="300"')}${inp(f, "checked", "확인한 날", "date")}`)}
+      ${aBox("확인 필요", `${p.fields.verify.length ? `<ul class="a-list">${p.fields.verify.map((x, i) => `<li><b>${esc(x.field)}</b><p class="small">${esc(x.why)}</p><label class="a-check"><input type="checkbox" name="done" value="${i}"> 다 확인했어요 (목록에서 빼요)</label></li>`).join("")}</ul>` : `<p class="soft">확인할 것이 없어요.</p>`}
         <div class="stack"><label for="ap-vfield"><b>새로 확인할 것 (선택)</b></label><input id="ap-vfield" name="vfield" placeholder="항목 (예: price)" maxlength="40"><textarea id="ap-vwhy" name="vwhy" rows="2" placeholder="왜 확인해야 하는지" maxlength="300" aria-label="확인할 까닭"></textarea></div>`)}
-      <div class="stack"><label for="ap-note"><b>고친 까닭 (관리 기록에 남아요)</b></label><input id="ap-note" name="note" maxlength="200"></div>
+      <div class="stack"><label for="ap-note"><b>고친 까닭 (관리 기록에 남아요)</b></label><input id="ap-note" name="note" maxlength="200" value="${esc(adm.draft?.id === id ? adm.draft.note || "" : "")}"></div>
       <button class="btn main">저장할래요</button>
     </form>
     ${ask}
-    <div class="pair">${p.hidden ? `<button class="btn" data-act="adminPlaceDo" data-id="show">다시 보일래요</button>` : `<button class="btn" data-act="adminAsk" data-id="hide">잠시 숨길래요</button>`}${p.canUndo ? `<button class="btn" data-act="adminPlaceDo" data-id="undo">한 번 되돌릴래요</button>` : `<button class="btn" disabled>되돌릴 것 없음</button>`}</div>
+    <div class="pair">${p.hidden ? `<button class="btn" data-act="adminAskPlace" data-id="show">다시 보일래요</button>` : `<button class="btn" data-act="adminAskPlace" data-id="hide">잠시 숨길래요</button>`}${undo}</div>
+    <button class="btn warn" data-act="adminAskPlace" data-id="delete">이 자료 지울래요</button>
+    ${go("#/admin/places", "자료 목록으로 갈래요")}`;
+}
+function adminAdd() {
+  const t = adm.addType, f = { checked: dayIso(), ...adm.add };
+  const conf = adm.confirm?.id === "add" ? confirmBox(adm.confirm.title, adm.confirm.rows, adm.confirm.yes) : "";
+  const checks = (key, all, label) => `<fieldset class="a-box stack"><legend><b>${label}</b></legend><div class="a-row">${all.map((v) => `<label class="a-check"><input type="checkbox" name="${key}" value="${v}"${(f[key] || []).includes(v) ? " checked" : ""}> ${v}</label>`).join("")}</div></fieldset>`;
+  return `<h2>새 자료 더하기</h2>
+    <div class="chips" role="group" aria-label="종류">${[["place", "가볼 곳"], ["oreum", "오름"]].map(([k, x]) => `<button class="chip" data-act="adminAddType" data-id="${k}" aria-pressed="${t === k}">${x}</button>`).join("")}</div>
+    <p class="small soft">모르는 값은 비워 두면 앱에서 "확인 중"으로 보여요. 체험은 하는 곳이 여러 곳이라 코드에서 더해요.</p>
+    <form id="admin-add" class="stack" novalidate>
+      ${aBox("기본", `${inp(f, "pid", "id (영문 소문자, 숫자, -)", "text", 'maxlength="60" autocapitalize="none" spellcheck="false" placeholder="예: hallim-library"', "ad")}${inp(f, "name", "이름", "text", 'maxlength="40"', "ad")}${sel(f, "area", "지역", AREA_OPT)}${inp(f, "region", "동네 이름 (선택)", "text", 'maxlength="40" placeholder="예: 한림"', "ad")}${inp(f, "address", "주소", "text", 'maxlength="200"', "ad")}<div class="a-grid">${inp(f, "lat", "위도", "number", 'step="0.00001" min="33" max="33.7"', "ad")}${inp(f, "lng", "경도", "number", 'step="0.00001" min="126" max="127.1"', "ad")}</div>`)}
+      ${aBox("소개", `${inp(f, "good", "좋은 점", "text", 'maxlength="200"', "ad")}${inp(f, "but", "아쉬운 점", "text", 'maxlength="200"', "ad")}`)}
+      ${t === "place" ? aBox("가볼 곳", `${sel(f, "place", "실내·바깥", { indoor: "실내", mixed: "실내와 바깥", outdoor: "바깥", ask: "하는 곳마다 다름" })}<div class="a-grid">${sel(f, "weatherRain", "비 오는 날", WEATHER_OPT)}${sel(f, "weatherWind", "바람 센 날", WEATHER_OPT)}</div>`)
+        : `${aBox("오름", `<div class="a-grid">${sel(f, "zone", "지역(오름)", { 동: "동", 서: "서", 남: "남", 북: "북", 중산간: "중산간" })}${sel(f, "level", "난이도", { 쉬움: "쉬움", 보통: "보통", 어려움: "어려움" })}${sel(f, "timeOf", "걷는 시간 기준", { 정상까지: "정상까지", "정상 코스": "정상 코스", "정상 아래까지": "정상 아래까지", "한 바퀴": "한 바퀴", 둘러보기: "둘러보기" })}</div><div class="a-grid">${inp(f, "walkMin", "걷는 시간 최소(분)", "number", 'min="1" max="300"', "ad")}${inp(f, "walkMax", "걷는 시간 최대(분)", "number", 'min="1" max="300"', "ad")}</div>${inp(f, "intro", "한 줄 소개", "text", 'maxlength="200"', "ad")}${sel(f, "rainOk", "가벼운 비에 갈 수 있어요?", { no: "아니요", yes: "네" })}${inp(f, "rainWhy", "그렇게 정한 까닭", "text", 'maxlength="200"', "ad")}`)}
+           ${checks("with", ["혼자", "커플", "가족", "친구"], "어울리는 동행")}${checks("moods", ["일출", "노을", "억새", "숲길", "바다 전망", "분화구"], "풍경")}`}
+      ${aBox("출처", `${inp(f, "source", "출처 링크 (https://)", "url", 'maxlength="300"', "ad")}${inp(f, "checked", "확인한 날", "date", "", "ad")}`)}
+      ${aBox("시간과 요금 (선택)", `<div class="a-grid">${inp(f, "hoursOpen", "여는 시간", "time", "", "ad")}${inp(f, "hoursClose", "닫는 시간", "time", "", "ad")}${inp(f, "priceAdult", "어른 요금(원)", "number", 'min="0" max="1000000"', "ad")}</div>`)}
+      <button class="btn main">더할래요</button>
+    </form>${conf}
     ${go("#/admin/places", "자료 목록으로 갈래요")}`;
 }
 function adminLog() {
   const d = adm.data.log;
   if (!d) return `<p>관리 기록을 받고 있어요.</p>`;
   if (!d.log.length) return `<p class="soft">아직 관리 기록이 없어요.</p>`;
-  return `<p class="small soft">관리 기록은 화면에서 지울 수 없어요. 최근 200개까지 보여 줘요.</p><ul class="me-log">${d.log.map((l) => `<li><div class="a-log"><span class="meta">${timeText(l.at)} · ${esc(l.admin)}</span><b>${A_ACT[l.action] || esc(l.action)} · ${esc(l.target.startsWith("u_") ? "회원 " + l.target : nameOf(l.target))}</b>${l.note ? `<span class="small">${esc(l.note)}</span>` : ""}</div></li>`).join("")}</ul>`;
+  return `<p class="small soft">관리 기록은 화면에서 지울 수 없어요. 최근 200개까지 보여 줘요.</p><ul class="me-log">${d.log.map((l) => `<li><div class="a-log"><span class="meta">${timeText(l.at)} · ${esc(l.admin)}</span><b>${A_ACT[l.action] || esc(l.action)} · ${esc(String(l.target).startsWith("u_") ? "회원 " + l.target : nameOf(l.target))}</b>${l.note ? `<span class="small">${esc(l.note)}</span>` : ""}</div></li>`).join("")}</ul>`;
 }
 function adminScreen() {
-  if (adm.state === "off") adminBoot();
+  if (acct.state === "off") acctBoot();
   const { sub, id } = adminPath();
-  if (adm.state !== "in") return { tab: "home", title: "관리자", html: `<div class="page"><div class="col a-login">${back}<h1>관리자</h1>${adminLogin()}</div></div>` };
+  if (!isAdmin()) return { tab: "home", title: "관리자", html: `<div class="page"><div class="col a-login">${back}<h1>관리자</h1>${adminGate()}</div></div>` };
   if (!PEAKS && !roomsFail) loadRooms();
-  adminLoad();
-  const tab = A_TABS.find(([k]) => k === sub) ? sub : "users";
-  const body = { users: adminUsers, stats: adminStats, places: () => (id ? adminPlace(id) : adminPlaces()), log: adminLog }[tab]();
+  const tab = sub === "add" ? "places" : A_TABS.find(([k]) => k === sub) ? sub : "users";
+  if (sub !== "add") adminLoad();
+  const body = sub === "add" ? adminAdd() : { users: () => (id ? adminMember(id) : adminUsers()), stats: adminStats, places: () => (id ? adminPlace(id) : adminPlaces()), log: adminLog }[tab]();
   const note = adm.note ? `<p role="status" class="a-note"><b>${esc(adm.note)}</b></p>` : "";
-  return { tab: "home", title: `관리자 · ${A_TABS.find(([k]) => k === tab)[1]}`, html: `<div class="page"><div class="a-wrap">
-    <div class="a-nav" role="navigation" aria-label="관리자 메뉴"><p class="small soft">${esc(adm.user)} 관리자</p><div class="a-tabs">${A_TABS.map(([k, t]) => `<a href="#/admin/${k}" ${k === tab ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</div><button class="btn" data-act="adminLogout">로그아웃할래요</button></div>
-    <div class="col a-main"><h1>${A_TABS.find(([k]) => k === tab)[1]}</h1>${note}${body}</div></div></div>` };
+  const name = A_TABS.find(([k]) => k === tab)[1];
+  return { tab: "home", title: `관리자 · ${name}`, html: `<div class="page"><div class="a-wrap">
+    <div class="a-nav" role="navigation" aria-label="관리자 메뉴"><p class="small soft">${esc(acct.user)} · 관리자</p><div class="a-tabs">${A_TABS.map(([k, t]) => `<a href="#/admin/${k}" ${k === tab ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</div><button class="btn" data-act="acctLogout">로그아웃할래요</button></div>
+    <div class="col a-main"><h1>${name}</h1>${note}${body}</div></div></div>` };
 }
 
 const SCREENS = { "": home, about: intro, my, compare, places, learn: doList("learn"), taste: doList("taste"), do: doOne, place, trip, rise, cost, rain, ask: ask("ask"), want: ask("want"), oreum, chat, me: meScreen, admin: adminScreen };
@@ -2858,16 +2901,25 @@ const ACTS = {
   adminAsk(id) { adm.ask = id; adminAgain(); },
   adminDays(id) { adm.days = id; adminLoad(); adminAgain(); },
   adminFilter(id) { adm.filter = id; adminAgain(); },
-  async adminLogout() { await adminApi("logout", { method: "POST" }).catch(() => {}); adminOut("로그아웃했어요."); adminAgain(); },
+  adminAddType(id) { adminKeepAdd(); adm.addType = id; adm.confirm = null; adminAgain(); },
+  adminCancel() { adm.ask = ""; adm.confirm = null; adminAgain(); },
+  adminConfirm() { adm.confirm?.run(); },
   adminUser(id) {
     const [act, uid] = id.split(":");
-    if (act === "delete") adminDo(() => adminApi("users/" + uid, { method: "DELETE" }), "회원과 그 회원의 기록을 지웠어요.");
+    if (act === "delete") adminDo(() => adminApi("users/" + uid, { method: "DELETE", body: { confirm: true } }), "회원과 그 회원의 기록을 지웠어요.");
     else adminDo(() => adminApi(`users/${uid}/block`, { method: "POST", body: { blocked: act === "block" } }), act === "block" ? "로그인을 막았어요. 쓰던 로그인도 끊었어요." : "막기를 풀었어요.");
   },
-  adminPlaceDo(id) {
-    const pid = encodeURIComponent(adminPath().id);
-    if (id === "undo") adminDo(() => adminApi(`places/${pid}/undo`, { method: "POST" }), "한 번 되돌렸어요.");
-    else adminDo(() => adminApi(`places/${pid}/hide`, { method: "POST", body: { hidden: id === "hide" } }), id === "hide" ? "숨겼어요. 추천과 목록에 나오지 않아요." : "다시 보이게 했어요.");
+  adminAskPlace(id) { // 숨기기, 다시 보이기, 되돌리기, 지우기 전에 한 번 더 물어요
+    const p = adm.data.place, pid = encodeURIComponent(p.id);
+    const Q = {
+      hide: [`${p.name}을(를) 잠시 숨길까요?`, [["바뀌는 것", "추천과 목록에서 빠져요"], ["되돌리기", "다시 보이게 할 수 있어요"]], "네, 숨길래요", () => adminApi(`places/${pid}/hide`, { method: "POST", body: { hidden: true, confirm: true } }), "숨겼어요. 추천과 목록에 나오지 않아요."],
+      show: [`${p.name}을(를) 다시 보이게 할까요?`, [], "네, 보일래요", () => adminApi(`places/${pid}/hide`, { method: "POST", body: { hidden: false, confirm: true } }), "다시 보이게 했어요."],
+      undo: [`${p.name}의 마지막 변경을 되돌릴까요?`, [["되돌리는 것", "바로 전의 저장, 숨기기, 지우기 가운데 마지막 하나"]], "네, 되돌릴래요", () => adminApi(`places/${pid}/undo`, { method: "POST", body: { confirm: true } }), "한 번 되돌렸어요."],
+      delete: [`${p.name}을(를) 지울까요?`, [["바뀌는 것", "앱의 추천과 목록에서 빠져요"], ["되돌리기", "자료 목록의 '지운 곳'에서 되살릴 수 있어요"]], "네, 지울래요", () => adminApi("places/" + pid, { method: "DELETE", body: { confirm: true } }), "지웠어요. 앱에 나오지 않아요."],
+    }[id];
+    adm.confirm = { id: p.id, title: esc(Q[0]), rows: Q[1].map(([k, v]) => [k, esc(v)]), yes: Q[2], run: () => adminDo(Q[3], Q[4]) };
+    adminAgain();
+    document.getElementById("a-confirm-h")?.scrollIntoView({ block: "center" });
   },
   async wish(id) {
     const [kind, place, state] = id.split(":");
@@ -3003,45 +3055,66 @@ view.addEventListener("submit", async (e) => { // 내 기록: 로그인과 가�
   else {
     try {
       const r = await api(doing, { method: "POST", body: { username, password } });
-      setToken(r.token); Object.assign(acct, { state: "in", user: r.username, note: doing === "signup" ? "가입했어요. 이제 추천 받은 오름과 찜이 남아요." : "" });
+      setToken(r.token); Object.assign(acct, { state: "in", user: r.username, role: r.role === "admin" ? "admin" : "user", note: doing === "signup" ? "가입했어요. 이제 추천 받은 오름과 찜이 남아요." : "" });
       await acctLoad();
     } catch (err) { acct.note = err.status === 0 ? "테스트 서버에 닿지 않아요. 서버가 켜져 있는지 봐 주세요." : err.say || "다시 해 주세요."; }
   }
   meAgain();
   const box = document.getElementById("me-id"); if (box) box.value = username; // 비밀번호는 다시 채우지 않아요
 });
-view.addEventListener("submit", async (e) => { // 관리자 로그인
-  if (e.target.id !== "admin-login") return;
-  e.preventDefault();
-  const username = document.getElementById("admin-id").value.trim(), password = document.getElementById("admin-pw").value;
-  if (!username || !password) adm.note = "아이디와 비밀번호를 모두 써 주세요.";
-  else {
-    try { const r = await adminApi("login", { method: "POST", body: { username, password } }); setAdminToken(r.token); Object.assign(adm, { state: "in", user: r.username, note: "", key: "" }); }
-    catch (err) { adm.note = err.status === 0 ? "테스트 서버에 닿지 않아요." : err.say || "다시 해 주세요."; }
-  }
-  adminAgain();
-  const box = document.getElementById("admin-id"); if (box) box.value = username;
-});
-view.addEventListener("submit", (e) => { // 관리자: 자료 고치기
+// 관리자: 더하기 화면에 쓴 값을 다시 그려도 잃지 않게 남겨 둬요
+function adminKeepAdd() {
+  const form = document.getElementById("admin-add"); if (!form) return;
+  const v = {};
+  for (const el of form.elements) { if (!el.name) continue; if (el.type === "checkbox") { v[el.name] ||= []; if (el.checked) v[el.name].push(el.value); } else v[el.name] = el.value; }
+  adm.add = { ...adm.add, ...v };
+}
+const askNow = () => { adminAgain(); document.getElementById("a-confirm-h")?.scrollIntoView({ block: "center" }); };
+view.addEventListener("submit", (e) => { // 관리자: 자료 고치기 → 바뀌는 내용을 보여 주고 한 번 더 물어요
   if (e.target.id !== "admin-place") return;
   e.preventDefault();
   const p = adm.data.place, form = e.target, fields = {};
   const num = (x) => (x === "" ? null : Number(x));
-  for (const k of ["hoursOpen", "hoursClose", "hoursLastEntry", "hoursNote", "closedNote", "priceNote", "phone", "source", "checked"]) {
+  for (const k of ["name", "good", "but", "hoursOpen", "hoursClose", "hoursLastEntry", "hoursNote", "closedNote", "priceNote", "phone", "source", "checked"]) {
     const el = form.elements[k]; if (!el) continue;
-    const val = el.value.trim() === "" ? null : el.value.trim();
-    if (val !== p.fields[k] && !(k === "checked" && val === null)) fields[k] = val;
+    const val = el.value.trim() === "" ? null : el.value.trim(), was = p.fields[k] === "" ? null : p.fields[k];
+    if (val !== was && !(k === "checked" && val === null)) fields[k] = val;
   }
   for (const k of ["priceAdult", "priceYouth", "priceChild"]) { const val = num(form.elements[k].value); if (val !== p.fields[k]) fields[k] = val; }
   const done = [...form.querySelectorAll('[name="done"]:checked')].map((c) => Number(c.value));
-  const vf = form.elements.vfield.value.trim(), vw = form.elements.vwhy.value.trim();
-  if (done.length || vf || vw) {
-    if ((vf && !vw) || (!vf && vw)) { adm.note = "새로 확인할 것은 항목과 까닭을 모두 써 주세요."; adminAgain(); return; }
-    fields.verify = [...p.fields.verify.filter((_, i) => !done.includes(i)), ...(vf ? [{ label: "확인 필요", field: vf, why: vw }] : [])];
-  }
+  const vf = form.elements.vfield.value.trim(), vw = form.elements.vwhy.value.trim(), note = form.elements.note.value.trim() || undefined;
+  if ((vf && !vw) || (!vf && vw)) { adm.note = "새로 확인할 것은 항목과 까닭을 모두 써 주세요."; adminAgain(); return; }
+  if (done.length || vf) fields.verify = [...p.fields.verify.filter((_, i) => !done.includes(i)), ...(vf ? [{ label: "확인 필요", field: vf, why: vw }] : [])];
+  const empty = ["name", "good", "but"].find((k) => k in fields && !fields[k]);
+  if (empty) { adm.note = `${A_FIELD[empty]}은(는) 비울 수 없어요.`; adminAgain(); return; }
   if (!Object.keys(fields).length) { adm.note = "바뀐 곳이 없어요."; adminAgain(); return; }
-  const note = form.elements.note.value.trim() || undefined;
-  adminDo(() => adminApi("places/" + encodeURIComponent(p.id), { method: "PUT", body: { fields, note } }), "저장했어요. 앱의 자료에 바로 반영돼요.");
+  adm.note = "";
+  adm.draft = { id: p.id, fields, note };
+  const rows = Object.entries(fields).map(([k, v]) => [A_FIELD[k] || k, `${esc(shownVal(p.fields[k]))} → <b>${esc(shownVal(v))}</b>`]);
+  adm.confirm = { id: p.id, title: "이렇게 바꿀까요?", rows, yes: "네, 저장할래요", run: () => adminDo(() => adminApi("places/" + encodeURIComponent(p.id), { method: "PUT", body: { fields, note, confirm: true } }), "저장했어요. 앱의 자료에 바로 반영돼요.") };
+  askNow();
+});
+view.addEventListener("submit", (e) => { // 관리자: 새 자료 더하기 → 한 번 더 물어요
+  if (e.target.id !== "admin-add") return;
+  e.preventDefault();
+  adminKeepAdd(); // id 칸은 name="pid"예요. name="id"면 form.id를 가려서 이 화면을 못 알아봐요
+  const f = adm.add, t = adm.addType, n = (x) => (x === "" || x === undefined ? NaN : Number(x)), tr = (x) => (x || "").trim();
+  const body = { type: t, id: tr(f.pid), name: tr(f.name), area: f.area || "city", region: tr(f.region) || null, address: tr(f.address), lat: n(f.lat), lng: n(f.lng), good: tr(f.good), but: tr(f.but), source: tr(f.source), checked: f.checked || dayIso() };
+  if (t === "place") Object.assign(body, { place: f.place || "indoor", weatherRain: f.weatherRain || "good", weatherWind: f.weatherWind || "good" });
+  else Object.assign(body, { zone: f.zone || "동", level: f.level || "쉬움", timeOf: f.timeOf || "정상까지", walkMin: n(f.walkMin), walkMax: n(f.walkMax), with: f.with || [], moods: f.moods || [], rainOk: f.rainOk === "yes", rainWhy: tr(f.rainWhy), intro: tr(f.intro) });
+  const fields = {};
+  if (f.hoursOpen) fields.hoursOpen = f.hoursOpen;
+  if (f.hoursClose) fields.hoursClose = f.hoursClose;
+  if (f.priceAdult !== undefined && f.priceAdult !== "") fields.priceAdult = Number(f.priceAdult);
+  if (Object.keys(fields).length) body.fields = fields;
+  const miss = [["id", body.id], ["이름", body.name], ["주소", body.address], ["위도", !isNaN(body.lat)], ["경도", !isNaN(body.lng)], ["좋은 점", body.good], ["아쉬운 점", body.but], ["출처 링크", body.source],
+    ...(t === "oreum" ? [["걷는 시간", !isNaN(body.walkMin) && !isNaN(body.walkMax)], ["한 줄 소개", body.intro], ["그렇게 정한 까닭", body.rainWhy], ["어울리는 동행", body.with.length], ["풍경", body.moods.length]] : [])].filter(([, v]) => !v).map(([k]) => k);
+  if (miss.length) { adm.note = `채워 주세요: ${miss.join(", ")}`; adm.confirm = null; adminAgain(); return; }
+  adm.note = "";
+  const rows = [["종류", A_TYPE[t]], ["id", body.id], ["이름", body.name], ["지역", AREA_OPT[body.area]], ["주소", body.address], ["좋은 점", body.good],
+    ...(t === "oreum" ? [["걷는 시간", `${body.walkMin}~${body.walkMax}분 (${body.timeOf})`], ["동행", body.with.join(", ")], ["풍경", body.moods.join(", ")]] : [["비 오는 날", WEATHER_OPT[body.weatherRain]]])].map(([k, v]) => [k, esc(v)]);
+  adm.confirm = { id: "add", title: "이 자료를 더할까요?", rows, yes: "네, 더할래요", run: () => adminDo(() => adminApi("places", { method: "POST", body: { ...body, confirm: true } }), "더했어요. 앱의 자료에 바로 나와요.", () => { adm.add = {}; location.hash = "#/admin/places/" + encodeURIComponent(body.id); }) };
+  askNow();
 });
 view.addEventListener("submit", (e) => { // 살암이에게 보내기
   if (e.target.id !== "talk-form") return;

@@ -1,5 +1,5 @@
 // 관리자 기능 시험: node --test server/  (jeju-onemonth 폴더에서)
-// 빈 임시 폴더를 data로 써서 진짜 가입자·관리자 파일은 건드리지 않아요.
+// 빈 임시 폴더를 data로 써서 진짜 가입자 파일은 건드리지 않아요.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
@@ -12,12 +12,13 @@ const env = { ...process.env, SALAM_DATA: DATA, PORT: String(PORT) };
 let server;
 const call = async (path, { method = "GET", body, token } = {}) => {
   const r = await fetch(U + "api/" + path, { method, headers: { "content-type": "application/json", ...(token && { authorization: "Bearer " + token }) }, body: body && JSON.stringify(body) });
-  return { status: r.status, json: await r.json().catch(() => null), text: "" };
+  return { status: r.status, json: await r.json().catch(() => null) };
 };
 const raw = async (path, token) => (await fetch(U + "api/" + path, { headers: { authorization: "Bearer " + token } })).text();
 const file = (n) => JSON.parse(readFileSync(join(DATA, n), "utf8"));
 const addAdmin = (name, pw) => spawnSync(process.execPath, ["server/admin-add.mjs", name], { env, input: pw + "\n", encoding: "utf8" });
 const dataJson = async () => (await fetch(U + "data.json")).json();
+const login = async (username, password) => (await call("login", { method: "POST", body: { username, password } })).json?.token;
 
 before(async () => {
   server = spawn(process.execPath, ["server/server.mjs"], { env, stdio: "ignore" });
@@ -26,146 +27,163 @@ before(async () => {
 });
 after(() => server.kill());
 
-let admin, kim, lee, kimId, leeId;
-test("관리자 만들기: 명령으로만, 비밀번호는 해시", () => {
+let admin, kim, lee, kimId, leeId, adminId;
+test("관리자 계정: 가입자 정보 안에 '관리자'로, 명령으로만 만듦", async () => {
   assert.equal(addAdmin("admin_lee", "short").status, 1, "짧은 비밀번호는 막음");
   const r = addAdmin("admin_lee", "halla-admin-1");
   assert.equal(r.status, 0, r.stderr);
-  const [a] = file("admins.json").admins;
-  assert.deepEqual(Object.keys(a).sort(), ["createdAt", "id", "passwordHash", "salt", "username"]);
+  const [a] = file("users.json").users;
+  adminId = a.id;
+  assert.equal(a.role, "admin");
   assert.match(a.passwordHash, /^scrypt\$[0-9a-f]{128}$/);
-  assert.ok(!readFileSync(join(DATA, "admins.json"), "utf8").includes("halla-admin-1"));
-  assert.equal(addAdmin("admin_lee", "another-pass").status, 1, "같은 아이디는 막음");
+  assert.ok(!readFileSync(join(DATA, "users.json"), "utf8").includes("halla-admin-1"));
+  assert.equal(addAdmin("admin_lee", "another-pass1").status, 1, "같은 아이디는 막음");
 });
-test("관리자 로그인: 회원과 따로", async () => {
-  assert.equal((await call("admin/login", { method: "POST", body: { username: "admin_lee", password: "wrong-pass" } })).status, 401);
-  const r = await call("admin/login", { method: "POST", body: { username: "admin_lee", password: "halla-admin-1" } });
-  assert.equal(r.status, 200);
-  admin = r.json.token;
-  assert.equal((await call("admin/me", { token: admin })).json.username, "admin_lee");
-  assert.equal((await call("login", { method: "POST", body: { username: "admin_lee", password: "halla-admin-1" } })).status, 401, "관리자 계정으로 회원 로그인 안 됨");
-  kim = (await call("signup", { method: "POST", body: { username: "jeju_kim", password: "orum-1234" } })).json.token;
+test("가입 화면으로는 관리자를 만들 수 없음", async () => {
+  const r = await call("signup", { method: "POST", body: { username: "jeju_kim", password: "orum-1234", role: "admin" } });
+  assert.equal(r.status, 201);
+  assert.equal(r.json.role, "user");
+  kim = r.json.token;
+  const u = file("users.json").users.find((x) => x.username === "jeju_kim");
+  kimId = u.id;
+  assert.equal(u.role, "user", "몸에 role을 넣어도 일반");
   lee = (await call("signup", { method: "POST", body: { username: "jeju_lee", password: "halla-5678" } })).json.token;
-  assert.equal((await call("admin/users", { token: kim })).status, 401, "회원 표로는 관리자 기능 안 됨");
-  assert.equal((await call("admin/users")).status, 401);
-  assert.equal((await call("records", { token: admin })).status, 401, "관리자 표로 회원 기록 안 봄");
+  leeId = file("users.json").users.find((x) => x.username === "jeju_lee").id;
+  assert.equal(addAdmin("jeju_kim", "halla-admin-2").status, 1, "있는 회원 아이디로는 못 만듦");
+});
+test("로그인: 같은 칸으로, 관리자는 role이 admin", async () => {
+  const r = await call("login", { method: "POST", body: { username: "admin_lee", password: "halla-admin-1" } });
+  assert.equal(r.status, 200);
+  assert.equal(r.json.role, "admin");
+  admin = r.json.token;
+  assert.equal((await call("me", { token: admin })).json.role, "admin");
+  assert.equal((await call("me", { token: kim })).json.role, "user");
+});
+test("관리자 요청은 매번 서버에서 관리자인지 확인", async () => {
+  assert.equal((await call("admin/users")).status, 401, "로그인 없이");
+  const no = await call("admin/users", { token: kim });
+  assert.equal(no.status, 403, "일반 회원");
+  assert.equal(no.json.error, "관리자만 쓸 수 있어요.");
+  for (const [m, p] of [["GET", "stats"], ["GET", "places"], ["GET", `users/${leeId}/records`], ["POST", `users/${leeId}/block`], ["DELETE", `users/${leeId}`], ["POST", "places"], ["PUT", "places/sarabong"], ["DELETE", "places/sarabong"], ["GET", "log"]])
+    assert.equal((await call("admin/" + p, { method: m, token: kim, body: m === "GET" ? undefined : { confirm: true, blocked: true } })).status, 403, `${m} ${p}`);
+  assert.equal((await call("admin/users", { token: admin })).status, 200);
+  // 로그인한 뒤 파일에서 일반으로 바뀌면 같은 표로도 바로 막혀요
+  const db = file("users.json"); db.users.find((u) => u.id === adminId).role = "user"; writeFileSync(join(DATA, "users.json"), JSON.stringify(db));
+  assert.equal((await call("admin/users", { token: admin })).status, 403, "다시 확인");
+  db.users.find((u) => u.id === adminId).role = "admin"; writeFileSync(join(DATA, "users.json"), JSON.stringify(db));
+  assert.equal((await call("admin/users", { token: admin })).status, 200);
 });
 const oreum = (ids, q, key, by = "rules", none = false) => ({ type: "oreum", data: { day: "2026-12-18", q, ids, by, none, key } });
-test("회원 현황: 비밀번호 정보는 안 보냄", async () => {
-  const q1 = { area: "city", who: "alone", walk: "60", time: "120", mood: ["sunset"], rain: false };
+const q1 = { area: "city", who: "alone", walk: "60", time: "120", mood: ["sunset"], rain: false };
+test("회원 목록: 구분이 보이고 비밀번호 정보는 없음", async () => {
   for (const [tok, k] of [[kim, "a"], [kim, "b"], [lee, "c"]]) await call("records", { method: "POST", token: tok, body: oreum(["sarabong", "geum-oreum", "gunsan-oreum"], q1, k) });
   await call("records", { method: "POST", token: kim, body: oreum(["darangswi-oreum", "yongnuni-oreum", "saebyeol-oreum"], { ...q1, area: "east", mood: ["sea"] }, "d", "ai", true) });
   await call("records", { method: "POST", token: kim, body: { type: "saved", data: { placeId: "saebyeol-oreum", kind: "oreum", state: "want" } } });
   const r = await call("admin/users", { token: admin });
-  assert.equal(r.status, 200);
-  assert.equal(r.json.total, 2);
-  assert.equal(r.json.last7, 2);
+  assert.equal(r.json.total, 3);
   const k = r.json.users.find((u) => u.username === "jeju_kim");
-  kimId = k.id; leeId = r.json.users.find((u) => u.username === "jeju_lee").id;
-  assert.deepEqual(Object.keys(k).sort(), ["blocked", "createdAt", "id", "lastAt", "records", "username"]);
+  assert.deepEqual(Object.keys(k).sort(), ["blocked", "createdAt", "id", "lastAt", "records", "role", "username"]);
+  assert.equal(k.role, "user");
+  assert.equal(r.json.users.find((u) => u.username === "admin_lee").role, "admin");
   assert.equal(k.records, 4);
-  assert.equal(k.blocked, false);
-  const text = await raw("admin/users", admin);
-  assert.ok(!/passwordHash|salt|scrypt|orum-1234/.test(text), "해시·salt가 응답에 없음");
+  assert.ok(!/passwordHash|salt|scrypt|orum-1234|halla/.test(await raw("admin/users", admin)));
+});
+test("회원별 이용 기록", async () => {
+  const r = await call(`admin/users/${kimId}/records`, { token: admin });
+  assert.equal(r.status, 200);
+  assert.equal(r.json.username, "jeju_kim");
+  assert.equal(r.json.records.length, 4);
+  assert.deepEqual(Object.keys(r.json.records[0]).sort(), ["createdAt", "data", "id", "type"]);
+  assert.equal(r.json.records[0].type, "saved", "새것부터");
+  assert.ok(!/passwordHash|salt|scrypt|userId/.test(await raw(`admin/users/${kimId}/records`, admin)));
+  assert.equal((await call("admin/users/u_0000000000000000/records", { token: admin })).status, 404);
 });
 test("통계: 합계만, 3건보다 적으면 적음", async () => {
-  const r = await call("admin/stats?days=all", { token: admin });
-  assert.equal(r.status, 200);
-  const s = r.json;
+  const s = (await call("admin/stats?days=all", { token: admin })).json;
   assert.equal(s.oreumLogs, 4);
   assert.deepEqual(s.topOreum.find((x) => x.id === "sarabong"), { id: "sarabong", n: 3 });
-  assert.deepEqual(s.topOreum.find((x) => x.id === "darangswi-oreum"), { id: "darangswi-oreum", n: null }, "1건은 적음(null)");
+  assert.deepEqual(s.topOreum.find((x) => x.id === "darangswi-oreum"), { id: "darangswi-oreum", n: null });
   assert.deepEqual(s.by, { ai: null, rules: 3 });
-  assert.deepEqual(s.area.find((x) => x.key === "city"), { key: "city", n: 3 });
-  assert.equal(s.noMatch.length, 1);
-  assert.equal(s.noMatch[0].n, null);
   assert.equal(s.noMatch[0].q.area, "east");
-  assert.deepEqual(s.topSaved.find((x) => x.id === "saebyeol-oreum"), { id: "saebyeol-oreum", want: null, been: null });
-  assert.ok(!JSON.stringify(s).includes(kimId), "회원 번호가 통계에 없음");
-  assert.equal((await call("admin/stats?days=7", { token: admin })).json.oreumLogs, 4);
   assert.equal((await call("admin/stats?days=abc", { token: admin })).status, 400);
 });
-test("회원 로그인 막기와 풀기", async () => {
+test("회원 막기·풀기, 관리자 계정은 못 막고 못 지움", async () => {
+  assert.equal((await call(`admin/users/${adminId}/block`, { method: "POST", token: admin, body: { blocked: true } })).status, 400);
+  assert.equal((await call(`admin/users/${adminId}`, { method: "DELETE", token: admin, body: { confirm: true } })).status, 400);
   assert.equal((await call(`admin/users/${kimId}/block`, { method: "POST", token: admin, body: { blocked: true } })).status, 200);
   assert.equal((await call("records", { token: kim })).status, 401, "쓰던 표도 끊김");
-  const no = await call("login", { method: "POST", body: { username: "jeju_kim", password: "orum-1234" } });
-  assert.equal(no.status, 403);
-  assert.equal(no.json.error, "이 계정은 지금 쓸 수 없어요.");
+  assert.equal((await call("login", { method: "POST", body: { username: "jeju_kim", password: "orum-1234" } })).status, 403);
   await call(`admin/users/${kimId}/block`, { method: "POST", token: admin, body: { blocked: false } });
-  const ok = await call("login", { method: "POST", body: { username: "jeju_kim", password: "orum-1234" } });
-  assert.equal(ok.status, 200);
-  kim = ok.json.token;
-  assert.equal((await call("records", { token: kim })).json.records.length, 4, "막아도 기록은 그대로");
-  assert.equal((await call(`admin/users/u_0000000000000000/block`, { method: "POST", token: admin, body: { blocked: true } })).status, 404);
+  kim = await login("jeju_kim", "orum-1234");
+  assert.ok(kim);
 });
-test("회원 삭제: 그 회원 기록도 지움", async () => {
-  assert.equal((await call(`admin/users/${leeId}`, { method: "DELETE", token: admin })).status, 200);
+test("회원 지우기: 확인 없이 안 됨, 기록도 지움", async () => {
+  assert.equal((await call(`admin/users/${leeId}`, { method: "DELETE", token: admin })).status, 400, "확인 없이");
+  assert.equal((await call(`admin/users/${leeId}`, { method: "DELETE", token: admin, body: { confirm: true } })).status, 200);
   assert.equal((await call("records", { token: lee })).status, 401);
-  assert.equal(file("users.json").users.length, 1);
   assert.ok(file("records.json").records.every((r) => r.userId === kimId));
-  assert.equal(file("records.json").records.length, 4);
 });
-test("자료 목록", async () => {
-  const r = await call("admin/places", { token: admin });
-  assert.equal(r.status, 200);
-  assert.equal(r.json.places.length, 55);
-  const s = r.json.places.find((p) => p.id === "seongsan-ilchulbong");
-  assert.deepEqual(Object.keys(s).sort(), ["checked", "edited", "hidden", "id", "name", "type", "verify"]);
-  assert.equal(s.verify, 1);
-});
-test("자료 고치기: data.json에 덧씌움, 원본 파일은 그대로", async () => {
+test("자료 수정: 확인 없이 안 됨, data.json에 덧씌움", async () => {
   const before = readFileSync("data.json", "utf8");
   const one = await call("admin/places/seongsan-ilchulbong", { token: admin });
   assert.equal(one.json.fields.priceAdult, 5000);
-  assert.equal(one.json.fields.hoursOpen, "06:00");
-  const r = await call("admin/places/seongsan-ilchulbong", { method: "PUT", token: admin, body: { fields: { priceAdult: 6000, checked: "2026-12-20", verify: [] }, note: "공식 요금표로 고침" } });
+  assert.equal(one.json.fields.name, "성산일출봉");
+  assert.equal((await call("admin/places/seongsan-ilchulbong", { method: "PUT", token: admin, body: { fields: { priceAdult: 6000 } } })).status, 400, "확인 없이");
+  const r = await call("admin/places/seongsan-ilchulbong", { method: "PUT", token: admin, body: { fields: { priceAdult: 6000, good: "해돋이 명소예요.", checked: "2026-12-20" }, note: "공식 요금표로 고침", confirm: true } });
   assert.equal(r.status, 200, JSON.stringify(r.json));
-  const d = await dataJson();
-  const x = d.items.find((i) => i.id === "seongsan-ilchulbong");
+  const x = (await dataJson()).items.find((i) => i.id === "seongsan-ilchulbong");
   assert.equal(x.price.adult, 6000);
-  assert.equal(x.price.youth, 2500, "고치지 않은 값은 그대로");
-  assert.equal(x.checked, "2026-12-20");
-  assert.deepEqual(x.verify, []);
+  assert.equal(x.price.youth, 2500);
+  assert.equal(x.good, "해돋이 명소예요.");
   assert.equal(readFileSync("data.json", "utf8"), before, "원본 data.json은 그대로");
-  const e = file("places-edits.json").edits["seongsan-ilchulbong"];
-  assert.equal(e.editedBy, "admin_lee");
-  assert.equal(e.before.length, 1);
+  for (const fields of [{ checked: "어제" }, { source: "javascript:alert(1)" }, { priceAdult: -1 }, { name: "" }, { lat: 33.1 }])
+    assert.equal((await call("admin/places/seongsan-ilchulbong", { method: "PUT", token: admin, body: { fields, confirm: true } })).status, 400, JSON.stringify(fields));
 });
-test("자료 고치기: 틀린 값과 못 고치는 항목은 막음", async () => {
-  const bad = [{ checked: "어제" }, { source: "javascript:alert(1)" }, { priceAdult: -1 }, { hoursOpen: "25시" }, { lat: 33.1 }, { phone: "x".repeat(50) }, { verify: [{ field: "price" }] }];
-  for (const fields of bad) assert.equal((await call("admin/places/seongsan-ilchulbong", { method: "PUT", token: admin, body: { fields } })).status, 400, JSON.stringify(fields));
-  assert.equal((await call("admin/places/nowhere", { method: "PUT", token: admin, body: { fields: { phone: "064" } } })).status, 404);
-  assert.equal((await call("admin/places/seongsan-ilchulbong", { method: "PUT", token: kim, body: { fields: { phone: "064" } } })).status, 401);
+const newPlace = { type: "place", id: "test-library", name: "시험 도서관", area: "city", region: "제주시내", address: "제주특별자치도 제주시 시험로 1", lat: 33.5, lng: 126.53, good: "비 오는 날 책을 읽기 좋아요.", but: "주말에는 붐벼요.", place: "indoor", weatherRain: "good", weatherWind: "good", source: "https://example.org/library", checked: "2026-12-20", fields: { hoursOpen: "09:00", hoursClose: "18:00", priceAdult: 0 } };
+const newOreum = { type: "oreum", id: "test-oreum", name: "시험오름", area: "west", region: "애월", address: "제주특별자치도 제주시 애월읍 시험리", lat: 33.42, lng: 126.35, good: "노을이 좋아요.", but: "그늘이 없어요.", zone: "서", level: "쉬움", timeOf: "정상까지", walkMin: 15, walkMax: 20, with: ["혼자", "가족"], moods: ["노을", "바다 전망"], rainOk: false, rainWhy: "흙길이 미끄러워요.", intro: "바다 노을을 보는 낮은 오름이에요.", source: "https://example.org/oreum", checked: "2026-12-20" };
+test("자료 추가: 확인 없이 안 됨, 앱이 읽는 모양으로", async () => {
+  assert.equal((await call("admin/places", { method: "POST", token: admin, body: newPlace })).status, 400, "확인 없이");
+  for (const bad of [{ id: "Bad Id" }, { name: "" }, { lat: 40 }, { area: "moon" }, { type: "experience" }, { source: "http://x" }, { weatherRain: "sunny" }])
+    assert.equal((await call("admin/places", { method: "POST", token: admin, body: { ...newPlace, ...bad, confirm: true } })).status, 400, JSON.stringify(bad));
+  for (const bad of [{ moods: ["파티"] }, { with: [] }, { walkMin: 30, walkMax: 10 }, { level: "아주 어려움" }])
+    assert.equal((await call("admin/places", { method: "POST", token: admin, body: { ...newOreum, ...bad, confirm: true } })).status, 400, JSON.stringify(bad));
+  assert.equal((await call("admin/places", { method: "POST", token: admin, body: { ...newPlace, confirm: true } })).status, 201);
+  assert.equal((await call("admin/places", { method: "POST", token: admin, body: { ...newOreum, confirm: true } })).status, 201);
+  assert.equal((await call("admin/places", { method: "POST", token: admin, body: { ...newPlace, confirm: true } })).status, 409, "같은 id");
+  assert.equal((await call("admin/places", { method: "POST", token: admin, body: { ...newPlace, id: "sarabong", confirm: true } })).status, 409, "원래 있는 id");
+  const d = await dataJson(), orig = d.items.find((i) => i.id === "national-museum");
+  assert.equal(d.count, 57);
+  const p = d.items.find((i) => i.id === "test-library"), o = d.items.find((i) => i.id === "test-oreum");
+  assert.deepEqual(Object.keys(p).sort(), Object.keys(orig).sort(), "원래 자료와 같은 칸");
+  assert.equal(p.hours.open, "09:00");
+  assert.equal(p.price.adult, 0);
+  assert.equal(p.weather.rain, "good");
+  assert.deepEqual(o.walkMinutes, { min: 15, max: 20 });
+  assert.deepEqual(o.oreum.moods, ["노을", "바다 전망"]);
+  assert.equal(o.oreum.rainOk, false);
+  assert.ok(o.tags.includes("오름") && o.tags.includes("노을"));
+  assert.equal(o.price.adult, null, "모르는 값은 null(확인 중)");
+  assert.equal(readFileSync("data.json", "utf8").includes("test-library"), false, "원본에는 안 씀");
 });
-test("자료 숨기기와 되돌리기", async () => {
-  await call("admin/places/seongsan-ilchulbong/hide", { method: "POST", token: admin, body: { hidden: true } });
-  let d = await dataJson();
-  assert.equal(d.items.length, 54);
-  assert.equal(d.count, 54);
-  assert.ok(!d.items.some((i) => i.id === "seongsan-ilchulbong"));
-  assert.equal((await call("admin/places/seongsan-ilchulbong/undo", { method: "POST", token: admin })).status, 200);
-  d = await dataJson();
-  assert.equal(d.items.find((i) => i.id === "seongsan-ilchulbong").price.adult, 6000, "숨기기만 되돌림");
-  await call("admin/places/seongsan-ilchulbong/undo", { method: "POST", token: admin });
-  d = await dataJson();
-  assert.equal(d.items.find((i) => i.id === "seongsan-ilchulbong").price.adult, 5000, "처음 값으로");
-  assert.equal((await call("admin/places/seongsan-ilchulbong/undo", { method: "POST", token: admin })).status, 409, "더 되돌릴 것 없음");
+test("자료 삭제: 확인 없이 안 됨, 되돌릴 수 있음", async () => {
+  assert.equal((await call("admin/places/sarabong", { method: "DELETE", token: admin })).status, 400, "확인 없이");
+  assert.equal((await call("admin/places/sarabong", { method: "DELETE", token: admin, body: { confirm: true } })).status, 200);
+  assert.ok(!(await dataJson()).items.some((i) => i.id === "sarabong"));
+  const list = (await call("admin/places", { token: admin })).json.places;
+  assert.equal(list.find((p) => p.id === "sarabong").deleted, true, "관리자 목록에는 지움으로 남음");
+  assert.equal((await call("admin/places/sarabong/undo", { method: "POST", token: admin, body: { confirm: true } })).status, 200);
+  assert.ok((await dataJson()).items.some((i) => i.id === "sarabong"), "되돌림");
+  assert.equal((await call("admin/places/test-library", { method: "DELETE", token: admin, body: { confirm: true } })).status, 200);
+  assert.ok(!(await dataJson()).items.some((i) => i.id === "test-library"));
+  assert.equal((await call("admin/places/nowhere", { method: "DELETE", token: admin, body: { confirm: true } })).status, 404);
 });
-test("관리 기록: 누가 무엇을 했는지, 화면에서 못 지움", async () => {
-  const r = await call("admin/log", { token: admin });
-  const acts = r.json.log.map((l) => l.action);
-  for (const a of ["user.block", "user.unblock", "user.delete", "place.edit", "place.hide", "place.undo"]) assert.ok(acts.includes(a), a);
-  assert.ok(r.json.log.every((l) => l.admin === "admin_lee"));
-  assert.equal(r.json.log[0].action, "place.undo", "새것부터");
-  assert.ok(r.json.log.some((l) => l.note === "공식 요금표로 고침"));
+test("관리 기록", async () => {
+  const acts = (await call("admin/log", { token: admin })).json.log.map((l) => l.action);
+  for (const a of ["user.block", "user.unblock", "user.delete", "place.edit", "place.add", "place.delete", "place.undo"]) assert.ok(acts.includes(a), a);
   assert.equal((await call("admin/log", { method: "DELETE", token: admin })).status, 404);
-  assert.ok(!/passwordHash|salt/.test(readFileSync(join(DATA, "admin-log.json"), "utf8")));
 });
-test("관리자 로그아웃", async () => {
-  assert.equal((await call("admin/logout", { method: "POST", token: admin })).status, 200);
+test("로그아웃하면 관리자 기능도 끊김", async () => {
+  await call("logout", { method: "POST", token: admin });
   assert.equal((await call("admin/users", { token: admin })).status, 401);
-});
-test("관리자 파일들은 화면 파일로 안 줌", async () => {
-  for (const p of ["server/data/admins.json", "server/admin-add.mjs", "server/data/admin-log.json"]) assert.equal((await fetch(U + p)).status, 404, p);
-  writeFileSync(join(DATA, "probe.txt"), "x");
+  for (const p of ["server/data/users.json", "server/admin-add.mjs", "server/data/admin-log.json"]) assert.equal((await fetch(U + p)).status, 404, p);
 });

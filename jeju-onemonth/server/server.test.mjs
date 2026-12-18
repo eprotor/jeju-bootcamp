@@ -30,7 +30,8 @@ test("가입: 아이디와 비밀번호만 받고 비밀번호는 해시로 저�
   assert.equal(r.json.username, "jeju_kim");
   kim = r.json.token;
   const [u] = users();
-  assert.deepEqual(Object.keys(u).sort(), ["createdAt", "id", "passwordHash", "salt", "username"]);
+  assert.deepEqual(Object.keys(u).sort(), ["createdAt", "id", "passwordHash", "role", "salt", "username"]);
+  assert.equal(u.role, "user");
   assert.match(u.passwordHash, /^scrypt\$[0-9a-f]{128}$/);
   assert.ok(!JSON.stringify(users()).includes("orum-1234"));
 });

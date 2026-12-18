@@ -4,19 +4,21 @@
 // - 비밀번호는 저장하지 않고, 사람마다 다른 salt를 섞은 scrypt 해시만 저장해요. 해시는 원래 비밀번호로 되돌릴 수 없어요.
 // - 로그인 표(토큰)는 서버 메모리에만 있어요. 서버를 다시 켜면 다시 로그인해요.
 // - 기록은 로그인한 사람 것만 읽고 지울 수 있어요.
-// - 관리자 기능(#/admin)은 server/admin.mjs에 있어요. 관리자는 node server/admin-add.mjs 로만 만들어요.
+// - 가입자는 '일반(user)'과 '관리자(admin)'로 나뉘어요. 가입 화면은 언제나 일반이고, 관리자는 node server/admin-add.mjs 로만 만들어요.
+// - 관리자 기능(#/admin)은 server/admin.mjs에 있어요. 요청마다 서버가 관리자인지 다시 확인해요.
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import path from "node:path";
-import { ROOT, DATA, USERNAME, readJson, change, USERS, RECORDS, hashOf, same, DUMMY, newSalt, newId } from "./store.mjs";
+import { ROOT, DATA, USERNAME, ROLES, readJson, change, USERS, RECORDS, hashOf, same, DUMMY, newSalt, newId } from "./store.mjs";
 import { makeAdmin, dataJson } from "./admin.mjs";
 
 const PORT = Number(process.env.PORT || 8140);
 const HOST = "127.0.0.1";                                       // 내 컴퓨터에서만 열려요
 const DAY = 24 * 60 * 60 * 1000, TOKEN_LIFE = 7 * DAY;
 const TYPES = ["oreum", "saved", "plan"];
+const roleOf = (user) => (ROLES.includes(user.role) ? user.role : "user"); // 구분이 없으면 일반이에요
 const TYPE_MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".css": "text/css; charset=utf-8", ".md": "text/markdown; charset=utf-8", ".webmanifest": "application/manifest+json", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".ico": "image/x-icon" };
 
 // ---------- 로그인 표 ----------
@@ -57,7 +59,7 @@ async function bodyOf(req, limit = 8 * 1024) {
   try { const v = JSON.parse(Buffer.concat(parts).toString("utf8") || "{}"); if (v && typeof v === "object") return v; } catch {}
   throw new Say(400, "보낸 내용을 읽을 수 없어요.");
 }
-const admin = makeAdmin({ Say, bodyOf, tooMany, dropUserTokens: (userId) => { for (const [t, v] of tokens) if (v.userId === userId) tokens.delete(t); } });
+const admin = makeAdmin({ Say, bodyOf, who, dropUserTokens: (userId) => { for (const [t, v] of tokens) if (v.userId === userId) tokens.delete(t); } });
 function need(req) { const u = who(req); if (!u) throw new Say(401, "로그인이 필요해요."); return u; }
 
 async function api(req, route, query) {
@@ -73,19 +75,23 @@ async function api(req, route, query) {
       const salt = newSalt(), passwordHash = await hashOf(password, salt);
       const user = await change(...USERS, (db) => {
         if (db.users.some((u) => u.username === username)) throw new Say(409, "이미 있는 아이디예요. 다른 아이디를 써 주세요.");
-        const u = { id: newId("u_"), username, passwordHash, salt, createdAt: new Date().toISOString() };
+        const u = { id: newId("u_"), username, role: "user", passwordHash, salt, createdAt: new Date().toISOString() };
         db.users.push(u); return u;
       });
-      return [201, { token: issue(user), username }];
+      return [201, { token: issue(user), username, role: "user" }];
     }
     const db = await readJson(...USERS), user = typeof username === "string" && db.users.find((u) => u.username === username);
     const ok = await same(password, user || DUMMY);
     if (!user || !ok) throw new Say(401, "아이디나 비밀번호가 맞지 않아요.");
     if (user.blocked) throw new Say(403, "이 계정은 지금 쓸 수 없어요.");
-    return [200, { token: issue(user), username }];
+    return [200, { token: issue(user), username, role: roleOf(user) }];
   }
   if (route === "logout" && method === "POST") { const u = need(req); tokens.delete(u.token); return [200, { ok: true }]; }
-  if (route === "me" && method === "GET") return [200, { username: need(req).username }];
+  if (route === "me" && method === "GET") {
+    const u = need(req), user = (await readJson(...USERS)).users.find((x) => x.id === u.userId);
+    if (!user || user.blocked) { tokens.delete(u.token); throw new Say(401, "로그인이 필요해요."); }
+    return [200, { username: user.username, role: roleOf(user) }];
+  }
   if (route === "records" && method === "GET") {
     const u = need(req), db = await readJson(...RECORDS);
     return [200, { records: db.records.filter((r) => r.userId === u.userId).reverse().map(mine) }];

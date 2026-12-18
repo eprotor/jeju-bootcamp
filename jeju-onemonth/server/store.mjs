@@ -10,6 +10,7 @@ export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(HERE, "..");                         // jeju-onemonth 폴더
 export const DATA = path.resolve(process.env.SALAM_DATA || path.join(HERE, "data"));
 export const USERNAME = /^[a-z0-9_]{4,20}$/;
+export const ROLES = ["user", "admin"]; // 가입자 구분: 일반(user), 관리자(admin). 가입 화면은 언제나 user예요.
 
 let queue = Promise.resolve(); // 한 번에 하나씩 써서 파일이 섞이지 않게 해요
 export async function readJson(name, empty) {
@@ -28,7 +29,7 @@ export function change(name, empty, fn) {
   return run;
 }
 export const USERS = ["users.json", { users: [] }], RECORDS = ["records.json", { records: [] }];
-export const ADMINS = ["admins.json", { admins: [] }], EDITS = ["places-edits.json", { edits: {} }], LOG = ["admin-log.json", { log: [] }];
+export const EDITS = ["places-edits.json", { edits: {}, added: {} }], LOG = ["admin-log.json", { log: [] }];
 
 // 비밀번호는 저장하지 않고, 사람마다 다른 salt를 섞은 scrypt 해시만 저장해요. 되돌릴 수 없어요.
 export const newSalt = () => randomBytes(16).toString("hex");
