@@ -1,0 +1,14 @@
+{
+  "buildCommand": "node tools/vercel-build.mjs",
+  "outputDirectory": "public",
+  "installCommand": "npm ci --omit=dev",
+  "regions": ["hnd1"],
+  "rewrites": [
+    { "source": "/data.json", "destination": "/api/index?__route=__data" },
+    { "source": "/api/:path*", "destination": "/api/index?__route=:path*" }
+  ],
+  "functions": { "api/index.mjs": { "includeFiles": "data.json", "maxDuration": 15 } },
+  "headers": [
+    { "source": "/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }, { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }] }
+  ]
+}

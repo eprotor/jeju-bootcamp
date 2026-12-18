@@ -4,6 +4,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, existsSync } from "node:fs";
+import { stored, usesDb, closeDb } from "./peek.mjs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -13,15 +14,15 @@ const call = async (path, { method = "GET", body, token } = {}) => {
   const r = await fetch(U + "api/" + path, { method, headers: { "content-type": "application/json", ...(token && { authorization: "Bearer " + token }) }, body: body && JSON.stringify(body) });
   return { status: r.status, json: await r.json().catch(() => null) };
 };
-const users = () => JSON.parse(readFileSync(join(DATA, "users.json"), "utf8")).users;
-const records = () => JSON.parse(readFileSync(join(DATA, "records.json"), "utf8")).records;
+const users = async () => (await stored(DATA, "users.json")).users;
+const records = async () => (await stored(DATA, "records.json")).records;
 
 before(async () => {
   server = spawn(process.execPath, ["server/server.mjs"], { env: { ...process.env, SALAM_DATA: DATA, PORT: String(PORT) }, stdio: "ignore" });
   for (let i = 0; i < 40; i++) { if (await fetch(U + "api/health").then((r) => r.ok).catch(() => false)) return; await new Promise((r) => setTimeout(r, 100)); }
   throw new Error("서버가 뜨지 않았어요");
 });
-after(() => server.kill());
+after(async () => { server.kill(); await closeDb(); });
 
 let kim, lee, rec;
 test("가입: 아이디와 비밀번호만 받고 비밀번호는 해시로 저장", async () => {
@@ -29,17 +30,17 @@ test("가입: 아이디와 비밀번호만 받고 비밀번호는 해시로 저�
   assert.equal(r.status, 201);
   assert.equal(r.json.username, "jeju_kim");
   kim = r.json.token;
-  const [u] = users();
+  const [u] = (await users());
   assert.deepEqual(Object.keys(u).sort(), ["createdAt", "id", "passwordHash", "role", "salt", "username"]);
   assert.equal(u.role, "user");
   assert.match(u.passwordHash, /^scrypt\$[0-9a-f]{128}$/);
-  assert.ok(!JSON.stringify(users()).includes("orum-1234"));
+  assert.ok(!JSON.stringify((await users())).includes("orum-1234"));
 });
 test("가입: 같은 아이디, 짧은 비밀번호, 이상한 아이디는 막음", async () => {
   assert.equal((await call("signup", { method: "POST", body: { username: "jeju_kim", password: "another-pass" } })).status, 409);
   assert.equal((await call("signup", { method: "POST", body: { username: "jeju_lee", password: "short" } })).status, 400);
   assert.equal((await call("signup", { method: "POST", body: { username: "Kim Jeju!", password: "orum-1234" } })).status, 400);
-  assert.equal(users().length, 1);
+  assert.equal((await users()).length, 1);
 });
 test("로그인: 맞으면 토큰, 틀리면 401", async () => {
   assert.equal((await call("login", { method: "POST", body: { username: "jeju_kim", password: "wrong-pass" } })).status, 401);
@@ -63,7 +64,7 @@ test("기록: 쓰고, 목록, 자세히", async () => {
   assert.equal(list.json.records.length, 2);
   assert.equal(list.json.records[0].type, "saved", "새것부터");
   assert.equal((await call("records/" + rec.id, { token: kim })).json.id, rec.id);
-  assert.equal(records()[0].userId.startsWith("u_"), true);
+  assert.equal((await records())[0].userId.startsWith("u_"), true);
 });
 test("기록: 이상한 종류와 내용은 막음", async () => {
   assert.equal((await call("records", { method: "POST", token: kim, body: { type: "diary", data: {} } })).status, 400);
@@ -81,7 +82,7 @@ test("기록: 남의 기록은 안 보이고 못 지움", async () => {
 test("기록: 지우기", async () => {
   assert.equal((await call("records/" + rec.id, { method: "DELETE", token: kim })).status, 200);
   assert.equal((await call("records/" + rec.id, { token: kim })).status, 404);
-  assert.equal(records().length, 1);
+  assert.equal((await records()).length, 1);
 });
 test("로그아웃하면 토큰을 못 씀", async () => {
   assert.equal((await call("logout", { method: "POST", token: lee })).status, 200);
@@ -91,5 +92,5 @@ test("화면 파일은 주고, 비밀 파일과 data는 주지 않음", async ()
   assert.equal((await fetch(U)).status, 200);
   assert.equal((await fetch(U + "index.html")).status, 200);
   for (const p of ["salamsimin/.env", "server/server.mjs", "../.gitignore", "%2e%2e/.gitignore", "server/data/users.json", ".git/config"]) assert.equal((await fetch(U + p)).status, 404, p);
-  assert.ok(existsSync(join(DATA, "users.json")));
+  assert.ok(usesDb() ? (await users()).length > 0 : existsSync(join(DATA, "users.json")));
 });

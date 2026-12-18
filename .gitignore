@@ -44,3 +44,6 @@ cache/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Vercel 빌드가 만드는 화면 파일 복사본 (tools/vercel-build.mjs)
+jeju-onemonth/public/

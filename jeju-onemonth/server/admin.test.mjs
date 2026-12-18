@@ -3,7 +3,8 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { stored, put, closeDb } from "./peek.mjs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -15,7 +16,7 @@ const call = async (path, { method = "GET", body, token } = {}) => {
   return { status: r.status, json: await r.json().catch(() => null) };
 };
 const raw = async (path, token) => (await fetch(U + "api/" + path, { headers: { authorization: "Bearer " + token } })).text();
-const file = (n) => JSON.parse(readFileSync(join(DATA, n), "utf8"));
+const file = (n) => stored(DATA, n);
 const addAdmin = (name, pw) => spawnSync(process.execPath, ["server/admin-add.mjs", name], { env, input: pw + "\n", encoding: "utf8" });
 const dataJson = async () => (await fetch(U + "data.json")).json();
 const login = async (username, password) => (await call("login", { method: "POST", body: { username, password } })).json?.token;
@@ -25,18 +26,18 @@ before(async () => {
   for (let i = 0; i < 40; i++) { if (await fetch(U + "api/health").then((r) => r.ok).catch(() => false)) return; await new Promise((r) => setTimeout(r, 100)); }
   throw new Error("서버가 뜨지 않았어요");
 });
-after(() => server.kill());
+after(async () => { server.kill(); await closeDb(); });
 
 let admin, kim, lee, kimId, leeId, adminId;
 test("관리자 계정: 가입자 정보 안에 '관리자'로, 명령으로만 만듦", async () => {
   assert.equal(addAdmin("admin_lee", "short").status, 1, "짧은 비밀번호는 막음");
   const r = addAdmin("admin_lee", "halla-admin-1");
   assert.equal(r.status, 0, r.stderr);
-  const [a] = file("users.json").users;
+  const [a] = (await file("users.json")).users;
   adminId = a.id;
   assert.equal(a.role, "admin");
   assert.match(a.passwordHash, /^scrypt\$[0-9a-f]{128}$/);
-  assert.ok(!readFileSync(join(DATA, "users.json"), "utf8").includes("halla-admin-1"));
+  assert.ok(!JSON.stringify(await file("users.json")).includes("halla-admin-1"));
   assert.equal(addAdmin("admin_lee", "another-pass1").status, 1, "같은 아이디는 막음");
 });
 test("가입 화면으로는 관리자를 만들 수 없음", async () => {
@@ -44,11 +45,11 @@ test("가입 화면으로는 관리자를 만들 수 없음", async () => {
   assert.equal(r.status, 201);
   assert.equal(r.json.role, "user");
   kim = r.json.token;
-  const u = file("users.json").users.find((x) => x.username === "jeju_kim");
+  const u = (await file("users.json")).users.find((x) => x.username === "jeju_kim");
   kimId = u.id;
   assert.equal(u.role, "user", "몸에 role을 넣어도 일반");
   lee = (await call("signup", { method: "POST", body: { username: "jeju_lee", password: "halla-5678" } })).json.token;
-  leeId = file("users.json").users.find((x) => x.username === "jeju_lee").id;
+  leeId = (await file("users.json")).users.find((x) => x.username === "jeju_lee").id;
   assert.equal(addAdmin("jeju_kim", "halla-admin-2").status, 1, "있는 회원 아이디로는 못 만듦");
 });
 test("로그인: 같은 칸으로, 관리자는 role이 admin", async () => {
@@ -68,9 +69,9 @@ test("관리자 요청은 매번 서버에서 관리자인지 확인", async () 
     assert.equal((await call("admin/" + p, { method: m, token: kim, body: m === "GET" ? undefined : { confirm: true, blocked: true } })).status, 403, `${m} ${p}`);
   assert.equal((await call("admin/users", { token: admin })).status, 200);
   // 로그인한 뒤 파일에서 일반으로 바뀌면 같은 표로도 바로 막혀요
-  const db = file("users.json"); db.users.find((u) => u.id === adminId).role = "user"; writeFileSync(join(DATA, "users.json"), JSON.stringify(db));
+  const db = await file("users.json"); db.users.find((u) => u.id === adminId).role = "user"; await put(DATA, "users.json", db);
   assert.equal((await call("admin/users", { token: admin })).status, 403, "다시 확인");
-  db.users.find((u) => u.id === adminId).role = "admin"; writeFileSync(join(DATA, "users.json"), JSON.stringify(db));
+  db.users.find((u) => u.id === adminId).role = "admin"; await put(DATA, "users.json", db);
   assert.equal((await call("admin/users", { token: admin })).status, 200);
 });
 const oreum = (ids, q, key, by = "rules", none = false) => ({ type: "oreum", data: { day: "2026-12-18", q, ids, by, none, key } });
@@ -121,7 +122,7 @@ test("회원 지우기: 확인 없이 안 됨, 기록도 지움", async () => {
   assert.equal((await call(`admin/users/${leeId}`, { method: "DELETE", token: admin })).status, 400, "확인 없이");
   assert.equal((await call(`admin/users/${leeId}`, { method: "DELETE", token: admin, body: { confirm: true } })).status, 200);
   assert.equal((await call("records", { token: lee })).status, 401);
-  assert.ok(file("records.json").records.every((r) => r.userId === kimId));
+  assert.ok((await file("records.json")).records.every((r) => r.userId === kimId));
 });
 test("자료 수정: 확인 없이 안 됨, data.json에 덧씌움", async () => {
   const before = readFileSync("data.json", "utf8");

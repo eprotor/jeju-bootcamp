@@ -115,7 +115,7 @@ async function logIt(admin, action, target, noteText = null) {
 export function makeAdmin({ Say, bodyOf, who, dropUserTokens }) {
   // 요청마다: 로그인 표 → 가입자 파일을 다시 읽어 지금도 관리자인지, 막히지 않았는지 확인해요
   const need = async (req) => {
-    const t = who(req);
+    const t = await who(req);
     if (!t) throw new Say(401, "로그인이 필요해요.");
     const user = (await readJson(...USERS)).users.find((u) => u.id === t.userId);
     if (!user || user.blocked) throw new Say(401, "로그인이 필요해요.");
@@ -151,7 +151,7 @@ export function makeAdmin({ Say, bodyOf, who, dropUserTokens }) {
       const { blocked } = await bodyOf(req);
       if (typeof blocked !== "boolean") throw new Say(400, "막을지 풀지 알려 주세요.");
       await change(...USERS, (db) => { const u = db.users.find((x) => x.id === block[1]); notAdmin(u); u.blocked = blocked; });
-      if (blocked) dropUserTokens(block[1]);
+      if (blocked) await dropUserTokens(block[1]);
       await logIt(a, blocked ? "user.block" : "user.unblock", block[1]);
       return [200, { ok: true }];
     }
@@ -160,7 +160,7 @@ export function makeAdmin({ Say, bodyOf, who, dropUserTokens }) {
       sure(await bodyIf(req));
       await change(...USERS, (db) => { const i = db.users.findIndex((x) => x.id === del[1]); notAdmin(db.users[i]); db.users.splice(i, 1); });
       await change(...RECORDS, (db) => { db.records = db.records.filter((r) => r.userId !== del[1]); });
-      dropUserTokens(del[1]);
+      await dropUserTokens(del[1]);
       await logIt(a, "user.delete", del[1]);
       return [200, { ok: true }];
     }

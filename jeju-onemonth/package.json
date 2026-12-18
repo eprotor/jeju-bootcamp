@@ -1,0 +1,22 @@
+{
+  "name": "salamsimin",
+  "private": true,
+  "type": "module",
+  "description": "살암시민 화면과 서버. 내 컴퓨터에서는 node server/server.mjs, 인터넷에서는 Vercel + Supabase로 돌아가요.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/server.mjs",
+    "test": "node --test server/",
+    "test:db": "node server/with-db.mjs",
+    "build": "node tools/vercel-build.mjs"
+  },
+  "dependencies": {
+    "postgres": "^4.3.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-socket": "^0.3.4"
+  }
+}

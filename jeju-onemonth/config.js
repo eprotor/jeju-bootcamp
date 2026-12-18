@@ -9,4 +9,4 @@ window.SALAM_AI = {
   timeoutMs: 15000,                          // 이 시간 안에 답이 없으면 규칙 추천을 보여 줘요.
 };
 
-// 로그인과 내 기록은 내 컴퓨터 테스트 서버(server/server.mjs)가 맡아요. 여기에는 설정이 없어요.
+// 로그인과 내 기록은 같은 주소의 서버가 맡아요: 내 컴퓨터는 server/server.mjs, 인터넷은 Vercel 함수(api/index.mjs). 여기에는 설정이 없어요.
