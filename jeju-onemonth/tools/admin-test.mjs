@@ -66,7 +66,8 @@ try {
   const adminLink = () => ev(`return !![...document.querySelectorAll('#view a')].find(a=>a.getAttribute('href')==='#/admin'&&a.offsetParent)`);
 
   await test("서버 없는 주소", async () => {
-    await fresh(ACC, "#/admin", STATIC); await z(800);
+    await fresh(ACC, "#/admin", STATIC);
+    for (let i = 0; i < 40 && (await ev(`return document.querySelector('#view')?.innerText.includes("열 수 없어요")`)) !== true; i++) await z(250); // 화면이 다 뜰 때까지
     check("서버 없음: 안내", (await text()).includes("지금 이 주소에서는 관리자 메뉴를 열 수 없어요"), await text());
   });
   await test("일반 회원에게는 안 보임", async () => {

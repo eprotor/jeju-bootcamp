@@ -412,9 +412,9 @@ main > .foot { flex: 1 0 220px; max-height: 420px; margin-top: auto; background:
   .last:not(.dusk) .sun { top: 26px; right: 7%; }
 }
 
-nav { order: 1; flex: none; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 8px env(safe-area-inset-bottom); background: var(--paper); box-shadow: 0 -1px 0 var(--line); }
+nav { order: 1; flex: none; display: grid; grid-template-columns: repeat(6, 1fr); padding: 6px 8px env(safe-area-inset-bottom); background: var(--paper); box-shadow: 0 -1px 0 var(--line); }
 nav a { min-height: 60px; display: grid; justify-items: center; align-content: start; gap: 1px; font-size: 14px; line-height: 1.5; color: var(--soft); text-decoration: none; }
-nav .logo { display: none; }
+nav .logo, nav .acct.admin { display: none; } /* 앱에서는 내 기록 화면에서 관리자 메뉴로 가요 */
 nav svg { width: 52px; height: 30px; padding: 3px 0; border-radius: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: background .18s; }
 nav a[aria-current] { color: var(--sea); font-weight: 600; }
 nav a[aria-current] svg { background: var(--sea-light); }
@@ -446,6 +446,9 @@ nav a[aria-current] svg { background: var(--sea-light); }
   .site nav svg { display: none; }
   .site nav a[aria-current] { color: var(--sea); box-shadow: inset 0 -3px 0 var(--sea); }
   .site nav .logo { grid-column: 1 / -1; min-height: 44px; gap: 10px; font: 700 20px/1 var(--display); color: var(--sea-deep); }
+  /* 로그인, 내 기록, 관리자는 이름 줄 오른쪽에 둬요 */
+  .site nav .acct { position: absolute; top: 0; right: max(12px, (100% - 600px) / 2); min-height: 44px; font-weight: 600; color: var(--sea-deep); }
+  .site nav .acct.admin:not([hidden]) { display: flex; right: calc(max(12px, (100% - 600px) / 2) + 62px); }
   .site nav.dark { --focus: var(--sand); background: var(--night-deep); box-shadow: none; }
   .site nav.dark a, .site nav.dark .logo { color: var(--mist); }
   .site nav.dark a[aria-current] { color: var(--sand); box-shadow: inset 0 -3px 0 var(--sand); }
@@ -454,11 +457,14 @@ nav a[aria-current] svg { background: var(--sea-light); }
   .site .eve { flex-basis: auto; }
   .site .toast { bottom: 24px; }
 }
-@media (max-width: 899px) and (max-height: 480px) {
-  .site nav { top: 0; grid-template-columns: auto repeat(5, auto); }
+@media (min-width: 600px) and (max-width: 899px) and (max-height: 480px) {
+  .site nav { top: 0; grid-template-columns: auto repeat(6, auto); }
+  .site nav .acct { position: static; }
+  .site nav:has(.admin:not([hidden])) { grid-template-columns: auto repeat(7, auto); }
   .site nav .logo { grid-column: auto; }
   .site nav .logo small { display: none; }
 }
+@media (max-width: 359px) { .site nav:has(.admin:not([hidden])) .logo small { display: none; } }
 nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-serif; }
 
 /* ---------- 소개: 처음 온 사람의 첫 화면 ---------- */
@@ -535,6 +541,8 @@ nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-ser
   nav.over.moved a[aria-current] { background: #d2e8e4; }
   nav .logo { display: flex; gap: 12px; margin-right: auto; padding: 0; font: 700 26px/1 var(--display); color: var(--sea-deep); }
   nav.over { background: transparent; }
+  nav .acct { margin-left: 2px; box-shadow: inset 0 0 0 1.5px currentColor; color: var(--sea-deep); font-weight: 600; }
+  nav .acct.admin:not([hidden]) { display: flex; margin-left: 10px; }
   nav.over.dark { --focus: var(--sand); }
   nav.over.dark a { color: var(--sand); }
   nav.over.dark a[aria-current] { background: var(--sand); color: var(--night); }
@@ -726,6 +734,8 @@ nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-ser
     <a href="#/compare" data-tab="compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V10l4-3 4 3v10zM13 20V7l4-3 4 3v13z"/></svg>동네 비교</a>
     <a href="#/trip" data-tab="bus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17V6q0-2 2-2h10q2 0 2 2v11zM5 12h14M7 17v3M17 17v3M8.5 14.5h.01M15.5 14.5h.01"/></svg>버스</a>
     <a href="#/places" data-tab="places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19q4-1 7-9 1-2 3-1t3-1q2 0 3 4 1 5 4 7z"/></svg>갈 곳</a>
+    <a href="#/admin" data-tab="admin" class="acct admin" id="nav-admin" hidden>관리자</a>
+    <a href="#/me" data-tab="me" class="acct" id="nav-me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12.5a4 4 0 100-8 4 4 0 000 8zM4.5 20q1-5 7.5-5t7.5 5"/></svg><span>로그인</span></a>
   </nav>
   <main id="view" tabindex="-1"></main>
   <p class="toast" id="toast" role="status"></p>
@@ -2691,8 +2701,8 @@ function meOne(id) {
 }
 function meScreen(param) {
   if (!PEAKS && !roomsFail) loadRooms();
-  if (param) return { tab: "home", title: "기록 자세히", html: `<div class="page"><div class="col me-one">${meOne(param)}</div></div>` };
-  return { tab: "home", title: "내 기록", html: `<div class="page"><div class="cols wide"><div class="col">${back}<h1>내 기록</h1>
+  if (param) return { tab: "me", title: "기록 자세히", html: `<div class="page"><div class="col me-one">${meOne(param)}</div></div>` };
+  return { tab: "me", title: "내 기록", html: `<div class="page"><div class="cols wide"><div class="col">${back}<h1>내 기록</h1>
     <section class="me-who" id="me-who" aria-label="로그인">${meWho()}</section></div>
     <div class="col">${meList()}<p class="small soft">기록은 서버의 데이터베이스에 남고, 로그인한 사람에게는 자기 기록만 보여요. 이름, 주소, 대화 내용은 남기지 않아요.</p></div></div></div>` };
 }
@@ -2874,14 +2884,14 @@ function adminLog() {
 function adminScreen() {
   if (acct.state === "off") acctBoot();
   const { sub, id } = adminPath();
-  if (!isAdmin()) return { tab: "home", title: "관리자", html: `<div class="page"><div class="col a-login">${back}<h1>관리자</h1>${adminGate()}</div></div>` };
+  if (!isAdmin()) return { tab: "me", title: "관리자", html: `<div class="page"><div class="col a-login">${back}<h1>관리자</h1>${adminGate()}</div></div>` };
   if (!PEAKS && !roomsFail) loadRooms();
   const tab = sub === "add" ? "places" : A_TABS.find(([k]) => k === sub) ? sub : "users";
   if (sub !== "add") adminLoad();
   const body = sub === "add" ? adminAdd() : { users: () => (id ? adminMember(id) : adminUsers()), stats: adminStats, places: () => (id ? adminPlace(id) : adminPlaces()), log: adminLog }[tab]();
   const note = adm.note ? `<p role="status" class="a-note"><b>${esc(adm.note)}</b></p>` : "";
   const name = A_TABS.find(([k]) => k === tab)[1];
-  return { tab: "home", title: `관리자 · ${name}`, html: `<div class="page"><div class="a-wrap">
+  return { tab: "admin", title: `관리자 · ${name}`, html: `<div class="page"><div class="a-wrap">
     <div class="a-nav" role="navigation" aria-label="관리자 메뉴"><p class="small soft">${esc(acct.user)} · 관리자</p><div class="a-tabs">${A_TABS.map(([k, t]) => `<a href="#/admin/${k}" ${k === tab ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</div><button class="btn" data-act="acctLogout">로그아웃할래요</button></div>
     <div class="col a-main"><h1>${name}</h1>${note}${body}</div></div></div>` };
 }
@@ -2907,7 +2917,15 @@ function render() {
   document.title = `${s.title} · 살암시민`;
   document.querySelectorAll("[data-tab]").forEach((a) => a.dataset.tab === s.tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   paintWishes();
+  paintAcct();
 }
+// 맨 위(앱은 아래) 메뉴: 로그인 전에는 "로그인", 로그인하면 "내 기록". 관리자에게만 "관리자"도 보여요
+function paintAcct() {
+  const on = signedIn() || (mode() === "account" && !!getToken()), a = document.getElementById("nav-me"); // 확인하는 동안 글이 바뀌며 깜박이지 않게 해요
+  a.lastElementChild.textContent = on ? "내 기록" : "로그인";
+  document.getElementById("nav-admin").hidden = !isAdmin();
+}
+document.getElementById("nav-me").addEventListener("click", () => { if (!signedIn() && mode() !== "account") ACTS.mode("account"); }); // 바로 로그인 칸이 나오게 해요
 window.addEventListener("hashchange", (e) => {
   moved = true; enter(); render(); toTop();
   const sameList = [e.oldURL, e.newURL].every((u) => /#\/(places|learn|taste)/.test(u)); // 지역만 바꿨을 때는 고른 버튼에 머물러요

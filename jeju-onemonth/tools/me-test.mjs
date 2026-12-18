@@ -190,6 +190,23 @@ try {
     check("서버 없음: 나머지는 그대로", (await text()).includes("오름") && (await ev(`return document.querySelectorAll('[data-act="wish"]').length`)) === 0, "화면");
   });
 
+  // ---------- 맨 위 메뉴의 로그인과 내 기록 ----------
+  await test("메뉴", async () => {
+    const nav = () => ev(`const a=document.getElementById('nav-me'),b=document.getElementById('nav-admin');return JSON.stringify([a.textContent.trim(),a.getBoundingClientRect().height>=44&&a.getBoundingClientRect().right<=innerWidth,b.hidden])`);
+    for (const [w, h] of [[375, 812], [1280, 800]]) {
+      await size(w, h);
+      await fresh("", "#/trip");
+      check(`메뉴 ${w}: 로그인 전`, (await nav()) === '["로그인",true,true]', await nav());
+      await ev(`document.getElementById('nav-me').click()`); await z(900);
+      check(`메뉴 ${w}: 누르면 로그인 칸`, (await ev(`return !!document.getElementById('me-login')`)) === true, await text());
+      await sign("login", "jeju_kim", "orum-1234");
+      check(`메뉴 ${w}: 로그인하면 내 기록`, (await nav()) === '["내 기록",true,true]', await nav());
+      await tap("로그아웃할래요"); await z(900);
+      check(`메뉴 ${w}: 로그아웃하면 로그인`, (await nav()) === '["로그인",true,true]', await nav());
+    }
+    await size(375, 812);
+  });
+
   // ---------- 화면 넘침: 모바일 앱과 웹사이트 ----------
   await test("넘침", async () => {
     await fresh(`localStorage.setItem('story.mode','"account"')`, "#/me");
