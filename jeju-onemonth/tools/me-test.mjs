@@ -265,6 +265,14 @@ try {
     await size(375, 812);
   });
 
+  // ---------- 공유 주소 ----------
+  await test("공유주소", async () => {
+    for (const page of ["index.html", "landing.html", "slides.html", "../index.html"]) {
+      const html = readFileSync(page, "utf8"), old = html.match(/(og:(url|image)" content="|const SITE = ")https:\/\/(?!salamsimin\.vercel\.app\/)[^"]*/g);
+      check(`공유주소: ${page}는 지금 사이트 주소`, !old && html.includes('og:url" content="https://salamsimin.vercel.app/') && html.includes('og:image" content="https://salamsimin.vercel.app/icons/share.png'), old);
+    }
+  });
+
   // ---------- 노트북 펼 곳 ----------
   await test("일할곳", async () => {
     const month = (m, town) => `localStorage.setItem('story.month',${JSON.stringify(JSON.stringify(m))});${town ? `localStorage.setItem('story.town','"${town}"');` : ""}`;
