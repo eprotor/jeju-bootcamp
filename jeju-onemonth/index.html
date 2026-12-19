@@ -325,6 +325,9 @@ fieldset.a-box { margin: 0; min-width: 0; }
 .fits { display: grid; gap: 12px; }
 .fits > li { display: grid; gap: 4px; padding: 18px 20px; border-radius: 24px; background: var(--paper); }
 .fits .but { color: var(--soft); }
+.desk { padding: 18px 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); }
+.desks { margin: 0; padding: 0; list-style: none; } .desks > li { align-content: start; } .desks h2 { margin: 0; }
+@media (min-width: 900px) { .page > .desks { grid-template-columns: 1fr 1fr; } }
 .words { font-weight: 600; color: var(--sea); }
 .both { display: grid; gap: 4px; }
 .asks { display: grid; gap: 12px; }
@@ -1081,12 +1084,12 @@ function intro() {
 // 시간, 쉬는 날, 요금은 여기에 적지 않고 data.json에서 가져와요. id는 data.json의 장소예요.
 const JOURNEYS = {
   work: { name: "일하며 틈틈이 쉴래요", text: "일하면서 제주의 여유도 가끔 누리고 싶어요", rhythm: "평일에는 저녁 한두 시간, 쉬는 날에는 반나절", pic: "sarabong", days: [
-    { id: "work", pic: "sarabong", week: ["저녁 하루 비우기", "쉬는 시간을 먼저 정해요. 저녁 하루만 비워 둬요."], title: "일 마친 저녁, 노을 한 자락", time: "2시간쯤", story: "노트북을 덮고 바로 나서요. 멀리 가지 않아도 제주에 있다는 걸 느낄 수 있어요.",
+    { id: "work", desk: ["udang", 2], pic: "sarabong", week: ["저녁 하루 비우기", "쉬는 시간을 먼저 정해요. 저녁 하루만 비워 둬요."], title: "일 마친 저녁, 노을 한 자락", time: "2시간쯤", story: "노트북을 덮고 바로 나서요. 멀리 가지 않아도 제주에 있다는 걸 느낄 수 있어요.",
       steps: [
         { id: "sarabong", title: "사라봉에 천천히 올라요", text: "해 지는 시간을 먼저 찾아보고 한 시간 전에 도착해요. 동네 사람들이 운동하러 오는 곳이라 혼자여도 어색하지 않아요.", feel: "알림을 끄고, 해가 바다에 닿을 때까지 하늘색이 몇 번 바뀌는지 세어 봐요. 어두워지기 전에 내려와요." },
         { id: "dongmun-market", drive: 5, title: "동문시장에서 저녁을 골라요", text: "먹고 싶은 것 하나만 정하고 걸어요. 남은 일 이야기는 내일로 미뤄요.", feel: "처음 보는 제주 음식 이름을 하나 물어봐요." }],
       ask: "오늘 일하는 시간 말고 기억에 남은 순간은 언제예요?" },
-    { id: "work-2", pic: "dodubong", week: ["점심에 잠깐 나가기", "긴 점심시간이 나는 날, 낮은 오름 하나만 다녀와요."], title: "점심시간에 오르는 작은 오름", time: "1시간쯤 (오가는 시간 빼고)", story: "낮고 완만해서 부담이 없어요. 점심을 먹고 걷다 보면 오후가 조금 가벼워질지도 몰라요.",
+    { id: "work-2", desk: ["tamna", 6], pic: "dodubong", week: ["점심에 잠깐 나가기", "긴 점심시간이 나는 날, 낮은 오름 하나만 다녀와요."], title: "점심시간에 오르는 작은 오름", time: "1시간쯤 (오가는 시간 빼고)", story: "낮고 완만해서 부담이 없어요. 점심을 먹고 걷다 보면 오후가 조금 가벼워질지도 몰라요.",
       steps: [
         { id: "dodubong", title: "도두봉에 가볍게 올라요", text: "길이 완만하고 낮아요. 정상에서는 바다가 보여요. 사진 찍는 자리에 줄이 길면 그냥 지나가도 괜찮아요.", feel: "오전에 하던 일을 하나 떠올리고, 내려올 때까지는 생각하지 않기로 해 봐요." }],
       ask: "바깥에 나갔다 오니 무엇이 달라졌어요?" },
@@ -1095,7 +1098,7 @@ const JOURNEYS = {
         { id: "jeolmul-oreum", title: "절물오름 숲길을 걸어요", text: "울창한 숲길을 지나 전망대까지 올라가요. 절물자연휴양림을 지나가니 요금과 여는 시간을 먼저 확인해요.", feel: "걷다가 한 번 멈춰 서서 들리는 소리를 세 가지 찾아봐요." },
         { id: "national-museum", drive: 17, title: "국립제주박물관을 한 방만 봐요", text: "무료라서 다 보지 않아도 아깝지 않아요. 마음이 가는 전시실 하나만 골라요.", feel: "가장 오래된 물건을 찾아보고, 그때도 바다는 같았을지 생각해 봐요." }],
       ask: "오늘 머릿속에서 사라진 걱정이 있어요?" },
-    { id: "work-4", pic: "gogeunsan", week: ["서귀포에서 보내는 오후", "일찍 마친 날, 남쪽에서 하루를 닫아요."], title: "서귀포에서 일찍 마친 오후", time: "3시간쯤", story: "한 시간 일찍 일을 마치고 서귀포를 걸어요. 숲 사이로 시내를 내려다보고, 시장에서 저녁을 골라요.",
+    { id: "work-4", desk: ["jungang", 6], pic: "gogeunsan", week: ["서귀포에서 보내는 오후", "일찍 마친 날, 남쪽에서 하루를 닫아요."], title: "서귀포에서 일찍 마친 오후", time: "3시간쯤", story: "한 시간 일찍 일을 마치고 서귀포를 걸어요. 숲 사이로 시내를 내려다보고, 시장에서 저녁을 골라요.",
       steps: [
         { id: "gogeunsan", title: "고근산에서 시내를 내려다봐요", text: "편백나무와 삼나무 사이를 오르면 범섬과 서귀포 시내가 보여요. 오르막과 계단이 있어요.", feel: "불이 켜지기 시작한 집들을 보며, 여기 살면 어느 쪽에 살고 싶은지 골라 봐요. 어두워지기 전에 내려와요." },
         { id: "olle-market", drive: 11, title: "올레시장에서 저녁을 사요", text: "가게마다 닫는 시간이 달라서 너무 늦지 않게 가요.", feel: "내일 아침에 먹을 것도 하나 사요. 여행이 아니라 사는 기분이 들어요." }],
@@ -1266,7 +1269,7 @@ function homeJourney() {
   const did = lines().some((l) => l.day === dayKey()), bus = !onlyCar() && myTown()?.bus;
   return { tab: "home", title: "오늘의 여정", over: true, html: `${heroDay(d, did ? "오늘의 한 줄을 남겼어요" : "오늘은 이런 하루 어때요?", `<div class="bar"><b>살암시민</b><a href="#/start">목적 바꿀래요</a></div>`,
     `<div class="pair"><a class="btn main" href="#/day/${d.id}">이 하루 자세히 볼래요</a><a class="btn" href="#/journey">나의 여정 볼래요</a></div>`)}
-    <div class="more">${fitBox(d)}${chooseBox()}<section class="extra"><h2>다른 것도 해 볼까요?</h2>${tiles(["want", "chat", "rain", "learn", "taste", ...(onlyCar() ? [] : ["rise"])])}</section>
+    <div class="more">${fitBox(d)}${chooseBox()}<section class="extra"><h2>다른 것도 해 볼까요?</h2>${tiles([...(whyKey() === "work" ? ["desk"] : []), "want", "chat", "rain", "learn", "taste", ...(onlyCar() ? [] : ["rise"])])}</section>
       ${bus ? go("#/trip", `집에 오는 막차 ${bus.last}`) : ""}${go("#/start", "다른 목적 고를래요")}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}</div>` };
 }
 const start = () => ({ tab: "journey", title: "목적 고르기", html: `<div class="page"><h1>제주에서 어떻게 지내고 싶어요?</h1>${say("지금 마음에 가까운 것을 하나 골라요. 언제든 바꿀 수 있어요.")}${whyCards()}${whyNote}</div>` });
@@ -1292,7 +1295,7 @@ function journey() {
   return { tab: "journey", title: "나의 여정", html: `<div class="page"><div class="cols wide"><div class="col"><h1>나의 여정</h1>
     <p><b>${j.name}</b>${told ? `<br><span class="soft">${told}</span>` : ""}</p><div class="links"><a href="#/ready">답 바꿀래요</a><a href="#/start">목적 바꿀래요</a></div>
     ${say(`${j.rhythm}. 이만큼이면 충분해요.`)}${j.note ? `<p class="small soft">${j.note}</p>` : ""}
-    <a class="card" href="#/day/${d.id}"><div class="pic">${artOf(d.pic)}</div><p class="meta">오늘의 여정 · ${d.time}</p><h3>${d.title}</h3><p>${d.story}</p></a>${fitBox(d)}</div>
+    <a class="card" href="#/day/${d.id}"><div class="pic">${artOf(d.pic)}</div><p class="meta">오늘의 여정 · ${d.time}</p><h3>${d.title}</h3><p>${d.story}</p></a>${fitBox(d)}${k === "work" ? go("#/desk", "노트북 펼 곳 찾아볼래요") : ""}</div>
     <div class="col">${weeks.length ? `<h2>한 주에 하나씩</h2><ol class="weeks">${weeks.map((x, i) => `<li><p class="meta">${i + 1}주차${mine.has(x.id) ? " · 한 줄을 남겼어요" : ""}</p><b>${x.week[0]}</b><p>${x.week[1]}</p>${nearText(x) || hardDay(x) ? `<p class="small soft">${[nearText(x), hardDay(x) && `${careOf()} 걷기에는 쉽지 않아요`].filter(Boolean).join(" · ")}</p>` : ""}${go(`#/day/${x.id}`, x.title)}${x.more ? `<div class="links"><a href="${x.more[0]}">${x.more[1]}</a></div>` : ""}</li>`).join("")}</ol>` : ""}
     ${rest.length ? `<h2>이런 하루도 있어요</h2><div class="stack">${rest.map((x) => go(`#/day/${x.id}`, x.title)).join("")}</div>` : ""}
     <h2>지낼 곳이 아직이라면</h2><div class="stack">${go("#/my", "나에게 맞는 동네 찾아볼래요")}${go("#/cost", "한 달에 얼마 들지 더해 볼래요")}</div></div></div></div>` };
@@ -1315,7 +1318,7 @@ function dayScreen(k) {
   if (!d) return missing();
   askJourney();
   return { tab: "journey", title: d.title, over: true, html: `${heroDay(d, `하루 여정 · ${j.name}`, back, `<div class="pair"><button class="btn main" data-act="jump" data-id="stops">어디부터 가는지 볼래요</button><button class="btn" data-act="jump" data-id="one-line">한 줄 남길래요</button></div>`)}
-    <div class="more">${fitBox(d)}<div class="cols wide day"><div class="col" id="stops" tabindex="-1">
+    <div class="more">${fitBox(d)}${deskBox(d)}<div class="cols wide day"><div class="col" id="stops" tabindex="-1">
       <ol class="stops">${d.steps.map((s) => `<li>${s.drive ? `<p class="drive">${onlyCar() ? `차로 약 ${s.drive}분 뒤` : `차로는 약 ${s.drive}분. 버스는 지도에서 찾아봐요`}</p>` : ""}<h2>${s.title}</h2><p>${s.text}</p><p class="feel"><b>이렇게 느껴 봐요</b><br>${s.feel}</p>${careNote(s)}${stopInfo(s)}</li>`).join("")}</ol>
       <p class="small soft">살암시민이 공개된 안내를 읽고 짠 예시예요. 차로 걸리는 시간은 막히지 않을 때예요. 나서기 전에 여는지와 날씨를 확인해요.</p></div>
       <div class="col"><section class="stack" id="one-line" tabindex="-1"><h2>오늘의 한 줄</h2><p>${d.ask}</p>
@@ -1327,9 +1330,52 @@ function dayScreen(k) {
 function lines() { const v = load("lines"); return Array.isArray(v) ? v.filter((l) => l && typeof l.text === "string" && typeof l.day === "string" && Object.hasOwn(DAYS, l.id)).slice(0, 100) : []; }
 const lineList = () => { const list = lines(); return list.length ? `<section class="stack"><h2>나의 한 줄 ${list.length}개</h2><ul class="lines">${list.map((l, i) => `<li><span class="meta">${esc(l.day.split("-").slice(1).join("월 "))}일 · ${DAYS[l.id].title}</span><p>${esc(l.text)}</p><div class="links"><button data-act="lineDel" data-id="${i}">${lineAsk === String(i) ? "한 번 더 누르면 지워요" : "지울래요"}</button></div></li>`).join("")}</ul><p class="small soft">한 줄은 이 기기에만 남아요.</p></section>` : ""; };
 
+// ---------- 노트북 펼 곳 ----------
+// 2026-12-19에 제주워케이션, 제주도 공공도서관, 오피스제주 안내를 읽고 적었어요. 안내에 없는 것은 "적혀 있지 않아요"라고 말해요.
+// from은 동네에서 차로 걸리는 시간(분, OSRM, 막히는 것은 빠져 있어요). off는 쉬는 요일(0은 일요일), free는 돈이 안 드는 곳, late는 저녁 9시 넘어서도 여는 곳
+const DESK_WHO = {
+  lab: ["무료 · 미리 신청해요", "제주 밖 회사에 다니거나 제주 밖에서 일하는 프리랜서가 쓸 수 있어요. 제주 회사는 남는 자리만 쓸 수 있어요. 홈페이지에서 신청하고 승인을 받아요. 회의실은 따로 예약해요.", "와이파이와 모니터는 안내에 적혀 있지 않아요. 한 달 내내 쓸 수 있는지도 신청할 때 물어봐요. 주차 요금은 따로 내요."],
+  lib: ["무료 · 도서관", "조용히 혼자 일하는 날에 어울려요.", "노트북을 써도 되는 자리와 와이파이는 안내에 적혀 있지 않아요. 가기 전에 전화로 물어봐요. 설날과 추석 연휴, 12월 31일, 1월 1일에도 쉬어요."],
+  pay: ["돈 내고 써요 · 공유오피스", "", "하루만 쓰는 요금은 바뀔 수 있어서 적지 않았어요. 예약하기 전에 확인해요."],
+};
+const DESKS = [
+  ["lab-jeju", "lab", "아일랜드 워크랩 제주", "제주시 중앙로5길 6, 4~5층", "월~금 9시~18시", [0, 6], "064-710-1987", "제주시 원도심에 있고, 바다가 보인다고 적혀 있어요.", "https://www.jeju.go.kr/workation/publictypeintro/islandworklab/jeju.htm", [2, 7, 23, 33, 20, 41, 45, 56, 45, 48]],
+  ["lab-hamdeok", "lab", "아일랜드 워크랩 함덕", "조천읍 신북로 481-14", "월~금 9시~18시", [0, 6], "064-710-1989", "함덕 바다 가까이에 있어요.", "https://www.jeju.go.kr/workation/publictypeintro/islandworklab/hamdeok.htm", [20, 24, 40, 50, 1, 28, 36, 53, 61, 64]],
+  ["lab-seogwipo", "lab", "아일랜드 워크랩 서귀포", "서귀포시 서호남로 25, 2층", "월~금 9시~18시", [0, 6], "064-710-1988", "넓은 바깥 테라스가 있고, 바다와 한라산이 보인다고 적혀 있어요.", "https://www.jeju.go.kr/workation/publictypeintro/islandworklab/seogwipo.htm", [55, 48, 45, 38, 58, 65, 54, 6, 9, 30]],
+  ["udang", "lib", "우당도서관", "제주시 사라봉동길 30", "정보누리터 8시~23시", [5], "064-728-1503", "사라봉 바로 옆이에요.", "https://www.jeju.go.kr/lib/lib/woodang/use.htm", [5, 8, 24, 35, 16, 38, 42, 53, 46, 49]],
+  ["tamna", "lib", "탐라도서관", "제주시 정원로 50", "디지털실 8시~23시", [1], "064-728-1506", "노형동에 있어요.", "https://www.jeju.go.kr/lib/lib/tamra/use.htm", [9, 2, 18, 28, 26, 48, 51, 50, 38, 41]],
+  ["jungang", "lib", "서귀포 중앙도서관", "서귀포시 김정문화로 32", "1층 열람실과 북카페 8시~23시", [5], "064-739-1516", "3층에 \"워케이션\"이라는 이름의 자리가 있어요. 어떻게 쓰는지는 전화로 물어봐요.", "https://www.jeju.go.kr/lib/lib/jungang/use.htm", [54, 48, 44, 37, 59, 66, 55, 7, 9, 30]],
+  ["jocheon", "lib", "조천읍도서관", "조천읍 일주동로 1189", "열람석과 디지털석 8시~22시", [5], "064-728-1505", "함덕에서 가까워요.", "https://www.jeju.go.kr/lib/lib/jocheon/use.htm", [20, 23, 40, 50, 3, 27, 35, 53, 61, 64]],
+  ["seongsan", "lib", "성산일출도서관", "성산읍 고성오조로 133", "열람실과 디지털존 8시~22시", [5], "064-783-4227", "동쪽 끝에서 지낸다면 가장 가까워요.", "https://www.jeju.go.kr/lib/lib/seongsan/use.htm", [47, 50, 66, 76, 35, 15, 2, 50, 64, 85]],
+  ["hankyung", "lib", "한경도서관", "한경면 신한로 13", "열람실 8시~22시", [5], "064-728-1508", "서쪽에서 지낸다면 가까워요. 북카페는 9시부터 18시까지예요.", "https://www.jeju.go.kr/lib/lib/hankyung/use.htm", [46, 39, 23, 13, 63, 84, 88, 47, 33, 20]],
+  ["opeace-jocheon", "pay", "오피스제주 조천", "조천읍 조천2길 25", "하루 종일 (지키는 사람 없이 열려 있어요)", [], "", "예약하고 써요. 회의실과 통화하는 작은 방(폰부스)이 있고, 노트북은 가져가야 해요.", "https://www.myrealtrip.com/offers/114956", [15, 18, 35, 45, 7, 31, 39, 51, 56, 59]],
+  ["opeace-sagye", "pay", "오피스제주 사계", "안덕면 향교로 214, 1층", "하루 종일", [], "1522-7706", "자유롭게 앉는 자리가 40석이고, 1인 화상회의 자리도 있어요. 위층에서 묵으면 무료예요. 묵지 않고 쓰는 방법은 먼저 물어봐요.", "https://o-peace.com/facility", [48, 41, 37, 28, 65, 86, 81, 33, 19, 8]],
+].map(([id, kind, name, at, hours, off, tel, text, site, min]) => ({ id, kind, name, at, hours, off, tel, text, site, free: kind !== "pay", late: kind !== "lab", checked: "2026-12-19", from: Object.fromEntries(Object.keys(DRIVE).map((k, i) => [k, min[i]])) }));
+const DESK_PICK = { all: ["모두", () => true], free: ["돈 안 드는 곳", (x) => x.free], late: ["밤에도 여는 곳", (x) => x.late], call: ["화상회의 하는 날", (x) => x.kind !== "lib"] };
+let deskPick = "all";
+const offName = (x) => x.off.length ? x.off.length > 1 ? "토요일, 일요일" : `${"일월화수목금토"[x.off[0]]}요일` : "적혀 있지 않아요";
+const deskOff = (x) => x.off.includes(seoul().getDay()) ? `<p><b>오늘은 쉬는 날이에요.</b></p>` : "";
+function desk() {
+  const town = myTown(), list = DESKS.filter(DESK_PICK[deskPick][1]);
+  if (town) list.sort((a, b) => a.from[town.id] - b.from[town.id]);
+  return { tab: "journey", title: "노트북 펼 곳", html: `<div class="page">${back}<h1>노트북 펼 곳</h1>${say(town ? `${town.name}에서 가까운 곳부터 보여 줄게요.` : "지내는 동네를 고르면 가까운 곳부터 보여 줄게요.")}
+    ${town ? "" : go("#/ready", "지내는 동네를 골라 걸리는 시간 볼래요")}
+    <div class="chips" role="group" aria-label="어떤 곳을 찾아요?">${Object.entries(DESK_PICK).map(([k, [name]]) => `<button class="chip" data-act="deskPick" data-id="${k}" aria-pressed="${deskPick === k}">${name}</button>`).join("")}</div>
+    <ul class="fits desks">${list.map((x) => { const [tag, who, ask] = DESK_WHO[x.kind]; return `<li><p class="meta">${tag}${town ? ` · ${town.name}에서 차로 약 ${x.from[town.id]}분` : ""}</p><h2>${x.name}</h2>${deskOff(x)}<p>${x.text}${who ? ` ${who}` : ""}</p>
+      <dl><dt>시간</dt><dd>${x.hours}</dd><dt>쉬는 날</dt><dd>${offName(x)}</dd><dt>주소</dt><dd>${x.at}</dd></dl><p class="but"><b>확인할 것</b><br>${ask}</p>
+      <div class="links"><a href="${mapUrl(x.name)}" target="_blank" rel="noopener" aria-label="네이버지도에서 ${x.name} 길 찾기 (새 창)">길 찾아볼래요 ↗</a><a href="${x.site}" target="_blank" rel="noopener" aria-label="${x.name} 안내 볼래요 (새 창)">안내 볼래요 ↗</a>${x.tel ? `<a href="tel:${x.tel}" aria-label="${x.name}에 전화하기 ${x.tel}">전화 ${x.tel}</a>` : ""}</div></li>`; }).join("")}</ul>
+    <p class="small soft">2026년 12월 19일에 공개된 안내를 읽고 적었어요. 직접 가 보지는 않았고, 광고비를 받지 않았어요. 공휴일은 따로 확인해요.</p></div>` };
+}
+// 일하는 날의 여정 앞에 붙는 곳: 일을 마치고 첫 장소로 바로 나설 수 있어요
+function deskBox(d) {
+  const x = d.desk && DESKS.find((y) => y.id === d.desk[0]);
+  return x ? `<section class="fit desk"><h2>일은 여기서 해 볼까요?</h2><p><b>${x.name}</b><br>${x.hours}. 일을 마치고 첫 장소까지 차로 약 ${d.desk[1]}분이에요.</p>${deskOff(x)}<p class="small soft">노트북을 써도 되는 자리는 안내에 적혀 있지 않아요. 가기 전에 전화로 물어봐요.</p><div class="links"><a href="tel:${x.tel}" aria-label="${x.name}에 전화하기 ${x.tel}">전화 ${x.tel}</a><a href="#/desk">다른 곳도 볼래요</a></div></section>` : "";
+}
+
 // ---------- 1. 홈 ----------
 // 홈 아래 바로가기: 줄로 길게 늘어놓지 않고 그림 단추로 모아요. 내 기록과 관리자는 맨 위 메뉴에 있어요
 const TILES = {
+  desk: ["#/desk", "노트북 펼 곳", "가까운 곳부터 봐요", "M5 5h14v10H5zM2.5 19h19"],
   want: ["#/want/1", "내 취향에 맞는 오름", "몇 가지만 고르면 돼요", "M3 19l6-11 4 6 2-3 6 8z"],
   chat: ["#/chat", "살암이에게 묻기", "말로 편하게 물어봐요", "M4 5h16v11H11l-4 4v-4H4zM9 10.5h.01M12 10.5h.01M15 10.5h.01"],
   rise: ["#/rise", "몇 시에 일어설까", "막차를 놓치지 않게", "M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 7.5V12l3 2"],
@@ -3224,7 +3270,7 @@ function adminScreen() {
     <div class="col a-main"><h1>${name}</h1>${note}${body}</div></div></div>` };
 }
 
-const SCREENS = { "": home, about: intro, my, compare, places, start, ready, journey, day: dayScreen, learn: doList("learn"), taste: doList("taste"), do: doOne, place, trip, rise, cost, rain, ask: ask("ask"), want: ask("want"), oreum, chat, me: meScreen, admin: adminScreen };
+const SCREENS = { "": home, about: intro, my, compare, places, start, ready, journey, desk, day: dayScreen, learn: doList("learn"), taste: doList("taste"), do: doOne, place, trip, rise, cost, rain, ask: ask("ask"), want: ask("want"), oreum, chat, me: meScreen, admin: adminScreen };
 let shown = "", moved = false;
 const toTop = () => { view.scrollTop = 0; scrollTo(0, 0); }; // 모바일 앱은 안쪽이, 웹사이트는 페이지가 움직여요
 // 새로 그려도 키보드로 고른 곳을 잃지 않게 기억해요.
@@ -3334,6 +3380,7 @@ const ACTS = {
     save("month", m); render();
   },
   clearMonth() { save("month", {}); location.hash = "#/my/1"; },
+  deskPick(id) { if (Object.hasOwn(DESK_PICK, id)) deskPick = id; render(); },
   stayAt(id) { save("town", myTown()?.id === id ? null : id); render(); }, // 다시 누르면 빼요
   compareFits(ids) { save("compare", ids.split(",")); location.hash = "#/compare"; },
   back() { if (moved && history.length > 1) history.back(); else location.hash = "#/"; },

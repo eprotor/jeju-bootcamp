@@ -265,6 +265,31 @@ try {
     await size(375, 812);
   });
 
+  // ---------- 노트북 펼 곳 ----------
+  await test("일할곳", async () => {
+    const month = (m, town) => `localStorage.setItem('story.month',${JSON.stringify(JSON.stringify(m))});${town ? `localStorage.setItem('story.town','"${town}"');` : ""}`;
+    const names = () => ev(`return [...document.querySelectorAll('.fits h2')].map((e)=>e.textContent).join()`);
+    const on = (day) => ev(`const D=window.realDate||=Date;window.Date=class extends D{constructor(...a){super(...(a.length?a:[2026,11,${day},10]))}};render();return 1`); // 2026-12-21은 월요일
+    check("일할곳: 열한 곳 모두 동네 10곳의 차 시간, 안내 주소가 있음", (await ev(`return DESKS.length===11&&DESKS.every((x)=>TOWNS.every((t)=>x.from[t.id]>0)&&/^https:/.test(x.site)&&x.hours&&x.checked)`)) === true, "자료가 빠짐");
+    await fresh(month({ why: "work" }), "#/desk"); await on(22);
+    check("일할곳: 동네를 안 골라도 모두 보임", (await names()).split(",").length === 11 && (await text()).includes("지내는 동네를 골라"), await names());
+    check("일할곳: 도서관은 노트북 자리를 모른다고 말함", (await text()).includes("안내에 적혀 있지 않아요"), await text());
+    await fresh(month({ why: "work" }, "seongsan"), "#/desk"); await on(22);
+    check("일할곳: 성산에서는 성산일출도서관이 먼저", (await names()).startsWith("성산일출도서관,") && (await text()).includes("성산에서 차로 약 2분"), await names());
+    await tap("돈 안 드는 곳"); check("일할곳: 돈 안 드는 곳만", !(await names()).includes("오피스제주") && (await names()).split(",").length === 9, await names());
+    await tap("밤에도 여는 곳"); check("일할곳: 밤에도 여는 곳만", !(await names()).includes("워크랩") && (await names()).includes("오피스제주"), await names());
+    check("일할곳: 표의 글이 겹치지 않음", (await ev(`const hit=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;const box=(e)=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()};return [...document.querySelectorAll('.desks dl')].filter((d)=>{const r=[...d.querySelectorAll('dt,dd')].map(box);return r.some((a,i)=>r.slice(i+1).some((b)=>hit(a,b)))}).length`)) === 0, "겹침");
+    await on(25); check("일할곳: 금요일에는 도서관이 쉬는 날", (await ev(`return [...document.querySelectorAll('.fits li')].find((e)=>e.textContent.includes('우당도서관')).innerText`)).includes("오늘은 쉬는 날"), await text());
+    await fresh(month({ why: "work" }), "#/day/work"); await on(22);
+    check("일할곳: 일하는 여정에 가까운 곳이 이어짐", (await text()).includes("우당도서관") && (await text()).includes("차로 약 2분") && !(await text()).includes("오늘은 쉬는 날"), await text());
+    await on(25); check("일할곳: 쉬는 날이면 여정에도 알림", (await ev(`return document.querySelector('.desk').innerText`)).includes("오늘은 쉬는 날"), await text());
+    await go("#/day/work-3", 900); check("일할곳: 쉬는 날 여정에는 없음", (await ev(`return document.querySelectorAll('.desk').length`)) === 0, "나옴");
+    for (const hash of ["#/", "#/journey"]) { await go(hash, 900); check(`일할곳: 일하며 쉬기 ${hash}에서 갈 수 있음`, (await ev(`return document.querySelectorAll('#view a[href="#/desk"]').length`)) > 0, await text()); }
+    await fresh(month({ why: "play" }), "#/journey"); check("일할곳: 구경하러 온 사람에게는 권하지 않음", (await ev(`return document.querySelectorAll('#view a[href="#/desk"]').length`)) === 0, "나옴");
+    for (const [w, h] of [[320, 640], [375, 812], [1280, 800]]) { await size(w, h); for (const hash of ["#/desk", "#/day/work"]) { await go(hash, 900); check(`일할곳 넘침 ${w} ${hash}`, (await over()) === "0", await over()); } }
+    await size(375, 812);
+  });
+
   // ---------- 나에게 맞추기: 동네, 함께 온 사람, 날씨 ----------
   await test("맞춤", async () => {
     const ready = () => ev(`for(let i=0;i<60&&!PEAKS;i++)await new Promise(r=>setTimeout(r,50));return !!PEAKS`);
