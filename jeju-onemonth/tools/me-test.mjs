@@ -273,6 +273,39 @@ try {
     }
   });
 
+  // ---------- 제주라서: 묶음 5개, 경험 15개 ----------
+  await test("제주라서", async () => {
+    const count = () => ev(`return document.querySelectorAll('.cards .card').length`);
+    const on = (d) => ev(`const D=window.realDate||=Date;window.Date=class extends D{constructor(...a){super(...(a.length?a:[2026,11,${d},10]))}};render();return 1`);
+    check("제주라서: 묶음마다 세 개, 모두 열다섯", (await ev(`return Object.keys(ONLY_GROUPS).map((g)=>ONLY.filter((x)=>x.g===g).length).join()+'/'+new Set(ONLY.map((x)=>x.id)).size`)) === "3,3,3,3,3/15", "개수가 다름");
+    check("제주라서: 까닭, 느껴 볼 것, 자료, 그림이 모두 있음", (await ev(`return ONLY.filter((x)=>!(x.name&&x.ask&&x.why.length&&x.feel&&x.best&&x.spots.length&&x.note&&THINGS[x.art||x.id]&&x.from.length&&x.from.every(([n,u])=>n&&/^https?:/.test(u)))).map((x)=>x.id).join()`)) === "", "빠진 것이 있음");
+    check("제주라서: 이어진 여정이 진짜 있음", (await ev(`return ONLY.every((x)=>x.days.every((d)=>dayOf(d)))`)) === true, "없는 여정");
+    await fresh("", "#/only"); check("제주라서: 목록에 열다섯 개", (await count()) === 15, await count());
+    check("제주라서: 메뉴에서 켜짐", (await ev(`return document.querySelector('[data-tab="only"]').getAttribute('aria-current')`)) === "page", "안 켜짐");
+    await go("#/only/food", 600); check("제주라서: 묶음으로 골라 봄", (await count()) === 3 && (await text()).includes("고기국수"), await text());
+    await go("#/only/none", 600); check("제주라서: 없는 묶음이면 모두", (await count()) === 15, await count());
+    await go("#/jeju/none", 600); check("제주라서: 없는 경험이면 안내", (await text()).includes("길을 잘못 들었어요"), await text());
+    await go("#/jeju/sea", 600); check("제주라서: 자세히", (await text()).includes("제주라서") && (await text()).includes("이렇게 느껴 봐요") && (await text()).includes("확인할 것"), await text());
+    await tap("해 봤어요"); check("제주라서: 해 봤어요를 남김", (await ev(`return Object.keys(load('only')).join()+document.querySelector('[data-act="only"]').getAttribute('aria-pressed')`)) === "seatrue", await text());
+    await go("#/only", 600); check("제주라서: 몇 개 해 봤는지 셈", (await text()).includes("15개 가운데 1개"), await text());
+    await go("#/jeju/sea", 600); await tap("해 봤어요"); check("제주라서: 다시 누르면 빠짐", (await ev(`return Object.keys(load('only')).length`)) === 0, "안 빠짐");
+    await ev(`save('only',['sea']);return 1`); await go("#/only", 600); check("제주라서: 망가진 기록이어도 열림", (await count()) === 15, await text());
+    await ev(`save('only',{});return 1`);
+    await go("#/jeju/market", 600); await on(22); check("제주라서: 22일에는 제주시와 표선에 장이 섬", (await ev(`return document.querySelector('.market').innerText`)).includes("제주시민속오일시장") && !(await ev(`return document.querySelector('.market').innerText`)).includes("세화"), await text());
+    await on(25); check("제주라서: 25일에는 세화에 장이 섬", (await ev(`return document.querySelector('.market').innerText`)).includes("세화"), await text());
+    await on(31); check("제주라서: 31일에는 대정만 서고 다음 날은 쉼", (await ev(`return [marketOn(new Date(2026,11,31)),marketOn(new Date(2027,0,1)),marketOn(new Date(2026,11,1))].map((l)=>l.map((m)=>m[0].slice(0,2)).join('+')).join()`)) === "대정,함덕,함덕+대정", await text());
+    await go("#/day/path-2", 900); check("제주라서: 여정에서 이어짐", (await ev(`return document.querySelectorAll('a[href="#/jeju/haenyeo"]').length`)) === 1, await text());
+    const menu = () => ev(`const r=[...document.querySelectorAll('nav a')].filter((a)=>a.getClientRects().length).map((a)=>{const g=document.createRange();g.selectNodeContents(a);return [a,a.getBoundingClientRect(),g.getBoundingClientRect()]});return r.filter(([a,b,t])=>b.right>innerWidth+.5||b.left<-.5||b.height<44||t.right>innerWidth+.5).map(([a])=>a.textContent.trim()).concat(r.flatMap(([a,,t],i)=>r.slice(i+1).filter(([,,u])=>t.left<u.right-.5&&u.left<t.right-.5&&t.top<u.bottom-.5&&u.top<t.bottom-.5).map(([b])=>a.textContent+'×'+b.textContent))).join()`);
+    for (const move of ["car", "bus"]) for (const [w, h] of [[320, 640], [375, 812], [900, 700], [1280, 800]]) {
+      await size(w, h); await fresh(`localStorage.setItem('story.month','{"move":"${move}"}')`, "#/only");
+      check(`제주라서 메뉴 ${w} ${move}`, (await menu()) === "", await menu());
+      await ev(`document.documentElement.classList.remove('site');return 1`); check(`제주라서 앱 메뉴 ${w} ${move}`, (await menu()) === "", await menu());
+    }
+    for (const [w, h] of [[320, 568], [375, 667], [375, 812]]) { await size(w, h); for (const id of await ev(`return ONLY.map((x)=>x.id)`)) { await go("#/jeju/" + id, 250); const gap = await ev(`return document.querySelector('.only .motif').getBoundingClientRect().top-document.querySelector('.only h1').getBoundingClientRect().bottom`); check(`제주라서 제목과 그림이 안 겹침 ${w}x${h} ${id}`, gap >= -4, gap); } }
+    for (const [w, h] of [[320, 640], [375, 812], [1280, 800]]) { await size(w, h); for (const hash of ["#/only", ...(await ev(`return ONLY.map((x)=>'#/jeju/'+x.id)`))]) { await go(hash, 250); check(`제주라서 넘침 ${w} ${hash}`, (await over()) === "0", await over()); } }
+    await size(375, 812);
+  });
+
   // ---------- 노트북 펼 곳 ----------
   await test("일할곳", async () => {
     const month = (m, town) => `localStorage.setItem('story.month',${JSON.stringify(JSON.stringify(m))});${town ? `localStorage.setItem('story.town','"${town}"');` : ""}`;

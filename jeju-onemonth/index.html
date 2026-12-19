@@ -205,7 +205,10 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .stops > li { counter-increment: stop; display: grid; gap: 8px; padding: 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); }
 .stops h2::before { content: counter(stop) ". "; color: var(--sea); }
 .stops .drive { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--sea); }
-.stops .feel { padding: 12px 14px; border-radius: 12px; background: var(--sea-light); }
+a.chip { display: inline-flex; align-items: center; text-decoration: none; } .chip[aria-current] { background: var(--sea); border-color: var(--sea); color: var(--paper); font-weight: 600; }
+.market { padding: 18px 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); } .market h3 { font-size: 16px; }
+.pair .btn[aria-pressed="true"] { background: var(--sea-light); color: var(--sea-deep); }
+.col > .feel, .stops .feel { padding: 12px 14px; border-radius: 12px; background: var(--sea-light); }
 .fit { display: grid; gap: 8px; }
 .care { padding: 12px 16px; border-radius: 14px; background: var(--sea-light); }
 .weeks { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
@@ -461,7 +464,9 @@ main > .foot { flex: 1 0 220px; max-height: 420px; margin-top: auto; background:
 nav { order: 1; flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 6px 8px env(safe-area-inset-bottom); background: var(--paper); box-shadow: 0 -1px 0 var(--line); }
 nav a { min-height: 60px; display: grid; justify-items: center; align-content: start; gap: 1px; font-size: 14px; line-height: 1.5; color: var(--soft); text-decoration: none; }
 nav .logo, nav .acct.admin, nav #nav-bus[hidden] { display: none; } /* 앱에서는 내 기록 화면에서 관리자 메뉴로 가요 */
-nav svg { width: 52px; height: 30px; padding: 3px 0; border-radius: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: background .18s; }
+nav a { grid-template-columns: 100%; white-space: nowrap; }
+nav svg { width: min(52px, 100%); height: 30px; padding: 3px 0; border-radius: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: background .18s; }
+@media (max-width: 359px) { nav { grid-auto-columns: auto; justify-content: space-between; } nav a { min-width: 34px; } nav svg { width: 28px; } } /* 좁은 화면에서 메뉴 7개가 서로 닿지 않게 해요 */
 nav a[aria-current] { color: var(--sea); font-weight: 600; }
 nav a[aria-current] svg { background: var(--sea-light); }
 .demo { display: grid; gap: 8px; padding-top: 14px; border-top: 1px dashed #a9a394; font-size: 14px; }
@@ -485,12 +490,14 @@ nav a[aria-current] svg { background: var(--sea-light); }
   .card:hover h2 { color: var(--sea-deep); }
 }
 
+@media (max-width: 899px) { .today.only h1 { font-size: clamp(25px, 7.4vw, 32px); } .do.only .scene.thing .motif { height: min(56%, 100% - 34px - 150px); } } /* 제목 아래에만 그림을 둬요 */
+@media (min-width: 900px) { .today.only .scene.thing .motif { height: 46%; right: 6%; translate: 0 0; bottom: 6%; } }
 /* ---------- 휴대폰으로 연 웹사이트: 메뉴는 위로. 내리면 이름 줄은 올라가고 메뉴만 남아요 ---------- */
 @media (max-width: 899px) {
   .site .app { height: auto; min-height: 100dvh; overflow: visible; }
   .site main { overflow: visible; }
-  .site nav { order: 0; position: sticky; top: -44px; z-index: 2; grid-auto-flow: row; grid-template-columns: repeat(4, auto); justify-content: space-between; padding: 0 max(12px, (100% - 600px) / 2); background: var(--sand); }
-  .site nav:has(#nav-bus:not([hidden])) { grid-template-columns: repeat(5, auto); }
+  .site nav { order: 0; position: sticky; top: -44px; z-index: 2; grid-auto-flow: row; grid-template-columns: repeat(5, auto); justify-content: space-between; padding: 0 max(12px, (100% - 600px) / 2); background: var(--sand); }
+  .site nav:has(#nav-bus:not([hidden])) { grid-template-columns: repeat(6, auto); }
   .site nav a { min-height: 46px; display: flex; align-items: center; padding: 0 7px; font-size: 15px; color: var(--ink); white-space: nowrap; }
   .site nav svg { display: none; }
   .site nav a[aria-current] { color: var(--sea); box-shadow: inset 0 -3px 0 var(--sea); }
@@ -772,6 +779,7 @@ nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-ser
     <a class="logo" href="#/">살암시민 <small>나만의 제주 여정</small></a>
     <a href="#/" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-6v-6h-4v6H4z"/></svg>홈</a>
     <a href="#/journey" data-tab="journey"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20a2 2 0 100-4 2 2 0 000 4zM18 8a2 2 0 100-4 2 2 0 000 4zM8 18h7a3.5 3.5 0 000-7H9a3 3 0 010-5h7"/></svg>여정</a>
+    <a href="#/only" data-tab="only"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10A4.2 4.2 0 0112 8a4.2 4.2 0 017.5 2.5c0 5.4-7.5 10-7.5 10z"/></svg>제주라서</a>
     <a href="#/places" data-tab="places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19q4-1 7-9 1-2 3-1t3-1q2 0 3 4 1 5 4 7z"/></svg>갈 곳</a>
     <a href="#/compare" data-tab="compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V10l4-3 4 3v10zM13 20V7l4-3 4 3v13z"/></svg>동네</a>
     <a href="#/trip" data-tab="bus" id="nav-bus" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17V6q0-2 2-2h10q2 0 2 2v11zM5 12h14M7 17v3M17 17v3M8.5 14.5h.01M15.5 14.5h.01"/></svg>버스</a>
@@ -1269,7 +1277,7 @@ function homeJourney() {
   const did = lines().some((l) => l.day === dayKey()), bus = !onlyCar() && myTown()?.bus;
   return { tab: "home", title: "오늘의 여정", over: true, html: `${heroDay(d, did ? "오늘의 한 줄을 남겼어요" : "오늘은 이런 하루 어때요?", `<div class="bar"><b>살암시민</b><a href="#/start">목적 바꿀래요</a></div>`,
     `<div class="pair"><a class="btn main" href="#/day/${d.id}">이 하루 자세히 볼래요</a><a class="btn" href="#/journey">나의 여정 볼래요</a></div>`)}
-    <div class="more">${fitBox(d)}${chooseBox()}<section class="extra"><h2>다른 것도 해 볼까요?</h2>${tiles([...(whyKey() === "work" ? ["desk"] : []), "want", "chat", "rain", "learn", "taste", ...(onlyCar() ? [] : ["rise"])])}</section>
+    <div class="more">${fitBox(d)}${chooseBox()}<section class="extra"><h2>다른 것도 해 볼까요?</h2>${tiles(["only", ...(whyKey() === "work" ? ["desk"] : []), "want", "chat", "rain", "learn", "taste", ...(onlyCar() ? [] : ["rise"])])}</section>
       ${bus ? go("#/trip", `집에 오는 막차 ${bus.last}`) : ""}${go("#/start", "다른 목적 고를래요")}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}</div>` };
 }
 const start = () => ({ tab: "journey", title: "목적 고르기", html: `<div class="page"><h1>제주에서 어떻게 지내고 싶어요?</h1>${say("지금 마음에 가까운 것을 하나 골라요. 언제든 바꿀 수 있어요.")}${whyCards()}${whyNote}</div>` });
@@ -1324,7 +1332,7 @@ function dayScreen(k) {
       <div class="col"><section class="stack" id="one-line" tabindex="-1"><h2>오늘의 한 줄</h2><p>${d.ask}</p>
         <form id="line-form" class="line-form stack" data-day="${k}"><label class="hide" for="line-text">오늘의 한 줄</label><textarea id="line-text" maxlength="100" placeholder="100자까지 적을 수 있어요">${esc(lineDraft)}</textarea><button class="btn main">남길래요</button></form>
         <p role="status">${lineSaid ? `<b>${lineSaid}</b>` : ""}</p>${lines().length ? go("#/me", "내가 남긴 한 줄 볼래요") : ""}<p class="small soft">한 줄은 이 기기에만 남아요. 로그인해도 서버로 보내지 않아요.</p></section>
-        ${j.note ? `<p class="note">${j.note}</p>` : ""}<section class="stack"><h2>같은 목적의 다른 하루</h2>${j.days.filter((x) => x.id !== d.id).map((x) => go(`#/day/${x.id}`, x.title)).join("")}</section>${d.indoor ? "" : go("#/ask/1", "비가 오면 실내로 바꿀래요")}${go("#/journey", "나의 여정으로 갈래요")}</div></div></div>` };
+        ${onlyOf(d.id).length ? `<section class="stack"><h2>제주라서 더 느낄 것</h2>${onlyOf(d.id).map((x) => go(`#/jeju/${x.id}`, x.name)).join("")}</section>` : ""}${j.note ? `<p class="note">${j.note}</p>` : ""}<section class="stack"><h2>같은 목적의 다른 하루</h2>${j.days.filter((x) => x.id !== d.id).map((x) => go(`#/day/${x.id}`, x.title)).join("")}</section>${d.indoor ? "" : go("#/ask/1", "비가 오면 실내로 바꿀래요")}${go("#/journey", "나의 여정으로 갈래요")}</div></div></div>` };
 }
 // 오늘의 한 줄: [{ day, id, text }] 이 기기에만 저장해요. 새 것이 앞에 와요
 function lines() { const v = load("lines"); return Array.isArray(v) ? v.filter((l) => l && typeof l.text === "string" && typeof l.day === "string" && Object.hasOwn(DAYS, l.id)).slice(0, 100) : []; }
@@ -1375,6 +1383,7 @@ function deskBox(d) {
 // ---------- 1. 홈 ----------
 // 홈 아래 바로가기: 줄로 길게 늘어놓지 않고 그림 단추로 모아요. 내 기록과 관리자는 맨 위 메뉴에 있어요
 const TILES = {
+  only: ["#/only", "제주라서", "이 섬이라서 할 수 있는 것", "M12 20.5s-7.5-4.6-7.5-10A4.2 4.2 0 0112 8a4.2 4.2 0 017.5 2.5c0 5.4-7.5 10-7.5 10z"],
   desk: ["#/desk", "노트북 펼 곳", "가까운 곳부터 봐요", "M5 5h14v10H5zM2.5 19h19"],
   want: ["#/want/1", "내 취향에 맞는 오름", "몇 가지만 고르면 돼요", "M3 19l6-11 4 6 2-3 6 8z"],
   chat: ["#/chat", "살암이에게 묻기", "말로 편하게 물어봐요", "M4 5h16v11H11l-4 4v-4H4zM9 10.5h.01M12 10.5h.01M15 10.5h.01"],
@@ -1709,6 +1718,168 @@ const THINGS = {
   sul: `<path fill="#5f4638" d="M160 34h32v14c24 10 38 30 38 52 0 24-16 44-38 50h-32c-22-6-38-26-38-50 0-22 14-42 38-52z"/><path fill="#8a6a4f" d="M154 28h44v12h-44zM124 92q52 14 104 0v8q-52 14-104 0z"/><path fill="#fffaf0" d="M242 112h48c0 20-9 32-24 32s-24-12-24-32z"/><path fill="#e9c46a" d="M246 112h40l-2 8h-36z"/>`,
 };
 const thing = (x) => scene(x.id, "thing").replace(/<svg class="peak"[\s\S]*?<\/svg>/, "").replace(`<i class="grass"></i>`, `<svg class="motif" viewBox="0 0 320 150">${THINGS[x.id]}</svg>`);
+
+// "제주라서" 그림. 바다는 물결을 화면 왼쪽 끝까지 이어요
+const wave = (y, c) => `<path fill="${c}" d="M-432 ${y}q27-12 54 0${"t54 0".repeat(21)}v90H-432z"/>`;
+const stones = (list, c) => `<g fill="${c}">${list.map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${Math.round(r * .78)}"/>`).join("")}</g>`;
+Object.assign(THINGS, {
+  sea: `${wave(66, "#0b7476")}${wave(88, "#3fa8a1")}${wave(108, "#86d3c8")}<path fill="#f3e3c3" d="M-432 150v-10Q-120 118 60 132t330-14v60H-432z"/>${stones([[232, 112, 22], [262, 118, 15], [206, 119, 13]], "#3a4145")}<path fill="#fffaf0" d="M96 140q6-9 13 0zM142 136q5-8 11 0z"/>`,
+  jusang: `${[[96, 74], [118, 52], [140, 62], [162, 34], [184, 46], [206, 24], [228, 40], [250, 58], [272, 78]].map(([x, y], i) => `<path fill="${i % 2 ? "#4b5357" : "#3a4145"}" d="M${x} ${y}h22v130h-22z"/><path fill="#7d878a" d="M${x} ${y}l5-6h12l5 6-5 6h-12z"/>`).join("")}${wave(122, "#1a625f")}${wave(136, "#4d9c92")}`,
+  spring: `<ellipse cx="182" cy="122" rx="104" ry="26" fill="#4d9c92"/><ellipse cx="182" cy="119" rx="88" ry="19" fill="#9adbd0"/><g fill="none" stroke="#fffaf0" stroke-width="3"><ellipse cx="182" cy="119" rx="26" ry="6"/><ellipse cx="182" cy="119" rx="50" ry="11"/></g><path fill="#fffaf0" d="M182 64q15 22 0 34-15-12 0-34zM150 82q9 14 0 21-9-7 0-21zM214 82q9 14 0 21-9-7 0-21z"/>${stones([[82, 118, 18], [102, 138, 17], [136, 148, 16], [176, 152, 17], [218, 148, 17], [254, 138, 16], [280, 118, 18], [100, 102, 13], [264, 102, 13]], "#3a4145")}`,
+  coast: `${wave(74, "#4d9c92")}<g fill="#fffaf0"><path d="M216 14h5l3 84h-11z"/><path d="M218 14l-4-34 9 4zM218 14l31 15-9 4zM216 15l-28 19 2-10z"/><path d="M276 40h4l2 56h-8z"/><path d="M278 40l-3-24 7 3zM278 40l22 10-7 3zM277 41l-20 13 2-7z"/></g><path fill="#23736e" d="M-432 160v-32Q-40 92 150 98t250 12v60z"/><path fill="#5c6367" d="M-60 170Q96 160 150 132t108-28l16 2q-60 10-82 34t-52 40z"/><path fill="none" stroke="#faf6ef" stroke-width="3" stroke-dasharray="12 10" d="M60 160q80-10 112-30t86-24"/>`,
+  batdam: `<path fill="#6fa77f" d="M-20 150q60-60 200-58t180 46v22H-20z"/><g fill="none" stroke="#4d8a66" stroke-width="5"><path d="M110 150q20-34 54-52M170 150q8-34 18-54M232 150q-4-32-18-52"/></g>${stones([[60, 136, 16], [88, 139, 14], [114, 136, 15], [142, 139, 14], [168, 136, 15], [196, 139, 14], [222, 136, 15], [250, 139, 14], [278, 136, 16], [74, 118, 13], [102, 120, 14], [130, 118, 12], [156, 120, 13], [184, 118, 14], [210, 120, 12], [238, 118, 13], [264, 120, 13]], "#3a4145")}${stones([[92, 104, 10], [146, 104, 11], [200, 104, 10], [250, 105, 10]], "#5c6367")}`,
+  olle: `<path fill="#f3e3c3" d="M60 170q70-20 96-44t84-26q-34 22-30 40t60 30z"/><path fill="#6b4f3c" d="M170 26h14v112h-14z"/><path fill="#2f7fb5" d="M178 40q34-16 58 4 10 8 24 4-14 18-40 10-20-8-42 4z"/><path fill="#e58a3a" d="M178 58q28-8 44 12 10 12 28 8-18 18-40 4-14-10-32-6z"/><path fill="#23736e" d="M70 150q10-30 24-32 2 16-4 32zM276 150q-8-24-20-28-2 16 4 28z"/>`,
+  halla: `<path fill="#4d9c92" d="M-120 150Q60 120 150 50q14-10 26-4 10 8 22 0 14-8 28 6 70 74 240 98z"/><path fill="#fffaf0" d="M112 80q22-16 38-30 14-10 26-4 10 8 22 0 14-8 28 6 14 14 28 26-18-4-28 4-14-10-26 2-14-10-28 2-14-12-26-2-16-8-34-4z"/><path fill="#1a625f" d="M-120 158q120-34 240-18t120 2 240 6v20h-600z"/>`,
+  cave: `<path fill="#3a4145" d="M40 150Q44 8 180 8t142 142z"/><path fill="#1f2528" d="M74 150Q80 36 180 36t106 114z"/><path fill="#8a6a4f" d="M168 74q12-10 24 0l8 76h-40z"/><path fill="#b08a66" d="M172 78q8-6 14 0l3 72h-20z"/><path fill="#3a4145" d="M110 62l8 30 9-34zM232 56l8 32 10-26zM140 44l6 18 7-19z"/><path fill="#e9c46a" opacity=".5" d="M120 150q60-26 120 0z"/>`,
+  gotjawal: `<g transform="translate(37 36) scale(.8)"><g fill="#23736e"><circle cx="118" cy="40" r="36"/><circle cx="168" cy="24" r="40"/><circle cx="222" cy="36" r="38"/><circle cx="262" cy="56" r="26"/></g><g fill="#4d9c92"><circle cx="146" cy="50" r="22"/><circle cx="204" cy="54" r="24"/></g><g fill="none" stroke="#6b4f3c" stroke-linecap="round"><path stroke-width="12" d="M152 120q4-34-6-62M212 120q-6-30 4-60"/><path stroke-width="6" d="M152 116q-24 6-34 28M152 116q10 10 12 30M212 116q22 8 32 28M212 116q-12 10-14 30"/></g>${stones([[108, 142, 20], [146, 146, 18], [184, 142, 20], [222, 146, 18], [258, 142, 18]], "#5c6367")}<path fill="none" stroke="#86d3c8" stroke-width="4" stroke-linecap="round" d="M86 136q-10-22-26-22M86 136q2-24 14-32M282 136q10-20 24-20"/></g>`,
+  guksu: `<path fill="none" stroke="#8a6a4f" stroke-width="5" stroke-linecap="round" d="M214 70l66-58M226 74l68-48"/><path fill="#fffaf0" d="M92 84h184q-4 60-64 64h-56q-60-4-64-64z"/><path fill="#0b7476" d="M96 102h176l-4 10H100z"/><ellipse cx="184" cy="84" rx="92" ry="20" fill="#e8d9b8"/><g fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round"><path d="M112 84q20-14 40 0t40 0 40 0M122 92q20-12 40 0t40 0 34-2"/></g><g fill="#c98f78"><rect x="128" y="66" width="44" height="17" rx="7"/><rect x="156" y="72" width="44" height="17" rx="7"/></g><path fill="#fffaf0" d="M132 72h36v4h-36zM160 78h36v4h-36z"/><g fill="#4d9c92"><circle cx="216" cy="80" r="5"/><circle cx="228" cy="86" r="5"/><circle cx="210" cy="92" r="4"/></g>`,
+  momguk: `<g fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round"><path d="M150 46q-10-12 0-24t0-22M184 42q-10-12 0-24t0-22M218 46q-10-12 0-24t0-22"/></g><path fill="#3a4145" d="M96 78h176q2 66-60 70h-56q-62-4-60-70z"/><path fill="#5c6367" d="M84 82h20v16H88zM264 82h20l-4 16h-16z"/><ellipse cx="184" cy="78" rx="88" ry="20" fill="#5c6367"/><ellipse cx="184" cy="78" rx="76" ry="15" fill="#a9a06a"/><g fill="none" stroke="#3f5f3c" stroke-width="4" stroke-linecap="round"><path d="M126 78q12-9 24 0t24-1M160 84q12-8 24 0t24-2M190 74q12-8 24 1t22 2"/></g><g fill="#e58a3a"><circle cx="150" cy="72" r="3"/><circle cx="214" cy="84" r="3"/></g>`,
+  mulhoe: `<path fill="#cfe0dd" d="M92 80h184q-4 60-64 66h-56q-60-6-64-66z"/><ellipse cx="184" cy="80" rx="92" ry="22" fill="#fffaf0"/><ellipse cx="184" cy="80" rx="80" ry="17" fill="#d99a6c"/><g fill="#f4d9cf"><path d="M130 76l30-7 4 9-30 7zM168 84l32-6 3 9-32 6zM190 68l30 3-2 9-30-3z"/></g><g fill="#6fa77f"><path d="M148 88h22v4h-22zM212 84h24v4h-24zM160 70h18v4h-18z"/></g><g fill="#fffaf0" opacity=".85"><rect x="206" y="66" width="13" height="11" rx="2"/><rect x="140" y="64" width="12" height="10" rx="2"/></g><path fill="#4b5357" d="M214 22q24-22 52-4l20-12-4 22 6 20-22-10q-28 12-52-16z"/><circle cx="232" cy="20" r="3" fill="#fffaf0"/>`,
+  word: `<path fill="#fffaf0" d="M70 14h150q18 0 18 18v36q0 18-18 18h-98l-26 22 4-22H70q-18 0-18-18V32q0-18 18-18z"/><text x="145" y="60" text-anchor="middle" font-family="Gowun Batang,serif" font-weight="700" font-size="31" fill="#0b7476">혼저옵서</text><path fill="#0b7476" d="M196 94h92q14 0 14 14v20q0 14-14 14h-4l4 16-20-16h-72q-14 0-14-14v-20q0-14 14-14z"/><text x="242" y="127" text-anchor="middle" font-family="Gowun Batang,serif" font-weight="700" font-size="25" fill="#fffaf0">게메!</text>`,
+  market: `<path fill="#6b4f3c" d="M88 46h8v104h-8zM272 46h8v104h-8z"/><path fill="#8a6a4f" d="M80 106h208v44H80z"/><path fill="#fffaf0" d="M70 18h228l12 36H58z"/><path fill="#0b7476" d="M70 18h33l-5 36H58zM136 18h32v36h-36zM201 18h32l6 36h-36zM266 18h32l12 36h-35z"/><g fill="#e58a3a"><circle cx="112" cy="100" r="11"/><circle cx="132" cy="102" r="11"/><circle cx="122" cy="86" r="11"/></g><g fill="#4d9c92"><path d="M164 106q-6-26 8-30 4 10 2 30zM178 106q0-30 12-30 2 14-2 30z"/></g><g fill="#c9d6d4"><path d="M212 100q18-18 40 0l12-8v18l-12-6q-22 14-40-4z"/></g><circle cx="222" cy="99" r="2.5" fill="#2f3437"/>`,
+});
+
+// ---------- 제주라서 ----------
+// 이 섬이라서 특별한 경험 15개. 2026-12-19에 공식 안내와 백과사전을 읽고 적었어요. 확인하지 못한 것은 적지 않았어요.
+// days는 이어지는 하루 여정, spots는 [이름, 설명, 지도에서 찾을 말(비우면 이름, ""이면 지도 없음)], from은 읽은 자료예요. 음식점 이름은 추천하지 않아요
+const ONLY_CHECKED = "2026년 12월 19일";
+const ONLY_GROUPS = { sea: "바다", road: "길", land: "산과 땅", food: "맛", life: "사람과 말" };
+const VJ = "https://www.visitjeju.net/kr/detail/view?contentsid=", GC = "https://jeju.grandculture.net/jeju/toc/";
+// 장날은 날짜 끝자리예요. 대정은 31일에 열고 다음 날인 1일에는 쉬어요
+const MARKETS = [
+  ["제주시민속오일시장", "제주시 오일장서길 26", [2, 7]], ["표선민속오일시장", "서귀포시 표선면 표선동서로 203-1. 오후 2~4시 사이에 마쳐요", [2, 7]],
+  ["함덕오일시장", "제주시 조천읍 함덕16길 15-13. 오후 2시쯤이면 마치는 분위기예요", [1, 6]], ["대정오일시장", "서귀포시 대정읍 신영로36번길 65", [1, 6]],
+  ["중문향토오일시장", "서귀포시 천제연로188번길 12", [3, 8]], ["서귀포향토오일시장", "서귀포시 중산간동로7894번길 18-5", [4, 9]],
+  ["한림민속오일시장", "제주시 한림읍 한수풀로4길 10", [4, 9]], ["고성오일시장", "서귀포시 성산읍 고성오조로 93", [4, 9]],
+  ["세화민속오일시장", "제주시 구좌읍 해맞이해안로 1412. 점심때가 지나면 마치는 분위기예요", [5, 0]],
+];
+const ONLY = [
+  { id: "sea", g: "sea", name: "옥빛 바다", ask: "모래 위 얕은 물은 옥빛, 바위와 깊은 곳은 짙은 남빛. 한자리에서 두 가지 색을 봐요.", best: "맑은 날 한낮", cost: "무료",
+    why: ["협재와 함덕의 밝은 모래에는 잘게 부서진 조개껍데기가 많이 섞여 있어요.", "물이 얕고 맑으면 햇빛이 바닥까지 닿았다가 밝은 모래에서 되돌아와요. 그래서 바다가 옥빛으로 보여요. 바로 옆 검은 바위가 그 색을 더 또렷하게 해 줘요."],
+    feel: "한자리에 서서 바다의 색을 세어 봐요. 해가 구름에 들어가면 색이 어떻게 바뀌는지도 봐요.",
+    spots: [["협재해수욕장", "조개껍데기 가루가 많이 섞인 밝은 모래예요. 앞에 비양도가 보여요."], ["함덕해수욕장", "고운 조개 모래와 낮은 물이에요. 바로 옆 서우봉에 오르면 위에서 내려다볼 수 있어요."], ["김녕해수욕장", "평균 깊이가 1~2m로 얕은 바다예요."]],
+    note: "겨울에는 들어가지 말고 바라봐요. 바닷가는 바람이 세니 겉옷을 챙겨요.", days: ["rest-4"],
+    from: [["비짓제주 협재해수욕장", VJ + "CONT_000000000500697"], ["한국민족문화대백과 함덕해수욕장", "https://encykorea.aks.ac.kr/Article/E0062134"], ["우즈홀 해양연구소", "https://www.whoi.edu/ocean-learning-hub/ocean-facts/why-is-the-ocean-blue/"]] },
+  { id: "jusang", g: "sea", name: "주상절리", ask: "누가 깎아 세운 것 같은 돌기둥이 바다를 따라 서 있어요.", best: "파도 치는 날", cost: "어른 2,000원",
+    why: ["뜨거운 용암이 식으면 부피가 줄어요. 그때 위아래로 갈라지면서 대체로 5~6각형 기둥이 됐어요.", "중문대포해안의 주상절리대는 2005년에 천연기념물로 정해졌어요."],
+    feel: "기둥 하나를 골라 몇 각형인지 세어 봐요. 파도가 기둥 사이로 들어갔다 나오는 소리도 들어 봐요.",
+    spots: [["중문대포해안 주상절리대", "9시~17시 50분이고, 17시 30분까지 들어가요. 쉬는 날은 없다고 적혀 있어요.", "대포해안주상절리대"]],
+    note: "해 지는 시간과 날씨에 따라 문을 일찍 닫거나 막을 수 있어요. 064-738-1521에 물어봐요. 주차 요금은 확인 중이에요.", days: ["play-3"],
+    from: [["제주도 지질공원", "https://www.jeju.go.kr/geopark/intro/daepocoast/intro.htm"], ["서귀포 E-티켓", "https://eticket.seogwipo.go.kr/contents?bmcode=joosang"], ["비짓제주", VJ + "CNTS_000000000020476"]] },
+  { id: "spring", g: "sea", name: "바닷가에서 솟는 샘물", ask: "짠 바다 바로 옆에서 차가운 민물이 솟아요.", best: "물이 빠졌을 때", cost: "보는 것은 무료",
+    why: ["땅속으로 스며든 빗물이 흐르다가 바위틈에서 다시 솟는 물이에요. 용천수라고 불러요.", "제주도에는 이런 샘이 600곳 넘게 있어요. 대부분 바다에 가까운 낮은 땅에 있어요."],
+    feel: "바닷물과 샘물에 손을 번갈아 담가 봐요. 어느 쪽이 더 차가운지 느껴 봐요.",
+    spots: [["김녕 청굴물", "물이 차면 잠기고 빠지면 드러나요. 물이 가장 빠진 때와 가장 찬 때의 중간쯤이 보기 좋다고 적혀 있어요.", "청굴물"], ["논짓물", "바닷물과 민물이 만나는 곳이에요. 안전요원은 여름에 여는 동안만 있어요."], ["도두 오래물", "여름에 물놀이하는 곳으로 알려진 샘이에요. 여는 때는 064-712-4567에 물어봐요.", "오래물"]],
+    note: "물때를 먼저 확인해요. 젖은 바위는 미끄러우니 겨울에는 바깥에서 보는 것으로 충분해요.", days: ["path-2"],
+    from: [["제주도 물 정보", "https://greenwater.jeju.go.kr/ip/swMng/intrdc.do"], ["디지털제주문화대전 용천수", GC + "GC00701488"], ["비짓제주 청굴물", VJ + "CNTS_200000000007225"]] },
+  { id: "coast", g: "road", name: "바다 옆 해안도로", ask: "창문을 열면 파도 소리가 들어오는 길이에요.", best: "해 지기 한 시간 전", cost: "무료",
+    why: ["섬이라서 어느 쪽으로 가도 바다 옆길이 나와요. 동쪽은 해가 뜨고 서쪽은 해가 져요.", "같은 바다도 마을마다 돌과 모래와 색이 달라요."],
+    feel: "빨리 지나가지 말고 마음에 드는 곳에서 한 번 내려요. 차 소리가 멎으면 무엇이 들리는지 들어 봐요.",
+    spots: [["애월해안도로", "하귀리에서 애월리까지 약 9km예요. 자전거길과 걷는 구간도 있어요."], ["신창풍차해안도로", "줄지어 선 풍차와 차귀도, 노을을 볼 수 있어요. 물이 찰 때는 일부 길을 막아요."], ["종달리해안도로", "동쪽 바다를 따라 약 11km예요. 5월 말부터 6월까지 수국이 펴요."]],
+    note: "차를 세울 수 있는 곳에서만 멈춰요. 운전하는 사람은 내려서 봐요. 바람이 센 날은 파도가 길까지 올 수 있어요.", days: ["play-2", "play"],
+    from: [["비짓제주 애월해안도로", VJ + "CONT_000000000500425"], ["비짓제주 신창풍차해안도로", VJ + "CNTS_200000000007676"], ["비짓제주 종달리 해안도로", VJ + "CNTS_000000000019998"]] },
+  { id: "batdam", g: "road", name: "검은 돌담, 밭담", ask: "밭마다 검은 돌을 쌓아 만든 담이 구불구불 이어져요.", best: "아침이나 늦은 오후", cost: "무료",
+    why: ["제주 사람들은 밭에서 나온 돌로 담을 쌓았어요. 담은 밭의 경계가 되고, 바람과 소와 말로부터 농작물을 지켰어요.", "모두 이으면 약 22,000km라고 해요. 유엔식량농업기구(FAO)가 2014년에 세계중요농업유산으로 정했어요.", "돌 사이에는 틈이 있어요. 이 틈 덕분에 큰 바람에도 쉽게 무너지지 않는다고 해요."],
+    feel: "담 앞에 서서 돌 틈으로 밭을 들여다봐요. 담 안쪽과 바깥쪽의 바람이 어떻게 다른지도 느껴 봐요.",
+    spots: [["진빌레 밭담길", "구좌읍 월정리에 있어요. 약 2.5km이고 40분쯤 걸려요. 제주밭담테마공원과 전망대가 길 안에 있어요.", "제주밭담테마공원"]],
+    note: "밭은 누군가 일하는 곳이에요. 담에 올라서거나 돌을 빼지 말고, 밭 안으로 들어가지 않아요.", days: ["play", "path"],
+    from: [["유엔식량농업기구", "https://www.fao.org/giahs/around-the-world/detail/1/en"], ["디지털제주문화대전 밭담", GC + "GC00700831"], ["한국관광공사", "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d49c1e0c-0d0f-417f-b8a9-a232b6d09867"], ["비짓제주 진빌레 밭담길", VJ + "CNTS_200000000008028"]] },
+  { id: "olle", g: "road", name: "올레길 한 조각", ask: "집 앞 골목 이름에서 시작한 길이 섬을 잇고 있어요.", best: "봄과 가을", cost: "무료",
+    why: ["올레는 마을 큰길에서 집으로 들어가는 골목을 뜻하는 제주말이에요.", "지금은 27개 코스, 모두 437km의 걷는 길이에요. 한 달을 지내면 여러 번에 나눠 걸을 수 있어요."],
+    feel: "다 걷지 않아도 괜찮아요. 한 시간만 걷고, 그 사이에 만난 냄새 하나를 기억해 봐요.",
+    spots: [["가까운 올레길 찾기", "지내는 동네에서 가까운 코스부터 골라요. 코스마다 길이와 힘든 정도가 달라요.", "올레길"]], where: "어느 코스부터 걸을까요?",
+    note: "올레 누리집에서 길이 바뀌었거나 막힌 곳이 있는지 봐요. 겨울에는 해가 일찍 지니 일찍 나서요. 혼자 걸을 때는 누군가에게 알려요.", days: ["work-4"], more: ["https://www.jejuolle.org/", "제주올레 누리집에서 코스 볼래요"],
+    from: [["디지털제주문화대전 올레", GC + "GC00712021"], ["공공데이터포털 제주올레", "https://www.data.go.kr/data/15043496/fileData.do"]] },
+  { id: "halla", g: "land", name: "섬 한가운데의 한라산", ask: "어느 동네에서든 고개를 들면 같은 산이 보여요.", best: "맑은 날 아침", cost: "무료",
+    why: ["높이 1,950m로 남한에서 가장 높은 산이에요. 2007년에 유네스코 세계자연유산이 됐어요.", "날마다 구름이 달라서, 같은 자리에서 봐도 매일 다른 산이에요."],
+    feel: "꼭 오르지 않아도 괜찮아요. 지내는 집 근처에서 산이 잘 보이는 자리를 하나 정하고, 날마다 같은 곳에서 봐요.",
+    spots: [["어리목과 영실", "예약 없이 걸을 수 있어요. 백록담까지는 이어지지 않아요. 10월부터 3월까지는 낮 12시까지 들어가요.", "한라산 영실탐방로"], ["성판악과 관음사", "백록담까지 오르려면 미리 예약해요. 10월부터 3월까지는 오전 11시 30분까지 들어가요.", "한라산 성판악탐방로"], ["어승생악", "예약 없이 걸을 수 있는 짧은 길이에요. 들어가는 시간은 따로 정해져 있어요."]],
+    note: "겨울에는 눈과 얼음 때문에 길이 막힐 수 있어요. 그날 아침에 한라산국립공원 누리집에서 확인해요. 예약하고 말없이 안 가면 한동안 예약할 수 없어요.", days: [], more: ["https://visithalla.jeju.go.kr/", "한라산 예약하러 갈래요"],
+    from: [["한라산국립공원 겨울 시간 안내", "https://www.jeju.go.kr/hallasan/notice/news.htm?act=view&seq=2035945"], ["비짓제주 한라산", VJ + "CONT_000000000500685"], ["세계유산본부", "https://www.jeju.go.kr/jejuwnh/heritage/hallasan.htm"]] },
+  { id: "cave", g: "land", name: "용암이 지나간 동굴", ask: "용암이 흐르던 길을 사람이 걸어요.", best: "덥거나 비 오는 날", cost: "어른 4,000원",
+    why: ["흐르던 용암의 겉은 먼저 굳고, 속은 계속 흘러 빠져나갔어요. 그 빈자리가 동굴이 됐어요.", "만장굴은 모두 약 7.4km이고, 그 가운데 1km를 걸을 수 있어요. 끝에는 높이 약 7.6m의 용암 기둥이 서 있어요."],
+    feel: "중간에 멈춰 서서 벽을 봐요. 용암이 지나간 높이가 줄처럼 남은 곳을 찾아봐요.",
+    spots: [["만장굴", "2026년 5월 30일에 다시 열었어요. 9시~18시이고 표는 17시까지 사요. 매달 첫 번째 수요일에 쉬어요."]],
+    note: "바닥이 고르지 않고 젖어 있을 수 있어요. 운동화와 겉옷을 챙겨요. 공사로 쉬는 날이 있으니 064-710-7903에 물어봐요.", days: ["play-4"],
+    from: [["세계유산본부 만장굴", "https://www.jeju.go.kr/jejuwnh/heritage/lavatube/manjanggul.htm"], ["다시 연 안내", "https://www.jeju.go.kr/wnhcenter/news/notice.htm?act=view&seq=2019357"], ["제주도 지질공원", "https://www.jeju.go.kr/geopark/intro/worldnatural/manganggul.htm"]] },
+  { id: "gotjawal", g: "land", name: "돌 위에 자란 숲, 곶자왈", ask: "흙보다 돌이 많은 땅에 나무가 뿌리를 감고 서 있어요.", best: "사계절", cost: "어른 1,000원",
+    why: ["곶은 숲, 자왈은 덤불을 뜻하는 제주말이에요. 용암이 굳은 돌무더기 위에 숲이 자랐어요.", "겨울에는 덜 춥고 여름에는 시원해서, 따뜻한 곳의 식물과 추운 곳의 식물이 함께 살기도 해요."],
+    feel: "돌을 감싼 나무뿌리를 하나 찾아봐요. 숲 안과 밖의 공기가 어떻게 다른지 숨을 크게 쉬어 봐요.",
+    spots: [["제주곶자왈도립공원", "2월까지는 9시~17시이고 15시까지 들어가요. 3월부터 10월까지는 9시~18시이고 16시 30분까지 들어가요."]],
+    note: "돌길이라 등산화나 운동화가 필요해요. 비나 눈이 많이 오면 막아요. 반려동물은 주차장에도 함께 들어갈 수 없어요.", days: ["rest-2"],
+    from: [["제주곶자왈도립공원 이용 안내", "https://jejugotjawal.or.kr/kor/index.php?page_id=30"], ["겨울 시간 안내", "https://jejugotjawal.or.kr/kor/wpbbs/view.php?wpboard=notice&bno=302"], ["곶자왈이란", "https://jejugotjawal.or.kr/kor/index.php?page_id=9"]] },
+  { id: "guksu", g: "food", name: "고기국수", ask: "돼지고기 국물에 국수를 말고 고기를 얹어요.", best: "속이 허한 점심", cost: "집마다 달라요",
+    why: ["제주에서는 잔치나 장례 때 돼지를 잡아 고기와 국물을 밥과 함께 나눴어요.", "한국전쟁 뒤 밀가루가 흔해지면서 밥 대신 국수를 내기 시작했어요. 생각보다 오래되지 않은 음식이에요."],
+    feel: "먼저 국물만 한 숟가락 먹어 봐요. 집마다 국물이 맑은지 뽀얀지 견줘 봐도 좋아요.",
+    spots: [["가까운 고기국수집 찾기", "지내는 동네에서 걸어갈 만한 집부터 가 봐요. 두 집을 가 보면 차이가 보여요.", "고기국수"]], where: "어디서 먹을까요?",
+    note: "음식점 이름은 추천하지 않아요. 여는 시간, 쉬는 날, 값은 지도에서 확인해요.", days: ["work"],
+    from: [["한국민족문화대백과 고기국수", "https://encykorea.aks.ac.kr/Article/E0080060"]] },
+  { id: "momguk", g: "food", name: "몸국", ask: "잔칫날 온 마을이 나눠 먹던 국이에요.", best: "쌀쌀한 날 아침", cost: "집마다 달라요",
+    why: ["몸은 바다풀인 모자반을 부르는 제주말이에요. 돼지고기 삶은 국물에 몸을 넣고 끓여요.", "결혼식과 장례 같은 집안 행사에 빠지지 않던 음식이에요. 몸을 넣으면 느끼한 맛이 줄어요."],
+    feel: "바다에서 난 것과 땅에서 난 것이 한 그릇에 있어요. 어떤 맛이 먼저 오는지 느껴 봐요.",
+    spots: [["가까운 몸국집 찾기", "오일장이나 동네 식당에서 만날 수 있는 집이 있는지 찾아봐요.", "몸국"]], where: "어디서 먹을까요?",
+    note: "음식점 이름은 추천하지 않아요. 돼지고기 국물이라 못 먹는 사람은 먼저 확인해요.", days: ["play-3"],
+    from: [["한국민속대백과 몸국", "https://folkency.nfm.go.kr/topic/detail/7590"], ["디지털제주문화대전 몸국", GC + "GC00700729"]] },
+  { id: "mulhoe", g: "food", name: "자리물회", ask: "작은 생선을 뼈째 썰어 시원한 물에 말아 먹어요.", best: "5월부터 여름", cost: "집마다 달라요",
+    why: ["자리는 제주 바다에서 잡는 작은 생선, 자리돔이에요. 보리가 익는 5월쯤이 가장 맛있다고 전해져요.", "예전에는 된장과 식초로 맛을 냈어요. 요즘은 고추장과 고춧가루를 쓰는 집이 많아요."],
+    feel: "주문할 때 된장으로 맛을 낸 물회가 있는지 물어봐요. 있으면 옛날 맛에 가까운 쪽이에요.",
+    spots: [["가까운 자리물회집 찾기", "제철이 아니면 얼려 둔 자리를 쓰기도 해요. 지금 되는지 먼저 물어봐요.", "자리물회"]], where: "어디서 먹을까요?",
+    note: "뼈째 먹는 날생선이에요. 뼈가 걱정되거나 날것을 못 먹으면 다른 음식을 골라요. 음식점 이름은 추천하지 않아요.", days: [], more: ["#/taste", "다른 제주 맛도 볼래요"],
+    from: [["디지털제주문화대전 자리물회", GC + "GC00701705"], ["디지털제주문화대전 자리", GC + "GC00702125"]] },
+  { id: "haenyeo", g: "life", name: "해녀의 숨비소리", ask: "휘파람 같은 소리가 바다에서 들리면, 해녀가 숨을 고르는 거예요.", best: "바다가 잔잔한 날", cost: "보는 것은 무료",
+    why: ["해녀는 산소통 없이 바다에 들어가 일해요. 물 위로 올라와 참았던 숨을 내쉴 때 나는 소리가 숨비소리예요.", "바닷가에는 해녀들이 옷을 갈아입고 불을 쬐던 불턱이 70여 개 남아 있어요.", "제주 해녀 문화는 2016년에 유네스코 인류무형문화유산이 됐어요."],
+    feel: "바닷가에서 물 위에 떠 있는 동그란 테왁을 찾아봐요. 이야기를 멈추고 소리가 들리는지 기다려 봐요.",
+    spots: [["해녀박물관", "해녀가 쓰던 도구와 사는 모습을 볼 수 있어요. 여는 시간은 이어지는 하루 여정에 적어 뒀어요."]],
+    note: "일하는 사람이에요. 가까이 가서 찍지 말고, 사진은 먼저 물어봐요. 언제 물질하는지는 날씨와 물때에 따라 달라요.", days: ["path-2", "play"], more: ["#/do/haenyeo", "해녀 물질 배워 볼래요"],
+    from: [["유네스코", "https://ich.unesco.org/en/RL/culture-of-jeju-haenyeo-women-divers-01068"], ["해녀박물관", "https://www.jeju.go.kr/haenyeo/haenyeo/haenyeo.htm"], ["국가기록원", "https://theme.archives.go.kr/next/koreaOfRecord/SeaLady.do"]] },
+  { id: "word", g: "life", name: "제주말 한마디", ask: "처음 들으면 낯설고, 뜻을 알면 다정해요.", best: "시장에 가는 날", cost: "무료",
+    why: ["제주말은 육지 말과 많이 달라서 처음에는 알아듣기 어려워요.", "유네스코는 2010년에 제주말을 사라질 위험이 큰 말로 분류했어요. 한마디를 배우는 것도 이 말을 이어 가는 일이에요."],
+    feel: "오늘 한마디만 골라 써 봐요. 못 알아들은 말은 무슨 뜻인지 물어봐요. 그 말로 이야기가 시작될 수 있어요.",
+    words: [["혼저 옵서", "어서 오세요"], ["하영", "많이"], ["무사", "왜"], ["게메", "그러게"], ["속았수다", "수고하셨어요. 속였다는 뜻이 아니에요"]],
+    spots: [["동문시장", "물건을 사고파는 말을 가까이에서 들을 수 있어요.", "동문재래시장"], ["동네 오일장", "장날에 맞춰 가요. 오늘 장이 서는 곳은 오일장 화면에 있어요.", ""]], where: "어디서 들을까요?",
+    note: "마을마다, 사람마다 쓰는 말이 조금씩 달라요. 흉내 내어 놀리는 것처럼 들리지 않게 써요.", days: ["work"], more: ["#/jeju/market", "오늘 장 서는 곳 볼래요"],
+    from: [["제주도 생활 제주어", "https://jeju.go.kr/culture/dialect/lifeDialect.htm?type=LB05"], ["서울신문", "https://m.go.seoul.co.kr/news/2011/01/18/20110118015011"]] },
+  { id: "market", g: "life", name: "닷새마다 서는 오일장", ask: "날짜 끝자리를 알면 오늘 어느 마을에 장이 서는지 알아요.", best: "장날 아침", cost: "구경은 무료",
+    why: ["제주에는 닷새에 한 번 서는 장이 아홉 곳 있어요. 마을마다 날이 달라서, 날을 맞추면 거의 매일 어딘가에는 장이 서요.", "한 달을 지내면 같은 장에 여러 번 갈 수 있어요. 두 번째부터는 얼굴을 알아보는 사람이 생길지도 몰라요."],
+    feel: "살 것을 정하지 말고 한 바퀴 돌아요. 처음 보는 채소나 생선이 있으면 어떻게 먹는지 물어봐요.",
+    where: "아홉 곳의 장날", spots: MARKETS.map(([n, where, days]) => [n, `끝자리가 ${days.join(", ")}인 날이에요. ${where}.${n === "대정오일시장" ? " 31일에도 열고, 그다음 날인 1일에는 쉬어요." : ""}`]),
+    note: "장은 일찍 마치니 오전에 가요. 명절에는 날이 바뀔 수 있어요. 현금을 조금 챙겨요.", days: ["path-3"],
+    from: [["비짓제주 제주시민속오일시장", VJ + "CONT_000000000500748"], ["비짓제주 대정오일시장", VJ + "CNTS_200000000012266"], ["비짓제주 세화민속오일시장", VJ + "CNTS_000000000021519"], ["비짓제주 오일장 이야기", "https://www.visitjeju.net/kr/themtour/view?contentsid=CNTS_200000000012136"]] },
+];
+// "해 봤어요"는 { id: 날짜 }로 이 기기에만 저장해요. 다시 누르면 빼요
+const tried = () => { const v = load("only"); return v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([id]) => ONLY.some((x) => x.id === id))) : {}; };
+const onlyArt = (x) => thing({ id: x.art || x.id });
+const onlyOf = (dayId) => ONLY.filter((x) => x.days.includes(dayId));
+// 오일장: 날짜 끝자리로 오늘과 내일 장이 서는 곳을 알려 줘요. 31일에는 대정만 열고, 그다음 날인 1일에는 대정이 쉬어요
+const marketOn = (d) => { const n = d.getDate(), yesterday = new Date(d); yesterday.setDate(n - 1); return MARKETS.filter(([name, , days]) => name === "대정오일시장" && (n === 31 || n === 1) ? n === 31 || yesterday.getDate() !== 31 : n !== 31 && days.includes(n % 10)); };
+function marketBox() {
+  const now = seoul(), next = new Date(now); next.setDate(now.getDate() + 1);
+  const row = (name, d) => { const list = marketOn(d); return `<h3>${name} ${d.getMonth() + 1}월 ${d.getDate()}일</h3>${list.length ? `<ul class="know">${list.map(([n, where]) => `<li><b>${n}</b><br><span class="soft">${where}</span></li>`).join("")}</ul>` : "<p>장이 서는 곳이 없어요.</p>"}`; };
+  return `<section class="fit market"><h2>가까운 장날</h2>${row("오늘", now)}${row("내일", next)}<p class="small soft">명절과 날씨에 따라 바뀔 수 있어요. 나서기 전에 확인해요.</p></section>`;
+}
+const onlyTabs = (now) => `<div class="chips" role="group" aria-label="무엇을 느껴 볼까요?">${[["", "모두"], ...Object.entries(ONLY_GROUPS)].map(([id, name]) => `<a class="chip" href="#/only${id && `/${id}`}" ${id === now ? 'aria-current="true"' : ""}>${name}</a>`).join("")}</div>`;
+function only(param) {
+  const g = Object.hasOwn(ONLY_GROUPS, param || "") ? param : "", list = ONLY.filter((x) => !g || x.g === g), done = tried(), n = Object.keys(done).length;
+  return { tab: "only", title: "제주라서", html: `<div class="page"><h1>제주라서 할 수 있는 것</h1>
+    ${onlyTabs(g)}${say(n === ONLY.length ? `${ONLY.length}개를 모두 해 봤어요. 제주를 깊이 만났어요.` : n ? `${ONLY.length}개 가운데 ${n}개를 해 봤어요. 다 하지 않아도 괜찮아요.` : "바다 색, 돌담, 장날처럼 이 섬이라서 특별한 것을 모았어요. 마음 가는 것 하나부터 해 봐요.")}
+    <div class="cards">${list.map((x) => `<a class="card" href="#/jeju/${x.id}"><div class="pic">${onlyArt(x)}<h2>${x.name}</h2></div><p class="meta">${ONLY_GROUPS[x.g]}${done[x.id] ? " · 해 봤어요" : ""}</p><p>${x.ask}</p></a>`).join("")}</div>
+    <p class="small soft">그림은 상상해서 그렸어요. 공개된 안내를 읽고 골랐고, 광고비를 받지 않았어요.</p></div>` };
+}
+function jeju(id) {
+  const x = ONLY.find((y) => y.id === id);
+  if (!x) return missing();
+  const on = !!tried()[id], rest = ONLY.filter((y) => y.g === x.g && y !== x);
+  return { tab: "only", title: x.name, over: true, html: `${today(onlyArt(x), `${back}<p class="kick">제주라서 · ${ONLY_GROUPS[x.g]}</p><h1 class="name">${x.name}</h1>`,
+    `<div class="sheet"><p class="story">${x.ask}</p><div class="pair"><button class="btn main" data-act="jump" data-id="where">어디로 가면 좋은지 볼래요</button><button class="btn" data-act="only" data-id="${id}" aria-pressed="${on}">${on ? "✓ 해 봤어요" : "해 봤어요"}</button></div>
+      ${facts([["좋은 때", x.best], ["드는 돈", x.cost]])}</div>`, "place do only")}
+    <div class="more"><div class="cols"><div class="col"><h2>제주라서 특별한 까닭</h2>${x.why.map((t) => `<p>${t}</p>`).join("")}
+      <p class="feel"><b>이렇게 느껴 봐요</b><br>${x.feel}</p>${x.words ? `<h2>오늘 써 볼 말</h2><dl class="table">${x.words.map(([w, m]) => `<div><dt>${w}</dt><dd>${m}</dd></div>`).join("")}</dl>` : ""}
+      ${x.days.length ? `<h2>내 여정에 잇기</h2><div class="stack">${x.days.map((d) => go(`#/day/${d}`, DAYS[d].title)).join("")}</div>` : ""}${x.more ? go(...x.more) : ""}</div>
+    <div class="col" id="where" tabindex="-1">${id === "market" ? marketBox() : ""}<h2>${x.where || "가 볼 곳"}</h2><ul class="spots">${x.spots.map(([name, text, map = name]) => `<li><h3>${name}</h3><p>${text}</p>${map ? `<a class="go" href="${mapUrl(map)}" target="_blank" rel="noopener" aria-label="네이버지도에서 ${map} 찾기 (새 창)">지도에서 볼래요<span aria-hidden="true">↗</span></a>` : ""}</li>`).join("")}</ul>
+      <p class="note"><b>나서기 전에 확인할 것</b><br>${x.note}</p>
+      <p class="small soft">${ONLY_CHECKED}에 읽은 자료: ${x.from.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener" aria-label="${n} (새 창)">${n}</a>`).join(", ")}. 직접 다녀와서 쓴 글은 아니에요.</p></div></div>
+      <h2>같은 묶음의 다른 것</h2><div class="stack">${rest.map((y) => go(`#/jeju/${y.id}`, y.name)).join("")}${go("#/only", `${ONLY.length}개 모두 볼래요`)}</div></div>` };
+}
 
 const kinds = (now) => `<div class="tabs" role="group" aria-label="갈 곳 종류">${[["places", "오름"], ...Object.entries(GROUPS)].map(([id, name]) => `<a href="#/${id}" ${id === now ? 'aria-current="true"' : ""}>${name}</a>`).join("")}</div>`;
 const areaChips = (area, page) => `<div class="chips" role="group" aria-label="지역">${Object.entries(AREAS).map(([id, name]) => `<button class="chip" data-act="area" data-id="${id}" data-plus="${page}" aria-pressed="${id === area}">${name}</button>`).join("")}</div>`;
@@ -3270,7 +3441,7 @@ function adminScreen() {
     <div class="col a-main"><h1>${name}</h1>${note}${body}</div></div></div>` };
 }
 
-const SCREENS = { "": home, about: intro, my, compare, places, start, ready, journey, desk, day: dayScreen, learn: doList("learn"), taste: doList("taste"), do: doOne, place, trip, rise, cost, rain, ask: ask("ask"), want: ask("want"), oreum, chat, me: meScreen, admin: adminScreen };
+const SCREENS = { "": home, about: intro, my, compare, places, start, ready, journey, desk, only, jeju, day: dayScreen, learn: doList("learn"), taste: doList("taste"), do: doOne, place, trip, rise, cost, rain, ask: ask("ask"), want: ask("want"), oreum, chat, me: meScreen, admin: adminScreen };
 let shown = "", moved = false;
 const toTop = () => { view.scrollTop = 0; scrollTo(0, 0); }; // 모바일 앱은 안쪽이, 웹사이트는 페이지가 움직여요
 // 새로 그려도 키보드로 고른 곳을 잃지 않게 기억해요.
@@ -3380,6 +3551,7 @@ const ACTS = {
     save("month", m); render();
   },
   clearMonth() { save("month", {}); location.hash = "#/my/1"; },
+  only(id) { const v = tried(); if (v[id]) delete v[id]; else if (ONLY.some((x) => x.id === id)) v[id] = dayKey(); save("only", v); render(); },
   deskPick(id) { if (Object.hasOwn(DESK_PICK, id)) deskPick = id; render(); },
   stayAt(id) { save("town", myTown()?.id === id ? null : id); render(); }, // 다시 누르면 빼요
   compareFits(ids) { save("compare", ids.split(",")); location.hash = "#/compare"; },
