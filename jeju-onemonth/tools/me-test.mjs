@@ -265,6 +265,30 @@ try {
     await size(375, 812);
   });
 
+  // ---------- 한 달 비용: 차와 난방비 ----------
+  await test("비용", async () => {
+    const row = (name) => ev(`return [...document.querySelectorAll('.items li')].find((l)=>l.firstElementChild.textContent===${JSON.stringify(name)})?.children[1].textContent||'없음'`);
+    const total = () => ev(`return document.querySelector('.total').textContent`), type = async (k, v) => { await ev(`const e=document.getElementById('cost-${k}');e.value='${v}';e.dispatchEvent(new Event('input',{bubbles:true}))`); await z(400); };
+    await fresh("", "#/cost");
+    check("비용: 처음에는 렌터카와 기름값이 보이고 버스는 0원", (await row("렌터카")) === "아직 안 적었어요" && (await row("기름값")) === "16만 6천 원" && (await row("버스")) === "0원", await text());
+    check("비용: 안 적은 세 가지를 알림", (await text()).includes("숙소비, 식비, 렌터카비를 빼고 더하면"), await text());
+    for (const [k, v] of [["stay", "100"], ["food", "2"], ["rent", "60"], ["heat", "15"]]) await type(k, v);
+    check("비용: 모두 더함", (await total()) === "252만 원쯤" && (await row("난방비")) === "15만 원", await total()); // 100+60+60+16.6+15
+    await tap("내 차로 가요"); await z(100);
+    check("비용: 내 차면 빌리는 값을 뺌", (await total()) === "192만 원쯤" && (await row("렌터카")) === "없음" && (await ev(`return document.getElementById('cost-rent').getClientRects().length`)) === 0, await total());
+    await tap("차 없이 지내요"); await tap("4일"); await z(100);
+    check("비용: 차 없이 지내면 기름값 대신 버스", (await total()) === "179만 원쯤" && (await row("기름값")) === "없음", await total()); // 100+60+15+3.9
+    await tap("빌려요"); await tap("섬 곳곳"); await type("rent", "0");
+    check("비용: 멀리 다니면 기름값이 늘고, 다시 빌리면 값을 물음", (await row("기름값")) === "33만 2천 원" && (await text()).includes("렌터카비를 빼고"), await text());
+    await go("#/", 300); await go("#/cost", 400);
+    check("비용: 다시 와도 남음", (await ev(`return plan().car+plan().km+plan().heat`)) === "rent50015", "안 남음");
+    await fresh(`localStorage.setItem('story.month','{"move":"bus"}')`, "#/cost");
+    check("비용: 차 없이 다니는 사람은 버스만", (await row("기름값")) === "없음" && (await row("버스")) !== "0원", await text());
+    await ev(`localStorage.clear()`); await fresh("", "#/cost");
+    for (const [w, h] of [[320, 640], [375, 812], [1280, 800]]) { await size(w, h); await z(100); check(`비용 넘침 ${w}`, (await over()) === "0", await over()); }
+    await size(375, 812);
+  });
+
   // ---------- 화면 넘침: 모바일 앱과 웹사이트 ----------
   await test("넘침", async () => {
     await fresh(`localStorage.setItem('story.mode','"account"')`, "#/me");

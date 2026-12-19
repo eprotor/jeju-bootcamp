@@ -1789,6 +1789,12 @@ const onRise = () => /^#\/?rise/.test(location.hash);
 // 숙소비와 식비는 쓰는 사람이 적어요. 시세는 1년 넘는 계약이 많아 더하지 않고 참고로만 보여 줘요.
 const FARE = 1150; // 간선·지선 버스, 어른 교통카드 한 번 값. 제주버스정보시스템 요금표
 const FARE_SITE = "https://bus.jeju.go.kr/", FARE_CHECKED = "2026년 12월 17일";
+// 기름값 = 달린 거리 ÷ 연비 × 리터 값. 리터 값은 오피넷의 제주 보통휘발유 평균(2026-12-18, 1860.81원)이고, 연비는 공인 연비보다 낮게 잡은 우리 어림값이에요.
+const GAS = 1861, GAS_SITE = "https://www.opinet.co.kr/user/dopospdrg/dopOsPdrgAreaView.do", GAS_CHECKED = "2026년 12월 18일", KM_PER_L = 12;
+// 렌터카 값과 난방비는 사람마다 달라서 더하지 않고, 제주 여행사 안내의 값을 참고로만 보여 줘요(2026-12-19에 봄).
+const LIVING_SITE = "https://www.jeju.com/blog/stay-one-month-living-cost";
+const CARS = { rent: "빌려요", own: "내 차로 가요", none: "차 없이 지내요" };
+const KMS = { 100: "동네 위주, 100km", 250: "가끔 멀리, 250km", 500: "섬 곳곳, 500km" };
 const STAYS = { 14: "2주", 21: "3주", 30: "한 달", 60: "두 달" };
 const RIDES = { 0: "안 타요", 2: "2일", 4: "4일", 7: "날마다" };
 // 한 사람이 한 번 할 때의 값 [가장 싼 곳, 가장 비싼 곳]. DOS의 spots에 적힌 값과 같아야 해요.
@@ -1803,7 +1809,9 @@ function plan() {
     town: TOWNS.some((t) => t.id === v.town) ? v.town : myTown()?.id || "",
     kind: has(KINDS, v.kind) ? v.kind : m.kind[0] || "",
     days,
-    ride: has(RIDES, v.ride) ? Number(v.ride) : m.move === "car" ? 0 : 4,
+    ride: has(RIDES, v.ride) ? Number(v.ride) : onlyCar() ? 0 : 4,
+    car: has(CARS, v.car) ? v.car : m.move === "bus" ? "none" : "rent", km: has(KMS, v.km) ? Number(v.km) : 250,
+    rent: manwon(v.rent), heat: manwon(v.heat),
     stay: manwon(v.stay), food: manwon(v.food),
     budget: v.budget === undefined ? (days < 60 && { b1: 100, b2: 200, b3: 300 }[m.budget]) || 0 : manwon(v.budget), // "내 한 달"의 예산은 한 달 값이에요
     dos: [v.dos].flat().filter((id) => typeof id === "string" && has(DO_COST, id)),
@@ -1818,8 +1826,9 @@ function costHint() {
 function costResult() {
   const c = plan(), t = TOWNS.find((x) => x.id === c.town);
   const days = Math.round(c.days / 7 * c.ride), bus = days * 2 * FARE, food = c.food * 10000 * c.days, stay = c.stay * 10000;
+  const far = c.car === "none" ? 0 : Math.round(c.days / 7 * c.km), gas = Math.round(far / KM_PER_L * GAS), rent = c.car === "rent" ? c.rent * 10000 : 0, heat = c.heat * 10000;
   const picked = DOS.filter((x) => c.dos.includes(x.id)), sum = (i) => picked.reduce((n, x) => n + DO_COST[x.id][i], 0);
-  const low = stay + food + bus + sum(0), high = stay + food + bus + sum(1), miss = [!stay && "숙소비", !food && "식비"].filter(Boolean);
+  const base = stay + food + bus + rent + gas + heat, low = base + sum(0), high = base + sum(1), miss = [!stay && "숙소비", !food && "식비", c.car === "rent" && !rent && "렌터카비"].filter(Boolean), missing = miss.join(miss.length > 2 ? ", " : "와 ");
   const round = (n) => Math.round(n / 10000), total = !high ? "0원" : high < 10000 ? about(high) : round(low) === round(high) ? `${round(low)}만 원쯤` : `${round(low)}만~${round(high)}만 원`;
   const over = c.budget ? high / 10000 - c.budget : 0, sure = low / 10000 > c.budget, gap = Math.max(1, Math.round(Math.abs(over)));
   const word = !c.budget ? "" : over > 0 ? sure ? `예산보다 ${gap}만 원쯤 많아요.` : `예산 ${c.budget}만 원을 넘을 수도 있어요.` : miss.length ? "" : Math.round(over) === 0 ? "예산과 거의 같아요." : `예산에서 ${gap}만 원쯤 남아요.`;
@@ -1827,20 +1836,24 @@ function costResult() {
   const off = picked.filter((x) => !inSeason(x)), top = [...picked].sort((a, b) => DO_COST[b.id][1] - DO_COST[a.id][1])[0];
   const tips = over > 0 ? [
     food && `하루 식비를 ${about(Math.min(5000, c.food * 5000))} 줄이면 ${about(Math.min(5000, c.food * 5000) * c.days)}을 아껴요.`,
+    gas && c.km > 100 && "가까운 곳끼리 묶어 다니면 기름값이 줄어요. 하루 여정은 같은 쪽끼리 이어 뒀어요.",
     top && `체험 가운데 가장 비싼 것(${top.name})을 빼면 ${about(DO_COST[top.id][1])}까지 줄어요.`,
     stay && "숙소비는 다른 동네나 집 종류와 비교해 봐요.",
   ].filter(Boolean) : [];
-  return `<section class="bill"><h2>${miss.length ? `${miss.join("와 ")}를 빼고 더하면` : `${STAYS[c.days]} 동안 이만큼 들어요`}</h2><p class="total">${total}</p>
-      ${word ? `<p class="left">${word}</p>` : ""}<p class="small">${miss.length ? `${miss.join("와 ")}를 적으면 모두 더해 줄게요.` : `하루에 ${about(high / c.days)}쯤이에요. 한 사람이 지낼 때로 계산했어요.`}</p></section>
+  return `<section class="bill"><h2>${miss.length ? `${missing}를 빼고 더하면` : `${STAYS[c.days]} 동안 이만큼 들어요`}</h2><p class="total">${total}</p>
+      ${word ? `<p class="left">${word}</p>` : ""}<p class="small">${miss.length ? `${missing}를 적으면 모두 더해 줄게요.` : `하루에 ${about(high / c.days)}쯤이에요. 한 사람이 지낼 때로 계산했어요.`}</p></section>
     <div class="cols"><section class="col"><h2>무엇에 얼마나 드나요?</h2><ul class="items">
       ${row("숙소비", stay && about(stay), `${STAYS[c.days]} 동안 내는 돈을 적은 값이에요.`)}
       ${row("식비", food && about(food), food ? `하루 ${about(c.food * 10000)} × ${c.days}일` : "하루에 쓸 만큼 적어요.")}
-      ${row("버스", about(bus) , c.ride ? `${days}일 동안 오가는 두 번, 한 번에 1,150원이에요.` : "버스를 타지 않는 것으로 계산했어요. 차에 드는 돈은 빠져 있어요.")}
+      ${c.car === "rent" ? row("렌터카", rent && about(rent), rent ? `${STAYS[c.days]} 동안 빌리는 값으로 적은 돈이에요.` : "보험까지 더한 값을 적어요.") : ""}
+      ${c.car === "none" ? "" : row("기름값", about(gas), `${far.toLocaleString("ko-KR")}km쯤 달릴 때예요. 1리터에 ${KM_PER_L}km를 가고 ${GAS.toLocaleString("ko-KR")}원인 것으로 어림했어요.`)}
+      ${row("난방비", heat && about(heat), heat ? `${STAYS[c.days]} 동안 낼 돈으로 적은 값이에요.` : "겨울에 지내면 꼭 물어봐요. 숙소비에 들어 있으면 비워 둬요.")}
+      ${row("버스", about(bus) , c.ride ? `${days}일 동안 오가는 두 번, 한 번에 1,150원이에요.` : "버스를 타지 않는 것으로 계산했어요.")}
       ${row("체험", span(sum(0), sum(1)), picked.length ? `${picked.map((x) => x.name).join(", ")} 한 번씩이에요.` : "고른 체험이 없어요.")}</ul></section>
     <div class="col">${tips.length ? `<h2>이렇게 줄여 볼 수 있어요</h2><ul class="know">${tips.map((x) => `<li>${x}</li>`).join("")}</ul>` : ""}
       ${off.length ? say(`${off.map((x) => x.name).join(", ")}${off.length > 1 ? "은 모두" : " 체험은"} 지금 쉬는 때예요. 지낼 때와 맞는지 먼저 봐요.`) : say("숙소비에 관리비와 청소비가 들어 있는지 집주인에게 꼭 물어봐요.")}
-      <h2>빠져 있는 돈</h2><ul class="know"><li>비행기 값, 보증금, 택시비, 선물</li><li>급행버스와 공항 리무진. 일반 버스보다 비싸요.</li>${c.dos.includes("haenyeo") ? "<li>해녀 물질은 '3만 원부터'라서 더 들 수 있어요.</li>" : ""}</ul>
-      <p class="note">버스 요금은 <a href="${FARE_SITE}" target="_blank" rel="noopener">제주버스정보시스템</a>의 어른 교통카드 값이에요. ${FARE_CHECKED}에 확인했어요. 체험 값은 곳마다 달라서 예약하기 전에 물어봐요.</p>
+      <h2>빠져 있는 돈</h2><ul class="know"><li>비행기 값, 보증금, 택시비, 선물</li>${c.car === "none" ? "" : `<li>${c.car === "own" ? "내 차를 배로 옮기는 값, " : ""}주차비와 차 사고가 났을 때 내는 돈</li>`}<li>전기와 물처럼 숙소비와 따로 내는 요금, 택배비</li><li>급행버스와 공항 리무진. 일반 버스보다 비싸요.</li>${c.dos.includes("haenyeo") ? "<li>해녀 물질은 '3만 원부터'라서 더 들 수 있어요.</li>" : ""}</ul>
+      <p class="note">버스 요금은 <a href="${FARE_SITE}" target="_blank" rel="noopener">제주버스정보시스템</a>의 어른 교통카드 값이에요. ${FARE_CHECKED}에 확인했어요. ${c.car === "none" ? "" : `기름값은 <a href="${GAS_SITE}" target="_blank" rel="noopener">오피넷</a>의 ${GAS_CHECKED} 제주 휘발유 평균으로 어림했어요. 차와 기름에 따라 달라요. `}체험 값은 곳마다 달라서 예약하기 전에 물어봐요.</p>
       ${go("#/my/done", t ? "집 구할 때 물어볼 것 볼래요" : "나에게 맞는 동네 찾아볼래요")}</div></div>`;
 }
 function cost() {
@@ -1849,13 +1862,17 @@ function cost() {
   const money = (key, label, unit, hint = "") => `<div class="stack"><label for="cost-${key}">${label}</label><div class="money"><input id="cost-${key}" data-cost="${key}" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="숫자만 적어요" value="${c[key] || ""}"${hint ? ` aria-describedby="hint-${key}"` : ""}><b>${unit}</b></div>${hint ? `<p class="small soft hint" id="hint-${key}">${hint}</p>` : ""}</div>`;
   const group = (label, html) => `<div class="stack" role="group" aria-label="${label}"><b>${label}</b>${html}</div>`;
   return { tab: "my", title: "한 달에 얼마 들까요?", html: `<div class="page"><div class="cols wide"><div class="col">${back}<h1>한 달에 얼마 들까요?</h1>
-    <p>숙소비와 식비를 적으면 버스와 체험 값까지 더해 줘요.</p>
+    <p>숙소비와 식비, 렌터카비를 적으면 기름값과 버스, 체험 값까지 더해 줘요.</p>
     <div class="pickers">
       <label>지낼 동네<select data-cost="town">${option("", "아직 안 정했어요", c.town)}${TOWNS.map((t) => option(t.id, t.name, c.town)).join("")}</select></label>
       <label>집 종류<select data-cost="kind">${option("", "아직 안 정했어요", c.kind)}${Object.entries(KINDS).map(([k, name]) => option(k, name, c.kind)).join("")}</select></label>
       ${group("지내는 기간", chips("days", STAYS, (id) => Number(id) === c.days))}
       ${money("stay", "지내는 동안 낼 숙소비", "만 원", costHint())}
       ${money("food", "하루 식비", "만 원", "예를 들어 1만 5천 원은 1.5로 적어요.")}
+      ${group("차는 어떻게 해요?", chips("car", CARS, (id) => id === c.car))}
+      <div id="cost-rent-box"${c.car === "rent" ? "" : " hidden"}>${money("rent", "지내는 동안 낼 렌터카비", "만 원", `보험까지 더한 값으로 적어요. <a href="${LIVING_SITE}" target="_blank" rel="noopener">제주 여행사 안내</a>에는 덜 붐비는 때 작은 차가 한 달에 40만~80만 원대라고 적혀 있어요. 7~8월과 연휴에는 더 비싸요.`)}</div>
+      <div id="cost-km-box"${c.car === "none" ? " hidden" : ""}>${group("일주일에 차로 다니는 거리", chips("km", KMS, (id) => Number(id) === c.km))}</div>
+      ${money("heat", "지내는 동안 낼 난방비", "만 원", `겨울에는 한 달에 10만~20만 원쯤 더 나온다는 <a href="${LIVING_SITE}" target="_blank" rel="noopener">여행사 안내</a>가 있어요. 기름이나 가스통을 쓰는 집은 더 들 수 있으니 집주인에게 지난겨울 요금을 물어봐요. 숙소비에 들어 있으면 비워 둬요.`)}
       ${group("일주일에 버스로 나가는 날", chips("ride", RIDES, (id) => Number(id) === c.ride))}
       ${group("한 번씩 해 보고 싶은 체험", chips("dos", Object.fromEntries(DOS.map((x) => [x.id, x.name])), (id) => c.dos.includes(id)))}
       ${money("budget", "예산 (안 적어도 돼요)", "만 원", "지내는 동안 모두 쓸 돈이에요. 비행기 값은 빼요.")}
@@ -1865,7 +1882,12 @@ function cost() {
 // 적는 칸은 그대로 두고 결과만 새로 그려요. 글자를 치는 동안 칸이 사라지지 않아요.
 function costAgain() {
   const box = document.getElementById("cost"), hint = document.getElementById("hint-stay");
-  if (box) { box.innerHTML = costResult(); hint.textContent = costHint(); }
+  if (box) {
+    box.innerHTML = costResult(); hint.textContent = costHint();
+    const { car } = plan();
+    document.getElementById("cost-rent-box").hidden = car !== "rent";
+    document.getElementById("cost-km-box").hidden = car === "none";
+  }
   shown = "";
 }
 const saveCost = (key, value) => save("cost", { ...load("cost"), [key]: value });
@@ -3258,7 +3280,7 @@ const ACTS = {
   },
   cost(id) {
     const [key, value] = id.split(":"), { dos } = plan();
-    saveCost(key, key !== "dos" ? Number(value) : dos.includes(value) ? dos.filter((x) => x !== value) : [...dos, value]);
+    saveCost(key, key === "car" ? value : key !== "dos" ? Number(value) : dos.includes(value) ? dos.filter((x) => x !== value) : [...dos, value]);
     view.querySelectorAll(`[data-act="cost"][data-id^="${key}:"]`).forEach((b) => { const v = b.dataset.id.split(":")[1]; b.setAttribute("aria-pressed", key === "dos" ? plan().dos.includes(v) : v === value); });
     costAgain();
   },
