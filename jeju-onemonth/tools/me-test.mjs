@@ -49,7 +49,7 @@ try {
   const T = JSON.stringify(taste);
 
 
-  await s("Runtime.enable");
+  await s("Runtime.enable"); await s("Network.enable"); await s("Network.setBlockedURLs", { urls: ["*api.open-meteo.com*"] }); // 시험 결과가 오늘 날씨에 따라 바뀌지 않게 해요
   await s("Page.enable");
   await size(375, 812);
   await go("#/", 2000);
@@ -230,7 +230,7 @@ try {
     check("여정: 첫 화면에 목적 네 가지", (await ev(`return document.querySelectorAll('[data-act="why"]').length`)) === 4, await text());
     check("여정: 처음에는 버스 메뉴 없음", (await bus()) === 0, await bus());
     await tap("일하며 틈틈이 쉴래요"); await z(500);
-    check("여정: 고르면 세 가지를 물음", (await ev(`return location.hash+document.querySelectorAll('#view fieldset').length`)) === "#/ready3", await text());
+    check("여정: 고르면 네 가지를 물음", (await ev(`return location.hash+document.querySelectorAll('#view fieldset').length`)) === "#/ready4", await text());
     await tap("일주일 안쪽"); await tap("차로 다녀요"); await tap("나의 여정 볼래요"); await z(500);
     check("여정: 일주일 안쪽이면 주차가 없음", (await text()).includes("일 마친 저녁") && !(await text()).includes("1주차"), await text());
     await go("#/ready", 400); await tap("한 달"); await tap("차 없이 다녀요"); await go("#/journey", 500);
@@ -262,6 +262,44 @@ try {
       await size(w, h);
       for (const hash of ["#/start", "#/ready", "#/journey", "#/day/play", "#/day/play-3", "#/day/path-2", "#/day/rest-3", "#/", "#/compare", "#/about"]) { await go(hash, 900); check(`여정 넘침 ${w} ${hash}`, (await over()) === "0", await over()); }
     }
+    await size(375, 812);
+  });
+
+  // ---------- 나에게 맞추기: 동네, 함께 온 사람, 날씨 ----------
+  await test("맞춤", async () => {
+    const ready = () => ev(`for(let i=0;i<60&&!PEAKS;i++)await new Promise(r=>setTimeout(r,50));return !!PEAKS`);
+    const seen = (why) => ev(`const D=dayKey,S=new Set();for(let i=1;i<29;i++){dayKey=()=>'2026-2-'+i;if(SKY)SKY.day=dayKey();S.add(todayDay('${why}').id)}dayKey=D;if(SKY)SKY.day=D();return [...S].sort().join()`);
+    const weeks = () => ev(`return [...document.querySelectorAll('.weeks .go')].map((a)=>a.getAttribute('href').slice(6)).join()`);
+    const month = (m, town) => `localStorage.setItem('story.month',${JSON.stringify(JSON.stringify(m))});${town ? `localStorage.setItem('story.town','"${town}"');` : ""}`;
+    const rain = (...mm) => ev(`SKY={day:dayKey(),rain:${JSON.stringify(mm)}};render();return 1`);
+    check("맞춤: 차 시간표가 동네 10곳, 여정 16개", (await ev(`return TOWNS.every((t)=>DRIVE[t.id]?.length===16&&DRIVE[t.id].every((n)=>n>0))&&Object.keys(DRIVE).length===10&&Object.keys(DAYS).length===16`)) === true, "표가 안 맞음");
+    await fresh(month({ why: "play" }), "#/ready");
+    await tap("애월"); check("맞춤: 동네를 고름", (await ev(`return load('town')+document.querySelectorAll('[data-act="stayAt"][aria-pressed="true"]').length`)) === "aewol1", await text());
+    await tap("애월"); check("맞춤: 다시 누르면 빠짐", (await ev(`return load('town')`)) === null, "안 빠짐");
+    await tap("성산"); await tap("나의 여정 볼래요"); await z(400); await ready();
+    check("맞춤: 성산에서는 동쪽이 1주차", (await weeks()) === "play,play-4,play-3,play-2" && (await text()).includes("성산에서 차로 약 5분"), await weeks());
+    check("맞춤: 성산에서는 먼 서쪽을 권하지 않음", (await seen("play")) === "play,play-3", await seen("play"));
+    await fresh(month({ why: "path", who: "kids" }), "#/journey"); await ready(); await z(200);
+    check("맞춤: 아이와 함께면 가파른 여정이 뒤로, 마무리는 맨 뒤", (await weeks()) === "path,path-3,path-2,path-4", await weeks());
+    check("맞춤: 아이와 함께면 쉬운 여정을 권함", (await seen("path")) === "path,path-3,path-4", await seen("path"));
+    check("맞춤: 쉬운 여정을 모두 다녀왔으면 남은 여정", (await ev(`save('lines',['path','path-3','path-4'].map((id)=>({day:'2020-1-1',id,text:'x'})));return todayDay('path').id`)) === "path-2", "다녀온 곳을 또 권함");
+    await go("#/day/path-2", 900);
+    check("맞춤: 들르는 곳마다 알아 둘 것", (await ev(`return document.querySelectorAll('.care').length`)) === 2 && (await text()).includes("가파른"), await text());
+    await fresh(month({ why: "path", who: "alone" }), "#/day/path-2"); await ready(); await z(200);
+    check("맞춤: 혼자면 아이 안내가 없음", (await ev(`return document.querySelectorAll('.care').length`)) === 0, await text());
+    check("맞춤: 예보를 못 받으면 그렇게 말함", (await ev(`for(let i=0;i<60&&!skyFail;i++)await new Promise(r=>setTimeout(r,50));return document.querySelector('.fit').innerText`)).includes("확인하지 못했어요"), await text());
+    await fresh(month({ why: "rest" }), "#/"); await ready(); await rain(5, 5, 5, 5);
+    check("맞춤: 비가 오면 실내 여정", (await seen("rest")) === "rest-3" && (await text()).includes("비나 눈 예보가 있지만"), await text());
+    await rain(0, 0, 0, 0); check("맞춤: 맑으면 모두 돌아감", (await seen("rest")) === "rest,rest-2,rest-3,rest-4", await seen("rest"));
+    await rain(5, 5, 5, 0); check("맞춤: 서쪽만 맑으면 서쪽", (await seen("play")).split(",").every((k) => ["play-2", "play-3"].includes(k)), await seen("play"));
+    await fresh(month({ why: "work" }), "#/"); await ready(); await rain(5, 5, 5, 5);
+    check("맞춤: 실내 여정이 없으면 비 오는 날 갈 곳으로", (await text()).includes("실내로 바꿔도 좋아요") && (await text()).includes("비 오는 날 갈 곳 찾아볼래요"), await text());
+    check("맞춤: 예보를 읽고, 동네는 보내지 않음", (await ev(`const F=window.fetch;let u='';window.fetch=async(x)=>{u=x;return{ok:true,json:async()=>SKY_AT.map(()=>({hourly:{precipitation:Array(24).fill(1)}}))}};skyTime=0;await loadSky();window.fetch=F;return SKY.rain.every((n)=>n>=1)&&!/town|aewol/.test(u)&&!skyFail`)) === true, "예보를 못 읽음");
+    await ev(`const t=document.createElement('i');location.hash='#/day/work'`); await z(400);
+    await ev(`document.getElementById('line-text').focus();document.getElementById('line-text').value='쓰는 중';journeyAgain()`);
+    check("맞춤: 한 줄을 쓰는 동안 안 지워짐", (await ev(`return document.getElementById('line-text').value`)) === "쓰는 중", "지워짐");
+    await fresh(month({ why: "play", who: "parents", length: "month", move: "car" }, "daejeong"), "#/"); await ready(); await rain(5, 5, 5, 5);
+    for (const [w, h] of [[320, 640], [375, 812], [1280, 800]]) { await size(w, h); for (const hash of ["#/", "#/ready", "#/journey", "#/day/play-2"]) { await ev(`location.hash='${hash}'`); await z(300); check(`맞춤 넘침 ${w} ${hash}`, (await over()) === "0", await over()); } }
     await size(375, 812);
   });
 

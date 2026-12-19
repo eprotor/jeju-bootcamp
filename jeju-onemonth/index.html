@@ -206,6 +206,8 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .stops h2::before { content: counter(stop) ". "; color: var(--sea); }
 .stops .drive { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--sea); }
 .stops .feel { padding: 12px 14px; border-radius: 12px; background: var(--sea-light); }
+.fit { display: grid; gap: 8px; }
+.care { padding: 12px 16px; border-radius: 14px; background: var(--sea-light); }
 .weeks { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .weeks li { display: grid; gap: 2px; padding: 16px 18px 6px; border-radius: 18px; background: var(--paper); border: 1px solid var(--line); }
 .line-form textarea { width: 100%; min-height: 92px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); font: inherit; resize: vertical; }
@@ -1079,7 +1081,7 @@ function intro() {
 // 시간, 쉬는 날, 요금은 여기에 적지 않고 data.json에서 가져와요. id는 data.json의 장소예요.
 const JOURNEYS = {
   work: { name: "일하며 틈틈이 쉴래요", text: "일하면서 제주의 여유도 가끔 누리고 싶어요", rhythm: "평일에는 저녁 한두 시간, 쉬는 날에는 반나절", pic: "sarabong", days: [
-    { id: "work", pic: "sarabong", week: ["일하는 자리 잡기", "쉬는 시간을 먼저 정해요. 저녁 하루만 비워 둬요."], title: "일 마친 저녁, 노을 한 자락", time: "2시간쯤", story: "노트북을 덮고 바로 나서요. 멀리 가지 않아도 제주에 있다는 걸 느낄 수 있어요.",
+    { id: "work", pic: "sarabong", week: ["저녁 하루 비우기", "쉬는 시간을 먼저 정해요. 저녁 하루만 비워 둬요."], title: "일 마친 저녁, 노을 한 자락", time: "2시간쯤", story: "노트북을 덮고 바로 나서요. 멀리 가지 않아도 제주에 있다는 걸 느낄 수 있어요.",
       steps: [
         { id: "sarabong", title: "사라봉에 천천히 올라요", text: "해 지는 시간을 먼저 찾아보고 한 시간 전에 도착해요. 동네 사람들이 운동하러 오는 곳이라 혼자여도 어색하지 않아요.", feel: "알림을 끄고, 해가 바다에 닿을 때까지 하늘색이 몇 번 바뀌는지 세어 봐요. 어두워지기 전에 내려와요." },
         { id: "dongmun-market", drive: 5, title: "동문시장에서 저녁을 골라요", text: "먹고 싶은 것 하나만 정하고 걸어요. 남은 일 이야기는 내일로 미뤄요.", feel: "처음 보는 제주 음식 이름을 하나 물어봐요." }],
@@ -1093,7 +1095,7 @@ const JOURNEYS = {
         { id: "jeolmul-oreum", title: "절물오름 숲길을 걸어요", text: "울창한 숲길을 지나 전망대까지 올라가요. 절물자연휴양림을 지나가니 요금과 여는 시간을 먼저 확인해요.", feel: "걷다가 한 번 멈춰 서서 들리는 소리를 세 가지 찾아봐요." },
         { id: "national-museum", drive: 17, title: "국립제주박물관을 한 방만 봐요", text: "무료라서 다 보지 않아도 아깝지 않아요. 마음이 가는 전시실 하나만 골라요.", feel: "가장 오래된 물건을 찾아보고, 그때도 바다는 같았을지 생각해 봐요." }],
       ask: "오늘 머릿속에서 사라진 걱정이 있어요?" },
-    { id: "work-4", pic: "gogeunsan", week: ["서귀포에서 보내는 오후", "늘 있던 동네를 벗어나 남쪽에서 하루를 마쳐요."], title: "서귀포에서 일찍 마친 오후", time: "3시간쯤", story: "한 시간 일찍 일을 마치고 서귀포를 걸어요. 숲 사이로 시내를 내려다보고, 시장에서 저녁을 골라요.",
+    { id: "work-4", pic: "gogeunsan", week: ["서귀포에서 보내는 오후", "일찍 마친 날, 남쪽에서 하루를 닫아요."], title: "서귀포에서 일찍 마친 오후", time: "3시간쯤", story: "한 시간 일찍 일을 마치고 서귀포를 걸어요. 숲 사이로 시내를 내려다보고, 시장에서 저녁을 골라요.",
       steps: [
         { id: "gogeunsan", title: "고근산에서 시내를 내려다봐요", text: "편백나무와 삼나무 사이를 오르면 범섬과 서귀포 시내가 보여요. 오르막과 계단이 있어요.", feel: "불이 켜지기 시작한 집들을 보며, 여기 살면 어느 쪽에 살고 싶은지 골라 봐요. 어두워지기 전에 내려와요." },
         { id: "olle-market", drive: 11, title: "올레시장에서 저녁을 사요", text: "가게마다 닫는 시간이 달라서 너무 늦지 않게 가요.", feel: "내일 아침에 먹을 것도 하나 사요. 여행이 아니라 사는 기분이 들어요." }],
@@ -1123,7 +1125,7 @@ const JOURNEYS = {
         { id: "sangumburi", drive: 6, title: "산굼부리에서 분화구를 내려다봐요", text: "길이 완만해요. 가을에는 넓은 억새밭이 펼쳐져요.", feel: "이 큰 자리가 비어 있게 된 순간을 상상해 봐요." }],
       ask: "오늘 새로 안 제주의 모습은 무엇이에요?" }] },
   rest: { name: "아무 생각 없이 쉴래요", text: "계획 없이 푹 쉬고 싶어요", rhythm: "하루에 한 곳, 또는 아무 데도 안 가기", pic: "abu-oreum", days: [
-    { id: "rest", pic: "abu-oreum", week: ["잠부터 자기", "아무것도 정하지 않아요. 이번 주는 오름 하나면 넉넉해요."], title: "오름 하나, 그리고 아무것도 안 하기", time: "마음대로", story: "오늘 할 일은 하나뿐이에요. 가기 싫어지면 안 가도 괜찮아요.",
+    { id: "rest", pic: "abu-oreum", week: ["아무것도 안 정하기", "늦잠부터 자요. 이번 주는 오름 하나면 넉넉해요."], title: "오름 하나, 그리고 아무것도 안 하기", time: "마음대로", story: "오늘 할 일은 하나뿐이에요. 가기 싫어지면 안 가도 괜찮아요.",
       steps: [
         { id: "abu-oreum", title: "아부오름에 느릿느릿 올라요", text: "길이 짧고 완만해요. 둥근 분화구 안에 삼나무숲이 보여요.", feel: "분화구가 보이는 곳에 앉아 휴대폰을 넣고, 10분만 바람 소리를 들어 봐요. 아무 생각이 안 나도 좋아요." }],
       ask: "지금 몸과 마음은 어때요? 한 낱말이어도 괜찮아요." },
@@ -1156,7 +1158,7 @@ const JOURNEYS = {
         { id: "osulloc", title: "오설록에서 차 하나가 몇 가지로 바뀌는지 봐요", text: "차 이야기를 보고 간식도 맛봐요. 차밭은 바깥이라 맑은 날이 좋아요.", feel: "찻잎으로 만든 물건을 몇 가지나 찾을 수 있는지 세어 봐요." },
         { id: "hallim-market", drive: 17, title: "한림시장에서 오늘의 물건을 봐요", text: "지붕이 있어 비가 와도 둘러볼 수 있어요. 가게마다 여는 시간이 달라서 너무 늦지 않게 가요.", feel: "하나를 사며 무엇이 가장 잘 팔리는지 물어봐요. 바빠 보이면 다음에 물어요." }],
       ask: "내가 가게를 낸다면 무엇 하나를 가장 앞에 둘 것 같아요?" },
-    { id: "path-4", indoor: true, pic: "gogeunsan", week: ["나에게 묻기", "남긴 한 줄을 다시 읽고, 이어 가고 싶은 것을 하나 골라요."], more: ["#/me", "내가 남긴 한 줄 볼래요"], title: "제주를 그리고 쓴 사람들", time: "2시간쯤", story: "제주의 풍경을 그림과 글씨로 남긴 사람을 만나요. 나는 무엇을 오래 하고 싶은지 묻는 날이에요.",
+    { id: "path-4", last: true, indoor: true, pic: "gogeunsan", week: ["나에게 묻기", "남긴 한 줄을 다시 읽고, 이어 가고 싶은 것을 하나 골라요."], more: ["#/me", "내가 남긴 한 줄 볼래요"], title: "제주를 그리고 쓴 사람들", time: "2시간쯤", story: "제주의 풍경을 그림과 글씨로 남긴 사람을 만나요. 나는 무엇을 오래 하고 싶은지 묻는 날이에요.",
       steps: [
         { id: "gidang-museum", title: "기당미술관에서 제주 풍경을 봐요", text: "제주 풍경을 그린 변시지의 그림을 봐요.", feel: "내가 본 제주와 닮은 그림을 하나 찾아봐요." },
         { id: "soam-museum", drive: 3, title: "소암기념관에서 글씨를 봐요", text: "서예가 소암 현중화의 글씨를 봐요. 여는 시간은 확인 중이라 먼저 찾아봐요.", feel: "한 가지를 아주 오래 한다면 무엇을 하고 싶은지 한 낱말로 정해 봐요." }],
@@ -1166,15 +1168,80 @@ const JOURNEYS = {
 // 하루 여정 16개를 id로 바로 찾아요. 목적의 첫 여정은 목적과 id가 같아요(예전 주소와 한 줄이 그대로 이어져요)
 const DAYS = Object.fromEntries(Object.entries(JOURNEYS).flatMap(([why, j]) => j.days.map((d) => [d.id, { ...d, why }])));
 const dayOf = (id) => Object.hasOwn(DAYS, id || "") ? DAYS[id] : null;
-// 오늘의 여정: 오늘 한 줄을 남겼으면 그 여정, 아니면 아직 안 남긴 여정을 날마다 돌아가며 보여 줘요. 쉬는 곳이 있거나(closed) 전날 예약해야 하는(book) 여정은 건너뛰어요
+// ---------- 나에게 맞추기: 지내는 동네, 함께 온 사람, 오늘 날씨 ----------
+// 동네에서 여정의 첫 장소까지 차로 걸리는 시간(분). 순서는 DAYS와 같아요. 2026-12-19에 동네마다 한 곳(읍사무소나 큰길)에서 OSRM으로 계산했고, 막히는 것은 빠져 있어요.
+const DRIVE = {
+  "old-jeju": [6, 10, 20, 56, 50, 51, 46, 24, 33, 36, 41, 16, 52, 41, 39, 58],
+  nohyeong: [11, 4, 24, 49, 53, 44, 39, 28, 36, 40, 34, 19, 54, 44, 32, 53],
+  aewol: [27, 17, 40, 47, 69, 41, 35, 44, 52, 56, 22, 35, 54, 60, 27, 50],
+  hallim: [37, 27, 50, 40, 79, 31, 29, 54, 63, 61, 12, 45, 48, 70, 16, 43],
+  hamdeok: [19, 28, 24, 60, 38, 69, 63, 20, 26, 33, 58, 6, 49, 25, 57, 55],
+  sehwa: [40, 49, 31, 67, 17, 90, 77, 23, 17, 40, 79, 30, 55, 5, 78, 62],
+  seongsan: [44, 53, 33, 57, 5, 84, 66, 25, 17, 31, 82, 39, 45, 14, 79, 51],
+  seogwipo: [55, 55, 41, 9, 53, 36, 18, 43, 49, 22, 41, 50, 8, 62, 32, 3],
+  jungmun: [48, 42, 53, 13, 67, 23, 4, 55, 61, 36, 27, 57, 21, 75, 19, 15],
+  daejeong: [51, 45, 63, 34, 87, 7, 21, 67, 76, 57, 18, 60, 41, 85, 14, 36],
+};
+const driveTo = (d) => { const t = myTown(); return t ? DRIVE[t.id][Object.keys(DAYS).indexOf(d.id)] : null; };
+const nearText = (d) => { const n = driveTo(d); return n === null ? "" : `${myTown().name}에서 차로 약 ${n}분`; };
+const spotOf = (id) => PEAKS ? [...ROOMS, ...PEAKS].find((y) => y.id === id) : null;
+const careOf = () => ["kids", "parents"].includes(month().who) ? RAIN.who[month().who] : ""; // 걷기 편한 곳을 먼저 볼 사람
+const hardSpot = (x) => x?.oreum ? x.oreum.level !== "쉬움" || !x.oreum.with.includes("가족") || x.walkMinutes?.max > 60 : false;
+const hardDay = (d) => !!careOf() && d.steps.some((s) => hardSpot(spotOf(s.id)));
+// 오늘 비 예보: 제주 네 곳을 한꺼번에 물어봐요. 쓰는 사람의 위치나 동네는 보내지 않아요.
+const SKY_AT = [[33.5, 126.52], [33.45, 126.9], [33.25, 126.56], [33.35, 126.25]], SKY_SITE = "https://open-meteo.com/";
+let SKY = null, skyFail = false, skyTime = 0;
+async function loadSky() {
+  if (Date.now() - skyTime < 36e5) return; // 한 시간에 한 번만
+  skyTime = Date.now();
+  try {
+    const at = (i) => SKY_AT.map((p) => p[i]).join(), res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${at(0)}&longitude=${at(1)}&hourly=precipitation&forecast_days=1&timezone=Asia%2FSeoul`, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error(res.status);
+    const h = seoul().getHours(), rain = (await res.json()).map((x) => x.hourly.precipitation.slice(h, Math.max(21, h + 1)).reduce((a, b) => a + b, 0));
+    if (rain.length !== SKY_AT.length || rain.some((n) => !Number.isFinite(n))) throw new Error("예보 모양이 달라요");
+    SKY = { day: dayKey(), rain }; skyFail = false;
+  } catch { SKY = null; skyFail = true; }
+  journeyAgain();
+}
+// 이제부터 저녁 9시까지 1mm 넘게 오면 비 오는 날로 봐요. 첫 장소에서 가장 가까운 예보를 써요
+function wetAt(d) {
+  const x = spotOf(d.steps[0].id);
+  if (!x || SKY?.day !== dayKey()) return null;
+  const far = SKY_AT.map(([a, b]) => Math.hypot(a - x.lat, (b - x.lng) * .84));
+  return SKY.rain[far.indexOf(Math.min(...far))] >= 1;
+}
+const soaked = (d) => wetAt(d) === true && d.steps.some((s) => spotOf(s.id)?.weather.rain === "bad");
+function journeyAgain() {
+  if (document.activeElement?.id === "line-text") return; // 한 줄을 쓰는 동안에는 그대로 둬요
+  if (/^#\/(day|journey)/.test(location.hash) || (/^#?\/?$/.test(location.hash) && whyKey())) render();
+}
+const askJourney = () => { if (!PEAKS && !roomsFail) loadRooms(); loadSky(); };
+// 같은 목적 안에서 편한 여정, 가까운 여정을 앞으로 보내요. last는 언제나 맨 뒤예요
+const ordered = (j) => [...j.days].sort((a, b) => !!a.last - !!b.last || hardDay(a) - hardDay(b) || driveTo(a) - driveTo(b));
+function fitBox(d) {
+  const wet = wetAt(d), bad = soaked(d), list = [nearText(d), careOf() && PEAKS && (hardDay(d) ? `${careOf()} 걷기에는 쉽지 않은 길이 있어요` : d.steps.some((s) => spotOf(s.id)?.oreum) ? "걷는 길이 쉬운 편이에요" : "오름을 오르지 않아요"),
+    wet === null ? skyFail && "오늘 날씨는 확인하지 못했어요. 나서기 전에 봐요" : !wet ? "저녁까지 큰비나 눈 예보가 없어요" : bad ? "비나 눈 예보가 있어요. 실내로 바꿔도 좋아요" : "비나 눈 예보가 있지만 갈 만한 곳이에요"].filter(Boolean);
+  return `${list.length ? `<section class="fit"><h2>나에게는 어때요?</h2><ul class="know">${list.map((x) => `<li>${x}</li>`).join("")}</ul>${wet === null ? "" : `<p class="small soft">날씨는 <a href="${SKY_SITE}" target="_blank" rel="noopener">Open-Meteo</a> 예보예요.</p>`}</section>` : ""}${bad ? go("#/ask/1", "비 오는 날 갈 곳 찾아볼래요") : ""}${myTown() ? "" : go("#/ready", "지내는 동네를 골라 걸리는 시간 볼래요")}`;
+}
+// 들르는 곳마다 아이나 부모님과 함께일 때 알아 둘 것. 자료에 적힌 것만 말해요
+function careNote(s) {
+  const x = spotOf(s.id), who = careOf();
+  if (!x || !who) return "";
+  const n = x.needs, has = [n.stepFree && "턱 없는 길", n.elevator && "승강기", n.wheelchair && "휠체어 빌리기", month().who === "kids" && n.nursing && "수유실", n.toilet && "화장실"].filter(Boolean);
+  const text = hardSpot(x) ? `걷기에 쉽지 않아요. ${x.but}` : x.oreum ? `난이도는 쉬움이에요. ${x.but}` : has.length ? `${has.join(", ")}이 있다고 적혀 있어요.`.replace("기이", "기가") : "";
+  return text && `<p class="care"><b>${who}라면</b><br>${text}</p>`;
+}
+// 오늘의 여정: 오늘 한 줄을 남겼으면 그 여정, 아니면 아직 안 남긴 여정을 날마다 돌아가며 보여 줘요. 쉬는 곳이 있거나(closed) 전날 예약해야 하는(book) 여정은 건너뛰고, 비 예보, 함께 온 사람, 동네에 맞는 여정을 먼저 골라요
 function todayDay(why) {
   const list = JOURNEYS[why].days, mine = lines(), did = mine.find((l) => l.day === dayKey() && list.some((d) => d.id === l.id));
   if (did) return DAYS[did.id];
-  const open = list.filter((d) => !d.book && !d.steps.some((s) => { const x = PEAKS && [...ROOMS, ...PEAKS].find((y) => y.id === s.id); return x?.closed && closedOn(x, 0); })), base = open.length ? open : list;
-  const fresh = base.filter((d) => !mine.some((l) => l.id === d.id)), pool = fresh.length ? fresh : base;
+  const prefer = (from, ok) => { const some = from.filter(ok); return some.length ? some : from; };
+  const open = prefer(list, (d) => !d.book && !d.steps.some((s) => { const x = spotOf(s.id); return x?.closed && closedOn(x, 0); }));
+  const easy = prefer(prefer(prefer(open, (d) => !soaked(d)), (d) => !mine.some((l) => l.id === d.id)), (d) => !hardDay(d));
+  // 가장 가까운 두 곳과, 그보다 15분 넘게 멀지 않은 곳에서 날마다 돌아가요
+  const gone = easy.map(driveTo).sort((a, b) => a - b), pool = gone[0] === null ? easy : easy.filter((d) => driveTo(d) <= Math.max(gone[0] + 15, gone[1] ?? 0));
   return DAYS[pool[Math.floor(Date.UTC(...dayKey().split("-").map((n, i) => n - (i === 1))) / 864e5) % pool.length].id];
 }
-let homeDay = "";
 const whyKey = () => { const k = month().why; return Object.hasOwn(JOURNEYS, k) ? k : ""; };
 const artOf = (pic) => THINGS[pic] ? thing({ id: pic }) : sceneOf({ id: pic }, 'loading="lazy"');
 const whyCards = () => `<div class="whys" role="group" aria-label="제주에서 지내는 목적">${Object.entries(JOURNEYS).map(([k, j]) => `<button data-act="why" data-id="${k}" aria-pressed="${whyKey() === k}"><span class="pic">${artOf(j.pic).replace(/<(\/?)div/g, "<$1span")}</span><b>${j.name}</b><span>${j.text}</span></button>`).join("")}</div>`;
@@ -1183,39 +1250,39 @@ const mapUrl = (name) => `https://map.naver.com/p/search/${encodeURIComponent(`�
 const mapBtn = (name) => `<a class="btn main" href="${mapUrl(name)}" target="_blank" rel="noopener" aria-label="네이버지도에서 ${name} 길 찾기 (새 창)">길 찾아볼래요 ↗</a>`;
 const heroDay = (d, kick, top, pair) => today(artOf(d.pic), `${top}<p class="kick">${kick}</p><h1>${d.title}</h1>`, `<div class="sheet"><p class="story">${d.story}</p>${pair}${facts([["걸리는 시간", d.time], ["들르는 곳", `${d.steps.length}곳`]])}</div>`, `intro oneday ${THINGS[d.pic] ? "do" : ""}`);
 function homeJourney() {
-  if (!PEAKS && !roomsFail) loadRooms(); // 오늘 쉬는 곳을 건너뛰려고 불러와요
+  askJourney(); // 오늘 쉬는 곳과 비 예보를 보려고 불러와요
   const d = todayDay(whyKey());
-  homeDay = d.id;
   const did = lines().some((l) => l.day === dayKey()), bus = !onlyCar() && myTown()?.bus;
   return { tab: "home", title: "오늘의 여정", over: true, html: `${heroDay(d, did ? "오늘의 한 줄을 남겼어요" : "오늘은 이런 하루 어때요?", `<div class="bar"><b>살암시민</b><a href="#/start">목적 바꿀래요</a></div>`,
     `<div class="pair"><a class="btn main" href="#/day/${d.id}">이 하루 자세히 볼래요</a><a class="btn" href="#/journey">나의 여정 볼래요</a></div>`)}
-    <div class="more">${chooseBox()}<section class="extra"><h2>다른 것도 해 볼까요?</h2>${tiles(["want", "chat", "rain", "learn", "taste", ...(onlyCar() ? [] : ["rise"])])}</section>
+    <div class="more">${fitBox(d)}${chooseBox()}<section class="extra"><h2>다른 것도 해 볼까요?</h2>${tiles(["want", "chat", "rain", "learn", "taste", ...(onlyCar() ? [] : ["rise"])])}</section>
       ${bus ? go("#/trip", `집에 오는 막차 ${bus.last}`) : ""}${go("#/start", "다른 목적 고를래요")}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}</div>` };
 }
 const start = () => ({ tab: "journey", title: "목적 고르기", html: `<div class="page"><h1>제주에서 어떻게 지내고 싶어요?</h1>${say("지금 마음에 가까운 것을 하나 골라요. 언제든 바꿀 수 있어요.")}${whyCards()}${whyNote}</div>` });
-// 세 가지만 물어요. 답은 "내 한 달"의 조건과 같은 곳에 저장해서 두 번 묻지 않아요
+// 네 가지만 물어요. 답은 "내 한 달"의 조건과 같은 곳에 저장해서 두 번 묻지 않아요
 const READY = [["length", "얼마나 지내요?"], ["who", "누구와 함께예요?"], ["move", "무엇을 타고 다녀요?"]];
 const MOVE = { car: "차로 다녀요", bus: "차 없이 다녀요", both: "둘 다 타요" };
 const readyOf = (key) => key === "move" ? MOVE : PARTS.find((p) => p.key === key).options;
 function ready() {
   const m = month();
   if (!whyKey()) return start();
-  return { tab: "journey", title: "세 가지만 더", html: `<div class="page"><section class="step"><p class="count">${JOURNEYS[whyKey()].name}</p><h1>세 가지만 더 알려 줘요</h1>
+  return { tab: "journey", title: "네 가지만 더", html: `<div class="page"><section class="step"><p class="count">${JOURNEYS[whyKey()].name}</p><h1>네 가지만 더 알려 줘요</h1>
     ${READY.map(([key, name]) => `<fieldset><legend>${name}</legend><div class="chips">${Object.entries(readyOf(key)).map(([v, text]) => `<button class="chip" data-act="set" data-id="${key}:${v}" aria-pressed="${m[key] === v}">${text}</button>`).join("")}</div></fieldset>`).join("")}
+    <fieldset><legend>어느 동네에서 지내요?</legend><div class="chips">${TOWNS.map((t) => `<button class="chip" data-act="stayAt" data-id="${t.id}" aria-pressed="${myTown()?.id === t.id}">${t.name}</button>`).join("")}</div></fieldset>
     <div class="pair"><a class="btn main" href="#/journey">나의 여정 볼래요</a><a class="btn" href="#/start">목적 다시 고를래요</a></div>
-    <p class="small soft">고르지 않아도 볼 수 있어요. 이동 방법을 안 고르면 차로 다니는 것으로 볼게요. 고른 답은 이 기기에만 저장돼요.</p></section></div>` };
+    <p class="small soft">고르지 않아도 볼 수 있어요. 동네를 아직 안 정했으면 비워 둬요. 이동 방법을 안 고르면 차로 다니는 것으로 볼게요. 고른 답은 이 기기에만 저장돼요.</p></section></div>` };
 }
 function journey() {
   const k = whyKey(), m = month(), j = JOURNEYS[k];
   if (!k) return start();
-  if (!PEAKS && !roomsFail) loadRooms();
-  const told = READY.map(([key]) => readyOf(key)[m[key]]).filter(Boolean).join(" · "), weeks = j.days.slice(0, { few: 0, short: 3 }[m.length] ?? 4);
-  const d = todayDay(k), mine = new Set(lines().map((l) => l.id)), rest = j.days.filter((x) => !weeks.includes(x) && (weeks.length || x.id !== d.id));
+  askJourney();
+  const told = READY.map(([key]) => readyOf(key)[m[key]]).concat(myTown()?.name).filter(Boolean).join(" · "), all = ordered(j), weeks = all.slice(0, { few: 0, short: 3 }[m.length] ?? 4);
+  const d = todayDay(k), mine = new Set(lines().map((l) => l.id)), rest = all.filter((x) => !weeks.includes(x) && (weeks.length || x.id !== d.id));
   return { tab: "journey", title: "나의 여정", html: `<div class="page"><div class="cols wide"><div class="col"><h1>나의 여정</h1>
     <p><b>${j.name}</b>${told ? `<br><span class="soft">${told}</span>` : ""}</p><div class="links"><a href="#/ready">답 바꿀래요</a><a href="#/start">목적 바꿀래요</a></div>
     ${say(`${j.rhythm}. 이만큼이면 충분해요.`)}${j.note ? `<p class="small soft">${j.note}</p>` : ""}
-    <a class="card" href="#/day/${d.id}"><div class="pic">${artOf(d.pic)}</div><p class="meta">오늘의 여정 · ${d.time}</p><h3>${d.title}</h3><p>${d.story}</p></a></div>
-    <div class="col">${weeks.length ? `<h2>한 주에 하나씩</h2><ol class="weeks">${weeks.map((x, i) => `<li><p class="meta">${i + 1}주차${mine.has(x.id) ? " · 한 줄을 남겼어요" : ""}</p><b>${x.week[0]}</b><p>${x.week[1]}</p>${go(`#/day/${x.id}`, x.title)}${x.more ? `<div class="links"><a href="${x.more[0]}">${x.more[1]}</a></div>` : ""}</li>`).join("")}</ol>` : ""}
+    <a class="card" href="#/day/${d.id}"><div class="pic">${artOf(d.pic)}</div><p class="meta">오늘의 여정 · ${d.time}</p><h3>${d.title}</h3><p>${d.story}</p></a>${fitBox(d)}</div>
+    <div class="col">${weeks.length ? `<h2>한 주에 하나씩</h2><ol class="weeks">${weeks.map((x, i) => `<li><p class="meta">${i + 1}주차${mine.has(x.id) ? " · 한 줄을 남겼어요" : ""}</p><b>${x.week[0]}</b><p>${x.week[1]}</p>${nearText(x) || hardDay(x) ? `<p class="small soft">${[nearText(x), hardDay(x) && `${careOf()} 걷기에는 쉽지 않아요`].filter(Boolean).join(" · ")}</p>` : ""}${go(`#/day/${x.id}`, x.title)}${x.more ? `<div class="links"><a href="${x.more[0]}">${x.more[1]}</a></div>` : ""}</li>`).join("")}</ol>` : ""}
     ${rest.length ? `<h2>이런 하루도 있어요</h2><div class="stack">${rest.map((x) => go(`#/day/${x.id}`, x.title)).join("")}</div>` : ""}
     <h2>지낼 곳이 아직이라면</h2><div class="stack">${go("#/my", "나에게 맞는 동네 찾아볼래요")}${go("#/cost", "한 달에 얼마 들지 더해 볼래요")}</div></div></div></div>` };
 }
@@ -1235,10 +1302,10 @@ let lineDraft = "", lineSaid = "", lineAsk = "";
 function dayScreen(k) {
   const d = dayOf(k), j = d && JOURNEYS[d.why];
   if (!d) return missing();
-  if (!PEAKS && !roomsFail) loadRooms();
+  askJourney();
   return { tab: "journey", title: d.title, over: true, html: `${heroDay(d, `하루 여정 · ${j.name}`, back, `<div class="pair"><button class="btn main" data-act="jump" data-id="stops">어디부터 가는지 볼래요</button><button class="btn" data-act="jump" data-id="one-line">한 줄 남길래요</button></div>`)}
-    <div class="more"><div class="cols wide day"><div class="col" id="stops" tabindex="-1">
-      <ol class="stops">${d.steps.map((s) => `<li>${s.drive ? `<p class="drive">${onlyCar() ? `차로 약 ${s.drive}분 뒤` : `차로는 약 ${s.drive}분. 버스는 지도에서 찾아봐요`}</p>` : ""}<h2>${s.title}</h2><p>${s.text}</p><p class="feel"><b>이렇게 느껴 봐요</b><br>${s.feel}</p>${stopInfo(s)}</li>`).join("")}</ol>
+    <div class="more">${fitBox(d)}<div class="cols wide day"><div class="col" id="stops" tabindex="-1">
+      <ol class="stops">${d.steps.map((s) => `<li>${s.drive ? `<p class="drive">${onlyCar() ? `차로 약 ${s.drive}분 뒤` : `차로는 약 ${s.drive}분. 버스는 지도에서 찾아봐요`}</p>` : ""}<h2>${s.title}</h2><p>${s.text}</p><p class="feel"><b>이렇게 느껴 봐요</b><br>${s.feel}</p>${careNote(s)}${stopInfo(s)}</li>`).join("")}</ol>
       <p class="small soft">살암시민이 공개된 안내를 읽고 짠 예시예요. 차로 걸리는 시간은 막히지 않을 때예요. 나서기 전에 여는지와 날씨를 확인해요.</p></div>
       <div class="col"><section class="stack" id="one-line" tabindex="-1"><h2>오늘의 한 줄</h2><p>${d.ask}</p>
         <form id="line-form" class="line-form stack" data-day="${k}"><label class="hide" for="line-text">오늘의 한 줄</label><textarea id="line-text" maxlength="100" placeholder="100자까지 적을 수 있어요">${esc(lineDraft)}</textarea><button class="btn main">남길래요</button></form>
@@ -1916,7 +1983,7 @@ async function loadRooms() {
   if (onRain()) rainAgain();
   if (onPeaks()) peakAgain();
   if (onMe()) meAgain(); // 내 기록의 오름 이름
-  if (/^#\/(day|journey)/.test(location.hash) || (homeDay && /^#?\/?$/.test(location.hash) && whyKey() && todayDay(whyKey()).id !== homeDay)) render(); // 여정의 여는 시간, 오늘 쉬는 곳
+  if (/^#\/(day|journey)/.test(location.hash)) render(); // 여정의 여는 시간, 오늘 쉬는 곳
 }
 function sky() {
   const v = load("rain") || {}, m = month(), one = (key, ...list) => list.find((x) => typeof x === "string" && Object.hasOwn(RAIN[key], x));
@@ -3256,6 +3323,7 @@ const ACTS = {
     save("month", m); render();
   },
   clearMonth() { save("month", {}); location.hash = "#/my/1"; },
+  stayAt(id) { save("town", myTown()?.id === id ? null : id); render(); }, // 다시 누르면 빼요
   compareFits(ids) { save("compare", ids.split(",")); location.hash = "#/compare"; },
   back() { if (moved && history.length > 1) history.back(); else location.hash = "#/"; },
   demo(id) { demo = id; render(); toTop(); },
