@@ -234,10 +234,13 @@ try {
     await tap("일주일 안쪽"); await tap("차로 다녀요"); await tap("나의 여정 볼래요"); await z(500);
     check("여정: 일주일 안쪽이면 주차가 없음", (await text()).includes("일 마친 저녁") && !(await text()).includes("1주차"), await text());
     await go("#/ready", 400); await tap("한 달"); await tap("차 없이 다녀요"); await go("#/journey", 500);
+    check("여정: 나의 여정을 바로 열어도 쉬는 날 자료를 불러옴", (await ev(`for(let i=0;i<60&&!PEAKS;i++)await new Promise(r=>setTimeout(r,50));return !!PEAKS`)) === true, "안 불러옴");
     check("여정: 한 달이면 네 주", (await ev(`return document.querySelectorAll('.weeks li').length`)) === 4, await text());
     check("여정: 차 없이 다니면 버스 메뉴", (await bus()) === 1, await bus());
-    for (const [k, n] of [["work", 2], ["play", 3], ["rest", 1], ["path", 2]]) {
-      await go("#/day/" + k, 1200);
+    check("여정: 목적마다 네 개, 모두 열여섯", (await ev(`return Object.values(JOURNEYS).map((j)=>j.days.length).join()+'/'+Object.keys(DAYS).length`)) === "4,4,4,4/16", "개수가 다름");
+    for (const k of await ev(`return Object.keys(DAYS)`)) {
+      const n = await ev(`return DAYS[${JSON.stringify(k)}].steps.length`);
+      await go("#/day/" + k, 900);
       check(`여정 ${k}: 들르는 곳과 자료`, (await ev(`return document.querySelectorAll('.stops > li').length+'/'+document.querySelectorAll('.stops details').length`)) === `${n}/${n}`, await text());
     }
     check("여정: 새로운 길은 수입을 약속하지 않음", (await text()).includes("수입을 약속하지 않아요"), await text());
@@ -246,6 +249,9 @@ try {
     check("한 줄: 남음", (await ev(`return lines().length+lines()[0].text`)) === "1<b>바람</b> 좋음" && (await text()).includes("남겼어요"), await text());
     await go("#/me", 900);
     check("한 줄: 내 기록에 글자 그대로 보임", (await text()).includes("<b>바람</b> 좋음") && (await ev(`return document.querySelectorAll('.lines b').length`)) === 0, await text());
+    check("한 줄: 나의 여정에 남긴 표시", (await ev(`save('month',{...load('month'),why:'rest'});return [...new Set(lines().map((l)=>l.id))].join()+todayDay('rest').id`)) === "restrest", "오늘 남긴 여정이 아님");
+    check("오늘의 여정: 쉬는 곳이 있는 날은 건너뜀", (await ev(`const x=ROOMS.find((r)=>r.id==='gidang-museum'),y=ROOMS.find((r)=>r.id==='citrus-museum'),z=PEAKS.find((r)=>r.id==='jimibong'),keep=[x,y,z].map((r)=>r.closed),all={weekly:[0,1,2,3,4,5,6],monthly:[],holidays:[]};[x,y,z].forEach((r)=>r.closed=all);const id=todayDay('path').id;[x,y,z].forEach((r,i)=>r.closed=keep[i]);return id`)) === "path-3", "쉬는 여정을 권함");
+    check("오늘의 여정: 전날 예약할 곳은 권하지 않음", (await ev(`const D=dayKey,seen=new Set();for(let i=1;i<29;i++){dayKey=()=>'2026-2-'+i;seen.add(todayDay('play').id)}dayKey=D;return [...seen].sort().join()`)) === "play,play-2,play-3", "예약할 여정을 권함");
     check("한 줄: 서버로 보내지 않음", !JSON.stringify(records()).includes("바람"), records());
     await tap("지울래요"); await z(200); check("한 줄: 한 번 더 물음", (await ev(`return lines().length`)) === 1, "바로 지움");
     await tap("한 번 더 누르면 지워요"); await z(200); check("한 줄: 지워짐", (await ev(`return lines().length`)) === 0, "남음");
@@ -254,7 +260,7 @@ try {
     await go("#/day/none", 400); check("여정: 없는 주소", (await text()).includes("길을 잘못 들었어요"), await text());
     for (const [w, h] of [[320, 640], [375, 812], [1280, 800]]) {
       await size(w, h);
-      for (const hash of ["#/start", "#/ready", "#/journey", "#/day/play", "#/", "#/compare", "#/about"]) { await go(hash, 900); check(`여정 넘침 ${w} ${hash}`, (await over()) === "0", await over()); }
+      for (const hash of ["#/start", "#/ready", "#/journey", "#/day/play", "#/day/play-3", "#/day/path-2", "#/day/rest-3", "#/", "#/compare", "#/about"]) { await go(hash, 900); check(`여정 넘침 ${w} ${hash}`, (await over()) === "0", await over()); }
     }
     await size(375, 812);
   });
