@@ -1040,7 +1040,8 @@ function scene(id, kind = "") {
 // 오름이 정해진 화면에는 Gemini로 그린 그림을 써요. 그림을 못 받으면 그림과 안내를 지우고 위의 풍경을 보여 줘요.
 const sceneOf = (o, lazy = "") => scene(o.id, o.bestSeason === "spring" ? "flower" : "").replace(/<\/div>$/, `<img src="images/oreum/${o.id}.webp" width="502" height="502" alt="" ${lazy} decoding="async" onerror="this.nextSibling.remove();this.remove()"><small>상상해서 그린 그림이에요.</small></div>`);
 
-// 실제 사진 15곳: 위키미디어에서 받아 크기만 줄였어요(도두봉은 위아래도 잘랐어요). 모두 CC BY-SA라서 찍은 사람, 사용 조건, 원본을 꼭 적어요.
+// 실제 사진. v가 있으면 위키미디어(CC BY-SA), kogl이 있으면 한국관광콘텐츠랩(공공누리 1유형, 값은 사진번호)이에요. cut은 가장자리를 자른 사진이에요.
+// 찍은 사람, 사용 조건, 받은 곳, 고친 점을 꼭 적어요.
 const PHOTOS = {
   "seongsan-ilchulbong": { by: "Korea.net / Korean Culture and Information Service", v: "2.0", what: "하늘에서 본 성산일출봉", file: "Seongsan Ilchulbong from the air.jpg" },
   "saebyeol-oreum": { by: "HiHoHo", v: "3.0", what: "새별오름에서 본 해넘이", file: "새별오름.jpg" },
@@ -1056,10 +1057,15 @@ const PHOTOS = {
   "eoseungsaengak": { by: "Grapesurgeon", v: "4.0", what: "어승생악 정상에서 본 한라산 쪽", file: "Eoseungsaengak 06.jpg" },
   "geomun-oreum": { by: "Liszt uhm", v: "3.0", what: "거문오름 정상에서 본 분화구", file: "거문오름.jpg" },
   "jeoji-oreum": { by: "Grapesurgeon", v: "4.0", what: "마을 쪽에서 본 저지오름", file: "Jeoji Oreum.jpg" },
-  "keun-nokkome-oreum": { by: "Grapesurgeon", v: "4.0", what: "들판에서 본 큰노꼬메오름", file: "Keunnokkome Oreum 01.jpg" }
+  "keun-nokkome-oreum": { by: "Grapesurgeon", v: "4.0", what: "들판에서 본 큰노꼬메오름", file: "Keunnokkome Oreum 01.jpg" },
+  "abu-oreum": { by: "두드림", kogl: "KeOKSa", what: "하늘에서 본 아부오름 분화구" },
+  "jimibong": { by: "라이브스튜디오", kogl: "CGKFyM", what: "바다 위에서 본 지미봉", cut: true },
+  "sarabong": { by: "이정수", kogl: "9PekPN", what: "사라봉에서 본 해넘이" },
+  "seoubong": { by: "이정수", kogl: "k70DK4", what: "꽃이 핀 서우봉 언덕" }
 };
-const photoText = (p) => `사진 ${p.by.split(" / ")[0]} · CC BY-SA ${p.v}`; // 사진 위에는 짧게, 전체 이름은 photoCredit에 적어요
-const photoCredit = (p) => `${p.what}. 사진 <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.file)}" target="_blank" rel="noopener" aria-label="${p.what} 원본 사진 볼래요 (새 창)">${p.by}</a>, <a href="https://creativecommons.org/licenses/by-sa/${p.v}/" target="_blank" rel="noopener" aria-label="사용 조건 CC BY-SA ${p.v} 볼래요 (새 창)">CC BY-SA ${p.v}</a>, ${p.cut ? "크기를 줄였고 위아래를 잘랐어요" : "크기를 줄였어요"}.`;
+const photoText = (p) => p.kogl ? `사진 ⓒ한국관광콘텐츠랩-${p.by} · 공공누리 1유형` : `사진 ${p.by.split(" / ")[0]} · CC BY-SA ${p.v}`; // 사진 위에는 짧게, 전체 이름은 photoCredit에 적어요
+const photoFrom = (p) => p.kogl ? `출처 <a href="https://conlab.visitkorea.or.kr/TAP/#/hubTourSearch" target="_blank" rel="noopener" aria-label="${p.what} 사진을 받은 한국관광콘텐츠랩 볼래요 (새 창)">ⓒ한국관광콘텐츠랩-${p.by}</a>(사진번호 ${p.kogl}), <a href="https://www.kogl.or.kr/info/license.do" target="_blank" rel="noopener" aria-label="사용 조건 공공누리 1유형 볼래요 (새 창)">공공누리 1유형</a>` : `사진 <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.file)}" target="_blank" rel="noopener" aria-label="${p.what} 원본 사진 볼래요 (새 창)">${p.by}</a>, <a href="https://creativecommons.org/licenses/by-sa/${p.v}/" target="_blank" rel="noopener" aria-label="사용 조건 CC BY-SA ${p.v} 볼래요 (새 창)">CC BY-SA ${p.v}</a>`;
+const photoCredit = (p) => `${p.what}. ${photoFrom(p)}, ${p.cut ? "크기를 줄였고 가장자리를 잘랐어요" : "크기를 줄였어요"}.`;
 // 갈 곳 목록과 자세히: 사진이 있으면 사진을, 없거나 못 받으면 그림을 보여 줘요.
 const photoOf = (o, lazy = "") => {
   const p = PHOTOS[o.id], art = sceneOf(o, lazy);

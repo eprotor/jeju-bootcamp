@@ -273,23 +273,23 @@ try {
     }
   });
 
-  // ---------- 오름 실제 사진: 15곳 ----------
+  // ---------- 오름 실제 사진: 위키미디어 15곳과 한국관광공사(공공누리 1유형) ----------
   await test("실제 사진", async () => {
     const CC = /^https:\/\/creativecommons\.org\/licenses\/by-sa\/(2|3|4)\.0\/?$/;
     await fresh(`localStorage.setItem('story.mode','"local"');localStorage.setItem('story.oreum',${JSON.stringify(T)})`, "#/oreum/found"); await ev(`for(let i=0;i<100&&!PEAKS;i++)await new Promise((r)=>setTimeout(r,50))`);
     const P = await ev(`return Object.entries(PHOTOS).map(([id,p])=>({id,...p,known:PEAKS.some((x)=>x.id===id)}))`);
-    check("실제 사진: 열다섯 곳이고 모두 있는 오름", Array.isArray(P) && P.length === 15 && P.every((p) => p.known), P);
-    check("실제 사진: 찍은 사람, 사용 조건, 원본, 설명이 모두 있음", Array.isArray(P) && P.every((p) => p.by && p.what && p.file && /^[234]\.0$/.test(p.v)), P);
+    check("실제 사진: 위키미디어 열다섯 곳과 관광공사 네 곳 이상", Array.isArray(P) && P.filter((p) => p.v).length === 15 && P.filter((p) => p.kogl).length >= 4 && P.every((p) => p.known), P);
+    check("실제 사진: 찍은 사람, 사용 조건, 원본, 설명이 모두 있음", Array.isArray(P) && P.every((p) => p.by && p.what && (p.kogl ? /^\w{6}$/.test(p.kogl) : p.file && /^[234]\.0$/.test(p.v))), P);
     check("실제 사진: 파일이 있고 너무 무겁지 않음", (await Promise.all((Array.isArray(P) ? P : [{ id: "none" }]).map(async (p) => { const r = await fetch(U + `images/photo/${p.id}.webp`); return r.ok && (await r.arrayBuffer()).byteLength < 330000; }))).every(Boolean), "없거나 무거움");
     const cards = () => ev(`return [...document.querySelectorAll('.cards .card')].map((a)=>({id:a.hash.split('/').pop(),src:a.querySelector('img').getAttribute('src'),say:a.querySelector('small').textContent}))`);
-    const right = (l) => l.length > 0 && l.every((c) => { const p = P.find((x) => x.id === c.id); return p ? c.src === `images/photo/${c.id}.webp` && c.say.includes(p.by.split(" / ")[0]) && c.say.includes("CC BY-SA " + p.v) : c.src === `images/oreum/${c.id}.webp` && c.say.includes("상상해서"); });
+    const right = (l) => l.length > 0 && l.every((c) => { const p = P.find((x) => x.id === c.id); return p ? c.src === `images/photo/${c.id}.webp` && c.say.includes(p.by.split(" / ")[0]) && c.say.includes(p.kogl ? "공공누리 1유형" : "CC BY-SA " + p.v) : c.src === `images/oreum/${c.id}.webp` && c.say.includes("상상해서"); });
     await go("#/places", 800); const list = await cards(); check("실제 사진: 갈 곳 목록에서 사진과 그림을 가려 적음", list.length === 6 && right(list), list);
-    await go("#/place/yongnuni-oreum", 900);
+    await go("#/place/yongnuni-oreum", 900); await ev(`delete PHOTOS["yongnuni-oreum"];render()`); await z(300);
     check("실제 사진: 사진이 없는 오름은 그림 그대로", (await ev(`return document.querySelector('.today img').getAttribute('src')`)) === "images/oreum/yongnuni-oreum.webp" && (await text()).includes("상상해서") && !(await text()).includes("CC BY-SA"), await text());
-    const four = P.filter((p) => list.some((c) => c.id === p.id)); check("실제 사진: 자세히 네 곳", four.length === 4, four);
+    const four = P.filter((p) => list.some((c) => c.id === p.id)); check("실제 사진: 자세히 다섯 곳 이상", four.length >= 5, four);
     for (const p of four) { await go("#/place/" + p.id, 250);
       const got = await ev(`const i=document.querySelector('.today img');await i.decode().catch(()=>0);return{src:i.getAttribute('src'),w:i.naturalWidth,fake:document.querySelector('#view').innerText.includes('상상해서'),links:[...document.querySelectorAll('.credit a')].map((a)=>a.href),t:document.querySelector('.credit')?.innerText||''}`);
-      check(`실제 사진: 자세히 ${p.id}`, got.src === `images/photo/${p.id}.webp` && got.w > 800 && !got.fake && got.links.some((h) => h.startsWith("https://commons.wikimedia.org/wiki/File:")) && got.links.some((h) => CC.test(h)) && got.t.includes(p.by) && got.t.includes("줄였"), got); }
+      check(`실제 사진: 자세히 ${p.id}`, got.src === `images/photo/${p.id}.webp` && got.w > 800 && !got.fake && (p.kogl ? got.links.some((h) => h.startsWith("https://conlab.visitkorea.or.kr/")) && got.links.some((h) => h.startsWith("https://www.kogl.or.kr/")) && got.t.includes("ⓒ한국관광콘텐츠랩-") : got.links.some((h) => h.startsWith("https://commons.wikimedia.org/wiki/File:")) && got.links.some((h) => CC.test(h))) && got.t.includes(p.by) && got.t.includes("줄였"), got); }
     await go("#/oreum/found", 2500);
     const found = await ev(`return [...document.querySelectorAll('.peak-pic')].map((f)=>({id:f.querySelector('img').getAttribute('src').split('/').pop().replace('.webp',''),src:f.querySelector('img').getAttribute('src'),say:f.querySelector('figcaption').textContent}))`);
     check("실제 사진: 추천 결과", right(found), found);
