@@ -392,6 +392,31 @@ try {
     await size(375, 812);
   });
 
+  // ---------- 아플 때 ----------
+  await test("아플때", async () => {
+    const town = (id) => `localStorage.setItem('story.town','"${id}"');`;
+    const names = () => ev(`return [...document.querySelectorAll('#sick-er h3')].map((e)=>e.textContent).join()`);
+    const has = (sel) => ev(`return document.querySelectorAll(${JSON.stringify(sel)}).length`);
+    check("아플때: 응급실 여섯 곳과 아이 병원 네 곳에 동네 10곳의 차 시간과 전화가 있음", (await ev(`return ERS.length===6&&KID_CLINICS.length===4&&[...ERS,...KID_CLINICS].every((x)=>TOWNS.every((t)=>x.from[t.id]>0)&&/^064-\\d{3}-\\d{4}$/.test(x.tel)&&x.at)`)) === true, "자료가 빠짐");
+    await fresh("", "#/sick");
+    check("아플때: 119가 맨 앞 전화", (await ev(`return document.querySelector('#view a[href^="tel:"]')?.getAttribute('href')`)) === "tel:119", await text());
+    check("아플때: 바로 119를 부를 때를 적음", (await text()).includes("숨쉬기") && (await text()).includes("가슴"), await text());
+    check("아플때: 동네를 안 골라도 여섯 곳 모두", (await names()).split(",").length === 6, await names());
+    check("아플때: 문 연 병원과 약국 공식 찾기", (await has('#view a[href="https://www.e-gen.or.kr/egen/search_hospital.do"]')) === 1 && (await has('#view a[href="https://www.e-gen.or.kr/egen/search_pharmacy.do"]')) === 1, await text());
+    check("아플때: 확인한 날과 바뀔 수 있음을 적음", (await text()).includes("2026년 12월 20일") && (await text()).includes("전화"), await text());
+    for (const w of [375, 1280]) { await size(w, 800); await z(300); check(`아플때 ${w}: 119가 먼저, 응급실이 그다음에 차례로 놓임`, (await ev(`const y=[...document.querySelectorAll('.sick > section')].map((e)=>e.getBoundingClientRect());return y.length===5&&y.every((r,i)=>!i||r.top>=y[i-1].bottom&&Math.abs(r.left-y[0].left)<2)&&[...document.querySelectorAll('.sick .btn')].every((e)=>e.getBoundingClientRect().height<90)`)) === true, "차례가 흐트러짐"); }
+    await size(375, 812);
+    await fresh(town("seogwipo"), "#/sick");
+    check("아플때: 서귀포에서는 서귀포의료원이 먼저", (await names()).startsWith("서귀포의료원") && (await text()).includes("서귀포 시내에서 차로 약 1분"), await names());
+    await fresh(town("sehwa"), "#/sick");
+    check("아플때: 세화에서는 한마음병원이 먼저", (await names()).startsWith("한마음병원") && (await text()).includes("차로 약 39분"), await names());
+    for (const [why, set] of [["처음 홈", town("aewol") + "localStorage.setItem('story.living','true');"], ["여정 홈", `localStorage.setItem('story.month','{"why":"rest"}');`], ["오기 전 홈", town("aewol") + "localStorage.setItem('story.living','false');"]]) { await fresh(set, "#/"); check(`아플때: ${why}에서 갈 수 있음`, (await has('#view a[href="#/sick"]')) === 1, await text()); }
+    await go("#/chat", 1500); await ev(`const i=document.getElementById('talk-in');i.value='배가 아파요';document.getElementById('talk-form').requestSubmit()`); await z(2500);
+    check("아플때: 살암이에게 물으면 119와 안내로 이어짐", (await text()).includes("119") && (await has('#view a[href="#/sick"]')) === 1, await text());
+    for (const [w, h] of [[320, 640], [375, 812], [1280, 800]]) { await size(w, h); for (const hash of ["#/sick", "#/"]) { await go(hash, 900); check(`아플때 넘침 ${w} ${hash}`, (await over()) === "0", await over()); } }
+    await size(375, 812);
+  });
+
   // ---------- 나에게 맞추기: 동네, 함께 온 사람, 날씨 ----------
   await test("맞춤", async () => {
     const ready = () => ev(`for(let i=0;i<60&&!PEAKS;i++)await new Promise(r=>setTimeout(r,50));return !!PEAKS`);

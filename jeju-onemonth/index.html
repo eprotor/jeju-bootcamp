@@ -348,8 +348,9 @@ fieldset.a-box { margin: 0; min-width: 0; }
 .fits > li { display: grid; gap: 4px; padding: 18px 20px; border-radius: 24px; background: var(--paper); }
 .fits .but { color: var(--soft); }
 .desk { padding: 18px 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); }
+.dots { display: grid; gap: 4px; margin: 0; padding-left: 1.1em; list-style: disc; } .page.sick { display: flex; flex-direction: column; align-items: stretch; gap: 32px; } .sick .stack { align-content: start; } .sick .panel { position: static; width: 100%; max-width: 640px; margin: 0; align-self: start; justify-self: start; } .sick .pair { max-width: 640px; grid-template-columns: 1fr 1fr; } .sick .links a { white-space: nowrap; } .sick .panel p { margin: 0; } .sick h3 { margin: 0; font-size: 20px; }
 .desks { margin: 0; padding: 0; list-style: none; } .desks > li { align-content: start; } .desks h2 { margin: 0; }
-@media (min-width: 900px) { .page > .desks { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) { .page > .desks, .sick .desks { grid-template-columns: 1fr 1fr; } }
 .words { font-weight: 600; color: var(--sea); }
 .both { display: grid; gap: 4px; }
 .asks { display: grid; gap: 12px; }
@@ -1352,7 +1353,7 @@ function homeJourney() {
   const did = lines().some((l) => l.day === dayKey()), bus = !onlyCar() && myTown()?.bus;
   return { tab: "home", title: "오늘의 여정", over: true, html: `${heroDay(d, did ? "오늘의 한 줄을 남겼어요" : "오늘은 이런 하루 어때요?", `<div class="bar"><b>살암시민</b><a href="#/start">목적 바꿀래요</a></div>`,
     `<div class="pair"><a class="btn main" href="#/day/${d.id}">이 하루 자세히 볼래요</a><a class="btn" href="#/journey">나의 여정 볼래요</a></div>`)}
-    <div class="more">${fitBox(d)}${chooseBox()}<section class="extra"><h2>다른 것도 해 볼까요?</h2>${tiles(["only", ...(whyKey() === "work" ? ["desk"] : []), "want", "chat", "rain", "learn", "taste", ...(onlyCar() ? [] : ["rise"])])}</section>
+    <div class="more">${fitBox(d)}${chooseBox()}<section class="extra"><h2>다른 것도 해 볼까요?</h2>${tiles(["only", ...(whyKey() === "work" ? ["desk"] : []), "want", "chat", "rain", "learn", "taste", ...(onlyCar() ? [] : ["rise"]), "sick"])}</section>
       ${bus ? go("#/trip", `집에 오는 막차 ${bus.last}`) : ""}${go("#/start", "다른 목적 고를래요")}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}${creditP(d.pic)}</div>` };
 }
 const start = () => ({ tab: "journey", title: "목적 고르기", html: `<div class="page"><h1>제주에서 어떻게 지내고 싶어요?</h1>${say("지금 마음에 가까운 것을 하나 골라요. 언제든 바꿀 수 있어요.")}${whyCards()}${whyNote()}</div>` });
@@ -1455,6 +1456,40 @@ function deskBox(d) {
   return x ? `<section class="fit desk"><h2>일은 여기서 해 볼까요?</h2><p><b>${x.name}</b><br>${x.hours}. 일을 마치고 첫 장소까지 차로 약 ${d.desk[1]}분이에요.</p>${deskOff(x)}<p class="small soft">노트북을 써도 되는 자리는 안내에 적혀 있지 않아요. 가기 전에 전화로 물어봐요.</p><div class="links"><a href="tel:${x.tel}" aria-label="${x.name}에 전화하기 ${x.tel}">전화 ${x.tel}</a><a href="#/desk">다른 곳도 볼래요</a></div></section>` : "";
 }
 
+// ---------- 아플 때 ----------
+// 2026-12-20에 응급의료포털(E-Gen)의 제주 응급실 목록과 달빛어린이병원 목록에서 이름, 주소, 전화, 시간을 옮겼어요.
+// 약국과 동네 병원은 여는 시간이 자주 바뀌어 옮겨 적지 않고 공식 찾기로 이어 줘요. from은 동네에서 차로 걸리는 시간(분, OSRM, 막히는 것은 빠져 있어요)
+const EGEN = "https://www.e-gen.or.kr/egen/";
+const careRow = ([name, at, tel, more, min]) => ({ name, at, tel, more, from: Object.fromEntries(Object.keys(DRIVE).map((k, i) => [k, min[i]])) });
+const ERS = [
+  ["제주한라병원", "제주시 도령로 65", "064-740-5000", "권역응급의료센터예요. 크게 다친 사람을 맡는 외상센터도 있어요.", [6, 1, 18, 28, 24, 45, 50, 52, 39, 42]],
+  ["제주대학교병원", "제주시 아란13길 15", "064-717-1114", "", [10, 11, 27, 36, 23, 44, 47, 52, 47, 50]],
+  ["한국병원", "제주시 서광로 193", "064-750-0000", "", [3, 5, 21, 31, 20, 41, 46, 55, 42, 45]],
+  ["한마음병원", "제주시 연신로 52", "064-750-9000", "", [5, 8, 24, 34, 18, 39, 43, 53, 45, 48]],
+  ["중앙병원", "제주시 월랑로 91", "064-786-7000", "", [8, 2, 16, 26, 26, 47, 52, 53, 40, 42]],
+  ["서귀포의료원", "서귀포시 장수로 47", "064-730-3000", "", [55, 51, 50, 43, 53, 59, 48, 1, 15, 36]],
+].map(careRow);
+const KID_CLINICS = [
+  ["탑동365일의원", "제주시 탑동로 24, 2층", "064-756-3650", "평일 18시~23시, 토·일·공휴일 9시~23시", [2, 7, 23, 33, 20, 42, 46, 56, 45, 48]],
+  ["연동365일의원", "제주시 연북로 99, 2층", "064-727-3651", "평일 18시~23시, 토·일·공휴일 9시~24시", [7, 2, 19, 29, 25, 46, 50, 51, 39, 42]],
+  ["나우메디의원", "제주시 연북로 511, 3층", "064-727-1339", "평일 18시~23시, 토·일·공휴일 9시~23시", [6, 6, 23, 33, 20, 41, 45, 54, 44, 47]],
+  ["우리들소아과의원", "서귀포시 중정로 70", "064-732-2323", "평일 18시~23시, 토요일 10시~21시, 공휴일 14시~18시. 일요일 시간은 적혀 있지 않아요", [55, 52, 50, 44, 53, 60, 48, 1, 15, 36]],
+].map(careRow);
+function sick() {
+  const town = myTown(), near = (list) => town ? [...list].sort((a, b) => a.from[town.id] - b.from[town.id]) : list;
+  const card = (x) => `<li>${town ? `<p class="meta">${town.name}에서 차로 약 ${x.from[town.id]}분</p>` : ""}<h3>${x.name}</h3>${x.more ? `<p>${x.more}</p>` : ""}<p class="soft">${x.at}</p>
+    <div class="links"><a href="tel:${x.tel}" aria-label="${x.name}에 전화하기 ${x.tel}">전화 ${x.tel}</a><a href="${mapUrl(x.at.split(" ")[0] + " " + x.name)}" target="_blank" rel="noopener" aria-label="네이버지도에서 ${x.name} 길 찾기 (새 창)">길 찾아볼래요 ↗</a></div></li>`;
+  const find = (page, text) => `<a class="btn" href="${EGEN}${page}.do" target="_blank" rel="noopener" aria-label="${text} (새 창)">${text} ↗</a>`;
+  return { tab: "home", title: "아플 때", html: `<div class="page sick">${back}<h1>아플 때</h1>
+    <section class="panel stack"><h2>이럴 때는 바로 119</h2><ul class="dots"><li>의식이 흐리거나 쓰러졌어요</li><li>숨쉬기 힘들어요</li><li>가슴이 심하게 아파요</li><li>갑자기 팔다리에 힘이 빠지거나 말이 어눌해요</li><li>피가 멈추지 않아요</li></ul>
+      <a class="btn main" href="tel:119">119에 전화하기</a><p>급한지 잘 모르겠을 때도 119에 물어봐도 돼요. 24시간 상담해 주고, 병원과 약국도 알려 줘요.</p></section>
+    <section class="stack"><h2>지금 문 연 병원과 약국</h2><p>밤이나 쉬는 날에는 응급의료포털에서 찾아봐요. 나라에서 운영하는 공식 안내예요.</p><div class="pair">${find("search_hospital", "문 연 병원 찾기")}${find("search_pharmacy", "문 연 약국 찾기")}</div><p class="small soft">시간이 자주 바뀌어요. 가기 전에 전화로 한 번 더 확인해요.</p></section>
+    <section class="stack" id="sick-er"><h2>응급실 ${ERS.length}곳</h2>${say(town ? `${town.name}에서 가까운 곳부터 보여 줄게요.` : "지내는 동네를 고르면 가까운 곳부터 보여 줄게요.")}${town ? "" : go("#/compare", "지내는 동네 고를래요")}<ul class="fits desks">${near(ERS).map(card).join("")}</ul></section>
+    <section class="stack"><h2>아이가 밤이나 쉬는 날에 아플 때</h2><p>달빛어린이병원이에요. 18세까지 갈 수 있고, 응급실에 갈 만큼 심하지 않을 때 좋아요. 접수가 일찍 끝날 수 있어서 전화를 먼저 해요.</p><ul class="fits desks">${near(KID_CLINICS).map(card).join("")}</ul></section>
+    <section class="stack"><h2>미리 해 두면 좋은 것</h2><ul class="dots"><li>지내는 집 주소를 휴대폰에 적어 둬요. 119에 전화하면 어디인지부터 말해야 해요.</li><li>늘 먹는 약은 이름이 보이게 사진을 찍어 둬요.</li></ul></section>
+    <p class="small soft">응급실과 달빛어린이병원은 2026년 12월 20일에 <a href="https://www.e-gen.or.kr" target="_blank" rel="noopener" aria-label="응급의료포털 (새 창)">응급의료포털</a>에서 보고 적었어요. 차 시간은 막히지 않을 때예요. 살암시민은 병을 진단하지 않아요.</p></div>` };
+}
+
 // ---------- 1. 홈 ----------
 // 홈 아래 바로가기: 줄로 길게 늘어놓지 않고 그림 단추로 모아요. 내 기록과 관리자는 맨 위 메뉴에 있어요
 const TILES = {
@@ -1466,6 +1501,7 @@ const TILES = {
   rain: ["#/ask/1", "비 오고 바람 센 날", "그래도 갈 만한 곳", "M4 12a8 8 0 0116 0zM12 12v6q0 2-2 2t-2-2M12 2.5V4"],
   learn: ["#/learn", "제주에서 배우기", "서핑, 승마, 해녀 물질", "M2 15q2.5-3 5 0t5 0 5 0 5 0M2 19.5q2.5-3 5 0t5 0 5 0 5 0M8 11q1-7 9-7-3 3-2 7"],
   taste: ["#/taste", "제주 맛보기", "감귤, 떡, 전통술", "M12 8a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM12 8q0-4 5-4.5 0 4.5-5 4.5"],
+  sick: ["#/sick", "아플 때", "119, 응급실, 문 연 약국", "M9.5 4h5v5.5h5v5h-5V20h-5v-5.5h-5v-5h5z"],
 };
 const tiles = (ids) => `<div role="navigation" class="tiles" aria-label="바로가기">${ids.map((id) => { const [href, name, sub, d] = TILES[id]; return `<a href="${href}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><b>${name}</b><span>${sub}</span></a>`; }).join("")}</div>`;
 function home() {
@@ -1489,7 +1525,7 @@ function home() {
       ${evening ? `<a class="btn main" href="#/rise">몇 시에 일어설지 볼래요</a>${busSite("")}` : busSite("main")}
       ${evening && planToday() ? `<a class="btn" href="#/trip/${planToday().id}">${planToday().name.ko} 버스 다시 볼래요</a>` : ""}
       ${go(`#/place/${next.id}`, `${day}은 ${next.name.ko}에 가 볼까요?`)}</div>`, "dusk eve")}
-      <div class="more">${chooseBox()}${tiles(["want", "chat"])}${busNote([bus.route])}${installBar()}${creditP("sarabong")}${demoBar}</div>` };
+      <div class="more">${chooseBox()}${tiles(["want", "chat", "sick"])}${busNote([bus.route])}${installBar()}${creditP("sarabong")}${demoBar}</div>` };
   }
 
   if (j && !demo) return homeJourney();
@@ -1505,7 +1541,7 @@ function home() {
       ${facts([["정상까지", walk(o)], ["가기 좋은 때", months(o)], ["있는 곳", o.location.ko.split(" ").at(-1)]])}
       <div class="pair">${planned ? `${onlyCar() ? mapBtn(o.name.ko) : `<a class="btn main" href="#/trip/${o.id}">버스 다시 볼래요</a>`}<a class="btn" href="#/place/${o.id}">어떤 곳이에요?</a>` : `<a class="btn main" href="#/place/${o.id}">어떤 곳인지 볼래요</a><a class="btn" href="#/places">다른 곳 볼래요</a>`}</div>
       ${onlyCar() ? "" : go("#/trip", bus ? `집에 오는 막차 ${bus.last}` : `${town.name} 막차는 확인 중`)}</div>`)}
-    <div class="more">${chooseBox()}<section class="stack"><h2>제주에서 어떻게 지내고 싶어요?</h2>${whyCards()}${whyNote(o.id)}</section><section class="extra"><h2>오늘은 무엇을 해 볼까요?</h2>${tiles(["want", "chat", ...(onlyCar() ? [] : ["rise"]), "rain", "learn", "taste"])}</section>${bus && !onlyCar() ? busNote([bus.route]) : ""}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}${demoBar}</div>` };
+    <div class="more">${chooseBox()}<section class="stack"><h2>제주에서 어떻게 지내고 싶어요?</h2>${whyCards()}${whyNote(o.id)}</section><section class="extra"><h2>오늘은 무엇을 해 볼까요?</h2>${tiles(["want", "chat", ...(onlyCar() ? [] : ["rise"]), "rain", "learn", "taste", "sick"])}</section>${bus && !onlyCar() ? busNote([bus.route]) : ""}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}${demoBar}</div>` };
 }
 
 // 제주에 오기 전의 홈: 오늘 갈 곳 대신 살아 볼 동네를 크게 보여 줘요.
@@ -1514,7 +1550,7 @@ const homeBefore = (town, bar) => `${today(shotOf("jimibong"), `${bar}
     `<div class="sheet">${say("천천히 골라도 괜찮아요. 다른 동네도 나란히 놓고 봐요.")}
       <p class="story">${onlyCar() ? `${WORDS[town.id]}. 월세와 분위기를 다른 동네와 비교해 봐요.` : town.bus ? `${STOP}에서 오는 막차는 <b>${town.bus.last}</b>이에요. 동네에는 ${town.bus.arrive}쯤 도착해요.` : "이 동네 막차는 아직 확인하고 있어요."}</p>
       <div class="pair one"><a class="btn main" href="#/compare">동네 더 비교할래요</a></div>
-      <div class="links">${hasMonth() ? `<a href="#/my">집 구할 때 물어볼 것 볼래요</a>` : ""}<a href="#/places/all">갈 곳 볼래요</a><a href="#/want/1">내 취향에 맞는 오름 찾아볼래요</a><button data-act="living" data-id="yes">이제 제주에 살고 있어요</button></div></div>`)}
+      <div class="links">${hasMonth() ? `<a href="#/my">집 구할 때 물어볼 것 볼래요</a>` : ""}<a href="#/places/all">갈 곳 볼래요</a><a href="#/want/1">내 취향에 맞는 오름 찾아볼래요</a><a href="#/sick">아플 때 안내 볼래요</a><button data-act="living" data-id="yes">이제 제주에 살고 있어요</button></div></div>`)}
     <div class="more">${chooseBox()}<section class="stack"><h2>제주에서 어떻게 지내고 싶어요?</h2>${whyCards()}${whyNote("jimibong")}</section>${town.bus && !onlyCar() ? busNote([town.bus.route]) : ""}${installBar()}</div>`;
 
 // ---------- 2. 동네 비교 ----------
@@ -2863,7 +2899,7 @@ function talkText(raw, quiet) {
   const has = (list) => list.find((w) => t.includes(w));
   // 1. 답하지 않는 질문: 날씨, 다침, 예약처럼 살암시민 자료로 답하면 안 되는 것
   const no = CHAT.refuse.find((r) => has(r.words));
-  if (no) return salam(`<p>${esc(no.say)}</p>${no.link ? outLink(no.link, "안내 볼래요") : ""}${no.verify ? checkLine(no.verify.why) : ""}`);
+  if (no) return salam(`<p>${esc(no.say)}</p>${!no.link ? "" : no.link.startsWith("#") ? go(no.link, "아플 때 안내 볼래요") : outLink(no.link, "안내 볼래요")}${no.verify ? checkLine(no.verify.why) : ""}`);
   const faq = CHAT.faq.flatMap((f) => f.words.map((w) => [w, f])).sort(longest).find(([w]) => t.includes(w))?.[1];
   // 2. 오름 이름이 있으면 그 오름 자료로 답해요
   const o = talkOreum(t);
@@ -3063,7 +3099,7 @@ function talkFromAi(a) {
   if (Array.isArray(t.mood)) talk.q.mood = [...t.mood];
   if (typeof t.rain === "boolean") talk.q.rain = t.rain;
   for (const h of a.heard) if (!talk.done.includes(h.key)) talk.done.push(h.key);
-  const link = a.link ? outLink(a.link, a.type === "guide" ? "안내 볼래요" : "안내 볼래요") : "";
+  const link = a.link?.startsWith("#") ? go(a.link, "아플 때 안내 볼래요") : a.link ? outLink(a.link, a.type === "guide" ? "안내 볼래요" : "안내 볼래요") : "";
   const by = `<p class="small soft talk-by">AI가 쓴 답이에요. 틀릴 수 있어요.</p>`;
   if (a.type === "result" || a.type === "none") {
     const { area, who, walk: w, time, mood, rain } = talk.q;
@@ -3521,7 +3557,7 @@ function adminScreen() {
     <div class="col a-main"><h1>${name}</h1>${note}${body}</div></div></div>` };
 }
 
-const SCREENS = { "": home, about: intro, my, compare, places, start, ready, journey, desk, only, jeju, day: dayScreen, learn: doList("learn"), taste: doList("taste"), do: doOne, place, trip, rise, cost, rain, ask: ask("ask"), want: ask("want"), oreum, chat, me: meScreen, admin: adminScreen };
+const SCREENS = { "": home, about: intro, my, compare, places, start, ready, journey, desk, sick, only, jeju, day: dayScreen, learn: doList("learn"), taste: doList("taste"), do: doOne, place, trip, rise, cost, rain, ask: ask("ask"), want: ask("want"), oreum, chat, me: meScreen, admin: adminScreen };
 let shown = "", moved = false;
 const toTop = () => { view.scrollTop = 0; scrollTo(0, 0); }; // 모바일 앱은 안쪽이, 웹사이트는 페이지가 움직여요
 // 새로 그려도 키보드로 고른 곳을 잃지 않게 기억해요.
