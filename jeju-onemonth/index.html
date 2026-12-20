@@ -101,7 +101,18 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 /* 실제 사진: 이름이 읽히게 위쪽을 밝게 덮어요 */
 .scene.photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(250 246 239 / .94) 18%, rgb(250 246 239 / .55) 42%, transparent 62%); pointer-events: none; }
 .scene.photo > small { z-index: 1; max-width: calc(100% - 20px); }
-.card .scene.photo::after { background: none; }
+.card .scene.photo::after, .whys .scene.photo::after { background: none; }
+/* 휴대폰: 제목이 몇 줄이든 글자 뒤는 밝게 덮어요 */
+@media (max-width: 899px) {
+  .today:has(> .scene.photo):not(.dusk) > .head { isolation: isolate; clip-path: inset(0); }
+  .today:has(> .scene.photo):not(.dusk) > .head > :last-child { position: relative; }
+  .today:has(> .scene.photo):not(.dusk) > .head > :last-child::before { content: ""; position: absolute; z-index: -1; inset: -400px calc(-1 * var(--side)) -44px; background: linear-gradient(to top, transparent, rgb(250 246 239 / .74) 52px); pointer-events: none; }
+}
+/* 저녁 홈: 해넘이 사진 위에 어둠을 덮어 흰 글자가 읽히게 해요 */
+.dusk .scene.photo { background: var(--night); }
+.dusk .scene.photo::before { content: none; }
+.dusk .scene.photo::after { background: linear-gradient(rgb(6 37 40 / .8) 30%, rgb(6 37 40 / .4) 60%); }
+@media (max-width: 899px) { .eve > .scene > small { display: none; } } /* 안내 판을 가려서, 사진 이름은 아래 출처에만 적어요 */
 .card .pic:has(> .photo) h2 { left: 12px; top: 12px; padding: 2px 12px; border-radius: 14px; background: rgb(250 246 239 / .92); }
 .credit a, .peak-pic figcaption a { color: inherit; }
 
@@ -688,6 +699,7 @@ nav .logo small { font: 400 14px/1 "IBM Plex Sans KR", "Malgun Gothic", sans-ser
   .intro h1 { font-size: clamp(44px, 4.5vw, 64px); line-height: 1.28; }
   .intro .kick { font-size: 18px; margin-bottom: 10px; }
   .intro .sheet > .story { max-width: 470px; }
+  .intro:not(.oneday) > .scene > small { top: 96px; bottom: auto; } /* 아래에는 목적 카드가 있어요 */
   .moment { grid-template-columns: minmax(300px, 1fr) minmax(0, 1.5fr); gap: clamp(40px, 6vw, 96px); align-items: center; padding-top: 96px; scroll-margin-top: 20px; }
   .moment.flip { grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); }
   .moment.flip > .col { order: 1; }
@@ -1072,13 +1084,20 @@ const photoText = (p) => p.kogl ? `사진 ⓒ한국관광콘텐츠랩-${p.by.spl
 const photoFrom = (p) => p.kogl ? `출처 <a href="https://conlab.visitkorea.or.kr/TAP/#/hubTourSearch" target="_blank" rel="noopener" aria-label="${p.what} 사진을 받은 한국관광콘텐츠랩 볼래요 (새 창)">ⓒ한국관광콘텐츠랩-${p.by}</a>(사진번호 ${p.kogl}), <a href="https://www.kogl.or.kr/info/license.do" target="_blank" rel="noopener" aria-label="사용 조건 공공누리 1유형 볼래요 (새 창)">공공누리 1유형</a>` : `사진 <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.file)}" target="_blank" rel="noopener" aria-label="${p.what} 원본 사진 볼래요 (새 창)">${p.by}</a>, <a href="https://creativecommons.org/licenses/by-sa/${p.v}/" target="_blank" rel="noopener" aria-label="사용 조건 CC BY-SA ${p.v} 볼래요 (새 창)">CC BY-SA ${p.v}</a>`;
 const photoCredit = (p) => `${p.what}. ${photoFrom(p)}, ${p.cut ? "크기를 줄였고 가장자리를 잘랐어요" : "크기를 줄였어요"}.`;
 // 갈 곳 목록과 자세히: 사진이 있으면 사진을, 없거나 못 받으면 그림을 보여 줘요.
-const photoOf = (o, lazy = "") => {
+// 홈과 여정은 제목과 사진의 장소가 다를 수 있어서, 사진 위에 어디인지부터 적어요. 사용 조건은 creditP나 photoList에 적어요
+const shotText = (p) => `${p.what} · 사진 ${p.kogl ? p.by.split(" ").pop() : p.by.split(" / ")[0]}`;
+const shotOf = (id, lazy = "") => photoOf({ id }, lazy, shotText);
+const creditP = (id) => PHOTOS[id] ? `<p class="small soft credit" data-id="${id}">${photoCredit(PHOTOS[id])}</p>` : "";
+// 사진이 작거나 여러 장이면 찍은 사람과 사용 조건을 한곳에 모아 적어요
+const photoList = (ids) => ids.length ? `<details class="me-credit"><summary>사진 출처 볼래요</summary><ul class="small soft">${[...new Set(ids)].map((id) => `<li data-id="${esc(id)}">${PHOTOS[id] ? photoCredit(PHOTOS[id]) : `${esc(peakName(id))}: ${ART_NOTE}`}</li>`).join("")}</ul></details>` : "";
+const photoLost = (id) => { document.querySelectorAll(`.credit[data-id="${id}"]`).forEach((e) => e.remove()); document.querySelectorAll(`.me-credit [data-id="${id}"]`).forEach((e) => { e.textContent = `${peakName(id)}: ${ART_NOTE}`; }); };
+const photoOf = (o, lazy = "", text = photoText) => {
   const p = PHOTOS[o.id], art = sceneOf(o, lazy);
-  return p ? art.replace('class="scene', 'class="scene photo').replace(/<img .*<\/small>/, `<img src="images/photo/${o.id}.webp" width="1200" height="800" alt="" ${lazy} decoding="async" onerror="photoFail(this)" data-id="${o.id}"><small>${photoText(p)}</small>`) : art;
+  return p ? art.replace('class="scene', 'class="scene photo').replace(/<img .*<\/small>/, `<img src="images/photo/${o.id}.webp" width="1200" height="800" alt="" ${lazy} decoding="async" onerror="photoFail(this)" data-id="${o.id}"><small>${text(p)}</small>`) : art;
 };
 function photoFail(img) {
   const box = img.parentNode, note = box.querySelector("small, figcaption");
-  (box.closest("li") || document.querySelector("#view")).querySelectorAll(".credit").forEach((e) => e.remove());
+  photoLost(img.dataset.id);
   box.classList.remove("photo"); if (note) note.textContent = ART_NOTE;
   img.alt = img.alt && "오름 그림";
   img.onerror = () => { note?.remove(); (box.closest("figure") || img).remove(); };
@@ -1132,13 +1151,13 @@ function installBar() {
 // ---------- 소개: 처음 온 사람의 홈. 동네를 정한 뒤에는 홈 아래 링크로 다시 볼 수 있어요 ----------
 function intro() {
   const o = oreumOf();
-  return { tab: "home", title: "나만의 제주 여정", over: true, html: `${today(scene("saebyeol-oreum"), `
+  return { tab: "home", title: "나만의 제주 여정", over: true, html: `${today(shotOf("saebyeol-oreum"), `
     <p class="kick">제주에서 편안하게 지내고 싶은 사람에게</p><h1>제주에서 어떻게<br>지내고 싶어요?</h1>`,
     `<div class="sheet"><p class="story">하나를 고르면 나에게 맞는 느긋한 하루를 이어 줄게요. 며칠이어도, 한 달이어도 괜찮아요.</p>${whyCards()}</div>`, "intro")}
-    <div class="more">${whyNote}${chooseBox()}</div>
+    <div class="more">${whyNote("saebyeol-oreum", o.id)}${chooseBox()}</div>
     <section class="moment flip"><div class="col"><p class="when">아직 고르기 어렵다면</p><h2>오늘 갈 곳 하나부터 봐요</h2>
       <p>별점도 순위도 없어요. 이름에 담긴 이야기를 읽고 마음이 가면 나서요.</p>${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${go("#/chat", "살암이에게 물어볼래요")}${go("#/ask/1", "비가 오거나 바람이 센 날 갈 곳 찾아볼래요")}${go("#/learn", "제주에서 배울 수 있는 것도 볼래요")}${go("#/compare", "지낼 동네와 월세 비교할래요")}</div>
-      <a class="card" href="#/place/${o.id}"><div class="pic">${sceneOf(o, 'loading="lazy"')}<h2>${o.name.ko}</h2></div><p class="meta">${o.location.ko.split(" ").at(-1)} · 정상까지 ${walk(o)}</p><p>${o.story.ko}</p></a></section>
+      <a class="card" href="#/place/${o.id}"><div class="pic">${photoOf(o, 'loading="lazy"')}<h2>${o.name.ko}</h2></div><p class="meta">${o.location.ko.split(" ").at(-1)} · 정상까지 ${walk(o)}</p><p>${o.story.ko}</p></a></section>
     <section class="about"><h2>믿고 볼 수 있게 이렇게 적어요</h2>
       <p>여정은 살암시민이 공개된 안내를 읽고 짠 예시예요. 모르는 것은 "확인 중", 틀릴 수 있는 것은 "확인 필요"라고 적어요. 광고비를 받지 않았어요.</p>${installBar()}</section>` };
 }
@@ -1321,9 +1340,9 @@ function todayDay(why) {
   return DAYS[pool[Math.floor(Date.UTC(...dayKey().split("-").map((n, i) => n - (i === 1))) / 864e5) % pool.length].id];
 }
 const whyKey = () => { const k = month().why; return Object.hasOwn(JOURNEYS, k) ? k : ""; };
-const artOf = (pic) => THINGS[pic] ? thing({ id: pic }) : sceneOf({ id: pic }, 'loading="lazy"');
+const artOf = (pic) => THINGS[pic] ? thing({ id: pic }) : shotOf(pic, 'loading="lazy"');
 const whyCards = () => `<div class="whys" role="group" aria-label="제주에서 지내는 목적">${Object.entries(JOURNEYS).map(([k, j]) => `<button data-act="why" data-id="${k}" aria-pressed="${whyKey() === k}"><span class="pic">${artOf(j.pic).replace(/<(\/?)div/g, "<$1span")}</span><b>${j.name}</b><span>${j.text}</span></button>`).join("")}</div>`;
-const whyNote = `<p class="small soft">그림은 상상해서 그렸어요.</p>`;
+const whyNote = (...ids) => `${photoList([...ids, ...Object.values(JOURNEYS).map((j) => j.pic).filter((p) => PHOTOS[p])])}<p class="small soft">감귤 그림은 상상해서 그렸어요.</p>`;
 const mapUrl = (name) => `https://map.naver.com/p/search/${encodeURIComponent(`제주 ${name}`)}`;
 const mapBtn = (name) => `<a class="btn main" href="${mapUrl(name)}" target="_blank" rel="noopener" aria-label="네이버지도에서 ${name} 길 찾기 (새 창)">길 찾아볼래요 ↗</a>`;
 const heroDay = (d, kick, top, pair) => today(artOf(d.pic), `${top}<p class="kick">${kick}</p><h1>${d.title}</h1>`, `<div class="sheet"><p class="story">${d.story}</p>${pair}${facts([["걸리는 시간", d.time], ["들르는 곳", `${d.steps.length}곳`]])}</div>`, `intro oneday ${THINGS[d.pic] ? "do" : ""}`);
@@ -1334,9 +1353,9 @@ function homeJourney() {
   return { tab: "home", title: "오늘의 여정", over: true, html: `${heroDay(d, did ? "오늘의 한 줄을 남겼어요" : "오늘은 이런 하루 어때요?", `<div class="bar"><b>살암시민</b><a href="#/start">목적 바꿀래요</a></div>`,
     `<div class="pair"><a class="btn main" href="#/day/${d.id}">이 하루 자세히 볼래요</a><a class="btn" href="#/journey">나의 여정 볼래요</a></div>`)}
     <div class="more">${fitBox(d)}${chooseBox()}<section class="extra"><h2>다른 것도 해 볼까요?</h2>${tiles(["only", ...(whyKey() === "work" ? ["desk"] : []), "want", "chat", "rain", "learn", "taste", ...(onlyCar() ? [] : ["rise"])])}</section>
-      ${bus ? go("#/trip", `집에 오는 막차 ${bus.last}`) : ""}${go("#/start", "다른 목적 고를래요")}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}</div>` };
+      ${bus ? go("#/trip", `집에 오는 막차 ${bus.last}`) : ""}${go("#/start", "다른 목적 고를래요")}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}${creditP(d.pic)}</div>` };
 }
-const start = () => ({ tab: "journey", title: "목적 고르기", html: `<div class="page"><h1>제주에서 어떻게 지내고 싶어요?</h1>${say("지금 마음에 가까운 것을 하나 골라요. 언제든 바꿀 수 있어요.")}${whyCards()}${whyNote}</div>` });
+const start = () => ({ tab: "journey", title: "목적 고르기", html: `<div class="page"><h1>제주에서 어떻게 지내고 싶어요?</h1>${say("지금 마음에 가까운 것을 하나 골라요. 언제든 바꿀 수 있어요.")}${whyCards()}${whyNote()}</div>` });
 // 네 가지만 물어요. 답은 "내 한 달"의 조건과 같은 곳에 저장해서 두 번 묻지 않아요
 const READY = [["length", "얼마나 지내요?"], ["who", "누구와 함께예요?"], ["move", "무엇을 타고 다녀요?"]];
 const MOVE = { car: "차로 다녀요", bus: "차 없이 다녀요", both: "둘 다 타요" };
@@ -1359,7 +1378,7 @@ function journey() {
   return { tab: "journey", title: "나의 여정", html: `<div class="page"><div class="cols wide"><div class="col"><h1>나의 여정</h1>
     <p><b>${j.name}</b>${told ? `<br><span class="soft">${told}</span>` : ""}</p><div class="links"><a href="#/ready">답 바꿀래요</a><a href="#/start">목적 바꿀래요</a></div>
     ${say(`${j.rhythm}. 이만큼이면 충분해요.`)}${j.note ? `<p class="small soft">${j.note}</p>` : ""}
-    <a class="card" href="#/day/${d.id}"><div class="pic">${artOf(d.pic)}</div><p class="meta">오늘의 여정 · ${d.time}</p><h3>${d.title}</h3><p>${d.story}</p></a>${fitBox(d)}${k === "work" ? go("#/desk", "노트북 펼 곳 찾아볼래요") : ""}</div>
+    <a class="card" href="#/day/${d.id}"><div class="pic">${artOf(d.pic)}</div><p class="meta">오늘의 여정 · ${d.time}</p><h3>${d.title}</h3><p>${d.story}</p></a>${creditP(d.pic)}${fitBox(d)}${k === "work" ? go("#/desk", "노트북 펼 곳 찾아볼래요") : ""}</div>
     <div class="col">${weeks.length ? `<h2>한 주에 하나씩</h2><ol class="weeks">${weeks.map((x, i) => `<li><p class="meta">${i + 1}주차${mine.has(x.id) ? " · 한 줄을 남겼어요" : ""}</p><b>${x.week[0]}</b><p>${x.week[1]}</p>${nearText(x) || hardDay(x) ? `<p class="small soft">${[nearText(x), hardDay(x) && `${careOf()} 걷기에는 쉽지 않아요`].filter(Boolean).join(" · ")}</p>` : ""}${go(`#/day/${x.id}`, x.title)}${x.more ? `<div class="links"><a href="${x.more[0]}">${x.more[1]}</a></div>` : ""}</li>`).join("")}</ol>` : ""}
     ${rest.length ? `<h2>이런 하루도 있어요</h2><div class="stack">${rest.map((x) => go(`#/day/${x.id}`, x.title)).join("")}</div>` : ""}
     <h2>지낼 곳이 아직이라면</h2><div class="stack">${go("#/my", "나에게 맞는 동네 찾아볼래요")}${go("#/cost", "한 달에 얼마 들지 더해 볼래요")}</div></div></div></div>` };
@@ -1384,7 +1403,7 @@ function dayScreen(k) {
   return { tab: "journey", title: d.title, over: true, html: `${heroDay(d, `하루 여정 · ${j.name}`, back, `<div class="pair"><button class="btn main" data-act="jump" data-id="stops">어디부터 가는지 볼래요</button><button class="btn" data-act="jump" data-id="one-line">한 줄 남길래요</button></div>`)}
     <div class="more">${fitBox(d)}${deskBox(d)}<div class="cols wide day"><div class="col" id="stops" tabindex="-1">
       <ol class="stops">${d.steps.map((s) => `<li>${s.drive ? `<p class="drive">${onlyCar() ? `차로 약 ${s.drive}분 뒤` : `차로는 약 ${s.drive}분. 버스는 지도에서 찾아봐요`}</p>` : ""}<h2>${s.title}</h2><p>${s.text}</p><p class="feel"><b>이렇게 느껴 봐요</b><br>${s.feel}</p>${careNote(s)}${stopInfo(s)}</li>`).join("")}</ol>
-      <p class="small soft">살암시민이 공개된 안내를 읽고 짠 예시예요. 차로 걸리는 시간은 막히지 않을 때예요. 나서기 전에 여는지와 날씨를 확인해요.</p></div>
+      <p class="small soft">살암시민이 공개된 안내를 읽고 짠 예시예요. 차로 걸리는 시간은 막히지 않을 때예요. 나서기 전에 여는지와 날씨를 확인해요.</p>${creditP(d.pic)}</div>
       <div class="col"><section class="stack" id="one-line" tabindex="-1"><h2>오늘의 한 줄</h2><p>${d.ask}</p>
         <form id="line-form" class="line-form stack" data-day="${k}"><label class="hide" for="line-text">오늘의 한 줄</label><textarea id="line-text" maxlength="100" placeholder="100자까지 적을 수 있어요">${esc(lineDraft)}</textarea><button class="btn main">남길래요</button></form>
         <p role="status">${lineSaid ? `<b>${lineSaid}</b>` : ""}</p>${lines().length ? go("#/me", "내가 남긴 한 줄 볼래요") : ""}<p class="small soft">한 줄은 이 기기에만 남아요. 로그인해도 서버로 보내지 않아요.</p></section>
@@ -1462,7 +1481,7 @@ function home() {
     const evening = state.mode === "evening", first = ROUTES[bus.route].first;
     const next = oreumOf(state.mode === "early" ? 0 : 1);
     const day = state.mode === "early" ? "오늘" : "내일";
-    return { tab: "home", night: true, over: true, dark: true, title: "홈", html: `${today(scene(next.id), `${bar}
+    return { tab: "home", night: true, over: true, dark: true, title: "홈", html: `${today(shotOf("sarabong"), `${bar}
       <h1>${evening ? `${town.name} 가는 막차` : `${day} 첫차`}</h1><p class="time">${evening ? bus.last : first}</p>
       ${evening ? `<p class="left">${leftText(state.left)}</p>` : ""}<p>${bus.route}번, ${STOP}에서 타요.<br>${ROUTES[bus.route].checked.replace(/ \d+일$/, "")} 시간표 기준이에요.</p>`,
       `<div class="panel">${say(evening ? "슬슬 돌아갈 시간이에요. 놀러 나왔다면 지금 있는 곳에서 떠나는 막차부터 봐요."
@@ -1470,7 +1489,7 @@ function home() {
       ${evening ? `<a class="btn main" href="#/rise">몇 시에 일어설지 볼래요</a>${busSite("")}` : busSite("main")}
       ${evening && planToday() ? `<a class="btn" href="#/trip/${planToday().id}">${planToday().name.ko} 버스 다시 볼래요</a>` : ""}
       ${go(`#/place/${next.id}`, `${day}은 ${next.name.ko}에 가 볼까요?`)}</div>`, "dusk eve")}
-      <div class="more">${chooseBox()}${tiles(["want", "chat"])}${busNote([bus.route])}${installBar()}${demoBar}</div>` };
+      <div class="more">${chooseBox()}${tiles(["want", "chat"])}${busNote([bus.route])}${installBar()}${creditP("sarabong")}${demoBar}</div>` };
   }
 
   if (j && !demo) return homeJourney();
@@ -1479,24 +1498,24 @@ function home() {
   const o = oreumOf(), planned = !!planToday();
   const ask = living() === null ? `<section class="ask"><h2>지금 제주에 살고 있어요?</h2>
     <div class="pair"><button class="btn" data-act="living" data-id="yes">네, 살고 있어요</button><button class="btn" data-act="living" data-id="no">갈 준비 중이에요</button></div></section>` : "";
-  return { tab: "home", title: "홈", over: true, html: `${today(sceneOf(o), `${bar}
+  return { tab: "home", title: "홈", over: true, html: `${today(photoOf(o), `${bar}
     <h1 class="kick">${planned ? "오늘은 여기 가는 날이에요" : "오늘은 여기 어때요?"}</h1><h2 class="name">${o.name.ko}</h2>`,
     `<div class="sheet">${ask}${say(planned ? "느긋하게 다녀와요." : "혼저옵서예. 천천히 걸어 볼 오름을 하나 골라 봤어요.")}
       <p class="story">${o.story.ko}</p>
       ${facts([["정상까지", walk(o)], ["가기 좋은 때", months(o)], ["있는 곳", o.location.ko.split(" ").at(-1)]])}
       <div class="pair">${planned ? `${onlyCar() ? mapBtn(o.name.ko) : `<a class="btn main" href="#/trip/${o.id}">버스 다시 볼래요</a>`}<a class="btn" href="#/place/${o.id}">어떤 곳이에요?</a>` : `<a class="btn main" href="#/place/${o.id}">어떤 곳인지 볼래요</a><a class="btn" href="#/places">다른 곳 볼래요</a>`}</div>
       ${onlyCar() ? "" : go("#/trip", bus ? `집에 오는 막차 ${bus.last}` : `${town.name} 막차는 확인 중`)}</div>`)}
-    <div class="more">${chooseBox()}<section class="stack"><h2>제주에서 어떻게 지내고 싶어요?</h2>${whyCards()}${whyNote}</section><section class="extra"><h2>오늘은 무엇을 해 볼까요?</h2>${tiles(["want", "chat", ...(onlyCar() ? [] : ["rise"]), "rain", "learn", "taste"])}</section>${bus && !onlyCar() ? busNote([bus.route]) : ""}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}${demoBar}</div>` };
+    <div class="more">${chooseBox()}<section class="stack"><h2>제주에서 어떻게 지내고 싶어요?</h2>${whyCards()}${whyNote(o.id)}</section><section class="extra"><h2>오늘은 무엇을 해 볼까요?</h2>${tiles(["want", "chat", ...(onlyCar() ? [] : ["rise"]), "rain", "learn", "taste"])}</section>${bus && !onlyCar() ? busNote([bus.route]) : ""}${go("#/about", "살암시민은 어떤 곳이에요?")}${installBar()}${demoBar}</div>` };
 }
 
 // 제주에 오기 전의 홈: 오늘 갈 곳 대신 살아 볼 동네를 크게 보여 줘요.
-const homeBefore = (town, bar) => `${today(scene("abu-oreum", "village"), `${bar}
+const homeBefore = (town, bar) => `${today(shotOf("jimibong"), `${bar}
     <h1 class="kick">여기서 살아 볼 준비를 하고 있어요</h1><h2 class="name">${town.name}</h2>`,
     `<div class="sheet">${say("천천히 골라도 괜찮아요. 다른 동네도 나란히 놓고 봐요.")}
       <p class="story">${onlyCar() ? `${WORDS[town.id]}. 월세와 분위기를 다른 동네와 비교해 봐요.` : town.bus ? `${STOP}에서 오는 막차는 <b>${town.bus.last}</b>이에요. 동네에는 ${town.bus.arrive}쯤 도착해요.` : "이 동네 막차는 아직 확인하고 있어요."}</p>
       <div class="pair one"><a class="btn main" href="#/compare">동네 더 비교할래요</a></div>
       <div class="links">${hasMonth() ? `<a href="#/my">집 구할 때 물어볼 것 볼래요</a>` : ""}<a href="#/places/all">갈 곳 볼래요</a><a href="#/want/1">내 취향에 맞는 오름 찾아볼래요</a><button data-act="living" data-id="yes">이제 제주에 살고 있어요</button></div></div>`)}
-    <div class="more">${chooseBox()}<section class="stack"><h2>제주에서 어떻게 지내고 싶어요?</h2>${whyCards()}${whyNote}</section>${town.bus && !onlyCar() ? busNote([town.bus.route]) : ""}${installBar()}</div>`;
+    <div class="more">${chooseBox()}<section class="stack"><h2>제주에서 어떻게 지내고 싶어요?</h2>${whyCards()}${whyNote("jimibong")}</section>${town.bus && !onlyCar() ? busNote([town.bus.route]) : ""}${installBar()}</div>`;
 
 // ---------- 2. 동네 비교 ----------
 // 저녁 7시부터 밤 12시까지를 띠 하나로 보여 줘요. 소개 화면에서도 써요.
@@ -1987,7 +2006,7 @@ function place(id) {
       <div><dt>있는 곳</dt><dd>${o.location.ko}</dd></div>
       <div><dt>그때 보이는 것</dt><dd>${o.highlight.ko}</dd></div>
       ${onlyCar() ? "" : `<div><dt>돌아오는 버스</dt><dd>${backText(o.id)}</dd></div>`}</dl></div><div class="col">${o.notes.map((n) => say(n.ko)).join("")}
-    <p class="small soft">${DATA.footnote.ko} 이곳을 추천하는 주민의 말은 아직 모으고 있어요.</p>${PHOTOS[o.id] ? `<p class="small soft credit">${photoCredit(PHOTOS[o.id])}</p>` : ""}</div></div></div>` };
+    <p class="small soft">${DATA.footnote.ko} 이곳을 추천하는 주민의 말은 아직 모으고 있어요.</p>${creditP(o.id)}</div></div></div>` };
 }
 
 // ---------- 5. 버스 ----------
@@ -2939,7 +2958,7 @@ function talkCard(p) {
     <p>${p.why}</p><p class="small"><b>오르는 시간</b> ${o.timeOf} ${walk(x)}${mark("걷는 시간")} · <b>난이도</b> ${o.level}</p>
     ${p.miss.length ? `<p class="small"><b>맞지 않는 점</b> ${p.miss.join(". ")}.</p>` : ""}${but ? `<p class="small"><b>아쉬운 점</b> ${but}${mark("아쉬운 점")}</p>` : ""}
     ${onlyCar() ? "" : `<p class="small"><b>돌아오는 버스</b> ${backText(x.id)}</p>`}
-    ${outLink(x.source, "안내 볼래요")}${wishBar(x.id, "oreum")}${PHOTOS[x.id] ? `<p class="small soft credit">${photoCredit(PHOTOS[x.id])}</p>` : ""}</div></li>`;
+    ${outLink(x.source, "안내 볼래요")}${wishBar(x.id, "oreum")}${creditP(x.id)}</div></li>`;
 }
 // 세 곳 고르기: "어떤 오름에 갈까요?"와 같은 규칙, 같은 저장 자리를 써요. 그래서 결과 화면에서도 같은 세 곳이 보여요.
 // 맞는 곳이 없을 때 조건 하나를 풀면 몇 곳이 맞는지. 규칙 대화와 AI가 같은 숫자를 써요.
@@ -3036,7 +3055,7 @@ function talkAiCard(p) {
     <p><b>${esc(p.title)}</b></p><p>${esc(p.reason)}</p><p class="small"><b>오르는 시간</b> ${o.timeOf} ${walk(x)}${mark("걷는 시간")} · <b>난이도</b> ${o.level}</p>
     <p class="small"><b>꿀팁</b> ${esc(p.tip)}</p><ol class="small dots"><li><b>출발</b> ${esc(p.start)}</li><li><b>오름</b> ${esc(p.oreum)}</li>${p.near ? `<li><b>근처</b> ${esc(p.near)}</li>` : ""}</ol>
     ${onlyCar() ? "" : `<p class="small"><b>돌아오는 버스</b> ${backText(x.id)}</p>`}
-    ${outLink(x.source, "안내 볼래요")}${wishBar(x.id, "oreum")}${PHOTOS[x.id] ? `<p class="small soft credit">${photoCredit(PHOTOS[x.id])}</p>` : ""}</div></li>`;
+    ${outLink(x.source, "안내 볼래요")}${wishBar(x.id, "oreum")}${creditP(x.id)}</div></li>`;
 }
 function talkFromAi(a) {
   const t = a.taste;
@@ -3277,13 +3296,11 @@ function meWho() {
 const mePic = (id, kind) => `<span class="me-pic">${id && kind === "oreum" ? `<img src="images/${PHOTOS[id] ? "photo" : "oreum"}/${esc(id)}.webp" ${PHOTOS[id] ? `width="1200" height="800" data-id="${esc(id)}" onerror="mePicFail(this)"` : `width="502" height="502" onerror="this.remove()"`} loading="lazy" decoding="async" alt="">` : ""}<i aria-hidden="true">${KIND[kind] || "계획"}</i></span>`;
 function mePicFail(img) {
   const id = img.dataset.id;
-  document.querySelectorAll(`.me-credit [data-id="${id}"]`).forEach((e) => { e.textContent = `${peakName(id)}: ${ART_NOTE}`; });
+  photoLost(id);
   img.onerror = () => img.remove(); img.src = `images/oreum/${id}.webp`;
 }
-// 작은 사진에는 글을 얹을 수 없어서, 찍은 사람과 사용 조건을 목록 아래에 모아 적어요
-const meCredit = (ids) => ids.length ? `<details class="me-credit"><summary>사진 출처 볼래요</summary><ul class="small soft">${[...new Set(ids)].map((id) => `<li data-id="${esc(id)}">${PHOTOS[id] ? photoCredit(PHOTOS[id]) : `${esc(peakName(id))}: ${ART_NOTE}`}</li>`).join("")}</ul></details>` : "";
 // 아직 모은 것이 없을 때 빈 화면 대신 보여 주는 오름 세 곳
-const meSample = () => `<section class="stack"><h2>이런 오름은 어때요?</h2><ul class="me-wish">${["saebyeol-oreum", "darangswi-oreum", "abu-oreum"].map(findOreum).filter(Boolean).map((o) => `<li><a href="#/place/${o.id}">${mePic(o.id, "oreum")}<b>${o.name.ko}</b><span class="meta">정상까지 ${walk(o)}</span></a></li>`).join("")}</ul><p class="small soft">${signedIn() ? "마음에 들면 오름 화면에서 찜해 봐요." : "로그인하면 마음에 드는 곳을 찜해서 여기에 모을 수 있어요."}</p>${meCredit(["saebyeol-oreum", "darangswi-oreum", "abu-oreum"])}</section>`;
+const meSample = () => `<section class="stack"><h2>이런 오름은 어때요?</h2><ul class="me-wish">${["saebyeol-oreum", "darangswi-oreum", "abu-oreum"].map(findOreum).filter(Boolean).map((o) => `<li><a href="#/place/${o.id}">${mePic(o.id, "oreum")}<b>${o.name.ko}</b><span class="meta">정상까지 ${walk(o)}</span></a></li>`).join("")}</ul><p class="small soft">${signedIn() ? "마음에 들면 오름 화면에서 찜해 봐요." : "로그인하면 마음에 드는 곳을 찜해서 여기에 모을 수 있어요."}</p>${photoList(["saebyeol-oreum", "darangswi-oreum", "abu-oreum"])}</section>`;
 function meList() {
   if (!signedIn()) return meSample();
   const list = acct.records, canPlan = !!myTown() || hasMonth();
@@ -3291,7 +3308,7 @@ function meList() {
   if (!list.length) return `<section class="stack"><h2>지난 기록</h2>${say("아직 남긴 기록이 없어요. 오름을 추천 받거나 가고 싶은 곳을 찜하면 여기에 모여요.")}${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${plan}</section>${meSample()}`;
   const wish = list.filter((r) => r.type === "saved"), rest = list.filter((r) => r.type !== "saved");
   return `${wish.length ? `<section class="stack"><h2>찜한 곳 ${wish.length}곳</h2><ul class="me-wish">${wish.map((r) => `<li><a href="#/me/${esc(r.id)}">${mePic(r.data.placeId, r.data.kind)}<b>${esc(placeOf(r.data.placeId, r.data.kind).name)}</b><span class="meta">${WISH[r.data.state]}</span></a></li>`).join("")}</ul></section>` : ""}
-    <section class="stack"><h2>추천과 계획${rest.length ? ` ${rest.length}개` : ""}</h2>${rest.length ? `<ul class="me-log">${rest.map((r) => `<li><a class="has-pic" href="#/me/${esc(r.id)}">${r.type === "oreum" ? mePic(r.data.ids[0], "oreum") : mePic()}<span><span class="meta">${timeText(r.createdAt)}</span><b>${esc(recTitle(r))}</b></span></a></li>`).join("")}</ul>` : go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${plan}${meCredit([...wish.filter((r) => r.data.kind === "oreum").map((r) => r.data.placeId), ...rest.filter((r) => r.type === "oreum").map((r) => r.data.ids[0])].filter(Boolean))}</section>`;
+    <section class="stack"><h2>추천과 계획${rest.length ? ` ${rest.length}개` : ""}</h2>${rest.length ? `<ul class="me-log">${rest.map((r) => `<li><a class="has-pic" href="#/me/${esc(r.id)}">${r.type === "oreum" ? mePic(r.data.ids[0], "oreum") : mePic()}<span><span class="meta">${timeText(r.createdAt)}</span><b>${esc(recTitle(r))}</b></span></a></li>`).join("")}</ul>` : go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${plan}${photoList([...wish.filter((r) => r.data.kind === "oreum").map((r) => r.data.placeId), ...rest.filter((r) => r.type === "oreum").map((r) => r.data.ids[0])].filter(Boolean))}</section>`;
 }
 function meOne(id) {
   const r = acct.records.find((x) => x.id === id);

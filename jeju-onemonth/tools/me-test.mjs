@@ -316,6 +316,24 @@ try {
     await size(375, 812);
   });
 
+  // ---------- 홈과 여정의 실제 사진 ----------
+  await test("홈과 여정 사진", async () => {
+    const put = (o) => Object.entries({ mode: "local", ...o }).map(([k, v]) => `localStorage.setItem('story.${k}',${JSON.stringify(JSON.stringify(v))})`).join(";");
+    const car = { why: "play", who: "pair", move: "car", length: "month" };
+    const look = () => ev(`const v=document.querySelector('#view');v.querySelectorAll('.me-credit').forEach((d)=>d.open=true);const ids=[...new Set([...v.querySelectorAll('.scene > img')].map((i)=>i.getAttribute('src').replace('images/photo/','').replace('.webp','')))];return{ids,art:[...v.querySelectorAll('img')].filter((i)=>i.getAttribute('src').startsWith('images/oreum/')).length,miss:ids.filter((id)=>!PHOTOS[id]||![...v.querySelectorAll('.credit, .me-credit li')].some((e)=>e.innerHTML.includes(photoCredit(PHOTOS[id]).split('"')[0])&&e.innerText.includes(PHOTOS[id].by))),say:v.querySelector('.today > .scene > small')?.textContent||'',t:v.innerText}`);
+    const HOMES = [["첫 화면", {}, "#/", "", "saebyeol-oreum", 5], ["목적 고르기", {}, "#/start", "", "", 3], ["오늘의 여정", { month: car }, "#/", "todayDay=()=>DAYS['play'];render()", "seongsan-ilchulbong", 1], ["나의 여정", { month: car }, "#/journey", "todayDay=()=>DAYS['play'];render()", "", 1],
+      ["낮 홈", { town: "hamdeok", living: true }, "#/", "demo='day';render()", "", 4], ["저녁 홈", { town: "hamdeok", living: true }, "#/", "demo='evening';render()", "sarabong", 1], ["오기 전 홈", { town: "hamdeok", living: false }, "#/", "", "jimibong", 4]];
+    for (const [name, store, hash, js, hero, n] of HOMES) { await size(375, 812); await fresh(put(store), hash); if (js) await ev(js); await z(300);
+      const got = await look(); check(`홈과 여정 사진: ${name}`, got.ids.length >= Math.min(n, 3) && got.art === 0 && !got.miss.length && (!hero || (got.ids[0] === hero && got.say.includes("사진"))), got);
+      for (const [w, h] of [[320, 640], [375, 812], [700, 900], [1280, 800]]) { await size(w, h); await z(100); check(`홈과 여정 사진 넘침 ${w} ${name}`, (await over()) === "0", await over());
+        const hit = await ev(`const s=document.querySelector('.today > .scene > small');if(!s||!s.offsetParent)return '';const a=s.getBoundingClientRect();return [...document.querySelectorAll('.today a,.today button,.today h1,.today h2,.today p')].filter((e)=>{const b=e.getBoundingClientRect();return b.width&&a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom}).map((e)=>e.textContent.slice(0,20)).join()`); check(`홈과 여정 사진: 사진 이름이 글을 안 가림 ${w} ${name}`, hit === "", hit); } }
+    await size(375, 812); await fresh(put({ month: car }), "#/journey");
+    const days = await ev(`return Object.values(DAYS).map((d)=>[d.id,d.pic,!THINGS[d.pic]])`); check("홈과 여정 사진: 여정 열여덟", days.length === 18, days);
+    for (const [id, pic, real] of days) { await go("#/day/" + id, 150); const got = await look(); if (real) check(`홈과 여정 사진: 제목 뒤를 밝게 ${id}`, (await ev(`return getComputedStyle(document.querySelector(".today .head").lastElementChild,"::before").backgroundImage`)).includes("gradient"), "없음"); check(`홈과 여정 사진: 하루 ${id}`, real ? got.ids.join() === pic && !got.miss.length && got.art === 0 && got.say === (await ev(`return shotText(PHOTOS['${pic}'])`)) : got.ids.length === 0, got); }
+    await ev(`document.querySelector('#view').innerHTML='<div class="a">'+shotOf('abu-oreum').replace('photo/abu','photo/none')+'</div>'+creditP('abu-oreum')+creditP('sarabong')+photoList(['abu-oreum','sarabong'])`); await z(700);
+    check("홈과 여정 사진: 못 받은 사진의 출처만 바뀜", (await ev(`return [document.querySelector('#view img').getAttribute('src'),document.querySelectorAll('.credit').length,[...document.querySelectorAll('.me-credit li')].map((l)=>l.textContent.includes('상상해서')).join()].join()`)) === "images/oreum/abu-oreum.webp,1,true,false", await ev(`return document.querySelector('#view').innerHTML`));
+  });
+
   // ---------- 제주라서: 묶음 5개, 경험 15개 ----------
   await test("제주라서", async () => {
     const count = () => ev(`return document.querySelectorAll('.cards .card').length`);
