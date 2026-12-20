@@ -295,6 +295,19 @@ try {
     { const t = await text(); check("실제 사진: 추천 결과 안내가 사진에 맞음", t.includes("사진을 찾지 못한 곳은 상상해서 그린 그림") && !t.includes("Gemini로 만들"), t.slice(-400)); }
     check("실제 사진: 추천 결과", right(found), found);
     check("실제 사진: 대화 추천 카드", (await ev(`const x=PEAKS.find((x)=>x.id==='geum-oreum');const d=document.createElement('div');d.innerHTML=talkCard({x,why:'',miss:[]});return d.querySelector('img').getAttribute('src')+d.querySelector('.credit').textContent`)).includes("geum-oreum.webp금오름의 분화구. 사진 Yeon So Jeong"), "대화 카드");
+    // 내 기록: 작은 칸에는 사진만 두고, 출처는 목록 아래에서 펼쳐 봐요
+    const mine = () => ev(`const v=document.querySelector('#view'),d=v.querySelector('.me-credit');if(d)d.open=true;return{src:[...v.querySelectorAll('.me-pic img')].map((i)=>i.getAttribute('src')),rows:[...v.querySelectorAll('.me-credit li')].map((l)=>l.innerText),links:[...v.querySelectorAll('.me-credit a')].map((a)=>a.href),t:v.innerText}`);
+    await go("#/me", 800); const sample = await mine();
+    check("실제 사진: 내 기록의 보기 세 곳", sample.src.join() === ["saebyeol-oreum", "darangswi-oreum", "abu-oreum"].map((i) => `images/photo/${i}.webp`).join() && sample.rows.length === 3 && !sample.t.includes("상상해서"), sample);
+    await ev(`acct.state='in';acct.user='test';acct.records=[{id:'r1',type:'saved',createdAt:'2026-12-20T01:00:00Z',data:{placeId:'yongnuni-oreum',kind:'oreum',state:'want'}},{id:'r2',type:'saved',createdAt:'2026-12-20T01:00:00Z',data:{placeId:'surf',kind:'learn',state:'want'}},{id:'r3',type:'oreum',createdAt:'2026-12-20T01:00:00Z',data:{ids:['yeongjusan','geum-oreum'],q:{mood:[]}}},{id:'r4',type:'oreum',createdAt:'2026-12-20T01:00:00Z',data:{ids:['yongnuni-oreum'],q:{mood:[]}}}];render()`); await z(300);
+    const logged = await mine();
+    check("실제 사진: 내 기록 목록은 사진, 사진이 없는 곳은 그림", logged.src.join() === "images/photo/yongnuni-oreum.webp,images/oreum/yeongjusan.webp,images/photo/yongnuni-oreum.webp", logged);
+    check("실제 사진: 내 기록 출처는 오름마다 한 번", logged.rows.length === 2 && logged.rows[0].includes("한국관광공사 이범수") && logged.rows[0].includes("공공누리 1유형") && logged.rows[1].includes("영주산: 상상해서 그린 그림") && logged.links.some((h) => h.startsWith("https://www.kogl.or.kr/")), logged);
+    for (const [w, h] of [[320, 640], [375, 812], [700, 900], [1280, 800]]) { await size(w, h); await z(150); await mine(); check(`실제 사진 넘침 ${w} 내 기록`, (await over()) === "0", await over()); }
+    await size(375, 812);
+    await ev(`const i=document.querySelector('.me-pic img');i.loading='eager';i.src='images/photo/none.webp'`); await z(700); const lost = await mine();
+    check("실제 사진: 내 기록에서 사진을 못 받으면 그림과 그림 안내", lost.src[0] === "images/oreum/yongnuni-oreum.webp" && lost.rows[0]?.includes("상상해서 그린 그림") && !lost.rows[0].includes("이범수"), lost);
+    await ev(`acct.state='none';acct.user='';acct.records=[]`);
     await go("#/trip/saebyeol-oreum", 600); check("실제 사진: 버스 화면은 그림 그대로", (await ev(`return document.querySelector('.today img')?.getAttribute('src')||''`)).includes("images/oreum/"), "바뀜");
     await go("#/oreum/found", 800); await ev(`document.querySelector('#view').innerHTML='<ul><li>'+'<figure>'+oreumImg(PEAKS.find((x)=>x.id==='geum-oreum')).replace('images/photo/geum','images/photo/none')+'<figcaption>사진</figcaption></figure></li></ul>';document.querySelector('#view img').loading='eager'`); await z(700);
     check("실제 사진: 사진을 못 받으면 그림과 그림 안내", (await ev(`return document.querySelector('#view img').getAttribute('src')+document.querySelector('#view figcaption').textContent`)) === "images/oreum/geum-oreum.webp상상해서 그린 그림이에요.", await ev(`return document.querySelector('#view').innerHTML`));

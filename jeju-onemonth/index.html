@@ -196,6 +196,7 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .me-wish { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 18px 12px; }
 .me-wish a { display: grid; gap: 2px; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
 .me-wish .me-pic { margin-bottom: 6px; }
+.me-credit ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; overflow-wrap: anywhere; }
 .me-log > li > a.has-pic { grid-template-columns: 60px minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px; }
 .has-pic > span:last-child { display: grid; gap: 2px; overflow-wrap: anywhere; }
 .has-pic .me-pic { border-radius: 12px; }
@@ -3272,18 +3273,25 @@ function meWho() {
     <button class="btn" data-act="mode" data-id="local">로그인 없이 쓸래요</button>`;
   return `${note}<p><b>${esc(acct.user)}</b>로 로그인했어요.${isAdmin() ? " 관리자 계정이에요." : ""} 추천 받은 오름과 찜이 내 기록에 남아요.</p>${adminGo()}<button class="btn" data-act="acctLogout">로그아웃할래요</button>`;
 }
-// 그림이 있는 곳(오름)은 그림을, 없는 곳은 종류를 적은 색판을 보여 줘요
-const mePic = (id, kind) => `<span class="me-pic">${id && kind === "oreum" ? `<img src="images/oreum/${esc(id)}.webp" width="502" height="502" loading="lazy" decoding="async" alt="" onerror="this.remove()">` : ""}<i aria-hidden="true">${KIND[kind] || "계획"}</i></span>`;
+// 오름은 실제 사진을(사진을 찾지 못한 곳은 그림을), 다른 곳은 종류를 적은 색판을 보여 줘요
+const mePic = (id, kind) => `<span class="me-pic">${id && kind === "oreum" ? `<img src="images/${PHOTOS[id] ? "photo" : "oreum"}/${esc(id)}.webp" ${PHOTOS[id] ? `width="1200" height="800" data-id="${esc(id)}" onerror="mePicFail(this)"` : `width="502" height="502" onerror="this.remove()"`} loading="lazy" decoding="async" alt="">` : ""}<i aria-hidden="true">${KIND[kind] || "계획"}</i></span>`;
+function mePicFail(img) {
+  const id = img.dataset.id;
+  document.querySelectorAll(`.me-credit [data-id="${id}"]`).forEach((e) => { e.textContent = `${peakName(id)}: ${ART_NOTE}`; });
+  img.onerror = () => img.remove(); img.src = `images/oreum/${id}.webp`;
+}
+// 작은 사진에는 글을 얹을 수 없어서, 찍은 사람과 사용 조건을 목록 아래에 모아 적어요
+const meCredit = (ids) => ids.length ? `<details class="me-credit"><summary>사진 출처 볼래요</summary><ul class="small soft">${[...new Set(ids)].map((id) => `<li data-id="${esc(id)}">${PHOTOS[id] ? photoCredit(PHOTOS[id]) : `${esc(peakName(id))}: ${ART_NOTE}`}</li>`).join("")}</ul></details>` : "";
 // 아직 모은 것이 없을 때 빈 화면 대신 보여 주는 오름 세 곳
-const meSample = () => `<section class="stack"><h2>이런 오름은 어때요?</h2><ul class="me-wish">${["saebyeol-oreum", "darangswi-oreum", "abu-oreum"].map(findOreum).filter(Boolean).map((o) => `<li><a href="#/place/${o.id}">${mePic(o.id, "oreum")}<b>${o.name.ko}</b><span class="meta">정상까지 ${walk(o)}</span></a></li>`).join("")}</ul><p class="small soft">상상해서 그린 그림이에요.${signedIn() ? " 마음에 들면 오름 화면에서 찜해 봐요." : " 로그인하면 마음에 드는 곳을 찜해서 여기에 모을 수 있어요."}</p></section>`;
+const meSample = () => `<section class="stack"><h2>이런 오름은 어때요?</h2><ul class="me-wish">${["saebyeol-oreum", "darangswi-oreum", "abu-oreum"].map(findOreum).filter(Boolean).map((o) => `<li><a href="#/place/${o.id}">${mePic(o.id, "oreum")}<b>${o.name.ko}</b><span class="meta">정상까지 ${walk(o)}</span></a></li>`).join("")}</ul><p class="small soft">${signedIn() ? "마음에 들면 오름 화면에서 찜해 봐요." : "로그인하면 마음에 드는 곳을 찜해서 여기에 모을 수 있어요."}</p>${meCredit(["saebyeol-oreum", "darangswi-oreum", "abu-oreum"])}</section>`;
 function meList() {
   if (!signedIn()) return meSample();
   const list = acct.records, canPlan = !!myTown() || hasMonth();
   const plan = canPlan ? `<button class="btn" data-act="planRec">지금 한 달 계획 기록할래요</button>` : "";
   if (!list.length) return `<section class="stack"><h2>지난 기록</h2>${say("아직 남긴 기록이 없어요. 오름을 추천 받거나 가고 싶은 곳을 찜하면 여기에 모여요.")}${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${plan}</section>${meSample()}`;
   const wish = list.filter((r) => r.type === "saved"), rest = list.filter((r) => r.type !== "saved");
-  return `${wish.length ? `<section class="stack"><h2>찜한 곳 ${wish.length}곳</h2><ul class="me-wish">${wish.map((r) => `<li><a href="#/me/${esc(r.id)}">${mePic(r.data.placeId, r.data.kind)}<b>${esc(placeOf(r.data.placeId, r.data.kind).name)}</b><span class="meta">${WISH[r.data.state]}</span></a></li>`).join("")}</ul>${wish.some((r) => r.data.kind === "oreum") ? `<p class="small soft">오름 그림은 상상해서 그렸어요.</p>` : ""}</section>` : ""}
-    <section class="stack"><h2>추천과 계획${rest.length ? ` ${rest.length}개` : ""}</h2>${rest.length ? `<ul class="me-log">${rest.map((r) => `<li><a class="has-pic" href="#/me/${esc(r.id)}">${r.type === "oreum" ? mePic(r.data.ids[0], "oreum") : mePic()}<span><span class="meta">${timeText(r.createdAt)}</span><b>${esc(recTitle(r))}</b></span></a></li>`).join("")}</ul>` : go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${plan}</section>`;
+  return `${wish.length ? `<section class="stack"><h2>찜한 곳 ${wish.length}곳</h2><ul class="me-wish">${wish.map((r) => `<li><a href="#/me/${esc(r.id)}">${mePic(r.data.placeId, r.data.kind)}<b>${esc(placeOf(r.data.placeId, r.data.kind).name)}</b><span class="meta">${WISH[r.data.state]}</span></a></li>`).join("")}</ul></section>` : ""}
+    <section class="stack"><h2>추천과 계획${rest.length ? ` ${rest.length}개` : ""}</h2>${rest.length ? `<ul class="me-log">${rest.map((r) => `<li><a class="has-pic" href="#/me/${esc(r.id)}">${r.type === "oreum" ? mePic(r.data.ids[0], "oreum") : mePic()}<span><span class="meta">${timeText(r.createdAt)}</span><b>${esc(recTitle(r))}</b></span></a></li>`).join("")}</ul>` : go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${plan}${meCredit([...wish.filter((r) => r.data.kind === "oreum").map((r) => r.data.placeId), ...rest.filter((r) => r.type === "oreum").map((r) => r.data.ids[0])].filter(Boolean))}</section>`;
 }
 function meOne(id) {
   const r = acct.records.find((x) => x.id === id);
