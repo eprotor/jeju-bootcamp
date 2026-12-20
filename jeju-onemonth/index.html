@@ -1061,9 +1061,13 @@ const PHOTOS = {
   "abu-oreum": { by: "두드림", kogl: "KeOKSa", what: "하늘에서 본 아부오름 분화구" },
   "jimibong": { by: "라이브스튜디오", kogl: "CGKFyM", what: "바다 위에서 본 지미봉", cut: true },
   "sarabong": { by: "이정수", kogl: "9PekPN", what: "사라봉에서 본 해넘이" },
-  "seoubong": { by: "이정수", kogl: "k70DK4", what: "꽃이 핀 서우봉 언덕" }
+  "seoubong": { by: "이정수", kogl: "k70DK4", what: "꽃이 핀 서우봉 언덕" },
+  "yongnuni-oreum": { by: "한국관광공사 이범수", kogl: "pIGbaa", what: "하늘에서 본 용눈이오름" },
+  "baekyagi-oreum": { by: "라이브스튜디오", kogl: "tIXSTa", what: "초여름의 백약이오름", cut: true },
+  "gogeunsan": { by: "한국관광공사-시원스튜디오 김상근", kogl: "p6IfUa", what: "고근산 정상에서 본 한라산" },
+  "jeolmul-oreum": { by: "한국관광공사 김지호", kogl: "tH68ya", what: "절물오름 아래 휴양림 숲길" }
 };
-const photoText = (p) => p.kogl ? `사진 ⓒ한국관광콘텐츠랩-${p.by} · 공공누리 1유형` : `사진 ${p.by.split(" / ")[0]} · CC BY-SA ${p.v}`; // 사진 위에는 짧게, 전체 이름은 photoCredit에 적어요
+const photoText = (p) => p.kogl ? `사진 ⓒ한국관광콘텐츠랩-${p.by.split(" ").pop()} · 공공누리 1유형` : `사진 ${p.by.split(" / ")[0]} · CC BY-SA ${p.v}`; // 사진 위에는 짧게, 전체 이름은 photoCredit에 적어요
 const photoFrom = (p) => p.kogl ? `출처 <a href="https://conlab.visitkorea.or.kr/TAP/#/hubTourSearch" target="_blank" rel="noopener" aria-label="${p.what} 사진을 받은 한국관광콘텐츠랩 볼래요 (새 창)">ⓒ한국관광콘텐츠랩-${p.by}</a>(사진번호 ${p.kogl}), <a href="https://www.kogl.or.kr/info/license.do" target="_blank" rel="noopener" aria-label="사용 조건 공공누리 1유형 볼래요 (새 창)">공공누리 1유형</a>` : `사진 <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.file)}" target="_blank" rel="noopener" aria-label="${p.what} 원본 사진 볼래요 (새 창)">${p.by}</a>, <a href="https://creativecommons.org/licenses/by-sa/${p.v}/" target="_blank" rel="noopener" aria-label="사용 조건 CC BY-SA ${p.v} 볼래요 (새 창)">CC BY-SA ${p.v}</a>`;
 const photoCredit = (p) => `${p.what}. ${photoFrom(p)}, ${p.cut ? "크기를 줄였고 가장자리를 잘랐어요" : "크기를 줄였어요"}.`;
 // 갈 곳 목록과 자세히: 사진이 있으면 사진을, 없거나 못 받으면 그림을 보여 줘요.
@@ -1082,6 +1086,7 @@ function photoFail(img) {
 // 추천 카드와 24곳 목록의 사진
 const oreumImg = (x) => PHOTOS[x.id] ? `<img src="images/photo/${x.id}.webp" width="1200" height="800" loading="lazy" decoding="async" alt="${PHOTOS[x.id].what} 사진" onerror="photoFail(this)" data-id="${x.id}">` : `<img src="images/oreum/${x.id}.webp" width="502" height="502" loading="lazy" decoding="async" alt="${x.name} 그림" onerror="this.parentNode.remove()">`;
 const ART_NOTE = "상상해서 그린 그림이에요.";
+const PIC_NOTE = "사진은 찍은 때에 따라 지금 모습과 다를 수 있어요. 사진을 찾지 못한 곳은 상상해서 그린 그림이에요.";
 
 // ---------- 조각 ----------
 const say = (text) => `<div class="say"><svg viewBox="0 0 40 34" role="img" aria-label="살암이"><path fill="#5c6367" d="M4 20C3 9 11 3 21 3s17 7 16 17-8 12-17 12S5 30 4 20z"/><g fill="#faf6ef"><circle cx="15" cy="17" r="2.2"/><circle cx="26" cy="17" r="2.2"/></g><path fill="none" stroke="#faf6ef" stroke-width="2" stroke-linecap="round" d="M17 23q3.5 3 7 0"/></svg><p>${text}</p></div>`;
@@ -2659,7 +2664,7 @@ function pickResult() {
     <ul class="spots rooms picks">${list.map((p) => peakCard(p.x, p)).join("")}</ul>
     <div class="${more ? "pair" : "pair one"} again">${more ? `<button class="btn" data-act="peakNew">다시 추천 받기</button>` : ""}<a class="btn" href="#/want/1">취향 바꾸기</a></div>
     <p class="small soft">${more ? "다시 추천 받으면 방금 본 곳을 빼고 다른 3곳을 보여 줘요." : "비 오는 날에도 갈 수 있는 오름은 이 세 곳뿐이에요."}</p>${shareBox()}${aiBox(q)}
-    <p class="small soft">오름 그림은 Gemini로 만들었어요. 실제 모습과 다를 수 있어요.</p>
+    <p class="small soft">${PIC_NOTE}</p>
     ${peakNote(byAi ? "세 곳은 AI가 골랐어요. 순서는 순위가 아니에요." : "고른 답과 많이 맞는 곳부터 보여 줘요. 똑같이 맞으면 지금 있는 쪽과 어렵지 않은 곳을 먼저 보여 주고, 나머지는 날마다 돌아가며 보여 줘요.")}`;
 }
 const onFound = () => /^#\/?oreum\/found/.test(location.hash);
@@ -2961,7 +2966,7 @@ function talkResult() {
   salam(`<p>${off ? "딱 맞지는 않지만 고른 것과 가까운 세 곳이에요. 다른 점은 카드에 적었어요." : L.result}</p><ul class="talk-cards">${list.map(talkCard).join("")}</ul>
     <p>${L.bus}</p>${outLink(BUS_SITE, "제주버스정보시스템 볼래요")}${dark.map((d) => `<p class="small">${d}</p>`).join("")}
     ${doubt ? `<p class="small">${CHECK_TAG.trim()} 표시가 붙은 값은 사실과 다를 수 있어요. 나서기 전에 안내 링크에서 한 번 봐 주세요.</p>` : ""}
-    <p class="small soft">순서는 순위가 아니에요. 난이도와 어울리는 동행은 안내를 보고 살암시민이 정했어요. 오름 그림은 Gemini로 만들었어요.</p>`);
+    <p class="small soft">순서는 순위가 아니에요. 난이도와 어울리는 동행은 안내를 보고 살암시민이 정했어요. ${PIC_NOTE}</p>`);
   if (myTown()?.bus) salam(`<p>${L.end}</p>`);
   talk.chips = talkAfter();
 }
