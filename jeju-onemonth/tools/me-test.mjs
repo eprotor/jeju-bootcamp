@@ -273,6 +273,35 @@ try {
     }
   });
 
+  // ---------- 오름 실제 사진: 15곳 ----------
+  await test("실제 사진", async () => {
+    const CC = /^https:\/\/creativecommons\.org\/licenses\/by-sa\/(2|3|4)\.0\/?$/;
+    await fresh(`localStorage.setItem('story.mode','"local"');localStorage.setItem('story.oreum',${JSON.stringify(T)})`, "#/oreum/found"); await ev(`for(let i=0;i<100&&!PEAKS;i++)await new Promise((r)=>setTimeout(r,50))`);
+    const P = await ev(`return Object.entries(PHOTOS).map(([id,p])=>({id,...p,known:PEAKS.some((x)=>x.id===id)}))`);
+    check("실제 사진: 열다섯 곳이고 모두 있는 오름", Array.isArray(P) && P.length === 15 && P.every((p) => p.known), P);
+    check("실제 사진: 찍은 사람, 사용 조건, 원본, 설명이 모두 있음", Array.isArray(P) && P.every((p) => p.by && p.what && p.file && /^[234]\.0$/.test(p.v)), P);
+    check("실제 사진: 파일이 있고 너무 무겁지 않음", (await Promise.all((Array.isArray(P) ? P : [{ id: "none" }]).map(async (p) => { const r = await fetch(U + `images/photo/${p.id}.webp`); return r.ok && (await r.arrayBuffer()).byteLength < 330000; }))).every(Boolean), "없거나 무거움");
+    const cards = () => ev(`return [...document.querySelectorAll('.cards .card')].map((a)=>({id:a.hash.split('/').pop(),src:a.querySelector('img').getAttribute('src'),say:a.querySelector('small').textContent}))`);
+    const right = (l) => l.length > 0 && l.every((c) => { const p = P.find((x) => x.id === c.id); return p ? c.src === `images/photo/${c.id}.webp` && c.say.includes(p.by.split(" / ")[0]) && c.say.includes("CC BY-SA " + p.v) : c.src === `images/oreum/${c.id}.webp` && c.say.includes("상상해서"); });
+    await go("#/places", 800); const list = await cards(); check("실제 사진: 갈 곳 목록에서 사진과 그림을 가려 적음", list.length === 6 && right(list), list);
+    await go("#/place/yongnuni-oreum", 900);
+    check("실제 사진: 사진이 없는 오름은 그림 그대로", (await ev(`return document.querySelector('.today img').getAttribute('src')`)) === "images/oreum/yongnuni-oreum.webp" && (await text()).includes("상상해서") && !(await text()).includes("CC BY-SA"), await text());
+    const four = P.filter((p) => list.some((c) => c.id === p.id)); check("실제 사진: 자세히 네 곳", four.length === 4, four);
+    for (const p of four) { await go("#/place/" + p.id, 250);
+      const got = await ev(`const i=document.querySelector('.today img');await i.decode().catch(()=>0);return{src:i.getAttribute('src'),w:i.naturalWidth,fake:document.querySelector('#view').innerText.includes('상상해서'),links:[...document.querySelectorAll('.credit a')].map((a)=>a.href),t:document.querySelector('.credit')?.innerText||''}`);
+      check(`실제 사진: 자세히 ${p.id}`, got.src === `images/photo/${p.id}.webp` && got.w > 800 && !got.fake && got.links.some((h) => h.startsWith("https://commons.wikimedia.org/wiki/File:")) && got.links.some((h) => CC.test(h)) && got.t.includes(p.by) && got.t.includes("줄였"), got); }
+    await go("#/oreum/found", 2500);
+    const found = await ev(`return [...document.querySelectorAll('.peak-pic')].map((f)=>({id:f.querySelector('img').getAttribute('src').split('/').pop().replace('.webp',''),src:f.querySelector('img').getAttribute('src'),say:f.querySelector('figcaption').textContent}))`);
+    check("실제 사진: 추천 결과", right(found), found);
+    check("실제 사진: 대화 추천 카드", (await ev(`const x=PEAKS.find((x)=>x.id==='geum-oreum');const d=document.createElement('div');d.innerHTML=talkCard({x,why:'',miss:[]});return d.querySelector('img').getAttribute('src')+d.querySelector('.credit').textContent`)).includes("geum-oreum.webp금오름의 분화구. 사진 Yeon So Jeong"), "대화 카드");
+    await go("#/trip/saebyeol-oreum", 600); check("실제 사진: 버스 화면은 그림 그대로", (await ev(`return document.querySelector('.today img')?.getAttribute('src')||''`)).includes("images/oreum/"), "바뀜");
+    await go("#/oreum/found", 800); await ev(`document.querySelector('#view').innerHTML='<ul><li>'+'<figure>'+oreumImg(PEAKS.find((x)=>x.id==='geum-oreum')).replace('images/photo/geum','images/photo/none')+'<figcaption>사진</figcaption></figure></li></ul>';document.querySelector('#view img').loading='eager'`); await z(700);
+    check("실제 사진: 사진을 못 받으면 그림과 그림 안내", (await ev(`return document.querySelector('#view img').getAttribute('src')+document.querySelector('#view figcaption').textContent`)) === "images/oreum/geum-oreum.webp상상해서 그린 그림이에요.", await ev(`return document.querySelector('#view').innerHTML`));
+    for (const [w, h] of [[320, 640], [375, 812], [700, 900], [1280, 800]]) { await size(w, h);
+      for (const hash of ["#/places", "#/place/geum-oreum", "#/place/akkeun-darangswi-oreum", "#/place/seongsan-ilchulbong", "#/oreum/found"]) { await go(hash, 500); check(`실제 사진 넘침 ${w} ${hash}`, (await over()) === "0", await over()); } }
+    await size(375, 812);
+  });
+
   // ---------- 제주라서: 묶음 5개, 경험 15개 ----------
   await test("제주라서", async () => {
     const count = () => ev(`return document.querySelectorAll('.cards .card').length`);

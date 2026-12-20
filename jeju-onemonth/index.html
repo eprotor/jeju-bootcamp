@@ -98,6 +98,13 @@ h2 { font: 700 20px/1.4 var(--display); letter-spacing: -.01em; }
 .scene > img { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
 .scene > small { right: 14px; bottom: 44px; padding: 2px 10px; border-radius: 99px; background: rgb(250 246 239 / .88); color: var(--ink); font-size: 13px; line-height: 1.6; }
 
+/* 실제 사진: 이름이 읽히게 위쪽을 밝게 덮어요 */
+.scene.photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(250 246 239 / .94) 18%, rgb(250 246 239 / .55) 42%, transparent 62%); pointer-events: none; }
+.scene.photo > small { z-index: 1; max-width: calc(100% - 20px); }
+.card .scene.photo::after { background: none; }
+.card .pic:has(> .photo) h2 { left: 12px; top: 12px; padding: 2px 12px; border-radius: 14px; background: rgb(250 246 239 / .92); }
+.credit a, .peak-pic figcaption a { color: inherit; }
+
 /* ---------- 큰 화면 하나: 풍경 위에 제목, 그 아래 시트 ---------- */
 .today { position: relative; display: flex; flex-direction: column; background: #d3e6e0; }
 .today.dusk { background: var(--night); }
@@ -1033,6 +1040,43 @@ function scene(id, kind = "") {
 // 오름이 정해진 화면에는 Gemini로 그린 그림을 써요. 그림을 못 받으면 그림과 안내를 지우고 위의 풍경을 보여 줘요.
 const sceneOf = (o, lazy = "") => scene(o.id, o.bestSeason === "spring" ? "flower" : "").replace(/<\/div>$/, `<img src="images/oreum/${o.id}.webp" width="502" height="502" alt="" ${lazy} decoding="async" onerror="this.nextSibling.remove();this.remove()"><small>상상해서 그린 그림이에요.</small></div>`);
 
+// 실제 사진 15곳: 위키미디어에서 받아 크기만 줄였어요(도두봉은 위아래도 잘랐어요). 모두 CC BY-SA라서 찍은 사람, 사용 조건, 원본을 꼭 적어요.
+const PHOTOS = {
+  "seongsan-ilchulbong": { by: "Korea.net / Korean Culture and Information Service", v: "2.0", what: "하늘에서 본 성산일출봉", file: "Seongsan Ilchulbong from the air.jpg" },
+  "saebyeol-oreum": { by: "HiHoHo", v: "3.0", what: "새별오름에서 본 해넘이", file: "새별오름.jpg" },
+  "darangswi-oreum": { by: "Commekiss", v: "4.0", what: "겨울의 다랑쉬오름", file: "다랑쉬오름.JPG" },
+  "akkeun-darangswi-oreum": { by: "Commekiss", v: "4.0", what: "다랑쉬오름에서 본 아끈다랑쉬오름", file: "다랑쉬오름에서 바라본 아끈다랑쉬오름.JPG" },
+  "ttarabi-oreum": { by: "KIMJUNGWOOK", v: "4.0", what: "따라비오름의 능선", file: "따라비오름 01.jpg" },
+  "geum-oreum": { by: "Yeon So Jeong", v: "4.0", what: "금오름의 분화구", file: "Geumoreum(금오름).jpg" },
+  "gunsan-oreum": { by: "Grapesurgeon", v: "4.0", what: "아래에서 본 군산오름", file: "Gunsan Oreum 14.jpg" },
+  "mulyeongari-oreum": { by: "GROOT in jeju", v: "4.0", what: "물영아리오름 습지", file: "물영아리오름 습지.jpg" },
+  "sangumburi": { by: "Korea.net / Korean Culture and Information Service", v: "2.0", what: "산굼부리의 억새", file: "Jeju Island 20141127 12 (15864797206).jpg" },
+  "songaksan": { by: "Jjw", v: "4.0", what: "송악산 바닷가 절벽과 일제 동굴진지", file: "Songaksan Japanese Costral Bunker at WWII.jpg" },
+  "dodubong": { by: "Grapesurgeon", v: "4.0", what: "도두봉의 나무 사이 계단길", file: "Dodubong 09.jpg", cut: true },
+  "eoseungsaengak": { by: "Grapesurgeon", v: "4.0", what: "어승생악 정상에서 본 한라산 쪽", file: "Eoseungsaengak 06.jpg" },
+  "geomun-oreum": { by: "Liszt uhm", v: "3.0", what: "거문오름 정상에서 본 분화구", file: "거문오름.jpg" },
+  "jeoji-oreum": { by: "Grapesurgeon", v: "4.0", what: "마을 쪽에서 본 저지오름", file: "Jeoji Oreum.jpg" },
+  "keun-nokkome-oreum": { by: "Grapesurgeon", v: "4.0", what: "들판에서 본 큰노꼬메오름", file: "Keunnokkome Oreum 01.jpg" }
+};
+const photoText = (p) => `사진 ${p.by.split(" / ")[0]} · CC BY-SA ${p.v}`; // 사진 위에는 짧게, 전체 이름은 photoCredit에 적어요
+const photoCredit = (p) => `${p.what}. 사진 <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.file)}" target="_blank" rel="noopener" aria-label="${p.what} 원본 사진 볼래요 (새 창)">${p.by}</a>, <a href="https://creativecommons.org/licenses/by-sa/${p.v}/" target="_blank" rel="noopener" aria-label="사용 조건 CC BY-SA ${p.v} 볼래요 (새 창)">CC BY-SA ${p.v}</a>, ${p.cut ? "크기를 줄였고 위아래를 잘랐어요" : "크기를 줄였어요"}.`;
+// 갈 곳 목록과 자세히: 사진이 있으면 사진을, 없거나 못 받으면 그림을 보여 줘요.
+const photoOf = (o, lazy = "") => {
+  const p = PHOTOS[o.id], art = sceneOf(o, lazy);
+  return p ? art.replace('class="scene', 'class="scene photo').replace(/<img .*<\/small>/, `<img src="images/photo/${o.id}.webp" width="1200" height="800" alt="" ${lazy} decoding="async" onerror="photoFail(this)" data-id="${o.id}"><small>${photoText(p)}</small>`) : art;
+};
+function photoFail(img) {
+  const box = img.parentNode, note = box.querySelector("small, figcaption");
+  (box.closest("li") || document.querySelector("#view")).querySelectorAll(".credit").forEach((e) => e.remove());
+  box.classList.remove("photo"); if (note) note.textContent = ART_NOTE;
+  img.alt = img.alt && "오름 그림";
+  img.onerror = () => { note?.remove(); (box.closest("figure") || img).remove(); };
+  img.src = `images/oreum/${img.dataset.id}.webp`;
+}
+// 추천 카드와 24곳 목록의 사진
+const oreumImg = (x) => PHOTOS[x.id] ? `<img src="images/photo/${x.id}.webp" width="1200" height="800" loading="lazy" decoding="async" alt="${PHOTOS[x.id].what} 사진" onerror="photoFail(this)" data-id="${x.id}">` : `<img src="images/oreum/${x.id}.webp" width="502" height="502" loading="lazy" decoding="async" alt="${x.name} 그림" onerror="this.parentNode.remove()">`;
+const ART_NOTE = "상상해서 그린 그림이에요.";
+
 // ---------- 조각 ----------
 const say = (text) => `<div class="say"><svg viewBox="0 0 40 34" role="img" aria-label="살암이"><path fill="#5c6367" d="M4 20C3 9 11 3 21 3s17 7 16 17-8 12-17 12S5 30 4 20z"/><g fill="#faf6ef"><circle cx="15" cy="17" r="2.2"/><circle cx="26" cy="17" r="2.2"/></g><path fill="none" stroke="#faf6ef" stroke-width="2" stroke-linecap="round" d="M17 23q3.5 3 7 0"/></svg><p>${text}</p></div>`;
 const go = (href, text) => `<a class="go" href="${href}">${text}<span aria-hidden="true">→</span></a>`;
@@ -1636,7 +1680,7 @@ function places(areaParam) {
     ${areaChips(area, "places")}
     ${list.length ? say("순위는 없어요. 이름에 담긴 이야기를 읽고 마음 가는 곳을 골라요.") : say("이쪽은 아직 추천을 모으고 있어요. 옆 동네부터 가 볼까요?")}
     <div class="stack">${go("#/want/1", "내 취향에 맞는 오름 찾아볼래요")}${go("#/chat", "살암이에게 물어볼래요")}${go("#/ask/1", "비가 오거나 바람이 세요? 갈 만한 곳 볼래요")}</div>
-    ${list.length ? `<div class="cards">${list.map((o) => `<a class="card" href="#/place/${o.id}"><div class="pic">${sceneOf(o, 'loading="lazy"')}<h2>${o.name.ko}</h2></div>
+    ${list.length ? `<div class="cards">${list.map((o) => `<a class="card" href="#/place/${o.id}"><div class="pic">${photoOf(o, 'loading="lazy"')}<h2>${o.name.ko}</h2></div>
       <p class="meta">${o.location.ko.split(" ").at(-1)} · 정상까지 ${walk(o)}</p><p>${o.story.ko}</p></a>`).join("")}</div>` : ""}
     ${area === "all" ? "" : `<button class="btn ${list.length ? "" : "main"}" data-act="area" data-id="all" data-plus="places">다른 동네도 볼래요</button>`}</div>${list.length ? "" : FOOT}` };
 }
@@ -1923,7 +1967,7 @@ function doOne(id) {
 function place(id) {
   const o = findOreum(id);
   if (!o) return missing();
-  return { tab: "places", title: o.name.ko, over: true, html: `${today(sceneOf(o), `${back}<h1 class="name">${o.name.ko}</h1>`,
+  return { tab: "places", title: o.name.ko, over: true, html: `${today(photoOf(o), `${back}<h1 class="name">${o.name.ko}</h1>`,
     `<div class="sheet"><p class="story">${o.story.ko}</p>
       <div class="pair">${onlyCar() ? mapBtn(o.name.ko) : `<a class="btn main" href="#/trip/${o.id}">여기 가 볼래요</a>`}<a class="btn" href="#/places/${o.location.area}">다른 곳 볼래요</a></div>${wishBar(o.id, "oreum")}
       ${facts([["정상까지", walk(o)], ["높이", `${o.elevationM}m`], ["가기 좋은 때", months(o)]])}</div>`, "place")}
@@ -1931,7 +1975,7 @@ function place(id) {
       <div><dt>있는 곳</dt><dd>${o.location.ko}</dd></div>
       <div><dt>그때 보이는 것</dt><dd>${o.highlight.ko}</dd></div>
       ${onlyCar() ? "" : `<div><dt>돌아오는 버스</dt><dd>${backText(o.id)}</dd></div>`}</dl></div><div class="col">${o.notes.map((n) => say(n.ko)).join("")}
-    <p class="small soft">${DATA.footnote.ko} 이곳을 추천하는 주민의 말은 아직 모으고 있어요.</p></div></div></div>` };
+    <p class="small soft">${DATA.footnote.ko} 이곳을 추천하는 주민의 말은 아직 모으고 있어요.</p>${PHOTOS[o.id] ? `<p class="small soft credit">${photoCredit(PHOTOS[o.id])}</p>` : ""}</div></div></div>` };
 }
 
 // ---------- 5. 버스 ----------
@@ -2631,7 +2675,7 @@ function peakCard(x, p) {
   const call = x.phone && !book ? `<a href="tel:${x.phone}" aria-label="${x.phone === TOUR_CALL ? "제주관광정보센터" : x.name}에 전화하기">${x.phone === TOUR_CALL ? "제주관광정보센터 " : ""}${x.phone}</a>` : "";
   const next = !p ? "" : `<div class="next"><b>다음에 할 일</b>${onlyCar() ? "" : `<p><b>돌아오는 버스</b> ${backText(x.id)} 나서기 전에 꼭 다시 확인해요.</p>`}<div class="links">${book ? `<a href="tel:${x.phone}" aria-label="${x.name} 예약을 전화로 물어보기 ${x.phone}">예약을 전화로 물어볼래요</a>` : ""}<a href="${x.source}" target="_blank" rel="noopener" aria-label="${x.name} 여는 시간과 가는 길 안내 볼래요 (새 창)">여는 시간과 가는 길 안내 볼래요 ↗</a>${onlyCar() ? "" : `<a href="${BUS_SITE}" target="_blank" rel="noopener" aria-label="${x.name}에서 돌아오는 버스 찾아볼래요 (새 창)">돌아오는 버스 찾아볼래요 ↗</a>`}</div></div>`;
   // 추천 카드와 목록 카드에 모두 그림을 넣어요. 그림을 못 받으면 그림 자리를 없애고 글만 보여 줘요.
-  const pic = `<figure class="peak-pic"><img src="images/oreum/${x.id}.webp" width="502" height="502" loading="lazy" decoding="async" alt="${x.name} 그림" onerror="this.parentNode.remove()"><figcaption>상상해서 그린 그림이에요.</figcaption></figure>`;
+  const pic = `<figure class="peak-pic">${oreumImg(x)}<figcaption>${PHOTOS[x.id] ? photoCredit(PHOTOS[x.id]) : ART_NOTE}</figcaption></figure>`;
   const shut = x.closed && closedOn(x, 0) ? "<p><b>오늘은 쉬는 날이에요.</b></p>" : "", table = `<dl class="table">${rows.filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}${mark(k)}</dd></div>`).join("")}</dl>${whyBox(doubt)}`;
   const q = peakPick(), place = `${sideName(x)} · ${x.region.replace(/^(제주시|서귀포시) /, "")}`, mine = sided(q) && sameSide(x, q) ? " · 지금 있는 쪽" : "", bad = but ? `<p><b>아쉬운 점</b> ${but}${mark("아쉬운 점")}</p>` : "";
   // 추천 카드: 그림, 이름, 추천 이유, 오르는 시간, 난이도를 먼저 보여 주고 나머지는 "자세히 볼래요"에 넣어요.
@@ -2878,12 +2922,12 @@ function talkAfter() {
 function talkCard(p) {
   const x = p.x, o = x.oreum, names = checks(x, PEAK_CHECK).flatMap(([n]) => n), mark = (k) => names.includes(k) ? CHECK_TAG : "";
   const but = x.but;
-  return `<li class="talk-card"><figure><img src="images/oreum/${x.id}.webp" width="502" height="502" loading="lazy" decoding="async" alt="${x.name} 그림" onerror="this.parentNode.remove()"><figcaption>상상해서 그린 그림이에요.</figcaption></figure>
+  return `<li class="talk-card"><figure>${oreumImg(x)}${PHOTOS[x.id] ? "" : `<figcaption>${ART_NOTE}</figcaption>`}</figure>
     <div><h3>${x.name}</h3><p class="meta">${sideName(x)} · ${x.region.replace(/^(제주시|서귀포시) /, "")}${x.closed && closedOn(x, 0) ? " · <b>오늘은 쉬어요</b>" : ""}</p>
     <p>${p.why}</p><p class="small"><b>오르는 시간</b> ${o.timeOf} ${walk(x)}${mark("걷는 시간")} · <b>난이도</b> ${o.level}</p>
     ${p.miss.length ? `<p class="small"><b>맞지 않는 점</b> ${p.miss.join(". ")}.</p>` : ""}${but ? `<p class="small"><b>아쉬운 점</b> ${but}${mark("아쉬운 점")}</p>` : ""}
     ${onlyCar() ? "" : `<p class="small"><b>돌아오는 버스</b> ${backText(x.id)}</p>`}
-    ${outLink(x.source, "안내 볼래요")}${wishBar(x.id, "oreum")}</div></li>`;
+    ${outLink(x.source, "안내 볼래요")}${wishBar(x.id, "oreum")}${PHOTOS[x.id] ? `<p class="small soft credit">${photoCredit(PHOTOS[x.id])}</p>` : ""}</div></li>`;
 }
 // 세 곳 고르기: "어떤 오름에 갈까요?"와 같은 규칙, 같은 저장 자리를 써요. 그래서 결과 화면에서도 같은 세 곳이 보여요.
 // 맞는 곳이 없을 때 조건 하나를 풀면 몇 곳이 맞는지. 규칙 대화와 AI가 같은 숫자를 써요.
@@ -2975,12 +3019,12 @@ async function talkAiAsk() {
 // AI가 고른 카드: 제목, 까닭, 꿀팁, 다녀오는 순서는 AI 글이고 오르는 시간과 난이도는 살암시민 자료 그대로예요.
 function talkAiCard(p) {
   const x = p.x, o = x.oreum, names = checks(x, PEAK_CHECK).flatMap(([n]) => n), mark = (k) => names.includes(k) ? CHECK_TAG : "";
-  return `<li class="talk-card"><figure><img src="images/oreum/${x.id}.webp" width="502" height="502" loading="lazy" decoding="async" alt="${x.name} 그림" onerror="this.parentNode.remove()"><figcaption>상상해서 그린 그림이에요.</figcaption></figure>
+  return `<li class="talk-card"><figure>${oreumImg(x)}${PHOTOS[x.id] ? "" : `<figcaption>${ART_NOTE}</figcaption>`}</figure>
     <div><h3>${x.name}</h3><p class="meta">${sideName(x)} · ${x.region.replace(/^(제주시|서귀포시) /, "")}${x.closed && closedOn(x, 0) ? " · <b>오늘은 쉬어요</b>" : ""}</p>
     <p><b>${esc(p.title)}</b></p><p>${esc(p.reason)}</p><p class="small"><b>오르는 시간</b> ${o.timeOf} ${walk(x)}${mark("걷는 시간")} · <b>난이도</b> ${o.level}</p>
     <p class="small"><b>꿀팁</b> ${esc(p.tip)}</p><ol class="small dots"><li><b>출발</b> ${esc(p.start)}</li><li><b>오름</b> ${esc(p.oreum)}</li>${p.near ? `<li><b>근처</b> ${esc(p.near)}</li>` : ""}</ol>
     ${onlyCar() ? "" : `<p class="small"><b>돌아오는 버스</b> ${backText(x.id)}</p>`}
-    ${outLink(x.source, "안내 볼래요")}${wishBar(x.id, "oreum")}</div></li>`;
+    ${outLink(x.source, "안내 볼래요")}${wishBar(x.id, "oreum")}${PHOTOS[x.id] ? `<p class="small soft credit">${photoCredit(PHOTOS[x.id])}</p>` : ""}</div></li>`;
 }
 function talkFromAi(a) {
   const t = a.taste;
