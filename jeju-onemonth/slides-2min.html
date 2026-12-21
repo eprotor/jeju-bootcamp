@@ -28,9 +28,19 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 104px; line-heigh
 .three div { background: var(--paper); border: 3px solid var(--line); border-radius: 32px; padding: 56px 48px; }
 .three b { display: block; font-family: var(--display); font-size: 96px; color: var(--sea); line-height: 1; }
 .three p { font-size: 60px; font-weight: 600; line-height: 1.35; margin-top: 28px; }
-/* 2장: 목적 4가지 */
-.four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px; width: 100%; }
-.four span { background: var(--sea); color: #fff; border-radius: 28px; padding: 56px 24px; text-align: center; font-size: 60px; font-weight: 600; line-height: 1.3; }
+/* 2장: 흔한 방법과 살암시민 비교 */
+.slide.cmp { padding-top: 96px; padding-bottom: 100px; }
+.vs { display: grid; grid-template-columns: 1fr 56px 1.55fr; column-gap: 24px; row-gap: 18px; width: 100%; align-items: stretch; margin-top: 36px; }
+.vs .head { font-size: 36px; font-weight: 600; color: var(--soft); padding: 0 8px; }
+.vs .head.us { color: var(--sea); }
+.vs .old, .vs .new { border-radius: 24px; padding: 22px 36px; display: flex; flex-direction: column; justify-content: center; }
+.vs .old { background: #ece7dd; color: var(--soft); }
+.vs .new { background: var(--sea); color: #fff; }
+.vs b { font-size: 44px; font-weight: 600; line-height: 1.25; }
+.vs .new b { font-family: var(--display); font-size: 52px; }
+.vs small { font-size: 33px; line-height: 1.35; margin-top: 6px; }
+.vs .new small { color: #d6efeb; }
+.vs .to { align-self: center; text-align: center; font-size: 56px; color: var(--sea); }
 /* 3장: 시연 순서 */
 .flow { display: flex; align-items: stretch; gap: 48px; width: 100%; list-style: none; counter-reset: n; }
 .flow li { position: relative; flex: 1; counter-increment: n; background: rgba(255,255,255,.08); border: 3px solid #2f6f70; border-radius: 28px; padding: 44px 20px 48px; text-align: center; font-size: 46px; font-weight: 600; line-height: 1.3; }
@@ -73,15 +83,20 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 104px; line-heigh
     </div></div>
   </section>
 
-  <section class="slide" aria-label="2장 해결">
-    <p class="tag">해결</p>
-    <h1>살암시민,<br>목적에 맞춘 한 달 여정</h1>
-    <p class="lead">목적을 고르면 하루 여정과 동네, 비용을 한 번에 알려 줘요.<br>웹과 앱 둘 다 써요.</p>
-    <div class="grow"><div class="four">
-      <span>일하며<br>틈틈이</span>
-      <span>실컷<br>구경</span>
-      <span>푹<br>쉬기</span>
-      <span>새로운<br>길</span>
+  <section class="slide cmp" aria-label="2장 해결">
+    <p class="tag">해결 · 다른 점</p>
+    <h1>살암시민은 이렇게 달라요</h1>
+    <div class="grow"><div class="vs">
+      <p class="head">흔히 쓰는 방법</p><span></span><p class="head us">살암시민 (웹과 앱)</p>
+      <div class="old"><b>블로그 후기</b><small>남이 다녀온 일정을 따라 해요</small></div>
+      <span class="to">›</span>
+      <div class="new"><b>목적에 맞춘 여정</b><small>일하며, 구경하며, 쉬며, 새 길을 찾으며</small></div>
+      <div class="old"><b>지도 앱</b><small>가게와 길만 찾아 줘요</small></div>
+      <span class="to">›</span>
+      <div class="new"><b>동네 10곳 비교</b><small>월세, 막차, 차로 걸리는 시간까지</small></div>
+      <div class="old"><b>여행 안내</b><small>관광지 위주예요</small></div>
+      <span class="to">›</span>
+      <div class="new"><b>살면서 필요한 것</b><small>제주에서만 할 수 있는 것 15가지, 아플 때 갈 응급실</small></div>
     </div></div>
   </section>
 
