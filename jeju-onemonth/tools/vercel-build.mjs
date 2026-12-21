@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), OUT = path.join(ROOT, "public");
 const KINDS = new Set([".html", ".js", ".mjs", ".json", ".css", ".md", ".webmanifest", ".png", ".webp", ".jpg", ".svg", ".ico", ".mp3"]);
-const SKIP = new Set(["node_modules", "public", "api", "server", "tools", "relay", "supabase", "android", "package.json", "package-lock.json", "vercel.json", "data.json"]);
+const SKIP = new Set(["node_modules", "public", "video", "api", "server", "tools", "relay", "supabase", "android", "package.json", "package-lock.json", "vercel.json", "data.json"]);
 rmSync(OUT, { recursive: true, force: true });
 let n = 0;
 function copy(rel) {
