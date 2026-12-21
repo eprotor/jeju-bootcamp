@@ -1,7 +1,7 @@
 // 발표 슬라이드를 "음성과 함께 재생"과 같은 순서와 시간으로 영상(mp4, 1920×1080)으로 만들어요.
-// 문장마다 그 순간의 화면(장, 자막, 강조된 휴대폰 화면)을 찍고, 그 문장의 음성 길이 + 쉬는 시간만큼 이어 붙여요.
+// 자막은 subtitles.js의 시간표(넷플릭스 한국어 자막 규정)대로 바꾸고, 문장 음성을 각자 시작 시각에 놓아 섞어요. 자막 파일(SRT)도 함께 만들어요.
 // 먼저 문장 음성이 있어야 해요:  .\tools\make-voice.ps1 -BySentence   (video/sentences/*.wav)
-// 쓰는 법:  node tools/make-video.mjs   → video/살암시민-발표.mp4
+// 쓰는 법:  node tools/make-video.mjs   → video/살암시민-발표.mp4, video/살암시민-발표.srt
 import { spawn, execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFile, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "video", "살암시민-발표.mp4");
 const WAV = path.join(ROOT, "video", "sentences");
-const GAP = 0.35, LAST_GAP = 0.7, FPS = 30; // 슬라이드의 재생과 같은 쉬는 시간이에요
+const FPS = 30; // 쉬는 시간과 자막 시간은 subtitles.js가 정해요
 
 // ffmpeg와 크롬 찾기
 const findExe = (name, guesses) => {
@@ -32,7 +32,7 @@ const seconds = (f) => Number(execFileSync(FFPROBE, ["-v", "error", "-show_entri
 const ff = (args) => execFileSync(FFMPEG, ["-hide_banner", "-loglevel", "error", "-y", ...args]);
 
 // 슬라이드를 내 컴퓨터에서만 열리는 작은 서버로 보여 줘요
-const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".mp3": "audio/mpeg" };
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".mp3": "audio/mpeg" };
 const srv = http.createServer((q, r) => {
   const p = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]));
   if (!p.startsWith(ROOT)) { r.writeHead(403); return r.end(); }
@@ -59,42 +59,65 @@ await cdp("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, dev
 await cdp("Page.enable");
 await cdp("Page.navigate", { url: URL_ });
 const plan = await js(`
-  for (let i = 0; i < 100 && !(document.readyState === "complete" && typeof lines !== "undefined"); i++) await new Promise(r => setTimeout(r, 50));
+  for (let i = 0; i < 100 && !(document.readyState === "complete" && typeof lines !== "undefined" && window.buildCues); i++) await new Promise(r => setTimeout(r, 50));
   await document.fonts.ready;
   await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
   const st = document.createElement("style"); st.textContent = "*{transition:none!important;animation:none!important}"; document.head.append(st);
   return lines.map(l => l.length);`);
 
-// 문장마다 화면 찍기
+// 문장 음성 길이를 재서, 슬라이드 재생과 같은 자막 시간표(subtitles.js의 buildCues, 넷플릭스 한국어 자막 규정)를 만들어요.
+const pad2 = (n) => String(n).padStart(2, "0");
+const wavs = plan.map((n, i) => Array.from({ length: n }, (_, j) => {
+  const f = path.join(WAV, `${pad2(i + 1)}-${j + 1}.wav`);
+  if (!existsSync(f)) throw new Error(`음성이 없어요: ${path.basename(f)}`);
+  return f;
+}));
+const durs = wavs.map((row) => row.map(seconds));
+const cues = await js(`const c = buildCues(${JSON.stringify(durs)}, ${FPS}); return { list: [...c], total: c.total };`);
+
+// 자막마다 화면을 두 장 찍어요: 자막이 있는 화면, 자막이 사라진 2프레임 동안의 화면
 const work = mkdtempSync(path.join(tmpdir(), "slides-frames-"));
-const parts = [];
-for (let i = 0; i < plan.length; i++) {
-  for (let j = 0; j < plan[i]; j++) {
-    const name = `${String(i + 1).padStart(2, "0")}-${j + 1}`, wav = path.join(WAV, name + ".wav");
-    if (!existsSync(wav)) throw new Error(`음성이 없어요: ${name}.wav`);
-    await js(`show(${i}); stage.classList.add("playing"); focusPhone(${i}, ${j}); document.getElementById("sub").textContent = lines[${i}][${j}];
-      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`);
-    const shot = await cdp("Page.captureScreenshot", { format: "png" });
-    const png = path.join(work, name + ".png");
-    writeFileSync(png, Buffer.from(shot.data, "base64"));
-    const len = seconds(wav) + (j === plan[i] - 1 ? LAST_GAP : GAP);
-    const seg = path.join(work, name + ".mp4");
-    // 화면 한 장 + 그 문장 음성(뒤에 쉬는 시간만큼 조용히)
-    ff(["-loop", "1", "-framerate", String(FPS), "-i", png, "-i", wav, "-af", "apad", "-t", len.toFixed(3),
-      "-c:v", "libx264", "-preset", "medium", "-tune", "stillimage", "-pix_fmt", "yuv420p", "-r", String(FPS),
-      "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", seg]);
-    parts.push(seg);
-    console.log(`${name}  ${len.toFixed(2)}초`);
-  }
+const shots = []; // [시작 시각(초), png]
+const snap = async (name) => {
+  await js(`await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`);
+  const png = path.join(work, name + ".png");
+  writeFileSync(png, Buffer.from((await cdp("Page.captureScreenshot", { format: "png" })).data, "base64"));
+  return png;
+};
+for (const [k, c] of cues.list.entries()) {
+  await js(`stage.classList.add("playing"); show(${c.i}); focusPhone(${c.i}, ${c.j}); setSub(${JSON.stringify(c.l)});`);
+  shots.push([c.start, await snap(`${k}-a`)]);
+  await js(`setSub(null);`);
+  shots.push([c.end, await snap(`${k}-b`)]);
+  console.log(`${c.id}  ${c.start.toFixed(2)}~${c.end.toFixed(2)}초  ${c.l.join(" / ")}`);
 }
 quit();
 
-// 이어 붙이기
-mkdirSync(path.dirname(OUT), { recursive: true });
+// 화면: 장면마다 보여 줄 프레임 수를 시각에서 바로 계산해서 소리와 1프레임 안으로 맞춰요
+const fr = (t) => Math.round(t * FPS), totalFr = fr(cues.total);
 const list = path.join(work, "list.txt");
-writeFileSync(list, parts.map((p) => `file '${p.replace(/\\/g, "/")}'`).join("\n"));
-ff(["-f", "concat", "-safe", "0", "-i", list, "-c", "copy", "-movflags", "+faststart", OUT]);
+writeFileSync(list, shots.map(([t, png], k) => {
+  const end = k + 1 < shots.length ? fr(shots[k + 1][0]) : totalFr;
+  return `file '${png.replace(/\\/g, "/")}'\nduration ${((end - fr(t)) / FPS).toFixed(6)}`;
+}).join("\n") + `\nfile '${shots.at(-1)[1].replace(/\\/g, "/")}'\n`);
+
+// 소리: 문장 음성을 각자 시작 시각에 놓고 섞어요
+const starts = [...new Map(cues.list.map((c) => [`${c.i}-${c.j}`, c.slot])).values()];
+const flat = wavs.flat();
+const mix = flat.map((_, k) => `[${k + 1}:a]aresample=44100,adelay=${Math.round(starts[k] * 1000)}:all=1[a${k}]`).join(";")
+  + ";" + flat.map((_, k) => `[a${k}]`).join("") + `amix=inputs=${flat.length}:normalize=0,apad[aout]`;
+mkdirSync(path.dirname(OUT), { recursive: true });
+ff(["-f", "concat", "-safe", "0", "-i", list, ...flat.flatMap((f) => ["-i", f]), "-filter_complex", mix,
+  "-map", "0:v", "-map", "[aout]", "-r", String(FPS), "-fps_mode", "cfr", "-c:v", "libx264", "-preset", "medium", "-tune", "stillimage",
+  "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-ac", "2", "-t", (totalFr / FPS).toFixed(3), "-movflags", "+faststart", OUT]);
+
+// 자막 파일(SRT)도 함께 만들어요. 영상 플레이어나 유튜브에 따로 올릴 수 있어요.
+const ts = (t) => { const ms = Math.round(t * 1000); return `${pad2(Math.floor(ms / 3600000))}:${pad2(Math.floor(ms / 60000) % 60)}:${pad2(Math.floor(ms / 1000) % 60)},${String(ms % 1000).padStart(3, "0")}`; };
+const SRT = OUT.replace(/\.mp4$/, ".srt");
+writeFileSync(SRT, cues.list.map((c, k) => `${k + 1}\n${ts(c.start)} --> ${ts(c.end)}\n${c.l.join("\n")}\n`).join("\n"), "utf8");
+
 rmSync(work, { recursive: true, force: true });
 try { rmSync(prof, { recursive: true, force: true }); } catch {}
-console.log(`영상: ${OUT}  (${seconds(OUT).toFixed(1)}초)`);
+console.log(`영상: ${OUT}  (${seconds(OUT).toFixed(1)}초, 자막 ${cues.list.length}개)`);
+console.log(`자막 파일: ${SRT}`);
 process.exit(0);

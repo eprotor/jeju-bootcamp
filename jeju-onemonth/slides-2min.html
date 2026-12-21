@@ -76,8 +76,14 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 104px; line-heigh
 .hint { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); color: #aaa; font: 14px var(--body); background: rgba(0,0,0,.6); padding: 6px 14px; border-radius: 99px; transition: opacity .6s; }
 .hint.off { opacity: 0; }
 /* 음성과 함께 재생: 자막과 버튼 */
-.sub { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); width: max-content; max-width: 1640px; background: rgba(7,44,48,.88); color: #fff; font-size: 40px; font-weight: 600; line-height: 1.35; padding: 12px 40px; border-radius: 20px; text-align: center; display: none; word-break: keep-all; }
-.playing .sub { display: block; }
+/* 자막: 넷플릭스 한국어 자막 규정처럼 흰 글자, 가운데 정렬, 화면 아래, 배경 상자 없이 검은 테두리.
+   재생하는 동안 슬라이드를 84%로 줄여 위로 올리고, 아래 16%를 자막 자리로 비워서 내용을 가리지 않게 해요. */
+.playing .slide { transform: scale(.84); transform-origin: 50% 0; }
+.stage.playing { background: var(--sand); }
+.stage.playing:has(.slide.dark.on) { background: var(--nd); }
+.sub { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: max-content; color: #fff; font: 600 56px/1.32 var(--body); text-align: center; white-space: nowrap; display: none; z-index: 3;
+  text-shadow: 0 0 8px rgba(0,0,0,.85), 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 0 2px 0 #000, 0 -2px 0 #000, 2px 0 0 #000, -2px 0 0 #000; }
+.playing .sub.on { display: block; }
 .playing .count { display: none; }
 .phone { transition: opacity .35s, transform .35s; }
 .playing .phone.dim { opacity: .35; transform: scale(.96); }
@@ -194,6 +200,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 104px; line-heigh
 <p class="hint" id="hint">← → 화살표로 넘겨요 · F 전체 화면 · N 발표자 메모 · P 음성과 함께 재생 · Esc 멈춤</p>
 <div class="notes" id="notes"><p class="top"><span id="ntitle"></span><span id="ntime"></span></p><p id="nsay"></p></div>
 
+<script src="subtitles.js"></script>
 <script>
 const slides = [...document.querySelectorAll(".slide")];
 const stage = document.getElementById("stage");
@@ -218,14 +225,32 @@ function show(i) {
 }
 
 // 음성과 함께 재생: 문장 음성(audio/voice/장-문장.mp3)이 끝나면 다음 문장으로 넘어가요.
-// 장의 첫 문장에서 그 장으로 넘기고, 지금 읽는 문장을 자막으로 보여 줘요.
+// 장의 첫 문장에서 그 장으로 넘기고, 자막은 subtitles.js의 시간표(넷플릭스 한국어 자막 규정)대로 보여 줘요.
 // 시연 장은 data-focus에 적힌 대로 문장마다 휴대폰 화면 하나를 강조해요.
 const lines = slides.map((s) => s.dataset.say.trim().split(/(?<=[.?!])\s+/).filter(Boolean));
 const durs = slides.map((s) => s.dataset.durs.split(",").map(Number));
+const cueList = buildCues(durs);
 const pad = (n) => String(n).padStart(2, "0");
 const voice = new Audio();
 let run = 0; // 멈추면 숫자가 바뀌어서 이전 재생이 스스로 그만둬요
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const subEl = document.getElementById("sub");
+let subTimers = [];
+
+// 자막 넣기: 줄마다 <br>로 나눠요. 비우면 숨겨요.
+// 앞 자막이 떠 있으면 2프레임(1/15초) 비웠다가 바꿔요. 음성 불러오는 시간이 달라도 자막 사이가 늘 2프레임이에요.
+function showCue(lines, me) {
+  if (!subEl.classList.contains("on")) return setSub(lines);
+  setSub(null);
+  subTimers.push(setTimeout(() => me === run && setSub(lines), 1000 / 15));
+}
+function setSub(lines) {
+  subEl.textContent = "";
+  subEl.classList.toggle("on", !!lines);
+  if (!lines) return;
+  lines.forEach((t, k) => { if (k) subEl.append(document.createElement("br")); subEl.append(t); });
+}
+
 
 function focusPhone(i, j) {
   const f = (slides[i].dataset.focus || "").split(",")[j];
@@ -259,9 +284,14 @@ async function playAll() {
       if (me !== run) return;
       if (j === 0) show(i);
       focusPhone(i, j);
-      document.getElementById("sub").textContent = lines[i][j];
+      const id = `${pad(i + 1)}-${j + 1}`;
+      for (const c of cueList.filter((x) => x.id === id)) {
+        // 문장 첫 자막은 음성과 함께, 문장 안에서 바뀌는 자막은 그 위치에서 나와요. 마지막 자막만 음성 뒤 0.5초에 사라져요.
+        subTimers.push(setTimeout(() => me === run && showCue(c.l, me), (c.start - c.slot) * 1000));
+        if (c === cueList[cueList.length - 1]) subTimers.push(setTimeout(() => me === run && setSub(null), (c.end - c.slot) * 1000));
+      }
       await say(`audio/voice/${pad(i + 1)}-${j + 1}.mp3`, durs[i][j], me);
-      await wait(j === lines[i].length - 1 ? 700 : 350);
+      await wait((j === lines[i].length - 1 ? SUB_LAST_GAP : SUB_GAP) * 1000);
     }
   }
   if (me === run) stopPlay();
@@ -269,6 +299,8 @@ async function playAll() {
 
 function stopPlay() {
   run++;
+  subTimers.forEach(clearTimeout); subTimers = [];
+  setSub(null);
   voice.pause();
   stage.classList.remove("playing");
   slides.forEach((s, i) => s.querySelectorAll(".phone").forEach((p) => p.classList.remove("lit", "dim")));
