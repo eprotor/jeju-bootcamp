@@ -19,6 +19,18 @@
         "serve"
       ],
       "port": 8127
+    },
+    {
+      "name": "slides",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8131",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 8131
     }
   ]
 }

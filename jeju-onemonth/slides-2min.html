@@ -75,6 +75,16 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 104px; line-heigh
 .count { position: absolute; right: 60px; bottom: 40px; font-size: 32px; color: #8a8f91; }
 .hint { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); color: #aaa; font: 14px var(--body); background: rgba(0,0,0,.6); padding: 6px 14px; border-radius: 99px; transition: opacity .6s; }
 .hint.off { opacity: 0; }
+/* 음성과 함께 재생: 자막과 버튼 */
+.sub { position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); width: max-content; max-width: 1640px; background: rgba(7,44,48,.88); color: #fff; font-size: 46px; font-weight: 600; line-height: 1.4; padding: 18px 44px; border-radius: 20px; text-align: center; display: none; word-break: keep-all; }
+.playing .sub { display: block; }
+.playing .count { display: none; }
+.phone { transition: opacity .35s, transform .35s; }
+.playing .phone.dim { opacity: .35; transform: scale(.96); }
+.playing .phone.lit { transform: scale(1.03); }
+.play { position: fixed; right: 18px; top: 18px; z-index: 5; font: 600 16px var(--body); color: #fff; background: #0b7476; border: 0; border-radius: 99px; padding: 10px 18px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+.play:hover { background: #095f61; }
+.playing ~ .play, .playing ~ .hint { display: none; }
 /* 발표자 메모: N 키로 켜고 꺼요. 화면 아래에 겹쳐 보여서 발표 연습할 때 써요. */
 .notes { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(10,20,22,.94); color: #f3efe6; font: 20px/1.6 var(--body); padding: 16px 28px 20px; display: none; word-break: keep-all; }
 .notes.on { display: block; }
@@ -85,7 +95,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 104px; line-heigh
 <body>
 <main class="stage" id="stage">
 
-  <section class="slide on" aria-label="1장 문제" data-sec="17" data-say="제주에서 한 달, 살아 보고 싶으신가요? 한 달 살기 후기 열아홉 개를 읽어 봤어요. 다들 세 군데서 막혔어요. 어느 동네에서 지낼지, 돈은 얼마나 들지, 날마다 뭘 할지예요.">
+  <section class="slide on" aria-label="1장 문제" data-sec="17" data-durs="4.03,3.76,2.85,6.34" data-say="제주에서 한 달, 살아 보고 싶으신가요? 한 달 살기 후기 열아홉 개를 읽어 봤어요. 다들 세 군데서 막혔어요. 어느 동네에서 지낼지, 돈은 얼마나 들지, 날마다 뭘 할지예요.">
     <p class="tag">문제</p>
     <h1>제주 한 달,<br>어디서부터 정할까요?</h1>
     <p class="lead">한 달 살기 후기 19명이 공통으로 막힌 세 가지</p>
@@ -96,7 +106,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 104px; line-heigh
     </div></div>
   </section>
 
-  <section class="slide cmp" aria-label="2장 해결" data-sec="19" data-say="지금은 블로그, 지도 앱, 여행 안내를 오가며 찾아요. 그런데 남의 일정이거나, 가게만 나오거나, 관광지뿐이에요. 살암시민은 내 목적에서 시작해요. 실제 화면으로 볼게요.">
+  <section class="slide cmp" aria-label="2장 해결" data-sec="19" data-durs="5.09,6.02,3.47,2.41" data-say="지금은 블로그, 지도 앱, 여행 안내를 오가며 찾아요. 그런데 남의 일정이거나, 가게만 나오거나, 관광지뿐이에요. 살암시민은 내 목적에서 시작해요. 실제 화면으로 볼게요.">
     <p class="tag">해결 · 다른 점</p>
     <h1>살암시민은 이렇게 달라요</h1>
     <div class="grow"><div class="vs">
@@ -113,7 +123,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 104px; line-heigh
     </div></div>
   </section>
 
-  <section class="slide shot" aria-label="3장 실제 화면 여정" data-sec="20" data-say="제주에 온 목적을 하나 골라요. 일하며 틈틈이 쉴래요를 골라 볼게요. 그러면 그 사람의 하루가 나와요. 퇴근 뒤 두 시간, 노을 보러 가는 여정이에요.">
+  <section class="slide shot" aria-label="3장 실제 화면 여정" data-sec="20" data-durs="2.86,3.43,2.91,4.33" data-focus="1,1,2,2" data-say="제주에 온 목적을 하나 골라요. 일하며 틈틈이 쉴래요를 골라 볼게요. 그러면 그 사람의 하루가 나와요. 퇴근 뒤 두 시간, 노을 보러 가는 여정이에요.">
     <div class="shotwrap">
       <div><p class="tag">실제 화면 ① 목적에 맞춘 여정</p><h1>고른 목적대로<br>하루가 달라져요</h1><ul class="points"><li>제주에 온 <b>목적 4가지</b> 가운데 하나를 골라요</li><li>고르면 <b>홈이 그 사람의 하루</b>로 바뀌어요</li><li>일하는 사람에겐 <b>퇴근 뒤 2시간</b> 여정</li></ul></div>
       <div class="phones">
@@ -123,7 +133,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 104px; line-heigh
     </div>
   </section>
 
-  <section class="slide shot" aria-label="4장 실제 화면 동네" data-sec="18" data-say="동네는 세 곳까지 골라 나란히 봐요. 분위기와 집 종류별 월세를 한눈에 비교해요. 내가 지내는 동네도 따로 표시돼요.">
+  <section class="slide shot" aria-label="4장 실제 화면 동네" data-sec="18" data-durs="3.49,3.97,3.31" data-focus="1,2,1" data-say="동네는 세 곳까지 골라 나란히 봐요. 분위기와 집 종류별 월세를 한눈에 비교해요. 내가 지내는 동네도 따로 표시돼요.">
     <div class="shotwrap">
       <div><p class="tag">실제 화면 ② 동네 10곳 비교</p><h1>살 동네를<br>나란히 비교해요</h1><ul class="points"><li>동네 10곳 가운데 <b>3곳까지</b> 골라요</li><li><b>분위기와 월세 시세</b>를 한눈에</li><li>지내는 동네는 <b>지금 내 동네</b>로 표시</li></ul></div>
       <div class="phones">
@@ -133,7 +143,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 104px; line-heigh
     </div>
   </section>
 
-  <section class="slide shot" aria-label="5장 실제 화면 제주라서" data-sec="12" data-say="관광지 말고, 제주라서 할 수 있는 것 열다섯 가지예요. 옥빛 바다, 주상절리처럼요.">
+  <section class="slide shot" aria-label="5장 실제 화면 제주라서" data-sec="12" data-durs="5.21,3.38" data-focus="1,1" data-say="관광지 말고, 제주라서 할 수 있는 것 열다섯 가지예요. 옥빛 바다, 주상절리처럼요.">
     <div class="shotwrap">
       <div><p class="tag">실제 화면 ③ 제주라서</p><h1>관광지 말고,<br>제주라서 하는 것</h1><ul class="points"><li>제주라서 할 수 있는 것 <b>15가지</b></li><li><b>바다, 길, 산과 땅, 맛</b>으로 골라 봐요</li><li>옥빛 바다, 주상절리처럼 <b>그림으로</b></li></ul></div>
       <div class="phones">
@@ -142,7 +152,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 104px; line-heigh
     </div>
   </section>
 
-  <section class="slide shot" aria-label="6장 실제 화면 아플 때" data-sec="18" data-say="지내다 아프면 여기를 봐요. 일일구를 불러야 할 증상이 먼저 나와요. 그리고 내 동네에서 가까운 응급실부터 보여 줘요.">
+  <section class="slide shot" aria-label="6장 실제 화면 아플 때" data-sec="18" data-durs="2.59,3.39,4.32" data-focus="1,1,2" data-say="지내다 아프면 여기를 봐요. 일일구를 불러야 할 증상이 먼저 나와요. 그리고 내 동네에서 가까운 응급실부터 보여 줘요.">
     <div class="shotwrap">
       <div><p class="tag">실제 화면 ④ 아플 때</p><h1>지내다 아프면<br>여기를 봐요</h1><ul class="points"><li><b>119</b>를 불러야 할 증상이 먼저</li><li><b>119에 전화하기</b> 버튼 바로 아래</li><li>내 동네에서 <b>가까운 응급실</b>부터</li></ul></div>
       <div class="phones">
@@ -152,7 +162,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 104px; line-heigh
     </div>
   </section>
 
-  <section class="slide" aria-label="7장 배운 점" data-sec="18" data-say="만들면서 배운 게 있어요. 기능을 늘리기보다, 막힌 곳을 먼저 봐야 했어요. 버스와 마트는 지도 앱으로 충분해서 뺐어요. 대신 제주라서 하는 것과 아플 때에 시간을 썼어요.">
+  <section class="slide" aria-label="7장 배운 점" data-sec="18" data-durs="2.69,4.69,4.02,4.32" data-say="만들면서 배운 게 있어요. 기능을 늘리기보다, 막힌 곳을 먼저 봐야 했어요. 버스와 마트는 지도 앱으로 충분해서 뺐어요. 대신 제주라서 하는 것과 아플 때에 시간을 썼어요.">
     <p class="tag">배운 점</p>
     <h1>기능보다 막힌 곳에서 시작하기</h1>
     <div class="grow"><div class="two">
@@ -161,7 +171,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 104px; line-heigh
     </div></div>
   </section>
 
-  <section class="slide dark" aria-label="8장 마무리" data-sec="10" data-say="제주에서 한 달, 살암시민과 함께해 보세요. 큐알 코드를 찍으면 바로 써 볼 수 있어요. 들어 주셔서 고맙습니다.">
+  <section class="slide dark" aria-label="8장 마무리" data-sec="10" data-durs="4.48,3.67,2.54" data-say="제주에서 한 달, 살암시민과 함께해 보세요. 큐알 코드를 찍으면 바로 써 볼 수 있어요. 들어 주셔서 고맙습니다.">
     <p class="tag">마무리</p>
     <h1>제주에서 한 달,<br>살암시민과 함께</h1>
     <div class="grow"><div class="end">
@@ -178,8 +188,10 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 104px; line-heigh
 
   <div class="bar" id="bar"></div>
   <p class="count" id="count"></p>
+  <p class="sub" id="sub" aria-live="polite"></p>
 </main>
-<p class="hint" id="hint">← → 화살표로 넘겨요 · F 전체 화면 · N 발표자 메모</p>
+<button class="play" id="play" type="button">▶ 음성과 함께 재생</button>
+<p class="hint" id="hint">← → 화살표로 넘겨요 · F 전체 화면 · N 발표자 메모 · P 음성과 함께 재생 · Esc 멈춤</p>
 <div class="notes" id="notes"><p class="top"><span id="ntitle"></span><span id="ntime"></span></p><p id="nsay"></p></div>
 
 <script>
@@ -205,7 +217,68 @@ function show(i) {
   document.getElementById("ntime").textContent = "이 장은 " + mmss(used) + "부터 " + mmss(used + +s.dataset.sec) + "까지 · 합계 " + mmss(slides.reduce((t, x) => t + +x.dataset.sec, 0));
 }
 
+// 음성과 함께 재생: 문장 음성(audio/voice/장-문장.mp3)이 끝나면 다음 문장으로 넘어가요.
+// 장의 첫 문장에서 그 장으로 넘기고, 지금 읽는 문장을 자막으로 보여 줘요.
+// 시연 장은 data-focus에 적힌 대로 문장마다 휴대폰 화면 하나를 강조해요.
+const lines = slides.map((s) => s.dataset.say.trim().split(/(?<=[.?!])\s+/).filter(Boolean));
+const durs = slides.map((s) => s.dataset.durs.split(",").map(Number));
+const pad = (n) => String(n).padStart(2, "0");
+const voice = new Audio();
+let run = 0; // 멈추면 숫자가 바뀌어서 이전 재생이 스스로 그만둬요
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function focusPhone(i, j) {
+  const f = (slides[i].dataset.focus || "").split(",")[j];
+  slides[i].querySelectorAll(".phone").forEach((p, k) => {
+    p.classList.toggle("lit", !!f && k === f - 1);
+    p.classList.toggle("dim", !!f && k !== f - 1);
+  });
+}
+
+// 문장 길이(초)는 data-durs에 미리 재 두었어요. 소리를 못 내도 그 길이만큼 기다려서 장 넘김과 자막이 어긋나지 않아요.
+function say(src, sec, me) {
+  return new Promise((done) => {
+    if (me !== run) return done(false);
+    let over = false;
+    const end = () => { if (!over) { over = true; clearTimeout(guard); done(true); } };
+    const guard = setTimeout(end, (sec + 1.5) * 1000); // 끝 신호가 오지 않아도 멈춰 있지 않게
+    const fallback = () => { clearTimeout(guard); setTimeout(end, sec * 1000); };
+    voice.src = src;
+    voice.onended = end;
+    voice.onerror = fallback;
+    voice.play().catch(fallback);
+  });
+}
+
+async function playAll() {
+  const me = ++run;
+  stage.classList.add("playing");
+  const from = now === slides.length - 1 ? 0 : now;
+  for (let i = from; i < slides.length; i++) {
+    for (let j = 0; j < lines[i].length; j++) {
+      if (me !== run) return;
+      if (j === 0) show(i);
+      focusPhone(i, j);
+      document.getElementById("sub").textContent = lines[i][j];
+      await say(`audio/voice/${pad(i + 1)}-${j + 1}.mp3`, durs[i][j], me);
+      await wait(j === lines[i].length - 1 ? 700 : 350);
+    }
+  }
+  if (me === run) stopPlay();
+}
+
+function stopPlay() {
+  run++;
+  voice.pause();
+  stage.classList.remove("playing");
+  slides.forEach((s, i) => s.querySelectorAll(".phone").forEach((p) => p.classList.remove("lit", "dim")));
+}
+
+document.getElementById("play").addEventListener("click", (e) => { e.currentTarget.blur(); playAll(); });
+
 addEventListener("keydown", e => {
+  if (stage.classList.contains("playing") && /^(Escape|ArrowRight|ArrowLeft|PageUp|PageDown|Home|End|p|P)$/.test(e.key)) { stopPlay(); e.preventDefault(); return; }
+  if (e.key === "p" || e.key === "P") { playAll(); e.preventDefault(); return; }
   if (e.key === "ArrowRight" || e.key === "PageDown") show(now + 1);
   else if (e.key === "ArrowLeft" || e.key === "PageUp") show(now - 1);
   else if (e.key === "Home") show(0);

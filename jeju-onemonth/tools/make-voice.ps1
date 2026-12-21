@@ -44,3 +44,17 @@ foreach ($m in $found) {
   }
 }
 $voice.Dispose()
+
+# 문장별로 만들었으면, 슬라이드의 "음성과 함께 재생"이 쓰는 웹용 파일(audio/voice/*.mp3)도 만들어요.
+if ($BySentence) {
+  $ff = (Get-Command ffmpeg -ErrorAction SilentlyContinue).Source
+  if (-not $ff) { $ff = Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\Gyan.FFmpeg*\*\bin\ffmpeg.exe" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName }
+  if (-not $ff) { "ffmpeg가 없어서 웹용 mp3는 만들지 않았어요."; return }
+  $web = Join-Path $root "audio\voice"
+  New-Item -ItemType Directory -Force $web | Out-Null
+  Get-ChildItem $web -Filter *.mp3 | Remove-Item
+  foreach ($w in Get-ChildItem $out -Filter *.wav) {
+    & $ff -hide_banner -loglevel error -y -i $w.FullName -ac 1 -ar 22050 -c:a libmp3lame -b:a 48k (Join-Path $web ($w.BaseName + ".mp3"))
+  }
+  "웹용 mp3를 audio\voice 에 만들었어요."
+}
