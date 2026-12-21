@@ -3,7 +3,7 @@
 // 먼저 문장 음성이 있어야 해요:  .\tools\make-voice.ps1 -BySentence   (video/sentences/*.wav)
 // 쓰는 법:  node tools/make-video.mjs   → video/살암시민-발표.mp4, video/살암시민-발표.srt
 import { spawn, execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFile, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFile, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import http from "node:http";
 import path from "node:path";
@@ -120,4 +120,8 @@ rmSync(work, { recursive: true, force: true });
 try { rmSync(prof, { recursive: true, force: true }); } catch {}
 console.log(`영상: ${OUT}  (${seconds(OUT).toFixed(1)}초, 자막 ${cues.list.length}개)`);
 console.log(`자막 파일: ${SRT}`);
+// 사이트에서 볼 수 있게 media 폴더에도 복사해요 (배포 주소: /media/salamsimin-talk.mp4)
+mkdirSync(path.join(ROOT, "media"), { recursive: true });
+copyFileSync(OUT, path.join(ROOT, "media", "salamsimin-talk.mp4"));
+console.log("사이트용 복사: media/salamsimin-talk.mp4");
 process.exit(0);

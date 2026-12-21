@@ -13,6 +13,7 @@ test("배포 폴더에 발표 음성(mp3)과 슬라이드가 들어가요", () =
   try {
     assert.ok(existsSync(path.join(ROOT, "public", "slides-2min.html")), "슬라이드가 없어요");
     assert.ok(existsSync(path.join(ROOT, "public", "audio", "voice", "01-1.mp3")), "발표 음성이 없어요");
+    assert.ok(existsSync(path.join(ROOT, "public", "media", "salamsimin-talk.mp4")), "발표 영상이 없어요");
     assert.ok(!existsSync(path.join(ROOT, "public", "video")), "녹음 원본(wav)은 올리지 않아요");
   } finally {
     rmSync(path.join(ROOT, "public"), { recursive: true, force: true }); // 시험이 만든 배포 폴더는 지워요
