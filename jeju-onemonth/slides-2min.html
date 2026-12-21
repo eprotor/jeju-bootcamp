@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>살암시민 · 2분 발표</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+/* 화면 크기와 상관없이 1920×1080(16:9) 무대를 통째로 줄이거나 키워서 보여 줘요. */
+:root { --sand: #faf6ef; --paper: #fffdf9; --sea: #0b7476; --light: #e3f1ef; --deep: #095f61; --nd: #072c30; --ink: #2f3437; --soft: #5a6265; --line: #d9d3c6; --last: #f28c28; --display: "Gowun Batang", "Batang", serif; --body: "IBM Plex Sans KR", "Malgun Gothic", sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #111; overflow: hidden; }
+body { font-family: var(--body); color: var(--ink); word-break: keep-all; }
+.stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform: translate(-50%, -50%) scale(var(--k, 1)); transform-origin: center; }
+.slide { position: absolute; inset: 0; padding: 120px 150px; background: var(--sand); display: none; flex-direction: column; }
+.slide.on { display: flex; }
+.slide.dark { background: var(--nd); color: var(--sand); }
+.tag { font-size: 40px; font-weight: 600; color: var(--sea); letter-spacing: .02em; }
+.dark .tag { color: #8fd0c8; }
+h1 { font-family: var(--display); font-weight: 700; font-size: 104px; line-height: 1.2; letter-spacing: -.03em; margin-top: 24px; }
+.lead { font-size: 52px; line-height: 1.5; color: var(--soft); margin-top: 40px; }
+.dark .lead { color: #c9dcd8; }
+.grow { flex: 1; display: flex; align-items: center; }
+/* 1장: 세 가지 막힘 */
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; width: 100%; }
+.three div { background: var(--paper); border: 3px solid var(--line); border-radius: 32px; padding: 56px 48px; }
+.three b { display: block; font-family: var(--display); font-size: 96px; color: var(--sea); line-height: 1; }
+.three p { font-size: 60px; font-weight: 600; line-height: 1.35; margin-top: 28px; }
+/* 2장: 목적 4가지 */
+.four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px; width: 100%; }
+.four span { background: var(--sea); color: #fff; border-radius: 28px; padding: 56px 24px; text-align: center; font-size: 60px; font-weight: 600; line-height: 1.3; }
+/* 3장: 시연 순서 */
+.flow { display: flex; align-items: stretch; gap: 48px; width: 100%; list-style: none; counter-reset: n; }
+.flow li { position: relative; flex: 1; counter-increment: n; background: rgba(255,255,255,.08); border: 3px solid #2f6f70; border-radius: 28px; padding: 44px 20px 48px; text-align: center; font-size: 46px; font-weight: 600; line-height: 1.3; }
+.flow li::before { content: counter(n); display: block; font-family: var(--display); font-size: 72px; color: var(--last); margin-bottom: 16px; }
+.flow li:not(:last-child)::after { content: "›"; position: absolute; right: -24px; top: 50%; transform: translate(50%, -50%); font-size: 56px; color: #8fd0c8; }
+/* 4장: 뺀 것과 집중한 것 */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; width: 100%; }
+.two div { border-radius: 32px; padding: 56px 60px; }
+.two .out { background: #ece7dd; color: var(--soft); }
+.two .in { background: var(--light); }
+.two h2 { font-size: 48px; font-weight: 600; }
+.two p { font-family: var(--display); font-size: 64px; line-height: 1.35; margin-top: 24px; color: var(--ink); }
+.two .out p { color: var(--soft); text-decoration: line-through; text-decoration-thickness: 4px; text-decoration-color: #b9ad97; }
+.two small { display: block; font-size: 44px; margin-top: 20px; }
+/* 5장: 마무리 */
+.end { display: grid; grid-template-columns: 1fr auto; gap: 100px; align-items: center; width: 100%; }
+.url { font-size: 76px; font-weight: 600; color: #fff; letter-spacing: -.01em; }
+.thanks { font-family: var(--display); font-size: 64px; color: var(--last); margin-top: 48px; }
+.qr { width: 400px; height: 400px; border-radius: 24px; overflow: hidden; }
+.qr svg { display: block; width: 100%; height: 100%; }
+.qrcap { text-align: center; font-size: 36px; color: #c9dcd8; margin-top: 20px; }
+/* 아래쪽 진행 표시 */
+.bar { position: absolute; left: 0; bottom: 0; height: 12px; background: var(--last); transition: width .25s; }
+.count { position: absolute; right: 60px; bottom: 40px; font-size: 32px; color: #8a8f91; }
+.hint { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); color: #aaa; font: 14px var(--body); background: rgba(0,0,0,.6); padding: 6px 14px; border-radius: 99px; transition: opacity .6s; }
+.hint.off { opacity: 0; }
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+
+  <section class="slide on" aria-label="1장 문제">
+    <p class="tag">문제</p>
+    <h1>제주 한 달,<br>어디서부터 정할까요?</h1>
+    <p class="lead">한 달 살기 후기 19명이 공통으로 막힌 세 가지</p>
+    <div class="grow"><div class="three">
+      <div><b>1</b><p>어느 동네에서<br>지낼지</p></div>
+      <div><b>2</b><p>돈은 얼마나<br>들지</p></div>
+      <div><b>3</b><p>날마다 무엇을<br>할지</p></div>
+    </div></div>
+  </section>
+
+  <section class="slide" aria-label="2장 해결">
+    <p class="tag">해결</p>
+    <h1>살암시민,<br>목적에 맞춘 한 달 여정</h1>
+    <p class="lead">목적을 고르면 하루 여정과 동네, 비용을 한 번에 알려 줘요.<br>웹과 앱 둘 다 써요.</p>
+    <div class="grow"><div class="four">
+      <span>일하며<br>틈틈이</span>
+      <span>실컷<br>구경</span>
+      <span>푹<br>쉬기</span>
+      <span>새로운<br>길</span>
+    </div></div>
+  </section>
+
+  <section class="slide dark" aria-label="3장 시연">
+    <p class="tag">시연</p>
+    <h1>직접 보여 드릴게요</h1>
+    <div class="grow"><ol class="flow">
+      <li>목적<br>고르기</li>
+      <li>나의<br>여정</li>
+      <li>동네 비교,<br>비용</li>
+      <li>살암이에게<br>묻기</li>
+      <li>아플 때</li>
+    </ol></div>
+  </section>
+
+  <section class="slide" aria-label="4장 배운 점">
+    <p class="tag">배운 점</p>
+    <h1>기능보다 막힌 곳에서 시작하기</h1>
+    <div class="grow"><div class="two">
+      <div class="out"><h2>뺀 것</h2><p>버스, 마트 찾기</p><small>지도 앱으로 이미 충분해요</small></div>
+      <div class="in"><h2>집중한 것</h2><p>제주에서만<br>할 수 있는 것,<br>아플 때 안내</p></div>
+    </div></div>
+  </section>
+
+  <section class="slide dark" aria-label="5장 마무리">
+    <p class="tag">마무리</p>
+    <h1>제주에서 한 달,<br>살암시민과 함께</h1>
+    <div class="grow"><div class="end">
+      <div>
+        <p class="url">salamsimin.vercel.app</p>
+        <p class="thanks">들어 주셔서 고맙습니다</p>
+      </div>
+      <div>
+        <div class="qr" role="img" aria-label="salamsimin.vercel.app으로 가는 QR 코드"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h33v33H0z"/><path stroke="#072c30" d="M2 2.5h7m2 0h3m1 0h1m2 0h1m1 0h2m2 0h7M2 3.5h1m5 0h1m1 0h3m3 0h3m2 0h1m2 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m2 0h2m2 0h2m1 0h1m2 0h2m1 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m4 0h1m1 0h3m2 0h3m1 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m3 0h2m2 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m6 0h1m3 0h4m1 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M11 9.5h2m2 0h2m1 0h5M2 10.5h1m1 0h1m1 0h1m1 0h1m2 0h2m1 0h1m1 0h2m1 0h1m2 0h1m3 0h1m2 0h1M3 11.5h2m1 0h1m2 0h3m2 0h1m1 0h2m4 0h3m2 0h1m2 0h1M5 12.5h7m3 0h1m6 0h2m1 0h2m1 0h3M5 13.5h3m3 0h2m4 0h1m1 0h1m2 0h1m2 0h1m3 0h1M4 14.5h5m1 0h1m7 0h3m2 0h2m2 0h1m1 0h2M3 15.5h2m2 0h1m1 0h1m1 0h1m2 0h2m1 0h2m3 0h1m1 0h1m2 0h1m2 0h1M3 16.5h1m1 0h1m2 0h1m2 0h1m2 0h1m1 0h4m2 0h1m1 0h1m1 0h2m1 0h2M2 17.5h2m2 0h2m2 0h2m2 0h3m1 0h2m2 0h1m1 0h1m1 0h2m1 0h1M2 18.5h3m1 0h1m1 0h1m4 0h1m2 0h2m1 0h1m1 0h4m2 0h1m1 0h2M3 19.5h1m3 0h1m3 0h1m2 0h1m1 0h2m1 0h1m3 0h2m2 0h2m1 0h1M2 20.5h1m1 0h2m1 0h4m2 0h1m1 0h1m4 0h1m1 0h1m2 0h2m2 0h2M3 21.5h1m1 0h2m2 0h5m3 0h1m1 0h2m1 0h1m2 0h1m1 0h1m1 0h1M2 22.5h1m1 0h1m1 0h5m1 0h2m4 0h2m1 0h6M10 23.5h1m1 0h2m1 0h1m1 0h6m3 0h1m1 0h3M2 24.5h7m3 0h1m1 0h1m1 0h3m1 0h3m1 0h1m1 0h2m1 0h2M2 25.5h1m5 0h1m2 0h1m1 0h1m1 0h2m1 0h2m2 0h1m3 0h2m1 0h2M2 26.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h4m2 0h5m2 0h1M2 27.5h1m1 0h3m1 0h1m2 0h1m4 0h2m1 0h2m4 0h2m1 0h1M2 28.5h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h1m3 0h1m4 0h3m2 0h1M2 29.5h1m5 0h1m4 0h3m2 0h2m1 0h2m1 0h1m1 0h1m2 0h1M2 30.5h7m1 0h2m2 0h1m1 0h9m1 0h2m1 0h2"/></svg></div>
+        <p class="qrcap">휴대폰으로 찍어 보세요</p>
+      </div>
+    </div></div>
+  </section>
+
+  <div class="bar" id="bar"></div>
+  <p class="count" id="count"></p>
+</main>
+<p class="hint" id="hint">← → 화살표로 넘겨요 · F 키는 전체 화면</p>
+
+<script>
+const slides = [...document.querySelectorAll(".slide")];
+const stage = document.getElementById("stage");
+let now = 0;
+
+function fit() {
+  const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.setProperty("--k", k);
+}
+
+function show(i) {
+  now = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, j) => s.classList.toggle("on", j === now));
+  document.getElementById("bar").style.width = ((now + 1) / slides.length * 100) + "%";
+  document.getElementById("count").textContent = (now + 1) + " / " + slides.length;
+  history.replaceState(null, "", "#" + (now + 1));
+}
+
+addEventListener("keydown", e => {
+  if (e.key === "ArrowRight" || e.key === "PageDown") show(now + 1);
+  else if (e.key === "ArrowLeft" || e.key === "PageUp") show(now - 1);
+  else if (e.key === "Home") show(0);
+  else if (e.key === "End") show(slides.length - 1);
+  else if (e.key === "f" || e.key === "F") {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  } else return;
+  e.preventDefault();
+});
+
+addEventListener("resize", fit);
+fit();
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+setTimeout(() => document.getElementById("hint").classList.add("off"), 4000);
+</script>
+</body>
+</html>
