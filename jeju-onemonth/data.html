@@ -157,7 +157,7 @@ function detail(x) {
   const spots = (x.spots || []).map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)} ↗</a> ${esc([s.where, s.price, s.who, s.until && `${s.until}까지`].filter(Boolean).join(" · "))}</li>`).join("");
   return `<div class="box"><dl>${rows.map(([k, v, raw]) => `<div><dt>${k}</dt><dd>${v ? (raw ? v : esc(v)) : NONE}${m.has(k) ? TAG : ""}</dd></div>`).join("")}
     ${spots ? `<div class="full"><dt>하는 곳</dt><dd><ul>${spots}</ul></dd></div>` : ""}<div class="full"><dt>태그</dt><dd>${esc(x.tags.join(", "))}</dd></div></dl>
-    ${x.verify.length ? `<div class="why"><b>확인 필요: 사실과 다를 수 있어요</b><ul>${x.verify.map((v) => `<li><b>${fieldsOf(v).join(", ")}</b> ${esc(v.why)}</li>`).join("")}</ul></div>` : ""}
+    ${x.verify.length ? `<div class="why"><b>확인 필요: 사실과 다를 수 있어요</b><ul>${x.verify.map((v) => `<li><b>${esc(fieldsOf(v).join(", "))}</b> ${esc(v.why)}</li>`).join("")}</ul></div>` : ""}
     <p><a href="${esc(x.source)}" target="_blank" rel="noopener">안내 볼래요 ↗</a> <span class="none">${esc(x.checked)}에 확인했어요.</span></p></div>`;
 }
 function row(x) {

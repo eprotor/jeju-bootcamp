@@ -183,6 +183,16 @@ test("관리 기록", async () => {
   for (const a of ["user.block", "user.unblock", "user.delete", "place.edit", "place.add", "place.delete", "place.undo"]) assert.ok(acts.includes(a), a);
   assert.equal((await call("admin/log", { method: "DELETE", token: admin })).status, 404);
 });
+test("보안: 자료 글에 HTML 꺾쇠(<, >)는 거절, 전화번호는 숫자·기호만", async () => {
+  const put = (fields) => call("admin/places/seongsan-ilchulbong", { method: "PUT", token: admin, body: { fields, confirm: true } });
+  for (const fields of [{ name: "<img src=x onerror=alert(1)>" }, { good: "좋아요<script>alert(1)</script>" }, { but: "a>b" }, { hoursNote: "<b>" }, { priceNote: "<i>" },
+    { phone: '064" onmouseover="alert(1)' }, { phone: "javascript:alert(1)" }, { verify: [{ field: "<b>x</b>", why: "확인" }] }, { verify: [{ field: "요금", why: "<img src=x>" }] }])
+    assert.equal((await put(fields)).status, 400, JSON.stringify(fields));
+  assert.equal((await put({ good: '"해돋이" 명소예요.', phone: "064-783-0959" })).status, 200, "따옴표 글과 보통 전화번호는 괜찮아요");
+  for (const bad of [{ name: "<script>alert(1)</script>" }, { address: "제주시 <b>1</b>" }, { region: "<i>애월</i>" }])
+    assert.equal((await call("admin/places", { method: "POST", token: admin, body: { ...newPlace, id: "test-xss", ...bad, confirm: true } })).status, 400, JSON.stringify(bad));
+  assert.equal((await call("admin/places", { method: "POST", token: admin, body: { ...newOreum, id: "test-xss-oreum", intro: "<img src=x onerror=alert(1)>", confirm: true } })).status, 400, "오름 소개");
+});
 test("로그아웃하면 관리자 기능도 끊김", async () => {
   await call("logout", { method: "POST", token: admin });
   assert.equal((await call("admin/users", { token: admin })).status, 401);

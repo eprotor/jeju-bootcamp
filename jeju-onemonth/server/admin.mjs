@@ -14,18 +14,21 @@ const DAY = 24 * 60 * 60 * 1000;
 // ---------- 서비스 자료 ----------
 // 화면에서 고칠 수 있는 칸. 위치, 추천 조건, id는 추천 결과를 크게 바꾸므로 코드에서만 고쳐요.
 const time = (v) => v === null || (typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v));
-const note = (max) => (v) => v === null || (typeof v === "string" && v.length <= max);
+// 보안: 자료 글은 모든 방문자 화면에 나가요. HTML을 만드는 꺾쇠(<, >)는 받지 않아요. 따옴표는 화면에서 이스케이프해요.
+const plain = (v) => typeof v === "string" && !/[<>]/.test(v);
+const note = (max) => (v) => v === null || (plain(v) && v.length <= max);
 const won = (v) => v === null || (Number.isInteger(v) && v >= 0 && v <= 1000000);
 const day = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(new Date(v + "T00:00:00Z")) && new Date(v + "T00:00:00Z").toISOString().startsWith(v);
 const url = (v) => typeof v === "string" && v.length <= 300 && /^https:\/\/[^\s"'<>]+$/.test(v);
-const text = (max) => (v) => typeof v === "string" && v.trim().length >= 1 && v.length <= max;
-const verify = (v) => Array.isArray(v) && v.length <= 10 && v.every((x) => x && typeof x === "object" && typeof x.field === "string" && x.field.length >= 1 && x.field.length <= 40 && typeof x.why === "string" && x.why.length >= 1 && x.why.length <= 300 && (x.label === undefined || note(20)(x.label)));
+const text = (max) => (v) => plain(v) && v.trim().length >= 1 && v.length <= max;
+const phone = (v) => v === null || (typeof v === "string" && /^[0-9+\-() ~,]{3,30}$/.test(v)); // 전화번호는 숫자와 + - ( ) ~ , 띄어쓰기만
+const verify = (v) => Array.isArray(v) && v.length <= 10 && v.every((x) => x && typeof x === "object" && plain(x.field) && x.field.length >= 1 && x.field.length <= 40 && plain(x.why) && x.why.length >= 1 && x.why.length <= 300 && (x.label === undefined || note(20)(x.label)));
 export const FIELDS = {
   name: text(40), good: text(200), but: text(200),
   hoursOpen: time, hoursClose: time, hoursLastEntry: time, hoursNote: note(200),
   closedNote: note(200),
   priceAdult: won, priceYouth: won, priceChild: won, priceNote: note(200),
-  phone: note(30), source: url, checked: day, verify,
+  phone, source: url, checked: day, verify,
 };
 const flat = (x) => ({
   name: x.name, good: x.good ?? "", but: x.but ?? "",

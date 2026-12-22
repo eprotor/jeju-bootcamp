@@ -5,7 +5,7 @@
 // - 파일로 저장할 때 로그인 표는 서버 메모리에만 있어요. 서버를 다시 켜면 다시 로그인해요.
 import http from "node:http";
 import { readFile } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { ROOT, DATA, usesDb } from "./store.mjs";
 import { handle, Say } from "./app.mjs";
@@ -13,6 +13,9 @@ import { handle, Say } from "./app.mjs";
 const PORT = Number(process.env.PORT || 8140);
 const HOST = "127.0.0.1";                                       // 내 컴퓨터에서만 열려요
 const TYPE_MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".css": "text/css; charset=utf-8", ".md": "text/markdown; charset=utf-8", ".webmanifest": "application/manifest+json", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".mp3": "audio/mpeg", ".mp4": "video/mp4" };
+
+// 보안 헤더: 배포(vercel.json)와 같은 값을 모든 응답에 붙여요. 내 컴퓨터에서도 같은 규칙으로 시험할 수 있어요.
+const SAFE = Object.fromEntries(JSON.parse(readFileSync(path.join(ROOT, "vercel.json"), "utf8")).headers.find((h) => h.source === "/(.*)").headers.map((h) => [h.key.toLowerCase(), h.value]));
 
 // 화면 파일: 정해진 종류만, 점(.)으로 시작하는 폴더·파일과 server 폴더는 주지 않아요
 async function file(res, urlPath) {
@@ -23,12 +26,12 @@ async function file(res, urlPath) {
   if (parts.some((p) => p === "" || p.startsWith(".")) || parts[0] === "server") return false;
   const full = path.resolve(ROOT, rel), mime = TYPE_MIME[path.extname(full).toLowerCase()];
   if (!mime || !full.startsWith(ROOT + path.sep) || !existsSync(full)) return false;
-  res.writeHead(200, { "content-type": mime, "cache-control": "no-store" });
+  res.writeHead(200, { ...SAFE, "content-type": mime, "cache-control": "no-store" });
   res.end(await readFile(full));
   return true;
 }
 
-const send = (res, status, obj) => { res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }); res.end(JSON.stringify(obj)); };
+const send = (res, status, obj) => { res.writeHead(status, { ...SAFE, "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }); res.end(JSON.stringify(obj)); };
 http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${HOST}`);
   try {

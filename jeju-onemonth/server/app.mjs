@@ -9,6 +9,7 @@ import { USERNAME, ROLES, readJson, change, USERS, RECORDS, hashOf, same, DUMMY,
 import { makeAdmin, dataJson } from "./admin.mjs";
 
 const TYPES = ["oreum", "saved", "plan"];
+const MAX_RECORDS = 500; // 보안: 한 회원이 기록을 끝없이 만들어 저장 공간을 채우지 못하게 해요
 const roleOf = (user) => (ROLES.includes(user.role) ? user.role : "user"); // 구분이 없으면 일반이에요
 
 // ---------- 기록 내용 확인 ----------
@@ -76,6 +77,7 @@ export async function api(req, route, query) {
     const [status, rec] = await change(...RECORDS, (db) => {
       const old = type === "oreum" && db.records.find((r) => r.userId === u.userId && r.type === "oreum" && r.data.key === data.key);
       if (old) return [200, old]; // 같은 추천은 한 번만 남겨요
+      if (db.records.filter((r) => r.userId === u.userId).length >= MAX_RECORDS) throw new Say(409, `기록은 ${MAX_RECORDS}개까지 남길 수 있어요. 오래된 기록을 지워 주세요.`);
       const r = { id: "r_" + randomBytes(8).toString("hex"), userId: u.userId, type, createdAt: new Date().toISOString(), data };
       db.records.push(r); return [201, r];
     });

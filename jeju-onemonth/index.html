@@ -1394,7 +1394,7 @@ function stopInfo(s) {
   const rows = [["걷는 시간", w && `${x.oreum?.timeOf || ""} ${walk(x)}`], ["시간", h?.close && `${h.open}~${h.close}${h.lastEntry ? `, ${h.lastEntry}까지 들어가요` : ""}${h.note ? `. ${h.note}` : ""}`], ["쉬는 날", x.closed && offDays(x.closed)],
     ["요금", typeof x.price?.adult === "number" && (x.price.adult ? `어른 ${coin(x.price.adult)}` : "무료")], ["주차", x.needs.parking ? "주차장이 있어요" : x.needs.parking === false ? "주차장이 없어요" : "확인 중"], ["돌아오는 버스", !onlyCar() && x.type === "oreum" && backText(x.id)], ["아쉬운 점", x.but]];
   return `${x.closed && closedOn(x, 0) ? `<p><b>오늘은 쉬는 날이에요.</b></p>` : ""}<details><summary>시간과 주차 볼래요</summary><dl class="table">${rows.filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}${names.includes(k) ? CHECK_TAG : ""}</dd></div>`).join("")}</dl>${whyBox(doubt)}</details>
-    <div class="links"><a href="${mapUrl(x.name)}" target="_blank" rel="noopener" aria-label="네이버지도에서 ${x.name} 길 찾기 (새 창)">길 찾아볼래요 ↗</a><a href="${x.source}" target="_blank" rel="noopener" aria-label="${x.name} 안내 볼래요 (새 창)">안내 볼래요 ↗</a></div>`;
+    <div class="links"><a href="${mapUrl(x.name)}" target="_blank" rel="noopener" aria-label="네이버지도에서 ${esc(x.name)} 길 찾기 (새 창)">길 찾아볼래요 ↗</a><a href="${x.source}" target="_blank" rel="noopener" aria-label="${esc(x.name)} 안내 볼래요 (새 창)">안내 볼래요 ↗</a></div>`;
 }
 let lineDraft = "", lineSaid = "", lineAsk = "";
 function dayScreen(k) {
@@ -1447,13 +1447,13 @@ function desk() {
     <div class="chips" role="group" aria-label="어떤 곳을 찾아요?">${Object.entries(DESK_PICK).map(([k, [name]]) => `<button class="chip" data-act="deskPick" data-id="${k}" aria-pressed="${deskPick === k}">${name}</button>`).join("")}</div>
     <ul class="fits desks">${list.map((x) => { const [tag, who, ask] = DESK_WHO[x.kind]; return `<li><p class="meta">${tag}${town ? ` · ${town.name}에서 차로 약 ${x.from[town.id]}분` : ""}</p><h2>${x.name}</h2>${deskOff(x)}<p>${x.text}${who ? ` ${who}` : ""}</p>
       <dl><dt>시간</dt><dd>${x.hours}</dd><dt>쉬는 날</dt><dd>${offName(x)}</dd><dt>주소</dt><dd>${x.at}</dd></dl><p class="but"><b>확인할 것</b><br>${ask}</p>
-      <div class="links"><a href="${mapUrl(x.name)}" target="_blank" rel="noopener" aria-label="네이버지도에서 ${x.name} 길 찾기 (새 창)">길 찾아볼래요 ↗</a><a href="${x.site}" target="_blank" rel="noopener" aria-label="${x.name} 안내 볼래요 (새 창)">안내 볼래요 ↗</a>${x.tel ? `<a href="tel:${x.tel}" aria-label="${x.name}에 전화하기 ${x.tel}">전화 ${x.tel}</a>` : ""}</div></li>`; }).join("")}</ul>
+      <div class="links"><a href="${mapUrl(x.name)}" target="_blank" rel="noopener" aria-label="네이버지도에서 ${esc(x.name)} 길 찾기 (새 창)">길 찾아볼래요 ↗</a><a href="${x.site}" target="_blank" rel="noopener" aria-label="${esc(x.name)} 안내 볼래요 (새 창)">안내 볼래요 ↗</a>${x.tel ? `<a href="tel:${x.tel}" aria-label="${esc(x.name)}에 전화하기 ${x.tel}">전화 ${x.tel}</a>` : ""}</div></li>`; }).join("")}</ul>
     <p class="small soft">2026년 12월 19일에 공개된 안내를 읽고 적었어요. 직접 가 보지는 않았고, 광고비를 받지 않았어요. 공휴일은 따로 확인해요.</p></div>` };
 }
 // 일하는 날의 여정 앞에 붙는 곳: 일을 마치고 첫 장소로 바로 나설 수 있어요
 function deskBox(d) {
   const x = d.desk && DESKS.find((y) => y.id === d.desk[0]);
-  return x ? `<section class="fit desk"><h2>일은 여기서 해 볼까요?</h2><p><b>${x.name}</b><br>${x.hours}. 일을 마치고 첫 장소까지 차로 약 ${d.desk[1]}분이에요.</p>${deskOff(x)}<p class="small soft">노트북을 써도 되는 자리는 안내에 적혀 있지 않아요. 가기 전에 전화로 물어봐요.</p><div class="links"><a href="tel:${x.tel}" aria-label="${x.name}에 전화하기 ${x.tel}">전화 ${x.tel}</a><a href="#/desk">다른 곳도 볼래요</a></div></section>` : "";
+  return x ? `<section class="fit desk"><h2>일은 여기서 해 볼까요?</h2><p><b>${x.name}</b><br>${x.hours}. 일을 마치고 첫 장소까지 차로 약 ${d.desk[1]}분이에요.</p>${deskOff(x)}<p class="small soft">노트북을 써도 되는 자리는 안내에 적혀 있지 않아요. 가기 전에 전화로 물어봐요.</p><div class="links"><a href="tel:${x.tel}" aria-label="${esc(x.name)}에 전화하기 ${x.tel}">전화 ${x.tel}</a><a href="#/desk">다른 곳도 볼래요</a></div></section>` : "";
 }
 
 // ---------- 아플 때 ----------
@@ -1478,7 +1478,7 @@ const KID_CLINICS = [
 function sick() {
   const town = myTown(), near = (list) => town ? [...list].sort((a, b) => a.from[town.id] - b.from[town.id]) : list;
   const card = (x) => `<li>${town ? `<p class="meta">${town.name}에서 차로 약 ${x.from[town.id]}분</p>` : ""}<h3>${x.name}</h3>${x.more ? `<p>${x.more}</p>` : ""}<p class="soft">${x.at}</p>
-    <div class="links"><a href="tel:${x.tel}" aria-label="${x.name}에 전화하기 ${x.tel}">전화 ${x.tel}</a><a href="${mapUrl(x.at.split(" ")[0] + " " + x.name)}" target="_blank" rel="noopener" aria-label="네이버지도에서 ${x.name} 길 찾기 (새 창)">길 찾아볼래요 ↗</a></div></li>`;
+    <div class="links"><a href="tel:${x.tel}" aria-label="${esc(x.name)}에 전화하기 ${x.tel}">전화 ${x.tel}</a><a href="${mapUrl(x.at.split(" ")[0] + " " + x.name)}" target="_blank" rel="noopener" aria-label="네이버지도에서 ${esc(x.name)} 길 찾기 (새 창)">길 찾아볼래요 ↗</a></div></li>`;
   const find = (page, text) => `<a class="btn" href="${EGEN}${page}.do" target="_blank" rel="noopener" aria-label="${text} (새 창)">${text} ↗</a>`;
   return { tab: "home", title: "아플 때", html: `<div class="page sick">${back}<h1>아플 때</h1>
     <section class="panel stack"><h2>이럴 때는 바로 119</h2><ul class="dots"><li>의식이 흐리거나 쓰러졌어요</li><li>숨쉬기 힘들어요</li><li>가슴이 심하게 아파요</li><li>갑자기 팔다리에 힘이 빠지거나 말이 어눌해요</li><li>피가 멈추지 않아요</li></ul>
@@ -2310,12 +2310,24 @@ const RAIN = {
 };
 const HAS = { toilet: "화장실", accessibleToilet: "장애인 화장실", parking: "주차장", nursing: "수유실", motherRoom: "임산부 휴게시설", elevator: "승강기", wheelchair: "휠체어 빌리기" };
 let ROOMS = null, PEAKS = null, roomsFail = false, rainDay = 0, rainFrom = 0, rainHtml = "";
+// 보안: 장소 글은 화면 HTML에 그대로 들어가는 곳이 많아요. 불러올 때 한 번에 무해하게 바꿔 둬요.
+// 꺾쇠(< >)는 전각(＜ ＞)으로 바꿔 태그가 되지 못하게 하고, 속성(aria-label, tel:)에 들어가는 이름과 전화번호는 따옴표도 바꿔요.
+// 서버도 관리자가 고친 글의 꺾쇠를 받지 않아요(server/admin.mjs).
+function safeItem(v, key = "") {
+  if (typeof v === "string") {
+    const t = v.replace(/</g, "＜").replace(/>/g, "＞");
+    return ["name", "phone", "region"].includes(key) ? t.replace(/"/g, "”").replace(/'/g, "’") : t;
+  }
+  if (Array.isArray(v)) return v.map((x) => safeItem(x, key));
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, safeItem(x, k)]));
+  return v;
+}
 async function loadRooms() {
   roomsFail = false;
   try {
     const res = await fetch("data.json");
     if (!res.ok) throw new Error(res.status);
-    const { items } = await res.json();
+    const items = (await res.json()).items.map(safeItem);
     ROOMS = items.filter((x) => x.type === "place");
     PEAKS = items.filter((x) => x.type === "oreum");
   } catch { roomsFail = true; }
@@ -2387,7 +2399,7 @@ function roomCard(x, q) {
     <p>${x.good}${["kids", "parents"].includes(q.who) ? ` ${x.who[q.who]}.` : ""}</p><p><b>아쉬운 점</b> ${x.but}</p>
     <dl class="table">${rows.filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}${names.includes(k) ? CHECK_TAG : ""}</dd></div>`).join("")}</dl>
     ${whyBox(doubt)}
-    <div class="links">${x.phone ? `<a href="tel:${x.phone}" aria-label="${x.name}에 전화하기">${x.phone}</a>` : ""}<a href="${x.source}" target="_blank" rel="noopener" aria-label="${x.name} 안내 볼래요 (새 창)">안내 볼래요 ↗</a></div></li>`;
+    <div class="links">${x.phone ? `<a href="tel:${esc(x.phone)}" aria-label="${esc(x.name)}에 전화하기">${x.phone}</a>` : ""}<a href="${x.source}" target="_blank" rel="noopener" aria-label="${esc(x.name)} 안내 볼래요 (새 창)">안내 볼래요 ↗</a></div></li>`;
 }
 const loadFail = () => `${say(location.protocol === "file:" ? "파일로 바로 열면 장소 자료를 불러올 수 없어요. 인터넷 주소로 열어 주세요." : "장소 자료를 불러오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.")}${location.protocol === "file:" ? "" : `<button class="btn main" data-act="rainLoad">다시 불러올래요</button>`}`;
 function rainResult() {
@@ -2736,11 +2748,11 @@ function peakCard(x, p) {
   const later = [!time && "여는 시간", !x.closed && "쉬는 날", !price && "요금", x.needs.toilet === null && "화장실", x.needs.parking === null && "주차장", "가는 버스 시간"].filter(Boolean).join(", ");
   const rows = [["분위기", moodsOf(x).join(", ")], ["비 오는 날", `${o.rainOk ? "" : "권하지 않아요. "}${o.rainWhy}`], ["시간", time], ["쉬는 날", x.closed && offDays(x.closed)], ["요금", price], ["있는 것", has], ["돌아오는 버스", p ? "" : backText(x.id)], ["확인 중", later]];
   const but = x.but;
-  const story = OREUMS.some((y) => y.id === x.id) ? `<a href="#/place/${x.id}" aria-label="${x.name} 이름 이야기 볼래요">이름 이야기 볼래요</a>` : "";
+  const story = OREUMS.some((y) => y.id === x.id) ? `<a href="#/place/${x.id}" aria-label="${esc(x.name)} 이름 이야기 볼래요">이름 이야기 볼래요</a>` : "";
   // 추천 카드에서는 글을 읽고 바로 할 수 있는 일을 이어 줘요. 주소와 전화는 살암시민 자료에서만 가져와요.
   const book = p && x.phone && /예약/.test(`${x.hours?.note || ""}${x.but}`);
-  const call = x.phone && !book ? `<a href="tel:${x.phone}" aria-label="${x.phone === TOUR_CALL ? "제주관광정보센터" : x.name}에 전화하기">${x.phone === TOUR_CALL ? "제주관광정보센터 " : ""}${x.phone}</a>` : "";
-  const next = !p ? "" : `<div class="next"><b>다음에 할 일</b>${onlyCar() ? "" : `<p><b>돌아오는 버스</b> ${backText(x.id)} 나서기 전에 꼭 다시 확인해요.</p>`}<div class="links">${book ? `<a href="tel:${x.phone}" aria-label="${x.name} 예약을 전화로 물어보기 ${x.phone}">예약을 전화로 물어볼래요</a>` : ""}<a href="${x.source}" target="_blank" rel="noopener" aria-label="${x.name} 여는 시간과 가는 길 안내 볼래요 (새 창)">여는 시간과 가는 길 안내 볼래요 ↗</a>${onlyCar() ? "" : `<a href="${BUS_SITE}" target="_blank" rel="noopener" aria-label="${x.name}에서 돌아오는 버스 찾아볼래요 (새 창)">돌아오는 버스 찾아볼래요 ↗</a>`}</div></div>`;
+  const call = x.phone && !book ? `<a href="tel:${esc(x.phone)}" aria-label="${x.phone === TOUR_CALL ? "제주관광정보센터" : esc(x.name)}에 전화하기">${x.phone === TOUR_CALL ? "제주관광정보센터 " : ""}${x.phone}</a>` : "";
+  const next = !p ? "" : `<div class="next"><b>다음에 할 일</b>${onlyCar() ? "" : `<p><b>돌아오는 버스</b> ${backText(x.id)} 나서기 전에 꼭 다시 확인해요.</p>`}<div class="links">${book ? `<a href="tel:${esc(x.phone)}" aria-label="${esc(x.name)} 예약을 전화로 물어보기 ${esc(x.phone)}">예약을 전화로 물어볼래요</a>` : ""}<a href="${x.source}" target="_blank" rel="noopener" aria-label="${esc(x.name)} 여는 시간과 가는 길 안내 볼래요 (새 창)">여는 시간과 가는 길 안내 볼래요 ↗</a>${onlyCar() ? "" : `<a href="${BUS_SITE}" target="_blank" rel="noopener" aria-label="${esc(x.name)}에서 돌아오는 버스 찾아볼래요 (새 창)">돌아오는 버스 찾아볼래요 ↗</a>`}</div></div>`;
   // 추천 카드와 목록 카드에 모두 그림을 넣어요. 그림을 못 받으면 그림 자리를 없애고 글만 보여 줘요.
   const pic = `<figure class="peak-pic">${oreumImg(x)}<figcaption>${PHOTOS[x.id] ? photoCredit(PHOTOS[x.id]) : ART_NOTE}</figcaption></figure>`;
   const shut = x.closed && closedOn(x, 0) ? "<p><b>오늘은 쉬는 날이에요.</b></p>" : "", table = `<dl class="table">${rows.filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}${mark(k)}</dd></div>`).join("")}</dl>${whyBox(doubt)}`;
@@ -2750,11 +2762,11 @@ function peakCard(x, p) {
     ${p.title ? `<p class="pick-title">${p.title}</p>` : ""}<p class="why"><b>${p.ai ? "AI가 추천한 까닭" : "왜 추천했어요?"}</b><br>${p.why}</p>
     ${wishBar(x.id, "oreum")}<dl class="climb"><div><dt>오르는 시간</dt><dd>${o.timeOf} ${walk(x)}${mark("걷는 시간")}</dd></div><div><dt>난이도</dt><dd>${o.level}${mark("난이도")}</dd></div></dl>
     ${p.tip ? `<p><b>꿀팁</b> ${p.tip}</p>` : ""}${p.steps ? `<p><b>이렇게 다녀와요</b></p><ol class="course">${p.steps.map(([k, v]) => `<li><b>${k}</b> ${v}</li>`).join("")}</ol>` : ""}${p.miss.length ? `<p><b>맞지 않는 점</b> ${p.miss.join(". ")}.</p>` : ""}${bad}${next}
-    <details><summary aria-label="${x.name} 자세히 볼래요">자세히 볼래요</summary><p>${o.intro} ${x.good}</p>${table}<div class="links">${story}${call}</div></details></div></li>`;
+    <details><summary aria-label="${esc(x.name)} 자세히 볼래요">자세히 볼래요</summary><p>${o.intro} ${x.good}</p>${table}<div class="links">${story}${call}</div></details></div></li>`;
   return `<li>${pic}<div class="pick"><h3>${x.name}</h3><p class="meta">${place} · ${o.level}${mine}</p>
     <p class="cost">${o.timeOf} ${walk(x)}${mark("걷는 시간")}</p>${shut}<p>${o.intro} ${x.good}</p>${bad}
     ${table}
-    <div class="links">${story}${call}<a href="${x.source}" target="_blank" rel="noopener" aria-label="${x.name} 안내 볼래요 (새 창)">안내 볼래요 ↗</a></div></div></li>`;
+    <div class="links">${story}${call}<a href="${x.source}" target="_blank" rel="noopener" aria-label="${esc(x.name)} 안내 볼래요 (새 창)">안내 볼래요 ↗</a></div></div></li>`;
 }
 const peakDark = (q) => { const t = [q.mood.includes("sunrise") && "해 뜨기 전에는 버스가 없을 수 있어요. 첫차 시간부터 봐요.", q.mood.includes("sunset") && "노을을 보고 내려오면 어두워요. 손전등을 챙기고, 막차 시간부터 봐요."].filter(Boolean).join(" "); return t ? say(t) : ""; };
 const peakNote = (order) => `<p class="note"><b>나서기 전에 오를 수 있는지 안내나 전화로 확인해요.</b> ${DO_CHECKED}에 비짓제주에서 본 내용이에요. 산불조심기간이나 날씨 때문에 길을 막을 수 있고, 땅 주인이 막는 곳도 있어요.</p>

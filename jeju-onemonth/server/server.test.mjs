@@ -94,3 +94,24 @@ test("화면 파일은 주고, 비밀 파일과 data는 주지 않음", async ()
   for (const p of ["salamsimin/.env", "server/server.mjs", "../.gitignore", "%2e%2e/.gitignore", "server/data/users.json", ".git/config"]) assert.equal((await fetch(U + p)).status, 404, p);
   assert.ok(usesDb() ? (await users()).length > 0 : existsSync(join(DATA, "users.json")));
 });
+
+test("보안: 한 회원의 기록은 500개까지", async () => {
+  const t = (await call("signup", { method: "POST", body: { username: "many_rec", password: "many-rec-1" } })).json.token;
+  let ok = 0;
+  for (let i = 0; i < 500; i++) if ((await call("records", { method: "POST", token: t, body: { type: "plan", data: { n: i } } })).status === 201) ok++;
+  assert.equal(ok, 500);
+  const over = await call("records", { method: "POST", token: t, body: { type: "plan", data: { n: 500 } } });
+  assert.equal(over.status, 409);
+  assert.equal((await call("records", { token: t })).json.records.length, 500);
+});
+
+test("보안: 화면을 다른 사이트에 끼워 넣지 못하게 하는 헤더와 CSP", async () => {
+  const h = (await fetch(U)).headers, csp = h.get("content-security-policy") || "";
+  assert.match(csp, /frame-ancestors 'none'/);
+  assert.match(csp, /object-src 'none'/);
+  assert.match(csp, /base-uri 'self'/);
+  assert.equal(h.get("x-frame-options"), "DENY");
+  assert.equal(h.get("x-content-type-options"), "nosniff");
+  const v = JSON.parse(readFileSync("vercel.json", "utf8")).headers.find((x) => x.source === "/(.*)").headers;
+  assert.equal(v.find((x) => x.key === "Content-Security-Policy")?.value, csp, "배포(vercel.json)와 같은 값");
+});
